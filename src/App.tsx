@@ -15,6 +15,8 @@ import { Ending, Food, MallShop, Pause, Wardrobe } from './ui/Panels'
 import { Phone } from './ui/Phone'
 import { Build } from './ui/Build'
 import { Kamera } from './ui/Kamera'
+import { Keys } from './ui/Keys'
+import { Update } from './ui/Update'
 import { Rewards } from './ui/Rewards'
 import { Profile } from './ui/Profile'
 import { Prolog } from './ui/Prolog'
@@ -30,7 +32,7 @@ function Game() {
 export default function App() {
   const { screen, settings, error } = useStore(), [ed, setEd] = useState(location.hash === '#editor')
   useEffect(() => { const h = () => setEd(location.hash === '#editor'); addEventListener('hashchange', h); addEventListener('pointerdown', unlock); return () => { removeEventListener('hashchange', h); removeEventListener('pointerdown', unlock) } }, [])
-  useEffect(() => { const r = document.documentElement; const size = () => { const h = vh(); r.style.fontSize = `${16 * settings.textScale * (h < 400 ? 0.82 : h < 480 ? 0.88 : h < 600 ? 0.94 : 1)}px` }; size(); r.dataset.motion = settings.reduceMotion ? 'less' : ''; r.dataset.contrast = settings.contrast ? 'high' : ''; return onScreen(size) }, [settings])
+  useEffect(() => { const r = document.documentElement; const size = () => { const h = vh(); r.style.fontSize = `${16 * settings.textScale * (h < 400 ? 0.82 : h < 540 ? 0.9 : h < 600 ? 0.94 : 1)}px` }; size(); r.dataset.motion = settings.reduceMotion ? 'less' : ''; r.dataset.contrast = settings.contrast ? 'high' : ''; return onScreen(size) }, [settings])
   if (ed && Editor) return <Suspense><Editor /></Suspense>
-  return <Boundary>{error && <Trouble text={error} />}{screen === 'menu' ? <Menu /> : screen === 'create' ? <Creator /> : screen === 'prolog' ? <Prolog /> : <Game />}</Boundary>
+  return <Boundary>{error && <Trouble text={error} />}{screen === 'menu' ? <Menu /> : screen === 'create' ? <Creator /> : screen === 'prolog' ? <Prolog /> : <Game />}<Keys /><Update /></Boundary>
 }

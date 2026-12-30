@@ -1,0 +1,13 @@
+/** Phone held upright: stays landscape, types with the built-in keyboard, and updates itself when a new release appears. */
+import assert from 'node:assert/strict'
+import { open } from './lib.mjs'
+const { page, errors, close } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: 'block' })
+const hit = async f => { const p = await page.evaluate(f => { const e = new Function('return ' + f)(); if (!e) return null; const r = e.getClientRects()[0]; return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }, f); assert.ok(p, 'tidak ditemukan: ' + f); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(250) }
+const key = t => hit(`[...document.querySelectorAll('.keys button')].find(b => b.textContent.toLowerCase() === ${JSON.stringify(t)} || b.ariaLabel === ${JSON.stringify(t)})`), val = () => page.evaluate(() => document.querySelector('#nm').value), upright = () => page.evaluate(() => !document.documentElement.classList.contains('rot'))
+await page.waitForSelector('.title.done', { timeout: 90000 }); assert.equal(await upright(), false)
+await page.evaluate(() => window.__jp.store.setState({ screen: 'create' })); await page.waitForSelector('#nm'); await page.waitForTimeout(1500); await hit(`document.querySelector('#nm')`)
+assert.equal(await upright(), false, 'mengetik tidak boleh memutar layar'); assert.deepEqual(await page.evaluate(() => { const f = document.querySelector('#nm'); return [f.readOnly, f.inputMode] }), [true, 'none'])
+for (let i = 0; i < 4; i++) await key('Hapus'); assert.equal(await val(), ''); for (const c of ['d', 'e', 'a', 'Geser kursor ke kiri', 'w']) await key(c); assert.equal(await val(), 'Dewa')
+for (let i = 0; i < 14; i++) await key('i'); assert.equal((await val()).length, 14, 'batas huruf dipatuhi'); await key('selesai'); await page.waitForTimeout(400); assert.equal(await page.locator('.keys').count(), 0); console.log('papan ketik: lulus')
+await page.route('**/version.json*', r => r.fulfill({ json: { id: 'baru', notes: ['Uji'] } })); await page.evaluate(() => { const s = window.__jp.store.getState(); window.__jp.store.setState({ screen: 'menu' }); void s; dispatchEvent(new Event('online')) }); await page.waitForSelector('.upd'); await Promise.all([page.waitForEvent('load', { timeout: 40000 }), Promise.resolve()]); await page.waitForSelector('.title.done', { timeout: 90000 }); await page.waitForTimeout(6000); assert.equal(await page.locator('.upd').count(), 0, 'tidak memuat ulang berulang'); console.log('pembaruan otomatis: lulus')
+assert.deepEqual(errors, []); await close()

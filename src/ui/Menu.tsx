@@ -4,6 +4,7 @@ import * as E from '../core/engine'
 import type { SaveFile } from '../core/save'
 import { deleteSlot, loadSlot, SLOTS } from '../db'
 import { useStore } from '../store'
+import { resumeSlot } from './Update'
 import { Icon } from './bits'
 const TitleScene = lazy(() => import('../render/TitleScene'))
 /** If 3D cannot start, the still picture underneath simply stays. */
@@ -14,6 +15,7 @@ export function Menu() {
   const [phase, setPhase] = useState<'splash' | 'open' | 'done'>(greeted ? 'done' : 'splash'), [p, setP] = useState(0), [live, setLive] = useState(false), born = useRef(performance.now())
   const calm = settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches, lite = settings.quality === 'low' || matchMedia('(pointer: coarse)').matches
   useEffect(() => { void Promise.all(SLOTS.map(async s => [s, await loadSlot(s)] as const)).then(x => setFiles(Object.fromEntries(x)), () => setFiles({})) }, [])
+  useEffect(() => { const s = resumeSlot(); if (s) void load(s) }, []) // eslint-disable-line
   const ready = useCallback((ok: boolean) => { setLive(ok); if (greeted) return; greeted = true; const wait = Math.max(0, 1900 - (performance.now() - born.current)); setTimeout(() => { setPhase('open'); setTimeout(() => setPhase('done'), 1000) }, wait) }, [])
   // never hold anyone at the door: after 25 seconds the still picture takes over and the scene joins when it can
   useEffect(() => { const t = setTimeout(() => { if (!greeted) ready(false) }, 25000); return () => clearTimeout(t) }, [ready])

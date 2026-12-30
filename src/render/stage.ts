@@ -1,4 +1,4 @@
-import { vh, vw } from '../rotate'
+import { vh, vw, isPhone } from '../rotate'
 /** Turns GameState + input into motion: walking, sitting, NPC routines, camera. Reads rules from core, never defines them. */
 import { speaking } from './speaking'
 import * as THREE from 'three'
@@ -56,7 +56,7 @@ export class Stage {
   private enter(first: boolean) {
     const e = this.env, s = this.pendingSpawn ? e.spots.find(x => x.id === this.pendingSpawn) : null; this.pendingSpawn = null; const p = this.player; p.path = []; p.steps = []; p.seated = null; this.chairPull = 0
     const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0)
-    const c = this.cam, k = e.camera; c.tYaw = c.yaw = rad(k.yaw); c.tPitch = c.pitch = rad(k.pitch); c.tDist = c.dist = k.dist * (vw() < vh() ? 1.25 : 1); this.focus(c.look, 1)
+    const c = this.cam, k = e.camera; c.tYaw = c.yaw = rad(k.yaw); c.tPitch = c.pitch = rad(k.pitch); c.tDist = c.dist = k.dist * (vw() < vh() ? 1.25 : isPhone() || vw() / vh() < 1.55 ? 1.18 : 1); this.focus(c.look, 1)
     this.fog.near = e.indoor ? 40 : 20; this.fog.far = e.indoor ? 80 : 40
   }
   // ------------------------------------------------------------ player commands
@@ -190,7 +190,7 @@ export class Stage {
     // conversation framing: a three-quarter view from whichever side shows the other person's face
     if (n && this.talkYaw === null) { this.talkYaw = c.tYaw; const p = this.player.pos, a = Math.atan2(p.x - n.pos.x, p.z - n.pos.z), f = n.seated || n.spot?.startsWith('counter') ? n.rot : a, best = [a + 1.05, a - 1.05].sort((x, y) => Math.cos(y - f) - Math.cos(x - f) || Math.cos(y) - Math.cos(x))[0]; c.tYaw = c.yaw + wrap(best - c.yaw) }
     if (!talk && this.talkYaw !== null) { c.tYaw = c.yaw + wrap(this.talkYaw - c.yaw); this.talkYaw = null }
-    c.tPitch = Math.max(rad(16), Math.min(rad(68), c.tPitch)); c.tDist = Math.max(e.min, Math.min(e.max * (this.builder.on ? 1.25 : 1), c.tDist))
+    c.tPitch = Math.max(rad(16), Math.min(rad(68), c.tPitch)); c.tDist = Math.max(e.min, Math.min(e.max * (this.builder.on ? 1.25 : isPhone() || vw() / vh() < 1.55 ? 1.2 : 1), c.tDist))
     c.yaw += (c.tYaw - c.yaw) * k; c.pitch += ((talk ? rad(20) : c.tPitch) - c.pitch) * k; c.dist += ((talk ? 4.4 : c.tDist) - c.dist) * (1 - Math.exp(-dt * 5)); this.focus(c.look, 1 - Math.exp(-dt * 6))
     const dir = new V(Math.sin(c.yaw) * Math.cos(c.pitch), Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); let d = c.dist
     // collision: pull in before entering a building

@@ -9,4 +9,7 @@ const contentWriter: Plugin = { name: 'content-writer', apply: 'serve', configur
     if (req.method !== 'POST' || !local || !/^[a-z]+$/.test(name) || !fs.existsSync(file)) { res.statusCode = 400; res.end('ditolak'); return }
     let b = ''; req.on('data', d => (b += d)); req.on('end', () => { try { fs.writeFileSync(file, JSON.stringify(JSON.parse(b), null, 1)); res.end('ok') } catch { res.statusCode = 400; res.end('JSON tidak valid') } })
   }) } }
-export default defineConfig({ base: './', plugins: [react(), contentWriter], build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { output: { manualChunks: (id: string) => (/node_modules\/three\//.test(id) ? 'three' : undefined) } } } })
+/** Every build carries an id. Open games compare it with version.json on the server to notice a new release. */
+const BUILD = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
+const release: Plugin = { name: 'release', apply: 'build', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ id: BUILD, notes: JSON.parse(fs.readFileSync('news.json', 'utf8')) }) }) } }
+export default defineConfig({ base: './', define: { __BUILD__: JSON.stringify(BUILD) }, plugins: [react(), contentWriter, release], build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { output: { manualChunks: (id: string) => (/node_modules\/three\//.test(id) ? 'three' : undefined) } } } })

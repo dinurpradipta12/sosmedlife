@@ -1,6 +1,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { scale } from '../rotate'
 import * as E from '../core/engine'
 import { interact, talkNpc } from '../ui/interactions'
 import { busy, useStore } from '../store'
@@ -10,14 +11,14 @@ function Loop({ stage }: { stage: Stage }) {
   const { camera, gl, scene, setDpr } = useThree(); useEffect(() => { stage.lens.attach(gl, scene, camera as THREE.PerspectiveCamera) }, [stage, gl, scene, camera]); const acc = useRef({ t: 0, n: 0, slow: 0, fast: 0, dpr: 1 }), clock = useRef(0)
   const quality = useStore(s => s.settings.quality)
   useEffect(() => { scene.background = stage.bg; scene.fog = stage.fog; return () => { scene.background = null; scene.fog = null } }, [scene, stage])
-  useEffect(() => { const max = Math.min(devicePixelRatio, quality === 'high' ? 2 : 1.5), d = quality === 'low' ? 0.75 : max; acc.current.dpr = d; setDpr(d); gl.shadowMap.enabled = quality !== 'low'; gl.shadowMap.needsUpdate = true; scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true }) }, [quality, gl, setDpr, scene])
+  useEffect(() => { const max = Math.min(devicePixelRatio, quality === 'high' ? 2 : 1.5) * scale(), d = quality === 'low' ? 0.75 : max; acc.current.dpr = d; setDpr(d); gl.shadowMap.enabled = quality !== 'low'; gl.shadowMap.needsUpdate = true; scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true }) }, [quality, gl, setDpr, scene])
   useEffect(() => useStore.subscribe((s, p) => { if (s.g !== p.g && s.g && (s.g.place !== stage.envId || s.g.look !== p.g?.look || s.g.slots !== p.g?.slots || Object.keys(s.g.flags).length !== Object.keys(p.g?.flags ?? {}).length || JSON.stringify(s.g.slots) !== '')) void stage.sync() }), [stage])
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.066), st = useStore.getState(); stage.update(dt, camera as THREE.PerspectiveCamera)
     // game clock
     if (st.g && (!busy(st) || (st.panel === 'phone' && !st.reward)) && st.speed && stage.ready) { clock.current += raw * st.speed; if (clock.current > 0.5) { const n = clock.current; clock.current = 0; st.mut(g => E.tick(g, Math.min(4, n) * C_MIN())) } }
     // adaptive resolution: drop when slow, climb back when there is headroom
-    const a = acc.current; a.t += raw; a.n++; if (a.t > 2) { const fps = a.n / a.t; (window as unknown as { __fps: number }).__fps = fps; a.t = a.n = 0; if (quality === 'auto') { const max = Math.min(devicePixelRatio, 1.5); if (fps < 27 && a.dpr > 0.6) { a.dpr = Math.max(0.6, a.dpr - 0.2); setDpr(a.dpr) } else if (fps > 56 && a.dpr < max && ++a.fast > 4) { a.fast = 0; a.dpr = Math.min(max, a.dpr + 0.15); setDpr(a.dpr) } } }
+    const a = acc.current; a.t += raw; a.n++; if (a.t > 2) { const fps = a.n / a.t; (window as unknown as { __fps: number }).__fps = fps; a.t = a.n = 0; if (quality === 'auto') { const max = Math.min(devicePixelRatio, 1.5) * scale(); if (fps < 27 && a.dpr > 0.6) { a.dpr = Math.max(0.6, a.dpr - 0.2); setDpr(a.dpr) } else if (fps > 56 && a.dpr < max && ++a.fast > 4) { a.fast = 0; a.dpr = Math.min(max, a.dpr + 0.15); setDpr(a.dpr) } } }
   })
   return <primitive object={stage.scene} />
 }
