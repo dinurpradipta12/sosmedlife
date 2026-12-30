@@ -15,6 +15,7 @@ import dialogues from '../content/dialogues.json'
 import smalltalk from '../content/smalltalk.json'
 import looks from '../content/looks.json'
 import social from '../content/social.json'
+import atasan from '../content/atasan.json'
 import decor from '../content/decor.json'
 import edits from '../content/edits.json'
 import briefs from '../content/briefs.json'
@@ -24,7 +25,7 @@ import town from '../content/props-town.json'
 import kos from '../content/kos.json'
 import meta from '../content/props-meta.json'
 
-export const RAW: Record<FileName, unknown> = { chapters, levels, skills, economy, items, npcs, environments, events, challenges, tasks, projects, quests, dialogues, smalltalk, looks, social, kos, areas, ruang, decor, briefs, edits }
+export const RAW: Record<FileName, unknown> = { chapters, levels, skills, economy, items, npcs, environments, events, challenges, tasks, projects, quests, dialogues, smalltalk, looks, social, kos, areas, ruang, decor, briefs, edits, atasan }
 export const PROPS = { ...town, ...meta } as unknown as Record<string, [number, number, number, number, number, number]>
 
 /** Single mutable registry so the dev editor can hot-swap validated files. */
@@ -65,6 +66,7 @@ export function crossCheck(c: ContentSet = C): string[] {
   for (const b of [...c.briefs.list, ...c.briefs.daily.map(d => ({ ...d, id: d.title, by: 'nadia', also: undefined }))]) { const v = c.environments[b.place], ok = (key: string) => { const [k, id] = key.split(':'); return k === 'npc' ? c.npcs.some(n => n.id === id && n.schedule.some(s => s.place === b.place)) : k === 'spot' ? v?.spots.some(s => s.id === id) : id === 'cat' ? b.place === 'gang' : v?.placements.some(p => p.prop === id) }; if (!v || !ok(b.subject) || (b.also && !ok(b.also))) e.push(`Misi konten ${b.id}: subjeknya tidak ada di ${b.place}`); if (!c.social.authors.some(a => a.id === b.by)) e.push(`Misi konten ${b.id}: pemberinya tidak dikenal`) }
   for (const l of c.ruang.levels.flatMap(x => x.lessons)) { if (!c.challenges[l.id]) e.push(`Kelas ${l.id}: latihannya tidak ada`); if (!S.has(l.skill)) e.push(`Kelas ${l.id}: keahlian ${l.skill} tidak ada`) }
   for (const s of Object.keys(c.ruang.mentor.tips)) if (!S.has(s)) e.push(`Mentor: keahlian ${s} tidak ada`)
+  for (const a of c.atasan.agenda) { if (a.task && !T.has(a.task)) e.push(`Agenda ${a.id}: tugas ${a.task} tidak ada`); for (const w of [a.with, ...a.q.map(q => q.by)]) if (w && !N.has(w)) e.push(`Agenda ${a.id}: NPC ${w} tidak ada`); for (const s of Object.keys(a.skill)) if (!S.has(s)) e.push(`Agenda ${a.id}: keahlian ${s} tidak ada`) }
   for (const a of c.areas) if (!a.soon && !c.environments[a.id]) e.push(`Kawasan ${a.id}: tempatnya belum ada`)
   return e
 }

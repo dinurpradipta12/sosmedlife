@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { blip, play } from '../audio'
 import { C } from '../core/content'
+import * as B from '../core/atasan'
 import * as E from '../core/engine'
 import type { Mood } from '../render/face'
 import { speaking } from '../render/speaking'
@@ -12,7 +13,7 @@ import { Avatar } from './Shot'
 import { MiniMap } from './CityMap'
 export const NEEDS: [string, string][] = [['energy', 'Energi'], ['hunger', 'Kenyang'], ['mood', 'Suasana'], ['social', 'Sosial']]
 export function Hud() {
-  const { g, speed, set, open, panel, talk, challenge, settings, setSettings } = useStore(), q = E.activeQuest(g!)[0], unread = g!.messages.filter(m => !m.read).length, night = E.hour(g!.minutes) >= 18.5 || E.hour(g!.minutes) < 5.5
+  const { g, speed, set, open, panel, talk, challenge, settings, setSettings } = useStore(), q = E.activeQuest(g!)[0], job = B.waiting(g!), unread = g!.messages.filter(m => !m.read).length, night = E.hour(g!.minutes) >= 18.5 || E.hour(g!.minutes) < 5.5
   if (talk || challenge || panel === 'computer' || panel === 'peta' || panel === 'decor' || panel === 'kamera') return null
   const cap = g!.level >= E.levelCap(g!), xp = cap ? 100 : (g!.xp / E.xpFor(g!.level)) * 100, music = settings.music > 0
   return <div className="hud"><button className="me-card" onClick={() => { play('open'); open('profil') }} aria-label={`Profil ${g!.name}, level ${g!.level}. ${NEEDS.map(([k, n]) => `${n} ${Math.round(g!.needs[k])}`).join(', ')}`}>
@@ -24,6 +25,7 @@ export function Hud() {
     {panel !== 'phone' && <button className="cam-btn round" onClick={() => { play('open'); open('kamera') }} aria-label="Buka kamera HP"><Icon n="camera" size={26} /></button>}
     {panel !== 'phone' && g!.place === 'room' && <button className="tata" onClick={() => { play('open'); open('decor') }}><Icon n="sofa" size={24} />Tata kamar</button>}
     {q?.step && <button className="sticky" onClick={() => { play('open'); open('phone', 'misi') }}><b>{q.q.title}</b><span>{q.step.text}</span></button>}
+    {job && <button className={`sticky boss ${q?.step ? '' : 'solo'}`} onClick={() => { play('open'); open('phone', 'pesan') }}><b>{B.KIND[job.kind]} bareng Dinur</b><span>{job.title}, di kafe jam 9 sampai 5</span></button>}
     {panel !== 'phone' && <button className="phone-btn" onClick={() => { play('open'); open('phone', '') }} aria-label={`Buka ponsel${unread ? `, ${unread} pesan baru` : ''}`}><Icon n="phone" size={30} />{unread > 0 && <em>{unread}</em>}</button>}</div>
 }
 export function Toasts() {
@@ -47,7 +49,7 @@ export function Talk() {
   const next = () => { if (!full) return setN(text.length); if (proj) { if (result) end(); return } if (node.options) return; play('tap'); node.next ? to(node.next) : end() }
   const nx = useRef(next); nx.current = next; useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !(e.target as HTMLElement).closest('.replies button')) { e.preventDefault(); nx.current() } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
   const opts = proj ? (result ? null : proj.scopeChange!.options.map(o => ({ t: o.label, ok: true, why: '', run: () => { let r = ''; mut(x => { r = E.resolveScope(x, proj.id, o.id) }); setResult(r); play('tap') } }))) : node.options?.map(o => { const ok = !o.require || E.check(g!, o.require); return { t: o.t, ok, why: o.locked ?? '', run: () => { play('tap'); mut(x => E.apply(x, o.effects)); to(o.next) } } })
-  const other = talk!.npc ?? Object.values(talk!.tree.nodes).find(x => x.by !== 'player')?.by, look = other ? C.looks[other] : undefined, mine = by === 'player', extra = { anim: node.anim, mood: node.mood as Mood | undefined }
+  const spoke = useRef<string | undefined>(undefined); if (npc) spoke.current = by; const other = spoke.current ?? talk!.npc ?? Object.values(talk!.tree.nodes).find(x => x.by !== 'player')?.by, look = other ? C.looks[other] : undefined, mine = by === 'player', extra = { anim: node.anim, mood: node.mood as Mood | undefined }
   return <div className={`talk ${talk!.tree.kind ?? ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('.replies')) next() }}>{full && opts && <div className="replies">{opts.map((o, i) => <button key={i} disabled={!o.ok} onClick={o.run}>{o.t}{!o.ok && <small>{o.why}</small>}</button>)}</div>}<Suspense fallback={null}><Portraits left={look ? { look, ...(mine ? {} : extra) } : null} right={{ look: g!.look, ...(mine ? extra : {}) }} on={mine ? 'right' : 'left'} /></Suspense><div className="speech" role="dialog" aria-label={`${who} berkata`}><b className={`who ${by === 'player' ? 'me' : ''}`}>{who}</b><p aria-live="polite" aria-label={text}>{text.slice(0, n)}<span className="unsaid">{text.slice(n)}</span></p>{full && !opts && <span className="more" aria-hidden="true" />}</div></div>
 }
 export { busy }

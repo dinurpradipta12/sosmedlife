@@ -3,6 +3,7 @@ import { vh, vw, isPhone } from '../rotate'
 import { speaking } from './speaking'
 import * as THREE from 'three'
 import { C } from '../core/content'
+import * as B from '../core/atasan'
 import * as E from '../core/engine'
 import { buildGrid, findPath, isFree, nearestFree, type Grid, type P2 } from '../core/nav'
 import type { Environment, Spot } from '../core/schema'
@@ -201,7 +202,7 @@ export class Stage {
     for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : c.pitch > rad(58); w.obj.visible = !hide }
   }
   private markers(g: E.GameState) {
-    const q = E.activeQuest(g).find(x => x.step?.mark), m = this.marker; m.visible = false; const st = useStore.getState(); if (!q || busy(st) || this.lens.on) return; const [k, a, b] = q.step.mark!.split(':'); let at: THREE.Vector3 | null = null; const exitTo = (place: string | null) => { if (!place) return; const s = this.env.spots.find(x => x.exit?.to === place) ?? this.env.spots.find(x => x.exit?.to === 'gang'); if (s) at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.25, s.hit[2]) }
+    const qs = E.activeQuest(g).filter(x => x.step?.mark), here = B.waiting(g) && this.npcs.get('dinur')?.place === this.envId, q = here ? { step: { mark: 'npc:dinur' } } : qs[0], m = this.marker; m.visible = false; const st = useStore.getState(); if (!q || busy(st) || this.lens.on) return; const [k, a, b] = q.step.mark!.split(':'); let at: THREE.Vector3 | null = null; const exitTo = (place: string | null) => { if (!place) return; const s = this.env.spots.find(x => x.exit?.to === place) ?? this.env.spots.find(x => x.exit?.to === 'gang'); if (s) at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.25, s.hit[2]) }
     if (k === 'npc') { const n = this.npcs.get(a); if (n?.place === this.envId) at = new V(n.pos.x, n.seated ? 1.62 : 1.9, n.pos.z); else exitTo(E.npcAt(g, a).place) } else if (a === this.envId) { const s = this.spot(b); at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.3, s.hit[2]) } else exitTo(a)
     if (at) { m.visible = true; m.position.copy(at); m.position.y += 0.06 + Math.sin(this.t * 3) * 0.05; m.userData.spin(this.t) }
   }

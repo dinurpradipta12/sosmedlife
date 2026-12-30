@@ -1,0 +1,927 @@
+{
+ "wage": 250000,
+ "agenda": [
+  {
+   "id": "p_prioritas",
+   "kind": "palugada",
+   "title": "Beresin permintaan klien",
+   "invite": "Pagi! Grup klien rame banget. Mampir ke mejaku di kafe, ada yang mau kutitip.",
+   "open": "Ini daftar permintaan klien sejak subuh. Tolong pilahkan, biar tim nggak panik bareng-bareng.",
+   "q": [],
+   "close": "Sip, sudah kukirim ke laptopmu. Kabari kalau ada yang nggak jelas.",
+   "minutes": 5,
+   "pay": 0,
+   "skill": {},
+   "energy": 0,
+   "task": "d_prioritas"
+  },
+  {
+   "id": "p_caption",
+   "kind": "palugada",
+   "title": "Caption dadakan",
+   "invite": "Lagi luang? Ada caption dadakan. Ketemu di kafe, ya.",
+   "open": "Koh Hendra mau unggah roti sobek sore ini. Aku lagi kejar deck. Bisa kamu yang tulis captionnya?",
+   "q": [],
+   "close": "Penyelamat! Detailnya sudah ada di laptopmu.",
+   "minutes": 5,
+   "pay": 0,
+   "skill": {},
+   "energy": 0,
+   "task": "d_caption"
+  },
+  {
+   "id": "p_balas",
+   "kind": "palugada",
+   "title": "Komentar pedas",
+   "invite": "Akun klien lagi dapat komentar pedas. Ke kafe sebentar, kita bagi tugas.",
+   "open": "Dua komentar ini harus dibalas hari ini. Kepalaku sudah panas, jadi lebih aman kamu yang jawab.",
+   "q": [],
+   "close": "Makasih. Tarik napas dulu sebelum mengetik, ya.",
+   "minutes": 5,
+   "pay": 0,
+   "skill": {},
+   "energy": 0,
+   "task": "d_balas"
+  },
+  {
+   "id": "p_talent",
+   "kind": "palugada",
+   "title": "Jadi talent dadakan",
+   "invite": "Talent videonya batal datang. Kamu bisa ke kafe sekarang?",
+   "open": "Talentnya sakit, syuting tinggal sejam lagi. Hari ini kamu merangkap talent, pengarah gaya, dan tukang pegang reflektor. Siap?",
+   "q": [
+    {
+     "by": "dinur",
+     "t": "Durasi videonya cuma 20 detik. Tiga detik pertama enaknya apa?",
+     "o": [
+      {
+       "t": "Langsung minuman dituang dari dekat, baru aku muncul.",
+       "v": 1,
+       "r": "Nah! Orang berhenti karena gambarnya, bukan karena salam pembuka."
+      },
+      {
+       "t": "Aku perkenalkan diri dulu, lalu nama kafenya.",
+       "v": 0.2,
+       "r": "Hmm, itu tiga detik yang bikin orang geser. Kita taruh di akhir saja."
+      },
+      {
+       "t": "Logo klien dulu, layar penuh.",
+       "v": 0,
+       "r": "Logo itu tanda tangan, bukan pembuka. Kita balik urutannya, ya."
+      }
+     ]
+    },
+    {
+     "by": "dinur",
+     "t": "Suara mesin kopinya masuk semua. Solusi cepat?",
+     "o": [
+      {
+       "t": "Rekam ulang suaraku di sudut yang tenang, nanti ditempel.",
+       "v": 1,
+       "r": "Cakep. Gambar tetap, suara bersih."
+      },
+      {
+       "t": "Musiknya kita kencangkan saja.",
+       "v": 0.3,
+       "r": "Ketutup, sih. Tapi suaramu ikut hilang."
+      },
+      {
+       "t": "Biarkan, biar natural.",
+       "v": 0.3,
+       "r": "Natural boleh, asal penontonnya masih dengar kamu bilang apa."
+      }
+     ]
+    }
+   ],
+   "close": "Beres dalam sejam! Kamu serba bisa, dan itu pujian. Honor talentnya buat kamu.",
+   "minutes": 75,
+   "pay": 120000,
+   "skill": {
+    "komunikasi": 8,
+    "desain": 6
+   },
+   "energy": 10
+  },
+  {
+   "id": "p_kopi",
+   "kind": "palugada",
+   "title": "Titip kopi tim",
+   "invite": "Aku sama tim baru mulai rapat. Mampir ke kafe, boleh titip sesuatu?",
+   "open": "Tolong pesankan kopi buat rapat, ya. Empat orang, dan semuanya punya pantangan. Ini ujian brief yang sebenarnya.",
+   "q": [
+    {
+     "by": "dinur",
+     "t": "Satu tanpa gula, satu susu oat, satu nggak minum kopi, satu bilang \"terserah\". Kamu ngapain?",
+     "o": [
+      {
+       "t": "Catat, ulangi pesanannya ke semua orang, lalu tanya yang \"terserah\" kasih dua pilihan.",
+       "v": 1,
+       "r": "Itu cara bikin brief! Diulang, dikunci, dikasih pilihan."
+      },
+      {
+       "t": "Pesan kopi susu empat, biar cepat.",
+       "v": 0,
+       "r": "Cepat, tapi dua orang nggak bisa minum. Revisi massal."
+      },
+      {
+       "t": "Ingat-ingat saja, cuma empat kok.",
+       "v": 0.4,
+       "r": "Untung hafal. Lain kali catat, ya, klien biasanya lebih dari empat."
+      }
+     ]
+    }
+   ],
+   "close": "Kopinya benar semua. Kalau brief sekecil ini rapi, brief besar juga aman.",
+   "minutes": 25,
+   "pay": 45000,
+   "skill": {
+    "komunikasi": 6
+   },
+   "energy": 3
+  },
+  {
+   "id": "p_folder",
+   "kind": "palugada",
+   "title": "File final_banget_v7",
+   "invite": "Kamu pernah lihat folder bernama FINAL_FIX_BANGET? Tolong ke kafe. Aku butuh bantuan.",
+   "open": "Klien minta poster bulan lalu, dan aku nemu tujuh file bernama \"final\". Bantu aku, ya.",
+   "q": [
+    {
+     "by": "dinur",
+     "t": "Gimana cara tahu versi yang benar?",
+     "o": [
+      {
+       "t": "Cocokkan dengan versi yang disetujui klien di chat, lalu cek tanggalnya.",
+       "v": 1,
+       "r": "Tepat. Yang sah itu yang disetujui, bukan yang paling baru."
+      },
+      {
+       "t": "Ambil yang tanggalnya paling akhir.",
+       "v": 0.5,
+       "r": "Mendekati. Tapi file terakhir bisa saja coretan percobaan."
+      },
+      {
+       "t": "Pilih yang paling bagus menurut kita.",
+       "v": 0.1,
+       "r": "Selera kita bagus, tapi klien sudah tanda tangan versi lain."
+      }
+     ]
+    },
+    {
+     "by": "dinur",
+     "t": "Supaya nggak kejadian lagi?",
+     "o": [
+      {
+       "t": "Nama file: klien, tanggal, versi. Yang disetujui masuk folder khusus.",
+       "v": 1,
+       "r": "Mulai hari ini jadi aturan tim. Kamu yang nemuin, kamu pahlawannya."
+      },
+      {
+       "t": "Semua orang janji lebih teliti.",
+       "v": 0.2,
+       "r": "Aku sudah janji begitu tujuh file yang lalu."
+      },
+      {
+       "t": "Hapus semua versi lama.",
+       "v": 0.3,
+       "r": "Lega, sih. Sampai klien minta balik ke versi tiga."
+      }
+     ]
+    }
+   ],
+   "close": "Ketemu! Dan folder kita akhirnya kelihatan seperti kantor.",
+   "minutes": 40,
+   "pay": 80000,
+   "skill": {
+    "strategi": 8
+   },
+   "energy": 5
+  },
+  {
+   "id": "w_kalender",
+   "kind": "wfc",
+   "title": "WFC susun kalender",
+   "invite": "WFC yuk! Aku sudah pegang meja dekat colokan. Kopinya aku yang bayar.",
+   "open": "Hari ini kita susun kalender konten minggu depan. Pesan dulu, aku traktir.",
+   "q": [
+    {
+     "by": "dinur",
+     "t": "Klien ini mau 14 konten seminggu, padahal timnya cuma kita berdua. Menurutmu?",
+     "o": [
+      {
+       "t": "Usul 5 konten yang jelas tujuannya, sisanya cerita singkat dari stok foto.",
+       "v": 1,
+       "r": "Itu dia. Konsisten lebih penting daripada ramai lalu tumbang."
+      },
+      {
+       "t": "Sanggupi dulu, urusan nanti.",
+       "v": 0.1,
+       "r": "Nanti itu kita berdua, jam sebelas malam. Jangan, ya."
+      },
+      {
+       "t": "Tolak, terlalu banyak.",
+       "v": 0.4,
+       "r": "Benar terlalu banyak. Tapi klien lebih enak kalau dikasih jalan lain."
+      }
+     ]
+    },
+    {
+     "by": "dinur",
+     "t": "Oke. Satu slot masih kosong di hari Rabu. Isi apa?",
+     "o": [
+      {
+       "t": "Jawab pertanyaan yang paling sering masuk di DM.",
+       "v": 1,
+       "r": "Bahan paling jujur memang dari DM. Masuk!"
+      },
+      {
+       "t": "Ucapan hari besar, pasti ada saja.",
+       "v": 0.3,
+       "r": "Boleh kalau nyambung sama kliennya. Hari Rabu itu Hari Payung Sedunia, nggak nyambung."
+      },
+      {
+       "t": "Ulang konten Senin.",
+       "v": 0.2,
+       "r": "Baru dua hari, Senin-nya saja belum sempat dilihat orang."
+      }
+     ]
+    }
+   ],
+   "close": "Kalendernya jadi, kopinya habis. Ini namanya WFC yang berhasil.",
+   "minutes": 90,
+   "pay": 70000,
+   "skill": {
+    "strategi": 10
+   },
+   "energy": 6,
+   "mood": 8
+  },
+  {
+   "id": "w_riset",
+   "kind": "wfc",
+   "title": "WFC riset tren",
+   "invite": "Bosan di kamar? Sini WFC, kita bedah tren sambil ngopi.",
+   "open": "Aku lagi kumpulin contoh konten yang ramai minggu ini. Bantu aku menyaring mana yang cocok buat klien.",
+   "q": [
+    {
+     "by": "dinur",
+     "t": "Ada tren joget yang lagi naik. Klien kita klinik gigi. Ikut nggak?",
+     "o": [
+      {
+       "t": "Ambil formatnya, ganti isinya jadi tips singkat yang pas buat klinik.",
+       "v": 1,
+       "r": "Setuju. Pinjam bungkusnya, isinya tetap punya klien."
+      },
+      {
+       "t": "Ikut persis, mumpung ramai.",
+       "v": 0.2,
+       "r": "Dokter giginya pasti keberatan. Dan penontonnya bukan calon pasien."
+      },
+      {
+       "t": "Jangan pernah ikut tren.",
+       "v": 0.3,
+       "r": "Aman, tapi kadang kita kehilangan kendaraan gratis."
+      }
+     ]
+    },
+    {
+     "by": "dinur",
+     "t": "Dari mana kita tahu trennya masih layak dikejar?",
+     "o": [
+      {
+       "t": "Lihat apakah minggu ini masih naik dan audiens klien ikut membicarakannya.",
+       "v": 1,
+       "r": "Nah, dua-duanya dicek. Naik saja belum cukup."
+      },
+      {
+       "t": "Kalau aku sudah lihat tiga kali, berarti ramai.",
+       "v": 0.3,
+       "r": "Itu bisa jadi cuma berandamu yang hafal kamu."
+      }
+     ]
+    }
+   ],
+   "close": "Catatannya kubagi ke tim. Mata risetmu tajam juga.",
+   "minutes": 80,
+   "pay": 70000,
+   "skill": {
+    "riset": 10,
+    "strategi": 4
+   },
+   "energy": 6,
+   "mood": 8
+  },
+  {
+   "id": "w_deck",
+   "kind": "wfc",
+   "title": "WFC kebut deck",
+   "invite": "Darurat ringan: deck buat besok baru jadi judulnya. WFC sekarang?",
+   "open": "Slidenya baru satu, isinya nama kita. Ayo kita kebut, kamu pegang isi, aku pegang tampilan.",
+   "q": [
+    {
+     "by": "dinur",
+     "t": "Slide kedua isinya apa?",
+     "o": [
+      {
+       "t": "Masalah klien, ditulis dengan bahasa mereka sendiri.",
+       "v": 1,
+       "r": "Persis. Kalau mereka merasa dipahami, sisanya lebih gampang."
+      },
+      {
+       "t": "Profil dan penghargaan tim kita.",
+       "v": 0.2,
+       "r": "Penting, tapi taruh belakang. Mereka datang bawa masalah."
+      },
+      {
+       "t": "Daftar harga.",
+       "v": 0.1,
+       "r": "Pelan-pelan! Mereka belum tahu kenapa harus bayar."
+      }
+     ]
+    },
+    {
+     "by": "dinur",
+     "t": "Satu slide isinya sebelas poin. Kita apakan?",
+     "o": [
+      {
+       "t": "Ambil satu pesan utama, sisanya jadi catatan yang kita ucapkan.",
+       "v": 1,
+       "r": "Slide buat dilihat, mulut buat menjelaskan. Mantap."
+      },
+      {
+       "t": "Kecilkan hurufnya sampai muat.",
+       "v": 0,
+       "r": "Klien nanti butuh kacamata seperti punyaku."
+      },
+      {
+       "t": "Pecah jadi sebelas slide.",
+       "v": 0.4,
+       "r": "Lebih lega, tapi kita bisa bicara sampai magrib."
+      }
+     ]
+    }
+   ],
+   "close": "Selesai sebelum baterai habis. Rekor baru.",
+   "minutes": 90,
+   "pay": 80000,
+   "skill": {
+    "desain": 6,
+    "strategi": 6
+   },
+   "energy": 8,
+   "mood": 6
+  },
+  {
+   "id": "w_santai",
+   "kind": "wfc",
+   "title": "WFC satu-satu",
+   "invite": "WFC santai, yuk. Nggak ada deadline, aku cuma mau ngobrol soal kerjaanmu.",
+   "open": "Tiap beberapa minggu aku ngobrol satu-satu sama tim. Hari ini giliranmu. Santai saja, jawab jujur.",
+   "q": [
+    {
+     "by": "dinur",
+     "t": "Belakangan ini, bagian kerja mana yang paling berat?",
+     "o": [
+      {
+       "t": "Permintaannya sering datang mendadak. Boleh kita sepakati jam terakhir untuk titipan?",
+       "v": 1,
+       "r": "Masukan bagus. Titipan terakhir jam tiga sore, ya. Tegur aku kalau melanggar."
+      },
+      {
+       "t": "Nggak ada, Kak. Aman semua.",
+       "v": 0.4,
+       "r": "Kalau suatu hari nggak aman, bilang, ya. Aku nggak bisa bantu yang nggak kutahu."
+      },
+      {
+       "t": "Semuanya.",
+       "v": 0.3,
+       "r": "Waduh. Oke, kita urai satu-satu, mulai dari yang paling bikin kamu susah tidur."
+      }
+     ]
+    },
+    {
+     "by": "dinur",
+     "t": "Tiga bulan lagi, kamu mau jago di mana?",
+     "o": [
+      {
+       "t": "Aku mau bisa memimpin presentasi sendiri.",
+       "v": 1,
+       "r": "Siap. Pitching berikutnya kamu dapat porsi lebih banyak."
+      },
+      {
+       "t": "Analitik. Aku mau paham angka di balik konten.",
+       "v": 1,
+       "r": "Cakep. Laporan bulan depan kita kerjakan bareng."
+      },
+      {
+       "t": "Belum tahu.",
+       "v": 0.5,
+       "r": "Nggak apa-apa. Coba macam-macam dulu, nanti ketahuan yang bikin betah."
+      }
+     ]
+    }
+   ],
+   "close": "Makasih sudah jujur. Tim yang enak itu dibangun dari obrolan begini.",
+   "minutes": 60,
+   "pay": 0,
+   "skill": {
+    "komunikasi": 10
+   },
+   "energy": 2,
+   "mood": 14
+  },
+  {
+   "id": "s_mingguan",
+   "kind": "present",
+   "title": "Present laporan mingguan",
+   "invite": "Hari ini kita present laporan mingguan. Kamu yang bicara, aku dampingi. Ketemu di kafe, ya.",
+   "open": "Kliennya Dion, dari kantor sebelah. Angkanya campur: jangkauan naik, klik turun. Tenang, kamu bisa.",
+   "q": [
+    {
+     "by": "dion",
+     "t": "Jadi, minggu ini bagus atau jelek?",
+     "o": [
+      {
+       "t": "Lebih banyak orang melihat, tapi lebih sedikit yang mengeklik. Kami tahu bagian yang perlu dibenahi.",
+       "v": 1,
+       "r": "Jelas. Saya suka kalau langsung ke intinya."
+      },
+      {
+       "t": "Bagus! Jangkauannya naik 40 persen.",
+       "v": 0.3,
+       "r": "Tapi kliknya turun, kan? Itu ada di slide berikutnya."
+      },
+      {
+       "t": "Tergantung definisi bagus, Pak.",
+       "v": 0.1,
+       "r": "Saya kira definisinya sudah kita sepakati di awal."
+      }
+     ]
+    },
+    {
+     "by": "dion",
+     "t": "Kenapa kliknya turun?",
+     "o": [
+      {
+       "t": "Tiga konten terakhir tidak punya ajakan yang jelas. Minggu depan kami uji dua versi ajakan.",
+       "v": 1,
+       "r": "Oke, ada sebab dan ada rencana. Lanjutkan."
+      },
+      {
+       "t": "Algoritmanya lagi berubah.",
+       "v": 0.2,
+       "r": "Semua orang bilang begitu. Yang bisa kita kendalikan apa?"
+      },
+      {
+       "t": "Nanti kami cek dulu.",
+       "v": 0.4,
+       "r": "Boleh. Saya tunggu jawabannya besok, ya."
+      }
+     ]
+    }
+   ],
+   "close": "Kamu nggak menutupi angka yang turun, dan itu yang bikin dia percaya. Keren.",
+   "minutes": 60,
+   "pay": 130000,
+   "skill": {
+    "analitik": 10,
+    "komunikasi": 6
+   },
+   "energy": 10,
+   "with": "dion"
+  },
+  {
+   "id": "s_ide",
+   "kind": "present",
+   "title": "Present ide kampanye",
+   "invite": "Bu Vina minta lihat ide kampanye kita hari ini. Temani aku present, ya.",
+   "open": "Bu Vina suka ide yang berani, tapi alergi kata \"viral\". Ingat itu baik-baik.",
+   "q": [
+    {
+     "by": "vina",
+     "t": "Ceritakan idenya dalam satu kalimat.",
+     "o": [
+      {
+       "t": "Kita ajak pelanggan menunjukkan sudut rumah yang berubah karena satu tanaman.",
+       "v": 1,
+       "r": "Saya langsung kebayang gambarnya. Teruskan."
+      },
+      {
+       "t": "Kampanye digital terintegrasi multi-platform.",
+       "v": 0.1,
+       "r": "Itu bukan ide. Itu daftar belanja."
+      },
+      {
+       "t": "Konten lucu yang pasti viral!",
+       "v": 0,
+       "r": "Siapa yang bisa memastikan itu?"
+      }
+     ]
+    },
+    {
+     "by": "vina",
+     "t": "Bagaimana kita tahu ini berhasil?",
+     "o": [
+      {
+       "t": "Targetnya 200 foto kiriman pelanggan dan 50 pesanan dari kode khusus dalam sebulan.",
+       "v": 1,
+       "r": "Terukur. Saya bisa membawa ini ke rapat direksi."
+      },
+      {
+       "t": "Dari komentar yang positif.",
+       "v": 0.4,
+       "r": "Boleh, tapi saya butuh sesuatu yang bisa dihitung."
+      },
+      {
+       "t": "Pokoknya ramai.",
+       "v": 0,
+       "r": "Pasar juga ramai. Saya perlu lebih dari itu."
+      }
+     ]
+    }
+   ],
+   "close": "Bu Vina senyum dua kali. Biasanya nol. Kita rayakan pakai es kopi.",
+   "minutes": 70,
+   "pay": 150000,
+   "skill": {
+    "strategi": 10,
+    "komunikasi": 6
+   },
+   "energy": 10,
+   "with": "vina"
+  },
+  {
+   "id": "s_mundur",
+   "kind": "present",
+   "title": "Present kabar kurang enak",
+   "invite": "Hari ini kita harus present kabar yang kurang enak ke klien. Aku mau kamu ikut belajar.",
+   "open": "Peluncuran konten Maya mundur dua hari, dan itu salah kita. Kita sampaikan langsung, bukan lewat chat.",
+   "q": [
+    {
+     "by": "maya",
+     "t": "Jadi kontenku tayang hari ini, kan?",
+     "o": [
+      {
+       "t": "Belum, dan itu kesalahan kami. Jadwal barunya Kamis, filenya sudah siap diperiksa.",
+       "v": 1,
+       "r": "Kecewa, sih. Tapi makasih sudah jelas dan ada solusinya."
+      },
+      {
+       "t": "Ada sedikit kendala teknis di luar kendali kami.",
+       "v": 0.2,
+       "r": "Kendala apa? Kok rasanya ada yang ditutupi."
+      },
+      {
+       "t": "Kita bahas yang lain dulu, ya.",
+       "v": 0,
+       "r": "Berarti belum. Kenapa nggak bilang dari tadi?"
+      }
+     ]
+    },
+    {
+     "by": "maya",
+     "t": "Terus, supaya nggak kejadian lagi gimana?",
+     "o": [
+      {
+       "t": "Tiap konten sekarang punya batas periksa dua hari sebelum tayang, dan kamu bisa lihat statusnya.",
+       "v": 1,
+       "r": "Nah, itu bikin aku tenang."
+      },
+      {
+       "t": "Kami akan berusaha lebih keras.",
+       "v": 0.3,
+       "r": "Aku percaya, tapi bentuknya apa?"
+      }
+     ]
+    }
+   ],
+   "close": "Nyampein kabar jelek dengan rapi itu keahlian langka. Hari ini kamu dapat latihannya.",
+   "minutes": 50,
+   "pay": 120000,
+   "skill": {
+    "komunikasi": 14
+   },
+   "energy": 9,
+   "with": "maya"
+  },
+  {
+   "id": "s_kopi",
+   "kind": "present",
+   "title": "Present kalender ke Kak Laras",
+   "invite": "Kak Laras mau lihat kalender bulan depan. Presentnya di kafe dia juga, jadi nggak ada alasan telat.",
+   "open": "Kak Laras semangat banget, jadi hati-hati: tiap slide bisa beranak dua ide baru.",
+   "q": [
+    {
+     "by": "laras",
+     "t": "Aku punya ide lagi! Gimana kalau tiap hari ada promo?",
+     "o": [
+      {
+       "t": "Idenya kucatat. Bulan ini kita coba satu promo di hari paling sepi, lalu lihat hasilnya.",
+       "v": 1,
+       "r": "Selasa! Selasa sepi banget. Oke, cocok."
+      },
+      {
+       "t": "Siap, Kak, kita masukkan semua.",
+       "v": 0.1,
+       "r": "Asyik! Eh, tapi margin kopiku gimana, ya?"
+      },
+      {
+       "t": "Nggak bisa, kalendernya sudah penuh.",
+       "v": 0.3,
+       "r": "Yah. Padahal aku sudah semangat."
+      }
+     ]
+    },
+    {
+     "by": "laras",
+     "t": "Yang ini foto menunya kok cuma satu?",
+     "o": [
+      {
+       "t": "Satu menu per konten supaya orang ingat. Menu lain dapat giliran minggu berikutnya.",
+       "v": 1,
+       "r": "Oh, jadi semuanya kebagian. Aku suka."
+      },
+      {
+       "t": "Biar gampang dikerjakan, Kak.",
+       "v": 0.2,
+       "r": "Hahaha, jujur banget."
+      }
+     ]
+    }
+   ],
+   "close": "Tiga ide baru dalam sepuluh menit, dan cuma satu yang masuk kalender. Kamu jago menyaring.",
+   "minutes": 60,
+   "pay": 130000,
+   "skill": {
+    "strategi": 8,
+    "komunikasi": 8
+   },
+   "energy": 9,
+   "cond": {
+    "type": "flag",
+    "flag": "opening_done"
+   },
+   "with": "laras"
+  },
+  {
+   "id": "t_roti",
+   "kind": "pitching",
+   "title": "Pitching ke toko roti",
+   "invite": "Siap-siap, hari ini pitching! Calon kliennya Koh Hendra, pemilik toko roti. Kita ketemu di kafe.",
+   "open": "Koh Hendra perhitungan, tapi hangat. Jangan mulai dari harga. Kamu buka, aku sambung.",
+   "q": [
+    {
+     "by": "hendra",
+     "t": "Toko saya sudah dua puluh tahun jalan tanpa media sosial. Buat apa saya bayar kalian?",
+     "o": [
+      {
+       "t": "Boleh saya tanya dulu, Koh? Pelanggan baru biasanya tahu toko ini dari mana?",
+       "v": 1,
+       "r": "Hmm. Dari tetangga. Yang muda-muda memang jarang datang."
+      },
+      {
+       "t": "Karena semua toko sekarang sudah punya, Koh.",
+       "v": 0.3,
+       "r": "Toko sebelah punya. Tetap tutup juga."
+      },
+      {
+       "t": "Kami tim terbaik di kota ini.",
+       "v": 0,
+       "r": "Semua yang duduk di kursi itu bilang begitu."
+      }
+     ]
+    },
+    {
+     "by": "hendra",
+     "t": "Kalau jadi, apa yang saya dapat bulan pertama?",
+     "o": [
+      {
+       "t": "Delapan konten soal jam matang roti, plus laporan berapa orang datang karena melihatnya.",
+       "v": 1,
+       "r": "Jam matang roti! Itu yang selalu ditanya orang."
+      },
+      {
+       "t": "Seribu pengikut baru.",
+       "v": 0.2,
+       "r": "Pengikut bisa makan roti?"
+      },
+      {
+       "t": "Feed yang estetik.",
+       "v": 0.3,
+       "r": "Bagus dilihat. Tapi roti saya tetap harus habis sebelum sore."
+      }
+     ]
+    },
+    {
+     "by": "hendra",
+     "t": "Harganya bisa kurang, kan? Saya kasih roti gratis, deh.",
+     "o": [
+      {
+       "t": "Bisa disesuaikan, Koh: kontennya jadi lima dulu, mutunya tetap sama.",
+       "v": 1,
+       "r": "Pintar. Harga turun, kerjanya juga turun. Adil."
+      },
+      {
+       "t": "Boleh, Koh, setengah harga.",
+       "v": 0.1,
+       "r": "Cepat sekali turunnya. Berarti tadi kemahalan, ya?"
+      },
+      {
+       "t": "Maaf, tidak bisa kurang.",
+       "v": 0.5,
+       "r": "Tegas juga. Saya hargai, walau dompet saya sedih."
+      }
+     ]
+    }
+   ],
+   "close": "Gila, kamu nanya duluan sebelum jualan. Itu yang bikin beliau condong ke depan.",
+   "minutes": 80,
+   "pay": 250000,
+   "skill": {
+    "komunikasi": 12,
+    "strategi": 8
+   },
+   "energy": 14,
+   "with": "hendra"
+  },
+  {
+   "id": "t_foto",
+   "kind": "pitching",
+   "title": "Pitching studio foto lama",
+   "invite": "Pitching hari ini spesial: Opa Karel mau hidupkan lagi studio fotonya. Temani aku di kafe, ya.",
+   "open": "Opa Karel punya ribuan foto lama. Dia nggak butuh dibuat kagum, dia butuh didengar.",
+   "q": [
+    {
+     "by": "karel",
+     "t": "Foto-foto saya ini kuno. Memangnya masih ada yang mau lihat?",
+     "o": [
+      {
+       "t": "Boleh Opa ceritakan satu foto yang paling Opa ingat?",
+       "v": 1,
+       "r": "Yang ini, 1987. Pengantin yang kehujanan. Mereka malah tertawa."
+      },
+      {
+       "t": "Tenang, Opa, nanti kami kasih filter modern.",
+       "v": 0,
+       "r": "Filter? Cahayanya sudah saya tunggu dua jam, Nak."
+      },
+      {
+       "t": "Konten nostalgia lagi laku, Opa.",
+       "v": 0.4,
+       "r": "Laku, ya. Semoga juga dihargai."
+      }
+     ]
+    },
+    {
+     "by": "karel",
+     "t": "Lalu, kalian mau berbuat apa dengan foto-foto ini?",
+     "o": [
+      {
+       "t": "Satu foto, satu cerita, tiap minggu. Lalu kita ajak keluarga di foto itu berfoto ulang di studio Opa.",
+       "v": 1,
+       "r": "Foto ulang di tempat yang sama. Saya jadi ingin menyalakan lampu studio lagi."
+      },
+      {
+       "t": "Kita unggah semuanya sekaligus.",
+       "v": 0.2,
+       "r": "Empat ribu foto? Kasihan yang melihat."
+      },
+      {
+       "t": "Kita jual sebagai stok gambar.",
+       "v": 0.1,
+       "r": "Itu wajah orang, Nak. Bukan stok."
+      }
+     ]
+    }
+   ],
+   "close": "Kamu bikin Opa cerita lebih banyak daripada kita presentasi. Itu pitching yang benar.",
+   "minutes": 75,
+   "pay": 220000,
+   "skill": {
+    "komunikasi": 12,
+    "riset": 6
+   },
+   "energy": 12,
+   "with": "karel"
+  },
+  {
+   "id": "t_cilok",
+   "kind": "pitching",
+   "title": "Pitching Mang Ujang",
+   "invite": "Hari ini kita pitching ke Mang Ujang. Iya, cilok. Jangan remehkan, antreannya lebih panjang dari kafe.",
+   "open": "Mang Ujang mau buka gerobak kedua. Anggarannya kecil, tapi ceritanya besar. Pakai bahasa yang gampang, ya.",
+   "q": [
+    {
+     "by": "ujang",
+     "t": "Awareness, engagement, itu teh makanan apa, Jang?",
+     "o": [
+      {
+       "t": "Gampangnya begini, Mang: orang tahu, orang datang, orang balik lagi.",
+       "v": 1,
+       "r": "Nah, kalau itu Mamang paham. Balik lagi, itu yang penting."
+      },
+      {
+       "t": "Itu istilah funnel pemasaran, Mang.",
+       "v": 0.1,
+       "r": "Panel? Mamang mah nggak jual panel."
+      },
+      {
+       "t": "Nggak usah dipikirin, Mang, serahkan ke kami.",
+       "v": 0.3,
+       "r": "Ih, duit Mamang masa nggak dipikirin."
+      }
+     ]
+    },
+    {
+     "by": "ujang",
+     "t": "Mamang mah cuma punya sedikit. Cukup nggak?",
+     "o": [
+      {
+       "t": "Cukup buat satu hal dulu: kasih tahu lokasi gerobak tiap pagi. Kalau ramai, baru kita tambah.",
+       "v": 1,
+       "r": "Tiap pagi ada yang nanya, \"Mang, di mana?\" Cocok pisan!"
+      },
+      {
+       "t": "Kurang, Mang. Minimal lima juta.",
+       "v": 0.1,
+       "r": "Lima juta mah jadi gerobak tiga."
+      },
+      {
+       "t": "Gratis saja deh, Mang.",
+       "v": 0.3,
+       "r": "Jangan atuh, kalian juga butuh makan. Sini bayar pakai yang wajar."
+      }
+     ]
+    }
+   ],
+   "close": "Deck dua puluh slide kalah sama satu kalimat yang dimengerti. Catat itu.",
+   "minutes": 60,
+   "pay": 160000,
+   "skill": {
+    "komunikasi": 10,
+    "strategi": 8
+   },
+   "energy": 10,
+   "with": "ujang"
+  },
+  {
+   "id": "t_langganan",
+   "kind": "pitching",
+   "title": "Pitching kontrak bulanan",
+   "invite": "Kabar bagus: Kak Laras tertarik kontrak bulanan. Pitchingnya hari ini, kamu yang pimpin!",
+   "open": "Kamu sudah pernah mengerjakan pembukaannya, jadi hari ini kamu yang pegang kemudi. Aku duduk manis.",
+   "q": [
+    {
+     "by": "laras",
+     "t": "Kemarin kan sudah ramai. Memangnya perlu tiap bulan?",
+     "o": [
+      {
+       "t": "Pembukaan bikin orang datang sekali. Bulanan bikin mereka datang lagi. Ini data minggu kedua, Kak.",
+       "v": 1,
+       "r": "Eh, iya, minggu kedua memang turun. Aku kira cuma perasaanku."
+      },
+      {
+       "t": "Perlu, Kak, biar nggak sepi.",
+       "v": 0.4,
+       "r": "Iya sih, tapi aku butuh alasan yang lebih kuat buat tanda tangan."
+      },
+      {
+       "t": "Kalau nggak, nanti kalah sama kafe lain.",
+       "v": 0.1,
+       "r": "Kok aku jadi takut, ya. Aku nggak suka beli karena takut."
+      }
+     ]
+    },
+    {
+     "by": "laras",
+     "t": "Kalau di tengah jalan aku mau berubah pikiran?",
+     "o": [
+      {
+       "t": "Tiap bulan ada evaluasi, dan Kakak bisa berhenti dengan kabar dua minggu sebelumnya.",
+       "v": 1,
+       "r": "Adil. Aku jadi berani mulai."
+      },
+      {
+       "t": "Kontraknya setahun, Kak, nggak bisa.",
+       "v": 0.2,
+       "r": "Setahun? Aku ganti gorden saja tiap tiga bulan."
+      }
+     ]
+    }
+   ],
+   "close": "Dia tanda tangan pakai pulpen kasir! Kamu resmi pernah memimpin pitching.",
+   "minutes": 80,
+   "pay": 300000,
+   "skill": {
+    "komunikasi": 12,
+    "strategi": 10
+   },
+   "energy": 14,
+   "cond": {
+    "type": "flag",
+    "flag": "opening_done"
+   },
+   "with": "laras"
+  }
+ ]
+}

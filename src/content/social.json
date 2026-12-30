@@ -199,6 +199,14 @@
    "followers": 31200,
    "bio": "Lucu tiga detik, lupa selamanya.",
    "color": "#6aa8a0"
+  },
+  {
+   "id": "dinur",
+   "handle": "dinur.palugada",
+   "name": "Dinur",
+   "followers": 12800,
+   "bio": "Social media manager. Apa lu mau, gua ada.",
+   "npc": "dinur"
   }
  ],
  "lifagram": [
@@ -872,6 +880,24 @@
    "t": "riset kecil: akun warung yang balas komentar dalam sejam, komentarnya naik terus. bukan soal alat.",
    "tag": "belajar",
    "id": "r23"
+  },
+  {
+   "id": "rd_dinur1",
+   "by": "dinur",
+   "t": "Pitching itu bukan pamer karya. Separuh waktunya buat nanya, separuhnya lagi buat dengar.",
+   "tag": "kerja"
+  },
+  {
+   "id": "rd_dinur2",
+   "by": "dinur",
+   "t": "WFC hari ini: kerja 40 menit, cari colokan 20 menit. Produktif.",
+   "tag": "kerja"
+  },
+  {
+   "id": "rd_dinur3",
+   "by": "dinur",
+   "t": "Kalau anggota timmu bilang 'aku nggak sanggup hari ini', itu data. Bukan drama.",
+   "tag": "kerja"
   }
  ],
  "nyetok": [

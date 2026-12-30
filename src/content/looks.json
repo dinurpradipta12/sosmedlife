@@ -712,5 +712,33 @@
   "age": "middle",
   "innerColor": "#fff4e4",
   "accColor": "#5a3b53"
+ },
+ "dinur": {
+  "base": "masc",
+  "skin": 2,
+  "hair": "crop",
+  "hairColor": "#1f1a1c",
+  "top": "rolled",
+  "topColor": "#34343f",
+  "innerColor": "#34343f",
+  "bottom": "slacks",
+  "bottomColor": "#2a2a32",
+  "shoes": "loafers",
+  "shoesColor": "#2b2526",
+  "acc": "roundglasses",
+  "accColor": "#26211f",
+  "extras": [
+   "watch"
+  ],
+  "eyes": "oval",
+  "brows": "thick",
+  "mouth": "smile",
+  "mustache": true,
+  "chin": false,
+  "lens": "#e8a63a",
+  "eyeColor": "#3a241c",
+  "body": 0.2,
+  "age": "adult",
+  "tall": 1.04
  }
 }

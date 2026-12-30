@@ -1,12 +1,418 @@
 [
-{"id":"caption_tari","title":"Caption bolu pandan","kind":"Copywriting","client":"Bu Tari","brief":"Buatkan satu caption untuk bolu pandan. Pelanggan saya kebanyakan tetangga dan teman arisan.","deliverable":"1 caption siap unggah","challenge":"caption_kue","skills":{"menulis":12},"difficulty":1,"deadlineHours":30,"durationMin":60,"energy":9,"approval":["internal","client"],"threshold":55,"platform":"linimasa","clarify":{"q":"Tanya soal gaya bahasa","a":"Yang akrab saja, Nak. Jangan pakai bahasa Inggris."},"reward":{"money":150000,"xp":40,"reputation":3},"revision":"Bu Tari minta revisi bila produk atau cara pesannya tidak jelas."},
-{"id":"kopi_strategy","title":"Strategi pembukaan","kind":"Riset dan strategi","client":"laras","project":"kopi","brief":"Kafeku buka Sabtu ini. Maunya ramai. Yang datang anak muda sekitar sini, mahasiswa, yang kerja juga.","deliverable":"Peta strategi: tujuan, audiens, pesan, format, ajakan","challenge":"kopi_strategy","skills":{"strategi":14,"riset":10},"difficulty":2,"deadlineHours":30,"durationMin":90,"energy":12,"approval":["internal","client"],"threshold":60,"clarify":{"q":"Tanya arti 'ramai' menurut Kak Laras","a":"Ya... kalau 80 orang datang hari itu aku sudah senang sekali."},"reward":{"money":0,"xp":35,"reputation":2},"revision":"Diminta ulang bila tujuan dan ajakannya tidak nyambung."},
-{"id":"kopi_script","title":"Naskah video Nyetok","kind":"Penulisan naskah","client":"laras","project":"kopi","deps":["kopi_strategy"],"brief":"Bikin video pendek yang bikin orang mau mampir. Kalau bisa semua menu masuk, ya.","deliverable":"Naskah 15 sampai 22 detik","challenge":"kopi_script","skills":{"menulis":16},"difficulty":2,"deadlineHours":28,"durationMin":100,"energy":13,"approval":["internal","client"],"threshold":60,"platform":"kilas","clarify":{"q":"Tanya menu mana yang jadi andalan","a":"Kalau harus pilih satu, es kopi susu. Delapan belas ribu."},"reward":{"money":0,"xp":40,"reputation":2},"revision":"Diminta ulang bila terlalu panjang atau tanpa ajakan datang."},
-{"id":"kopi_poster","title":"Poster pembukaan","kind":"Desain grafis","client":"laras","project":"kopi","deps":["kopi_strategy"],"brief":"Poster buat diunggah. Tulisannya yang besar-besar, biar kelihatan.","deliverable":"1 poster vertikal","challenge":"kopi_poster","skills":{"desain":18},"difficulty":2,"deadlineHours":30,"durationMin":110,"energy":13,"approval":["internal","client"],"threshold":60,"platform":"linimasa","clarify":{"q":"Tanya tulisan mana yang paling penting","a":"Nama kafe dan hari bukanya. Itu dulu."},"reward":{"money":0,"xp":40,"reputation":2},"revision":"Diminta ulang bila tulisan sulit dibaca atau bertumpuk."},
-{"id":"kopi_schedule","title":"Kalender tayang","kind":"Penjadwalan","client":"laras","project":"kopi","deps":["kopi_script","kopi_poster"],"brief":"Jadwalnya kuserahkan ke kamu. Yang penting Sabtu orang sudah tahu.","deliverable":"Jadwal 5 konten","challenge":"kopi_schedule","skills":{"strategi":14},"difficulty":2,"deadlineHours":24,"durationMin":60,"energy":8,"approval":["internal","client"],"threshold":60,"clarify":{"q":"Tanya apakah ada kendala hari","a":"Jumat siang aku belanja bahan, jangan telepon jam segitu ya."},"reward":{"money":0,"xp":35,"reputation":2},"revision":"Diminta ulang bila info acara tayang terlambat."},
-{"id":"kopi_report","title":"Laporan hasil","kind":"Laporan dan analitik","client":"laras","project":"kopi","deps":["kopi_schedule"],"requiresFlag":"opening_day","brief":"Kemarin ramai! Tapi aku mau tahu, yang bikin ramai itu apa?","deliverable":"Ringkasan hasil dan saran","challenge":"kopi_report","skills":{"analitik":18,"komunikasi":8},"difficulty":3,"deadlineHours":36,"durationMin":80,"energy":10,"approval":["internal","client"],"threshold":60,"clarify":{"q":"Tanya keputusan apa yang akan diambil dari laporan","a":"Aku mau putuskan minggu depan bikin konten apa lagi."},"reward":{"money":0,"xp":50,"reputation":4},"revision":"Diminta ulang bila hanya berisi angka tanpa kesimpulan."},
-{"id":"gig_reply","title":"Balas komentar pelanggan","kind":"Community management","client":"Rajut Senja","gig":true,"brief":"Kami kewalahan membalas komentar. Tolong bantu jawab yang penting.","deliverable":"2 balasan siap kirim","challenge":"gig_reply","skills":{"komunikasi":12},"difficulty":1,"deadlineHours":20,"durationMin":40,"energy":6,"approval":["internal","client"],"threshold":55,"reward":{"money":90000,"xp":18,"reputation":1},"revision":"Diminta ulang bila nadanya menyalahkan pelanggan."},
-{"id":"gig_pillars","title":"Rapikan bank ide","kind":"Pilar konten","client":"Daun Kecil","gig":true,"brief":"Ide kami banyak, tapi berantakan. Tolong kelompokkan.","deliverable":"Bank ide per pilar","challenge":"gig_pillars","skills":{"strategi":12},"difficulty":1,"deadlineHours":24,"durationMin":45,"energy":6,"approval":["internal","client"],"threshold":55,"reward":{"money":100000,"xp":18,"reputation":1},"revision":"Diminta ulang bila banyak ide salah pilar."},
-{"id":"gig_poster","title":"Poster bazar warga","kind":"Desain grafis","client":"Karang Taruna","gig":true,"brief":"Bazar minggu depan. Posternya jangan terlalu ramai, ya.","deliverable":"1 poster","challenge":"gig_poster","skills":{"desain":14},"difficulty":2,"deadlineHours":30,"durationMin":100,"energy":12,"approval":["internal","client"],"threshold":58,"platform":"linimasa","reward":{"money":175000,"xp":24,"reputation":2},"revision":"Diminta ulang bila sulit dibaca."},
-{"id":"gig_caption","title":"Caption tas kanvas","kind":"Copywriting","client":"Rajut Senja","gig":true,"brief":"Produk baru kami tas kanvas untuk laptop. Buat orang membayangkan memakainya.","deliverable":"1 caption","challenge":"gig_caption","skills":{"menulis":14},"difficulty":2,"deadlineHours":24,"durationMin":55,"energy":8,"approval":["internal","client"],"threshold":58,"platform":"linimasa","reward":{"money":160000,"xp":22,"reputation":2},"revision":"Diminta ulang bila manfaatnya tidak terasa."}
+{
+"id": "caption_tari",
+"title": "Caption bolu pandan",
+"kind": "Copywriting",
+"client": "Bu Tari",
+"brief": "Buatkan satu caption untuk bolu pandan. Pelanggan saya kebanyakan tetangga dan teman arisan.",
+"deliverable": "1 caption siap unggah",
+"challenge": "caption_kue",
+"skills": {
+"menulis": 12
+},
+"difficulty": 1,
+"deadlineHours": 30,
+"durationMin": 60,
+"energy": 9,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 55,
+"platform": "linimasa",
+"clarify": {
+"q": "Tanya soal gaya bahasa",
+"a": "Yang akrab saja, Nak. Jangan pakai bahasa Inggris."
+},
+"reward": {
+"money": 150000,
+"xp": 40,
+"reputation": 3
+},
+"revision": "Bu Tari minta revisi bila produk atau cara pesannya tidak jelas."
+},
+{
+"id": "kopi_strategy",
+"title": "Strategi pembukaan",
+"kind": "Riset dan strategi",
+"client": "laras",
+"project": "kopi",
+"brief": "Kafeku buka Sabtu ini. Maunya ramai. Yang datang anak muda sekitar sini, mahasiswa, yang kerja juga.",
+"deliverable": "Peta strategi: tujuan, audiens, pesan, format, ajakan",
+"challenge": "kopi_strategy",
+"skills": {
+"strategi": 14,
+"riset": 10
+},
+"difficulty": 2,
+"deadlineHours": 30,
+"durationMin": 90,
+"energy": 12,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 60,
+"clarify": {
+"q": "Tanya arti 'ramai' menurut Kak Laras",
+"a": "Ya... kalau 80 orang datang hari itu aku sudah senang sekali."
+},
+"reward": {
+"money": 0,
+"xp": 35,
+"reputation": 2
+},
+"revision": "Diminta ulang bila tujuan dan ajakannya tidak nyambung."
+},
+{
+"id": "kopi_script",
+"title": "Naskah video Nyetok",
+"kind": "Penulisan naskah",
+"client": "laras",
+"project": "kopi",
+"deps": [
+"kopi_strategy"
+],
+"brief": "Bikin video pendek yang bikin orang mau mampir. Kalau bisa semua menu masuk, ya.",
+"deliverable": "Naskah 15 sampai 22 detik",
+"challenge": "kopi_script",
+"skills": {
+"menulis": 16
+},
+"difficulty": 2,
+"deadlineHours": 28,
+"durationMin": 100,
+"energy": 13,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 60,
+"platform": "kilas",
+"clarify": {
+"q": "Tanya menu mana yang jadi andalan",
+"a": "Kalau harus pilih satu, es kopi susu. Delapan belas ribu."
+},
+"reward": {
+"money": 0,
+"xp": 40,
+"reputation": 2
+},
+"revision": "Diminta ulang bila terlalu panjang atau tanpa ajakan datang."
+},
+{
+"id": "kopi_poster",
+"title": "Poster pembukaan",
+"kind": "Desain grafis",
+"client": "laras",
+"project": "kopi",
+"deps": [
+"kopi_strategy"
+],
+"brief": "Poster buat diunggah. Tulisannya yang besar-besar, biar kelihatan.",
+"deliverable": "1 poster vertikal",
+"challenge": "kopi_poster",
+"skills": {
+"desain": 18
+},
+"difficulty": 2,
+"deadlineHours": 30,
+"durationMin": 110,
+"energy": 13,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 60,
+"platform": "linimasa",
+"clarify": {
+"q": "Tanya tulisan mana yang paling penting",
+"a": "Nama kafe dan hari bukanya. Itu dulu."
+},
+"reward": {
+"money": 0,
+"xp": 40,
+"reputation": 2
+},
+"revision": "Diminta ulang bila tulisan sulit dibaca atau bertumpuk."
+},
+{
+"id": "kopi_schedule",
+"title": "Kalender tayang",
+"kind": "Penjadwalan",
+"client": "laras",
+"project": "kopi",
+"deps": [
+"kopi_script",
+"kopi_poster"
+],
+"brief": "Jadwalnya kuserahkan ke kamu. Yang penting Sabtu orang sudah tahu.",
+"deliverable": "Jadwal 5 konten",
+"challenge": "kopi_schedule",
+"skills": {
+"strategi": 14
+},
+"difficulty": 2,
+"deadlineHours": 24,
+"durationMin": 60,
+"energy": 8,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 60,
+"clarify": {
+"q": "Tanya apakah ada kendala hari",
+"a": "Jumat siang aku belanja bahan, jangan telepon jam segitu ya."
+},
+"reward": {
+"money": 0,
+"xp": 35,
+"reputation": 2
+},
+"revision": "Diminta ulang bila info acara tayang terlambat."
+},
+{
+"id": "kopi_report",
+"title": "Laporan hasil",
+"kind": "Laporan dan analitik",
+"client": "laras",
+"project": "kopi",
+"deps": [
+"kopi_schedule"
+],
+"requiresFlag": "opening_day",
+"brief": "Kemarin ramai! Tapi aku mau tahu, yang bikin ramai itu apa?",
+"deliverable": "Ringkasan hasil dan saran",
+"challenge": "kopi_report",
+"skills": {
+"analitik": 18,
+"komunikasi": 8
+},
+"difficulty": 3,
+"deadlineHours": 36,
+"durationMin": 80,
+"energy": 10,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 60,
+"clarify": {
+"q": "Tanya keputusan apa yang akan diambil dari laporan",
+"a": "Aku mau putuskan minggu depan bikin konten apa lagi."
+},
+"reward": {
+"money": 0,
+"xp": 50,
+"reputation": 4
+},
+"revision": "Diminta ulang bila hanya berisi angka tanpa kesimpulan."
+},
+{
+"id": "gig_reply",
+"title": "Balas komentar pelanggan",
+"kind": "Community management",
+"client": "Rajut Senja",
+"gig": true,
+"brief": "Kami kewalahan membalas komentar. Tolong bantu jawab yang penting.",
+"deliverable": "2 balasan siap kirim",
+"challenge": "gig_reply",
+"skills": {
+"komunikasi": 12
+},
+"difficulty": 1,
+"deadlineHours": 20,
+"durationMin": 40,
+"energy": 6,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 55,
+"reward": {
+"money": 90000,
+"xp": 18,
+"reputation": 1
+},
+"revision": "Diminta ulang bila nadanya menyalahkan pelanggan."
+},
+{
+"id": "gig_pillars",
+"title": "Rapikan bank ide",
+"kind": "Pilar konten",
+"client": "Daun Kecil",
+"gig": true,
+"brief": "Ide kami banyak, tapi berantakan. Tolong kelompokkan.",
+"deliverable": "Bank ide per pilar",
+"challenge": "gig_pillars",
+"skills": {
+"strategi": 12
+},
+"difficulty": 1,
+"deadlineHours": 24,
+"durationMin": 45,
+"energy": 6,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 55,
+"reward": {
+"money": 100000,
+"xp": 18,
+"reputation": 1
+},
+"revision": "Diminta ulang bila banyak ide salah pilar."
+},
+{
+"id": "gig_poster",
+"title": "Poster bazar warga",
+"kind": "Desain grafis",
+"client": "Karang Taruna",
+"gig": true,
+"brief": "Bazar minggu depan. Posternya jangan terlalu ramai, ya.",
+"deliverable": "1 poster",
+"challenge": "gig_poster",
+"skills": {
+"desain": 14
+},
+"difficulty": 2,
+"deadlineHours": 30,
+"durationMin": 100,
+"energy": 12,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 58,
+"platform": "linimasa",
+"reward": {
+"money": 175000,
+"xp": 24,
+"reputation": 2
+},
+"revision": "Diminta ulang bila sulit dibaca."
+},
+{
+"id": "gig_caption",
+"title": "Caption tas kanvas",
+"kind": "Copywriting",
+"client": "Rajut Senja",
+"gig": true,
+"brief": "Produk baru kami tas kanvas untuk laptop. Buat orang membayangkan memakainya.",
+"deliverable": "1 caption",
+"challenge": "gig_caption",
+"skills": {
+"menulis": 14
+},
+"difficulty": 2,
+"deadlineHours": 24,
+"durationMin": 55,
+"energy": 8,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 58,
+"platform": "linimasa",
+"reward": {
+"money": 160000,
+"xp": 22,
+"reputation": 2
+},
+"revision": "Diminta ulang bila manfaatnya tidak terasa."
+},
+{
+"client": "dinur",
+"gig": true,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 55,
+"id": "d_prioritas",
+"title": "Beresin daftar permintaan klien",
+"kind": "Palugada",
+"brief": "Grup klien rame dari subuh. Tolong pilah mana yang hari ini, minggu ini, sama yang harus ditanya dulu.",
+"deliverable": "Daftar prioritas tim",
+"challenge": "d_prioritas",
+"skills": {
+"strategi": 12
+},
+"difficulty": 1,
+"deadlineHours": 24,
+"durationMin": 40,
+"energy": 6,
+"clarify": {
+"q": "Tanya Dinur mana yang paling mendesak",
+"a": "Yang sudah tayang dan salah, itu duluan. Sisanya antre."
+},
+"reward": {
+"money": 110000,
+"xp": 20,
+"reputation": 1
+},
+"revision": "Diminta ulang bila yang mendesak malah masuk antrean."
+},
+{
+"client": "dinur",
+"gig": true,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 55,
+"id": "d_caption",
+"title": "Caption dadakan roti sobek",
+"kind": "Palugada",
+"brief": "Koh Hendra mau unggah roti sobek sore ini. Tolong captionnya, satu saja, yang bikin lapar.",
+"deliverable": "1 caption siap unggah",
+"challenge": "d_caption",
+"skills": {
+"menulis": 14
+},
+"difficulty": 2,
+"deadlineHours": 20,
+"durationMin": 45,
+"energy": 8,
+"clarify": {
+"q": "Tanya jam matang dan harganya",
+"a": "Matang jam 3 sore, Rp18.000. Yang tahu jam matangnya biasanya langsung datang."
+},
+"reward": {
+"money": 140000,
+"xp": 22,
+"reputation": 1
+},
+"revision": "Diminta ulang bila orang tidak tahu kapan harus datang."
+},
+{
+"client": "dinur",
+"gig": true,
+"approval": [
+"internal",
+"client"
+],
+"threshold": 55,
+"id": "d_balas",
+"title": "Tolong balasin komentar pedas",
+"kind": "Palugada",
+"brief": "Ada dua komentar yang agak panas di akun klien. Tolong dibalas, jangan ikut panas.",
+"deliverable": "2 balasan siap kirim",
+"challenge": "d_balas",
+"skills": {
+"komunikasi": 14
+},
+"difficulty": 1,
+"deadlineHours": 20,
+"durationMin": 35,
+"energy": 6,
+"reward": {
+"money": 100000,
+"xp": 20,
+"reputation": 1
+},
+"revision": "Diminta ulang bila nadanya defensif."
+}
 ]

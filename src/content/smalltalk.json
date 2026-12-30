@@ -443,5 +443,48 @@
   {
    "t": "Lampu gang ini cantik jam lima sore. Percayalah."
   }
+ ],
+ "dinur": [
+  {
+   "t": "Palugada itu singkatan: apa lu mau, gua ada. Bukan jurusan kuliah, sayangnya.",
+   "mood": "happy"
+  },
+  {
+   "t": "Kalau klien bilang 'bebas, terserah', siapkan tiga opsi. Biasanya mereka baru tahu maunya setelah lihat."
+  },
+  {
+   "t": "Jangan kirim laporan isinya angka semua. Tulis juga artinya apa dan habis ini kita ngapain."
+  },
+  {
+   "t": "Kamu kelihatan capek. Pulang saja dulu, revisi bisa besok. Serius.",
+   "cond": {
+    "type": "needBelow",
+    "need": "energy",
+    "lt": 35
+   }
+  },
+  {
+   "t": "Colokan di meja ini cuma satu. Itu sebabnya aku datang jam sembilan.",
+   "mood": "happy"
+  },
+  {
+   "t": "Portofoliomu makin rapi. Kalau pitching berikutnya, kamu yang buka, ya.",
+   "cond": {
+    "type": "portfolio",
+    "gte": 3
+   },
+   "mood": "happy"
+  },
+  {
+   "t": "Kopi pertama buat bangun. Kopi kedua buat balas grup klien.",
+   "cond": {
+    "type": "time",
+    "from": 9,
+    "to": 12
+   }
+  },
+  {
+   "t": "Yang penting klien paham kenapa, bukan cuma lihat hasilnya."
+  }
  ]
 }

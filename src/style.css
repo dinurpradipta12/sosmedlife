@@ -270,3 +270,7 @@ input[type=range]{width:100%;accent-color:var(--sage-d);height:28px}input[type=c
 .inst footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.inst footer small{flex:1;min-width:180px;color:var(--ink2);font-weight:700}
 .tilt{position:fixed;z-index:40;left:50%;top:max(12px,var(--st));translate:-50% 0;display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:99px;padding:8px 18px;font-weight:700;box-shadow:var(--shadow);white-space:nowrap}.tilt svg{width:26px;height:26px}
 @container app (max-width:620px){.inst ol{grid-template-columns:minmax(0,1fr)}}
+
+/* Invitation from Dinur, under the current mission */
+.sticky.boss{top:calc(max(12px,var(--st)) + var(--card-h) + 86px);background:#dcebcf;rotate:.8deg}.sticky.boss.solo{top:calc(max(12px,var(--st)) + var(--card-h))}
+@container app (max-height:540px) and (orientation:landscape){.sticky.boss{top:calc(max(12px,var(--st)) + var(--card-h) + 56px);rotate:0deg}.sticky.boss.solo{top:calc(max(12px,var(--st)) + var(--card-h))}}

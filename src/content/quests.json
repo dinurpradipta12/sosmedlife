@@ -520,5 +520,47 @@
     "add": 16
    }
   ]
+ },
+ {
+  "id": "q_dinur",
+  "chapter": 2,
+  "title": "Diajak gabung tim",
+  "desc": "Dinur, seorang social media manager, tertarik dengan karyamu.",
+  "auto": {
+   "type": "flag",
+   "flag": "first_income"
+  },
+  "steps": [
+   {
+    "id": "meet",
+    "text": "Temui Dinur di kafe, jam 9 sampai 5",
+    "tip": "Dia duduk di meja kanan, kemeja hitam dan kacamata bulat.",
+    "goal": {
+     "type": "flag",
+     "flag": "kerja_dinur"
+    },
+    "mark": "npc:dinur"
+   },
+   {
+    "id": "first",
+    "text": "Selesaikan satu agenda dari Dinur",
+    "tip": "Undangannya masuk ke Pesan. Datangi Dinur di kafe sebelum jam 5 sore.",
+    "goal": {
+     "type": "flag",
+     "flag": "agenda_pertama"
+    },
+    "mark": "npc:dinur"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 30
+   },
+   {
+    "type": "reputation",
+    "add": 1
+   }
+  ]
  }
 ]

@@ -901,5 +901,149 @@
     "end": true
    }
   }
+ },
+ "dinur_early": {
+  "npc": "dinur",
+  "priority": 40,
+  "cond": {
+   "type": "notFlag",
+   "flag": "first_income"
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "dinur",
+    "mood": "happy",
+    "anim": "wave",
+    "text": "Eh, warga baru, ya? Aku Dinur. Kerjaanku ngurus media sosial beberapa klien, kantornya ya di kafe ini.",
+    "options": [
+     {
+      "t": "Aku juga lagi belajar media sosial, Kak.",
+      "next": "b",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "dinur",
+        "add": 3
+       }
+      ]
+     },
+     {
+      "t": "Kantornya di kafe? Enak banget.",
+      "next": "c"
+     }
+    ]
+   },
+   "b": {
+    "by": "dinur",
+    "text": "Mantap. Selesaikan satu kerjaan berbayar dulu, sekecil apa pun. Habis itu kita ngobrol serius.",
+    "end": true
+   },
+   "c": {
+    "by": "dinur",
+    "mood": "happy",
+    "text": "Enak sampai baterai laptop tinggal tiga persen. Kalau sudah punya satu kerjaan berbayar, cari aku, ya.",
+    "end": true
+   }
+  }
+ },
+ "dinur_first": {
+  "npc": "dinur",
+  "priority": 100,
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "flag",
+     "flag": "first_income"
+    },
+    {
+     "type": "notFlag",
+     "flag": "kerja_dinur"
+    }
+   ]
+  },
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "dinur",
+    "mood": "happy",
+    "anim": "wave",
+    "text": "{name}! Duduk, duduk. Aku Dinur. Caption bolu pandan Bu Tari itu kamu yang bikin, kan?",
+    "next": "b"
+   },
+   "b": {
+    "by": "dinur",
+    "text": "Aku lagi pegang banyak klien dan butuh satu social media specialist. Kamu kerja langsung di bawahku. Mau?",
+    "options": [
+     {
+      "t": "Mau, Kak. Tugasnya apa saja?",
+      "next": "c",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "dinur",
+        "add": 5
+       }
+      ]
+     },
+     {
+      "t": "Boleh tahu dulu jam kerja dan bayarannya?",
+      "next": "d",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "dinur",
+        "add": 4
+       },
+       {
+        "type": "skill",
+        "skill": "komunikasi",
+        "add": 8
+       }
+      ]
+     },
+     {
+      "t": "Aku pikir-pikir dulu, ya.",
+      "next": "e"
+     }
+    ]
+   },
+   "c": {
+    "by": "dinur",
+    "mood": "happy",
+    "text": "Jujur saja: palugada. Apa yang lagi butuh, itu yang kita kerjakan. Kadang aku ajak WFC, present, atau pitching ke klien.",
+    "next": "f"
+   },
+   "d": {
+    "by": "dinur",
+    "mood": "happy",
+    "text": "Nah, pertanyaan bagus. Gaji Rp250.000 seminggu, bonus tiap agenda, jam 9 sampai jam 5. Proyek lepasmu tetap boleh jalan.",
+    "next": "f"
+   },
+   "e": {
+    "by": "dinur",
+    "text": "Santai. Aku di meja ini sampai jam 5 sore. Datang saja kalau sudah mantap.",
+    "end": true
+   },
+   "f": {
+    "by": "dinur",
+    "mood": "happy",
+    "anim": "cheer",
+    "text": "Deal! Agenda pertama kukirim lewat HP. Kalau lagi penuh, bilang. Aku lebih suka jujur daripada tiba-tiba hilang.",
+    "end": true,
+    "effects": [
+     {
+      "type": "flag",
+      "flag": "kerja_dinur"
+     },
+     {
+      "type": "boss",
+      "do": "hire"
+     }
+    ]
+   }
+  }
  }
 }

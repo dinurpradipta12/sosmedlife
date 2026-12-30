@@ -1630,5 +1630,177 @@
     ]
    }
   ]
+ },
+ "d_prioritas": {
+  "type": "sort",
+  "title": "Permintaan dari grup klien",
+  "intro": "Dinur meneruskan enam pesan klien. Pilah supaya tim tahu mana yang duluan.",
+  "hint": "Yang sudah tayang dan salah didahulukan. Yang belum jelas jangan ditebak, tanyakan.",
+  "buckets": [
+   "Hari ini",
+   "Minggu ini",
+   "Tanya dulu"
+  ],
+  "cards": [
+   {
+    "t": "Harga di unggahan tadi pagi salah ketik",
+    "b": "Hari ini"
+   },
+   {
+    "t": "Poster promo untuk Sabtu depan",
+    "b": "Minggu ini"
+   },
+   {
+    "t": "Tolong bikin yang lebih wah",
+    "b": "Tanya dulu"
+   },
+   {
+    "t": "Pelanggan komplain di komentar sejak semalam",
+    "b": "Hari ini"
+   },
+   {
+    "t": "Laporan bulanan untuk rapat Jumat",
+    "b": "Minggu ini"
+   },
+   {
+    "t": "Logonya kayak punya sebelah, bisa?",
+    "b": "Tanya dulu"
+   }
+  ]
+ },
+ "d_caption": {
+  "type": "write",
+  "title": "Caption roti sobek",
+  "intro": "Tulis caption untuk roti sobek Koh Hendra: matang jam 3 sore, isi cokelat dan keju, Rp18.000.",
+  "hint": "Mulai dari aroma atau momen, lalu beri tahu kapan harus datang.",
+  "min": 60,
+  "max": 280,
+  "placeholder": "Tulis caption di sini...",
+  "templates": [
+   "Jam 3 sore, satu gang tahu ada roti matang. ...",
+   "Sobek pelan-pelan, isinya lumer. ..."
+  ],
+  "criteria": [
+   {
+    "id": "hook",
+    "label": "Kalimat pembuka menarik",
+    "kind": "hook",
+    "weight": 25,
+    "good": "Pembukanya bikin berhenti menggulir.",
+    "bad": "Buka dengan aroma, suara, atau momen, bukan nama toko."
+   },
+   {
+    "id": "product",
+    "label": "Produknya jelas",
+    "kind": "any",
+    "words": [
+     "roti",
+     "sobek"
+    ],
+    "weight": 20,
+    "good": "Jelas menawarkan roti sobek.",
+    "bad": "Sebutkan rotinya."
+   },
+   {
+    "id": "info",
+    "label": "Jam, isi, atau harga",
+    "kind": "any",
+    "words": [
+     "jam 3",
+     "15.00",
+     "sore",
+     "cokelat",
+     "coklat",
+     "keju",
+     "18"
+    ],
+    "need": 2,
+    "weight": 25,
+    "good": "Orang tahu apa isinya dan kapan datang.",
+    "bad": "Sebut minimal dua: jam matang, isi, atau harga."
+   },
+   {
+    "id": "cta",
+    "label": "Ada ajakan",
+    "kind": "any",
+    "words": [
+     "mampir",
+     "datang",
+     "pesan",
+     "chat",
+     "dm",
+     "yuk",
+     "ambil",
+     "order"
+    ],
+    "weight": 20,
+    "good": "Langkah berikutnya jelas.",
+    "bad": "Tambahkan satu ajakan."
+   },
+   {
+    "id": "claim",
+    "label": "Tidak berlebihan",
+    "kind": "avoid",
+    "words": [
+     "terbaik",
+     "terenak",
+     "paling",
+     "nomor 1",
+     "dijamin",
+     "100%"
+    ],
+    "weight": 10,
+    "good": "Klaimnya wajar.",
+    "bad": "Ganti kata superlatif dengan bukti."
+   }
+  ]
+ },
+ "d_balas": {
+  "type": "choice",
+  "title": "Balas komentar pedas",
+  "intro": "Dua komentar di akun klien mulai dibaca banyak orang. Pilih balasan yang menenangkan.",
+  "hint": "Akui masalahnya, beri langkah nyata, lalu ajak lanjut lewat pesan.",
+  "questions": [
+   {
+    "q": "\"Pesan dari kemarin, sampai sekarang nggak dibalas. Niat jualan nggak sih?\"",
+    "options": [
+     {
+      "t": "Maaf ya, Kak, pesanmu terlewat. Boleh kirim ulang nomor pesanannya lewat DM? Kami cek sekarang.",
+      "v": 1,
+      "f": "Mengakui, memberi langkah, dan pindah ke DM. Pas."
+     },
+     {
+      "t": "Admin kami cuma satu, Kak, mohon dimaklumi.",
+      "v": 0.2,
+      "f": "Mungkin benar, tapi pelanggan jadi menanggung masalah kita."
+     },
+     {
+      "t": "Niat dong, Kak. Sabar ya.",
+      "v": 0,
+      "f": "Terdengar menyindir balik."
+     }
+    ]
+   },
+   {
+    "q": "\"Fotonya bagus, aslinya kecil banget. Nipu.\"",
+    "options": [
+     {
+      "t": "Hapus komentarnya sebelum banyak yang lihat.",
+      "v": 0,
+      "f": "Orang lain sudah lihat. Menghapus malah menguatkan tuduhannya."
+     },
+     {
+      "t": "Terima kasih masukannya. Ukurannya 12 cm, dan mulai hari ini kami tulis di tiap foto. Pesananmu kami bantu lewat DM, ya.",
+      "v": 1,
+      "f": "Jujur soal ukuran dan ada perbaikan yang bisa dilihat semua orang."
+     },
+     {
+      "t": "Ukuran sudah ada di deskripsi, Kak.",
+      "v": 0.4,
+      "f": "Faktanya membantu, tapi nadanya menyalahkan pembaca."
+     }
+    ]
+   }
+  ]
  }
 }
