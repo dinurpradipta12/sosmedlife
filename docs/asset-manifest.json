@@ -1,0 +1,1688 @@
+{
+ "generated": "npm run assets:optimize",
+ "license": "Original work made for Sosmed Life!. No third-party 3D assets.",
+ "files": [
+  {
+   "path": "public/models/anims_femme.glb",
+   "source": "assets-src/blender/anim.py",
+   "origin": "original",
+   "version": 1,
+   "bytes": 1101628,
+   "validatorErrors": 0,
+   "validatorWarnings": 0,
+   "textures": "none (vertex colour)",
+   "triangles": 0,
+   "meshes": [],
+   "clips": [
+    "cheer",
+    "eat",
+    "exhausted",
+    "frustrated",
+    "happy",
+    "hold",
+    "holdCamera",
+    "idle",
+    "interact",
+    "listen",
+    "phone",
+    "present",
+    "run",
+    "scroll",
+    "seatedIdle",
+    "sitDown",
+    "sleep",
+    "standUp",
+    "talk",
+    "thumbsUp",
+    "turn",
+    "typing",
+    "walk",
+    "wave",
+    "work"
+   ]
+  },
+  {
+   "path": "public/models/anims_masc.glb",
+   "source": "assets-src/blender/anim.py",
+   "origin": "original",
+   "version": 1,
+   "bytes": 1101652,
+   "validatorErrors": 0,
+   "validatorWarnings": 0,
+   "textures": "none (vertex colour)",
+   "triangles": 0,
+   "meshes": [],
+   "clips": [
+    "cheer",
+    "eat",
+    "exhausted",
+    "frustrated",
+    "happy",
+    "hold",
+    "holdCamera",
+    "idle",
+    "interact",
+    "listen",
+    "phone",
+    "present",
+    "run",
+    "scroll",
+    "seatedIdle",
+    "sitDown",
+    "sleep",
+    "standUp",
+    "talk",
+    "thumbsUp",
+    "turn",
+    "typing",
+    "walk",
+    "wave",
+    "work"
+   ]
+  },
+  {
+   "path": "public/models/char_femme.glb",
+   "source": "assets-src/blender/{body,wardrobe,build_characters}.py",
+   "origin": "original",
+   "version": 1,
+   "bytes": 4139160,
+   "validatorErrors": 0,
+   "validatorWarnings": 0,
+   "textures": "none (vertex colour)",
+   "triangles": 174569,
+   "meshes": [
+    {
+     "name": "acc_glasses",
+     "triangles": 760,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "acc_headphones",
+     "triangles": 420,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "acc_lanyard",
+     "triangles": 378,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "acc_roundglasses",
+     "triangles": 760,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_calves",
+     "triangles": 416,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_chest",
+     "triangles": 11,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_ears",
+     "triangles": 306,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_face",
+     "triangles": 699,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_feet",
+     "triangles": 466,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_forearms",
+     "triangles": 298,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_hands",
+     "triangles": 1520,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_head",
+     "triangles": 3093,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_neck",
+     "triangles": 30,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_thighs",
+     "triangles": 593,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_torso",
+     "triangles": 572,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_upperarms",
+     "triangles": 213,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_cargo",
+     "triangles": 2348,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_cuffed",
+     "triangles": 1768,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_jeans",
+     "triangles": 1482,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_plaidskirt",
+     "triangles": 1138,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_pleat",
+     "triangles": 2513,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_shorts",
+     "triangles": 1407,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_slacks",
+     "triangles": 1307,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_wide",
+     "triangles": 1340,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_backpack",
+     "triangles": 2038,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_camera",
+     "triangles": 1350,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_crossbag",
+     "triangles": 1960,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_daisybag",
+     "triangles": 2898,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_daisyear",
+     "triangles": 340,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_headset",
+     "triangles": 1440,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_nose_long",
+     "triangles": 170,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_nose_round",
+     "triangles": 170,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_nose_wide",
+     "triangles": 170,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_pearl",
+     "triangles": 150,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_scarf",
+     "triangles": 1062,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_socks",
+     "triangles": 1197,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_watch",
+     "triangles": 328,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_bob",
+     "triangles": 4200,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_braid",
+     "triangles": 5640,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_curls",
+     "triangles": 6200,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_granbun",
+     "triangles": 4600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_long",
+     "triangles": 4600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_momwave",
+     "triangles": 7600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_pigtails",
+     "triangles": 5640,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_ponytail",
+     "triangles": 5200,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_topbun",
+     "triangles": 4600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_wavybob",
+     "triangles": 7600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_bandana",
+     "triangles": 2659,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_beanie",
+     "triangles": 4666,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_beret",
+     "triangles": 2338,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_flower",
+     "triangles": 278,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_toga",
+     "triangles": 2098,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hijab_pashmina",
+     "triangles": 2495,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "hijab_segiempat",
+     "triangles": 2419,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "over_cafe",
+     "triangles": 2746,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "over_floral",
+     "triangles": 2318,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "over_toga",
+     "triangles": 3293,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_boots",
+     "triangles": 2536,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_kicks",
+     "triangles": 2233,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_loafers",
+     "triangles": 1335,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_maryjane",
+     "triangles": 1997,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_sandals",
+     "triangles": 900,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_slides",
+     "triangles": 880,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_vkicks",
+     "triangles": 2233,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_batik",
+     "triangles": 1956,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_blazer",
+     "triangles": 3825,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_blouse",
+     "triangles": 2596,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_dress",
+     "triangles": 3596,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_grancardi",
+     "triangles": 5534,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_hoodie",
+     "triangles": 1866,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_jacket",
+     "triangles": 4493,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_pinafore",
+     "triangles": 5929,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_rolled",
+     "triangles": 2536,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_school",
+     "triangles": 2135,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_sweater",
+     "triangles": 2263,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_tee",
+     "triangles": 1581,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_tunic",
+     "triangles": 2194,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_uniform",
+     "triangles": 3650,
+     "skinned": true,
+     "morphTargets": 1
+    }
+   ],
+   "clips": []
+  },
+  {
+   "path": "public/models/char_masc.glb",
+   "source": "assets-src/blender/{body,wardrobe,build_characters}.py",
+   "origin": "original",
+   "version": 1,
+   "bytes": 3284276,
+   "validatorErrors": 0,
+   "validatorWarnings": 9,
+   "textures": "none (vertex colour)",
+   "triangles": 141316,
+   "meshes": [
+    {
+     "name": "acc_glasses",
+     "triangles": 760,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "acc_headphones",
+     "triangles": 420,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "acc_lanyard",
+     "triangles": 378,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "acc_roundglasses",
+     "triangles": 760,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_calves",
+     "triangles": 411,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_chest",
+     "triangles": 14,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_ears",
+     "triangles": 306,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_face",
+     "triangles": 700,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_feet",
+     "triangles": 472,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_forearms",
+     "triangles": 312,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_hands",
+     "triangles": 1518,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_head",
+     "triangles": 3094,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "body_neck",
+     "triangles": 39,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_thighs",
+     "triangles": 599,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_torso",
+     "triangles": 527,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "body_upperarms",
+     "triangles": 225,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_cargo",
+     "triangles": 2376,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_cuffed",
+     "triangles": 1785,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_jeans",
+     "triangles": 1466,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_knee",
+     "triangles": 1845,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_shorts",
+     "triangles": 1450,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "bottom_slacks",
+     "triangles": 1312,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_backpack",
+     "triangles": 2038,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_beard",
+     "triangles": 900,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_camera",
+     "triangles": 1350,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_crossbag",
+     "triangles": 1960,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_headset",
+     "triangles": 1440,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_nose_long",
+     "triangles": 170,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_nose_round",
+     "triangles": 170,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_nose_wide",
+     "triangles": 170,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_satchel",
+     "triangles": 1950,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_scarf",
+     "triangles": 1072,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_towel",
+     "triangles": 1066,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_waistbag",
+     "triangles": 920,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "extra_watch",
+     "triangles": 328,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "extra_whiskers",
+     "triangles": 600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_bowl",
+     "triangles": 4200,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_bun",
+     "triangles": 3600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_buzz",
+     "triangles": 4200,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_crop",
+     "triangles": 3600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_curls",
+     "triangles": 6200,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_messy",
+     "triangles": 5199,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_quiff",
+     "triangles": 4200,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_sidepart",
+     "triangles": 3598,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hair_wavydad",
+     "triangles": 4600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_beanie",
+     "triangles": 4666,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_beret",
+     "triangles": 1600,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_cap",
+     "triangles": 2290,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_caping",
+     "triangles": 1100,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_guardcap",
+     "triangles": 1688,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_straw",
+     "triangles": 2428,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "hat_toga",
+     "triangles": 2100,
+     "skinned": true,
+     "morphTargets": 0
+    },
+    {
+     "name": "over_cafe",
+     "triangles": 2744,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "over_store",
+     "triangles": 2904,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "over_toga",
+     "triangles": 3296,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_boots",
+     "triangles": 2536,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_kicks",
+     "triangles": 2214,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_loafers",
+     "triangles": 1379,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_sandals",
+     "triangles": 900,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "shoes_slides",
+     "triangles": 880,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_batik",
+     "triangles": 1951,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_blazer",
+     "triangles": 3858,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_cardigan",
+     "triangles": 3599,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_flannel",
+     "triangles": 2796,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_guard",
+     "triangles": 3252,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_hoodie",
+     "triangles": 1901,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_jacket",
+     "triangles": 4538,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_rolled",
+     "triangles": 2557,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_school",
+     "triangles": 2149,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_shirt",
+     "triangles": 2425,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_tee",
+     "triangles": 1590,
+     "skinned": true,
+     "morphTargets": 1
+    },
+    {
+     "name": "top_uniform",
+     "triangles": 3675,
+     "skinned": true,
+     "morphTargets": 1
+    }
+   ],
+   "clips": []
+  },
+  {
+   "path": "public/models/props.glb",
+   "source": "assets-src/blender/furniture.py",
+   "origin": "original",
+   "version": 1,
+   "bytes": 835500,
+   "validatorErrors": 0,
+   "validatorWarnings": 0,
+   "textures": "none (vertex colour)",
+   "triangles": 47624,
+   "meshes": [
+    {
+     "name": "banana",
+     "triangles": 380,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "banner_soon",
+     "triangles": 132,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bed",
+     "triangles": 888,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bed_nice",
+     "triangles": 1344,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bench",
+     "triangles": 648,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "book",
+     "triangles": 228,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bowl",
+     "triangles": 256,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bush",
+     "triangles": 260,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cafe_building",
+     "triangles": 3556,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cafe_table",
+     "triangles": 532,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cake_display",
+     "triangles": 848,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "camera_kit",
+     "triangles": 600,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cane",
+     "triangles": 136,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cat",
+     "triangles": 512,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "chair",
+     "triangles": 384,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "chair_ergo",
+     "triangles": 860,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "clipboard",
+     "triangles": 278,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "corkboard",
+     "triangles": 302,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "counter",
+     "triangles": 1188,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cushion",
+     "triangles": 188,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "desk",
+     "triangles": 348,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "desk_wide",
+     "triangles": 836,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "dispenser",
+     "triangles": 484,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "door",
+     "triangles": 512,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "espresso",
+     "triangles": 1428,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "fan",
+     "triangles": 992,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "fence",
+     "triangles": 756,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "flower_pink",
+     "triangles": 428,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "flower_purple",
+     "triangles": 428,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "flower_white",
+     "triangles": 428,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "food_cart",
+     "triangles": 1540,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "frangipani",
+     "triangles": 918,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "house_kos",
+     "triangles": 2444,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "kitchenette",
+     "triangles": 1440,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "lamp_floor",
+     "triangles": 404,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "lamp_post",
+     "triangles": 472,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "laptop_old",
+     "triangles": 242,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "laptop_pro",
+     "triangles": 230,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "lollipop",
+     "triangles": 452,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "mailbox",
+     "triangles": 324,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "mango_fruit",
+     "triangles": 384,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "mango_tree",
+     "triangles": 380,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "menu_board",
+     "triangles": 314,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "mic",
+     "triangles": 324,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "monitor",
+     "triangles": 302,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "mug",
+     "triangles": 260,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "palm",
+     "triangles": 1116,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "pendant",
+     "triangles": 252,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "phone",
+     "triangles": 110,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "plant",
+     "triangles": 810,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "poster",
+     "triangles": 186,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "pot_plants",
+     "triangles": 732,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "ringlight",
+     "triangles": 572,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "rug",
+     "triangles": 1284,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "rug_batik",
+     "triangles": 576,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "scooter",
+     "triangles": 1548,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "shelf",
+     "triangles": 2916,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "sign_post",
+     "triangles": 268,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "skewer",
+     "triangles": 80,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "stone",
+     "triangles": 80,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "stool",
+     "triangles": 292,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "string_lights",
+     "triangles": 436,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "tablet",
+     "triangles": 134,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "takeaway",
+     "triangles": 436,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "tree",
+     "triangles": 380,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "walkie",
+     "triangles": 160,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "wardrobe",
+     "triangles": 420,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "warung",
+     "triangles": 2900,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "window",
+     "triangles": 1346,
+     "skinned": false,
+     "morphTargets": 0
+    }
+   ],
+   "clips": []
+  },
+  {
+   "path": "public/models/town.glb",
+   "source": "src/render/town/{kit,town}.ts, modelled after the project asset sheets",
+   "origin": "original",
+   "version": 1,
+   "bytes": 4485616,
+   "validatorErrors": 0,
+   "validatorWarnings": 0,
+   "textures": "none (vertex colour)",
+   "triangles": 166258,
+   "meshes": [
+    {
+     "name": "player_house_bare",
+     "triangles": 20556,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "content_shop_bare",
+     "triangles": 6804,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cafe_house_bare",
+     "triangles": 9032,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "tree_green",
+     "triangles": 6812,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "tree_pink",
+     "triangles": 11132,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "tree_orange",
+     "triangles": 7692,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bush_white",
+     "triangles": 7300,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bush_pink",
+     "triangles": 5780,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bush_yellow",
+     "triangles": 7460,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "hedge_planter",
+     "triangles": 7280,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "lamp_lantern",
+     "triangles": 492,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "signpost",
+     "triangles": 2488,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "mailbox_red",
+     "triangles": 1060,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "fence_wood",
+     "triangles": 192,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "scooter_yellow",
+     "triangles": 2716,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bicycle_mint",
+     "triangles": 3932,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bus_stop",
+     "triangles": 3424,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "vending",
+     "triangles": 1596,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "bins",
+     "triangles": 1424,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "notice_board",
+     "triangles": 3536,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "banner_pole",
+     "triangles": 988,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cart_icecream",
+     "triangles": 3456,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "stall_fruit",
+     "triangles": 11364,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "swing",
+     "triangles": 2252,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "picnic_table",
+     "triangles": 5772,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "cafe_set",
+     "triangles": 1622,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "aboard_cup",
+     "triangles": 924,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "sign_cafe",
+     "triangles": 816,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "topiary_bunny",
+     "triangles": 4212,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "rock_moss",
+     "triangles": 792,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "stump",
+     "triangles": 2096,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "tulips",
+     "triangles": 1476,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "flowers",
+     "triangles": 7472,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "monstera",
+     "triangles": 1228,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "hydrangea",
+     "triangles": 3224,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "sunflowers",
+     "triangles": 4716,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "f_beanbag",
+     "triangles": 360,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "f_pouf",
+     "triangles": 380,
+     "skinned": false,
+     "morphTargets": 0
+    },
+    {
+     "name": "f_desk",
+     "triangles": 2400,
+     "skinned": false,
+     "morphTargets": 0
+    }
+   ],
+   "clips": []
+  }
+ ]
+}

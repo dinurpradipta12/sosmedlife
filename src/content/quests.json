@@ -1,0 +1,524 @@
+[
+ {
+  "id": "q_room",
+  "chapter": 1,
+  "title": "Kamar tiga kali empat",
+  "desc": "Kamu baru pindah dan belum punya kerjaan. Kenali kamarnya dulu.",
+  "auto": {
+   "type": "always"
+  },
+  "steps": [
+   {
+    "id": "eat",
+    "text": "Masak sesuatu di dapur mini",
+    "tip": "Ketuk dapur mini di sisi kamar, lalu pilih menu.",
+    "goal": {
+     "type": "flag",
+     "flag": "ate"
+    },
+    "mark": "spot:room:kitchen"
+   },
+   {
+    "id": "rest",
+    "text": "Rebahan sambil main HP",
+    "tip": "Ketuk kasur, lalu pilih Rebahan main HP.",
+    "goal": {
+     "type": "flag",
+     "flag": "scrolled"
+    },
+    "mark": "spot:room:bed"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 10
+   }
+  ]
+ },
+ {
+  "id": "q_loker",
+  "chapter": 1,
+  "title": "Belum ada kerjaan",
+  "desc": "Ijazah sudah, kerja belum. Cari peluang dari HP.",
+  "auto": {
+   "type": "questDone",
+   "quest": "q_room"
+  },
+  "steps": [
+   {
+    "id": "find",
+    "text": "Buka info loker di Reads",
+    "tip": "Di HP, buka Reads lalu ketuk tab Loker.",
+    "goal": {
+     "type": "flag",
+     "flag": "saw_job"
+    }
+   },
+   {
+    "id": "send",
+    "text": "Kirim satu lamaran",
+    "tip": "Baca syaratnya. Hati-hati, tidak semua lowongan jujur.",
+    "goal": {
+     "type": "flag",
+     "flag": "applied_job"
+    }
+   },
+   {
+    "id": "post",
+    "text": "Unggah foto pertamamu di Lifagram",
+    "tip": "Ketuk tombol tambah di bawah layar Lifagram.",
+    "goal": {
+     "type": "flag",
+     "flag": "first_post"
+    }
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 15
+   },
+   {
+    "type": "message",
+    "from": "Raka",
+    "text": "Fotomu lewat di berandaku! Eh, soal lamaran, rata-rata minta contoh karya. Coba kelas gratis Ruang Sosmed dulu, buka laptop, klik Jelajah."
+   }
+  ]
+ },
+ {
+  "id": "q_class",
+  "chapter": 1,
+  "title": "Kelas pertama di Ruang Sosmed",
+  "desc": "Sebelum menawarkan jasa, pelajari dasarnya.",
+  "auto": {
+   "type": "questDone",
+   "quest": "q_loker"
+  },
+  "steps": [
+   {
+    "id": "laptop",
+    "text": "Buka laptop di meja",
+    "tip": "Ketuk laptop. Karaktermu akan berjalan dan duduk sendiri.",
+    "goal": {
+     "type": "flag",
+     "flag": "opened_laptop"
+    },
+    "mark": "spot:room:desk"
+   },
+   {
+    "id": "l1",
+    "text": "Selesaikan pelajaran Mulai dari tujuan",
+    "tip": "Di laptop, buka Jelajah lalu Ruang Sosmed. Baca materinya, lalu praktik.",
+    "goal": {
+     "type": "flag",
+     "flag": "lesson_class_objective"
+    },
+    "mark": "spot:room:desk"
+   },
+   {
+    "id": "l2",
+    "text": "Selesaikan pelajaran Pilar konten",
+    "tip": "Masih di Ruang Sosmed.",
+    "goal": {
+     "type": "flag",
+     "flag": "lesson_class_pillars"
+    },
+    "mark": "spot:room:desk"
+   }
+  ],
+  "effects": [
+   {
+    "type": "flag",
+    "flag": "class_done"
+   },
+   {
+    "type": "xp",
+    "add": 25
+   },
+   {
+    "type": "message",
+    "from": "Bu Tari",
+    "text": "Nak, kata Raka kamu bisa bikin tulisan jualan? Ibu butuh satu untuk bolu pandan. Dibayar, kok."
+   },
+   {
+    "type": "task",
+    "task": "caption_tari"
+   }
+  ]
+ },
+ {
+  "id": "q_first",
+  "chapter": 1,
+  "title": "Cuan pertama",
+  "desc": "Bu Tari menawarkan pekerjaan berbayar pertamamu.",
+  "auto": {
+   "type": "questDone",
+   "quest": "q_class"
+  },
+  "steps": [
+   {
+    "id": "do",
+    "text": "Kerjakan caption bolu pandan",
+    "tip": "Di laptop, buka aplikasi Tugas. Kamu boleh klarifikasi brief sebelum mulai.",
+    "goal": {
+     "type": "task",
+     "task": "caption_tari",
+     "in": [
+      "client_review",
+      "approved",
+      "delivered",
+      "evaluation",
+      "closed"
+     ]
+    },
+    "mark": "spot:room:desk"
+   },
+   {
+    "id": "paid",
+    "text": "Tunggu disetujui dan dibayar",
+    "tip": "Klien butuh waktu untuk memeriksa. Sambil menunggu, keluar kamar atau istirahat.",
+    "goal": {
+     "type": "flag",
+     "flag": "paid_caption_tari"
+    }
+   }
+  ],
+  "effects": [
+   {
+    "type": "flag",
+    "flag": "first_income"
+   },
+   {
+    "type": "need",
+    "need": "mood",
+    "add": 12
+   },
+   {
+    "type": "message",
+    "from": "Ibu",
+    "text": "Alhamdulillah sudah ada yang bayar. Berarti bukan cuma posting-posting, ya."
+   }
+  ]
+ },
+ {
+  "id": "q_meet",
+  "chapter": 1,
+  "title": "Orang-orang gang",
+  "desc": "Pekerjaan datang dari orang. Kenalan dulu.",
+  "auto": {
+   "type": "questDone",
+   "quest": "q_class"
+  },
+  "steps": [
+   {
+    "id": "raka",
+    "text": "Temui Raka di luar",
+    "tip": "Raka biasanya di gang jam 8 sampai 17, lalu di kafe.",
+    "goal": {
+     "type": "met",
+     "npc": "raka"
+    },
+    "mark": "npc:raka"
+   },
+   {
+    "id": "bimo",
+    "text": "Temui Pak Bimo",
+    "tip": "Pak Bimo bekerja di kafe jam 10 sampai 17.",
+    "goal": {
+     "type": "met",
+     "npc": "bimo"
+    },
+    "mark": "npc:bimo"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 30
+   },
+   {
+    "type": "reputation",
+    "add": 2
+   }
+  ]
+ },
+ {
+  "id": "q_ch1",
+  "chapter": 1,
+  "title": "Siap terima klien",
+  "desc": "Pak Bimo punya kabar.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "questDone",
+     "quest": "q_first"
+    },
+    {
+     "type": "questDone",
+     "quest": "q_meet"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "talk",
+    "text": "Bicara lagi dengan Pak Bimo",
+    "tip": "Cek jadwalnya: kafe jam 10 sampai 17, gang jam 17 sampai 19.",
+    "goal": {
+     "type": "flag",
+     "flag": "bimo_referral"
+    },
+    "mark": "npc:bimo"
+   }
+  ],
+  "effects": [
+   {
+    "type": "chapter",
+    "to": 2
+   }
+  ]
+ },
+ {
+  "id": "q_kopi",
+  "chapter": 2,
+  "title": "Kopi Tepi Gang",
+  "desc": "Klien sungguhan pertamamu: kafe yang akan buka Sabtu.",
+  "auto": {
+   "type": "flag",
+   "flag": "bimo_referral"
+  },
+  "steps": [
+   {
+    "id": "brief",
+    "text": "Temui Kak Laras di kafe",
+    "tip": "Kak Laras ada di balik kasir jam 8 sampai 21.",
+    "goal": {
+     "type": "flag",
+     "flag": "kopi_deal"
+    },
+    "mark": "npc:laras"
+   },
+   {
+    "id": "strategy",
+    "text": "Susun strategi pembukaan",
+    "goal": {
+     "type": "task",
+     "task": "kopi_strategy",
+     "in": [
+      "delivered",
+      "evaluation",
+      "closed"
+     ]
+    },
+    "mark": "spot:room:desk"
+   },
+   {
+    "id": "make",
+    "text": "Buat naskah video dan poster",
+    "goal": {
+     "type": "all",
+     "of": [
+      {
+       "type": "task",
+       "task": "kopi_script",
+       "in": [
+        "delivered",
+        "evaluation",
+        "closed"
+       ]
+      },
+      {
+       "type": "task",
+       "task": "kopi_poster",
+       "in": [
+        "delivered",
+        "evaluation",
+        "closed"
+       ]
+      }
+     ]
+    },
+    "mark": "spot:room:desk"
+   },
+   {
+    "id": "plan",
+    "text": "Susun kalender tayang",
+    "goal": {
+     "type": "task",
+     "task": "kopi_schedule",
+     "in": [
+      "delivered",
+      "evaluation",
+      "closed"
+     ]
+    },
+    "mark": "spot:room:desk"
+   },
+   {
+    "id": "open",
+    "text": "Datang ke pembukaan kafe",
+    "tip": "Kafe buka hari Sabtu. Sambil menunggu, ambil pekerjaan lepas atau istirahat, lalu temui Kak Laras di kafe.",
+    "goal": {
+     "type": "flag",
+     "flag": "opening_day"
+    },
+    "mark": "npc:laras"
+   },
+   {
+    "id": "report",
+    "text": "Kirim laporan hasil",
+    "goal": {
+     "type": "task",
+     "task": "kopi_report",
+     "in": [
+      "closed"
+     ]
+    },
+    "mark": "spot:room:desk"
+   }
+  ],
+  "effects": [
+   {
+    "type": "flag",
+    "flag": "opening_done"
+   },
+   {
+    "type": "reputation",
+    "add": 5
+   },
+   {
+    "type": "xp",
+    "add": 60
+   },
+   {
+    "type": "message",
+    "from": "Kak Laras",
+    "text": "Terima kasih, ya. Aku baru paham, ini bukan cuma posting. Kalau ada temanku butuh bantuan, kukasih nomormu."
+   }
+  ]
+ },
+ {
+  "id": "q_after",
+  "chapter": 2,
+  "title": "Nama mulai dikenal",
+  "desc": "Perkuat portofolio sebelum bab berikutnya.",
+  "auto": {
+   "type": "questDone",
+   "quest": "q_kopi"
+  },
+  "steps": [
+   {
+    "id": "folio",
+    "text": "Kumpulkan 5 karya di portofolio",
+    "tip": "Di laptop, buka Jelajah lalu Loker Lepas.",
+    "goal": {
+     "type": "portfolio",
+     "gte": 5
+    },
+    "mark": "spot:room:desk"
+   },
+   {
+    "id": "mentor",
+    "text": "Ceritakan hasilnya ke Pak Bimo",
+    "goal": {
+     "type": "flag",
+     "flag": "bimo_debrief"
+    },
+    "mark": "npc:bimo"
+   }
+  ],
+  "effects": [
+   {
+    "type": "flag",
+    "flag": "slice_complete"
+   },
+   {
+    "type": "xp",
+    "add": 60
+   }
+  ]
+ },
+ {
+  "id": "q_cert",
+  "chapter": 1,
+  "title": "Sertifikat Ruang Sosmed",
+  "desc": "Selesaikan semua kelas dengan ritmemu sendiri.",
+  "auto": {
+   "type": "flag",
+   "flag": "first_income"
+  },
+  "steps": [
+   {
+    "id": "all",
+    "text": "Lulus sepuluh kelas di Ruang Sosmed",
+    "tip": "Buka dari laptop, HP, atau datang ke gedungnya di Alun-Alun Kota.",
+    "goal": {
+     "type": "flag",
+     "flag": "cert_ruang"
+    }
+   }
+  ],
+  "effects": [
+   {
+    "type": "reputation",
+    "add": 3
+   },
+   {
+    "type": "xp",
+    "add": 40
+   }
+  ]
+ },
+ {
+  "id": "q_camera",
+  "chapter": 1,
+  "title": "Lewat lensa HP",
+  "desc": "Konten terbaik sering ada tepat di depanmu.",
+  "auto": {
+   "type": "flag",
+   "flag": "first_income"
+  },
+  "steps": [
+   {
+    "id": "foto",
+    "text": "Potret sesuatu dengan kamera HP",
+    "tip": "Buka HP, ketuk Kamera, arahkan, lalu tekan tombol bulat.",
+    "goal": {
+     "type": "flag",
+     "flag": "took_photo"
+    }
+   },
+   {
+    "id": "video",
+    "text": "Rekam satu video",
+    "tip": "Di kamera, geser ke mode Video.",
+    "goal": {
+     "type": "flag",
+     "flag": "took_video"
+    }
+   },
+   {
+    "id": "misi",
+    "text": "Selesaikan satu misi konten",
+    "tip": "Daftar misinya ada di aplikasi Kamera, tab Misi konten.",
+    "goal": {
+     "type": "flag",
+     "flag": "brief_done"
+    }
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 35
+   },
+   {
+    "type": "skill",
+    "skill": "desain",
+    "add": 16
+   }
+  ]
+ }
+]

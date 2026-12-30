@@ -1,0 +1,6 @@
+[{"id":"kopi","title":"Pembukaan Kopi Tepi Gang","client":"laras","baseFee":1500000,"tasks":["kopi_strategy","kopi_script","kopi_poster","kopi_schedule","kopi_report"],
+"scopeChange":{"after":"kopi_script","ask":"Eh, sekalian bikinkan 10 foto menu sama desain buku menunya, ya? Kan cuma nambah dikit.","options":[
+{"id":"price","label":"Bisa, Kak. Itu di luar kesepakatan, jadi tambah Rp400.000 dan 2 hari.","result":"Oh begitu, ya. Wajar. Kutambah, deh.","fee":400000,"rel":2,"hours":24,"xp":{"komunikasi":16},"mood":4},
+{"id":"swap","label":"Kalau fokus ke 3 foto menu andalan dulu, bisa masuk tanpa mengubah jadwal.","result":"Tiga dulu juga boleh. Yang penting Sabtu beres.","fee":100000,"rel":3,"hours":0,"xp":{"komunikasi":14},"mood":2},
+{"id":"yes","label":"Siap, Kak, aku kerjakan semua gratis.","result":"Wah, baik sekali kamu! (Energimu terkuras, dan Kak Laras mungkin mengira ini biasa.)","fee":0,"rel":3,"hours":0,"energy":-30,"mood":-12,"xp":{"komunikasi":2}},
+{"id":"decline","label":"Maaf ya, Kak, minggu ini aku jaga kualitas yang sudah disepakati dulu.","result":"Hmm, ya sudah. Nanti kita bicarakan lagi setelah buka.","fee":0,"rel":-1,"hours":0,"xp":{"komunikasi":10},"mood":2}]}}]

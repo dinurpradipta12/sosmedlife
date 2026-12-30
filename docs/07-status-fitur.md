@@ -1,0 +1,60 @@
+# Status fitur Sosmed Life!
+
+Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
+
+## Selesai dan bisa dimainkan
+
+- Splash screen dengan logo resmi, layar judul 3D yang bergerak, tiga slot simpanan, simpan otomatis, pembuat karakter
+- **Pembuka cerita:** wisuda, naik kereta atau bus, memilih satu dari tiga kos, mengobrol dengan ibu kos, mendaftar dan memilih harga, lalu masuk kamar tanpa pekerjaan
+- **HP di samping layar:** Lifagram, Reads, dan Nyetok. Suka, komentar, cerita, unggah, multiakun, unggahan klien, info loker dan lamaran. Isinya bertambah mengikuti waktu game
+- **Ruang Sosmed:** sepuluh kelas bertahap (baca lalu praktik), mentor 1:1, pertanyaan harian, obrolan anggota, sertifikat di dalam game. Dibuka dari laptop, HP, atau gedungnya di Alun-Alun Kota
+- **Popup hadiah:** naik level, kawasan, misi, pencapaian, dan keahlian yang didapat bersamaan tampil dalam satu popup, satu ikon untuk tiap hal
+- **Tampilan utama:** kartu profil di kiri atas (foto, level, gelar, XP, empat kondisi) yang membuka halaman Profilmu; jam, kecepatan waktu, dan musik di kiri bawah
+- **Ikon:** satu set ikon asli bergaya imut untuk seluruh game, HP, laptop, dan peta
+- **Tata kamar:** semua perabot bisa digeser, diputar, disimpan ke gudang, dijual, atau dibeli lagi. Cat dinding dan lantai. Game menolak posisi yang menutup jalan. Minimap kamar mengikuti susunannya
+- **Kamera HP:** foto, video sampai 15 detik, dan selfie dari dunia game, dengan galeri, penilaian komposisi, 12 misi konten berbayar, dan tantangan harian. Hasilnya bisa diunggah ke Lifagram dan Nyetok
+- **Laptop:** meja kerja dengan jendela yang bisa digeser dan diubah ukurannya, dock, folder, peramban (Ruang Sosmed, Loker Lepas, Toko Rasi), dan pesan
+- **Olah Foto dan Rangkai Video:** editor yang benar-benar mengubah foto dan video pemain, dengan 8 pesanan klien
+- **Kawasan:** kamar, Gang Kenanga, kafe, Taman Danau (level 2), Alun-Alun Kota (level 4), Mal Bahari (level 7 atau penghasilan Rp1.500.000), dengan minimap dan peta kota
+- **Layar:** ponsel otomatis landscape, tampilan menyesuaikan ponsel dan iPad
+- Karakter pemain di kanan dan NPC di kiri kotak dialog
+- Karakter modular: 18 rambut, 2 hijab, 18 atasan dan gaun, 9 bawahan, 7 sepatu, 8 topi. Rambut bergoyang dan menyesuaikan topi
+- 23 NPC berjadwal, 8 jenis mini-game, negosiasi, revisi, perubahan lingkup, 4 pekerjaan lepas berulang
+- Kebutuhan, kalender, sewa, toko, lemari, penataan kamar, keahlian, reputasi, portofolio
+
+## Pemeran cerita
+
+| Tokoh | Peran |
+|---|---|
+| Raka | Teman, penjaga toko kebutuhan |
+| Pak Bimo | Mentor Ruang Sosmed di dalam game (tokoh fiktif) |
+| Kak Laras | Pemilik Kopi Tepi Gang, klien proyek UMKM |
+| Bu Tari | Pembuat kue, klien pertama |
+| Kakek Wiryo, Nenek Asih | Tetangga |
+
+## Sebagian
+
+| Fitur | Keadaan |
+|---|---|
+| Pasar Rakyat, Kampus Bahari, Distrik Agensi | Ada di peta dengan tanda Segera hadir, belum bisa dimasuki |
+| Materi Ruang Sosmed | Ditulis untuk game berdasarkan topik umum situsnya. Situs ruangsosmedid.com sedang ditutup untuk pengembangan pada 30 Desember 2026, jadi daftar kelas aslinya belum bisa dicocokkan |
+| Video | Tanpa suara. Disimpan di browser perangkat yang dipakai, tidak ikut pindah perangkat |
+| Lamaran kerja | Bisa dikirim dan dibalas, belum ada wawancara dan jam kantor |
+| 17 NPC | Ada obrolan ringan, belum punya misi |
+| 10 bab | Yang bisa dimainkan Bab 1 dan 2 |
+
+## Antrean: brief SOCIALVILLE
+
+Teks lengkap di `Just Posting/brief-socialville.md`.
+
+| Fase | Sudah ada | Yang perlu dibuat |
+|---|---|---|
+| 1. Kota, kebutuhan, rumah, pesanan lepas | Enam lokasi, peta, kebutuhan, rumah, misi awal, pekerjaan lepas | Tiga distrik tersisa, stres dan kesehatan, pembuat proyek acak |
+| 2. Riset, naskah, copywriting, desain, publikasi, analitik | Naskah, caption, poster, kalender, laporan, publikasi lewat HP | Riset konten, tingkat kesulitan |
+| 3. Pendidikan, keahlian, portofolio, lamaran, agensi | Ruang Sosmed, keahlian, portofolio, sertifikat, lamaran | Wawancara, jam kantor |
+| 4. Multi-klien, tim, kampanye, KPI, promosi | Perubahan lingkup, revisi, multiakun | Rencana kampanye, krisis, manajemen tim |
+| 5. Agensi sendiri | Belum ada | Rekrutmen, gaji, delegasi, laporan keuangan |
+
+## Belum diuji
+
+- Ponsel dan iPad fisik. Pengujian memakai ukuran layarnya di Chromium

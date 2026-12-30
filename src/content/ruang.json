@@ -1,0 +1,331 @@
+{
+ "levels": [
+  {
+   "id": "dasar",
+   "name": "Fundamental",
+   "desc": "Cara berpikir sebelum bikin apa pun.",
+   "lessons": [
+    {
+     "id": "class_objective",
+     "skill": "riset",
+     "read": [
+      {
+       "h": "Posting itu alat",
+       "t": "Orang tidak membayar unggahan. Orang membayar perubahan: lebih dikenal, lebih dipercaya, lebih banyak yang datang."
+      },
+      {
+       "h": "Tujuan yang bisa diukur",
+       "t": "Pakai tiga bagian: siapa melakukan apa, berapa banyak, sampai kapan. Contoh: 50 pesan masuk tanya menu dalam dua minggu."
+      },
+      {
+       "h": "Kalau klien bilang \"yang penting posting\"",
+       "t": "Jangan ditolak, jangan langsung diiyakan. Tanyakan hasil apa yang ia bayangkan bulan depan."
+      }
+     ]
+    },
+    {
+     "id": "class_pillars",
+     "skill": "strategi",
+     "read": [
+      {
+       "h": "Kenapa butuh pilar",
+       "t": "Pilar menjaga akun tetap seimbang. Tanpa pilar, isinya pelan-pelan jadi jualan semua."
+      },
+      {
+       "h": "Empat pilar yang sering dipakai",
+       "t": "Edukasi memberi tahu. Hiburan membuat betah. Promosi mengajak membeli. Komunitas mengajak ikut bicara."
+      },
+      {
+       "h": "Cara memilah ide",
+       "t": "Tanyakan: setelah melihat ini, orang jadi tahu, tertawa, membeli, atau menjawab?"
+      }
+     ]
+    },
+    {
+     "id": "class_audience",
+     "skill": "riset",
+     "read": [
+      {
+       "h": "Demografi belum cukup",
+       "t": "Umur dan kota memberi tahu siapa. Situasi memberi tahu kapan mereka butuh kamu."
+      },
+      {
+       "h": "Dengarkan dulu",
+       "t": "Kumpulkan sepuluh pertanyaan yang paling sering muncul di komentar. Itu bank idemu yang pertama."
+      },
+      {
+       "h": "Satu orang di kepala",
+       "t": "Tulis untuk satu orang yang nyata. Yang mirip dengannya akan ikut merasa diajak bicara."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strategi",
+   "name": "Content strategy",
+   "desc": "Menyambungkan tujuan, pesan, format, dan waktu.",
+   "lessons": [
+    {
+     "id": "class_strategy",
+     "skill": "strategi",
+     "read": [
+      {
+       "h": "Strategi itu satu kalimat",
+       "t": "Kita ingin [siapa] melakukan [apa] karena [alasan], lewat [format], dengan ajakan [tindakan]."
+      },
+      {
+       "h": "Uji nyambung",
+       "t": "Baca kalimatnya keras-keras. Bagian yang membuatmu berhenti biasanya bagian yang salah."
+      },
+      {
+       "h": "Berani mempersempit",
+       "t": "Strategi yang baik juga menyebut siapa yang tidak kamu kejar."
+      }
+     ]
+    },
+    {
+     "id": "class_calendar",
+     "skill": "strategi",
+     "read": [
+      {
+       "h": "Kalender bukan daftar tugas",
+       "t": "Kalender adalah urutan cerita. Setiap unggahan membuka jalan untuk yang berikutnya."
+      },
+      {
+       "h": "Penasaran, info, pengingat, rekap",
+       "t": "Urutan ini cocok untuk hampir semua acara kecil."
+      },
+      {
+       "h": "Sisakan ruang",
+       "t": "Jangan isi penuh. Beri tempat untuk hal yang terjadi mendadak."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tulis",
+   "name": "Copy dan naskah",
+   "desc": "Kata-kata yang membuat orang berhenti dan bertindak.",
+   "lessons": [
+    {
+     "id": "class_caption",
+     "skill": "menulis",
+     "read": [
+      {
+       "h": "Kalimat pertama bekerja paling keras",
+       "t": "Kalau kalimat pertama gagal, sisanya tidak pernah dibaca."
+      },
+      {
+       "h": "Dari situasi ke manfaat",
+       "t": "Mulai dari momen pembaca, baru sebut produknya, lalu satu manfaat yang bisa dibayangkan."
+      },
+      {
+       "h": "Satu ajakan saja",
+       "t": "Pilih satu tindakan. Makin banyak pilihan, makin sedikit yang bergerak."
+      }
+     ]
+    },
+    {
+     "id": "class_script",
+     "skill": "menulis",
+     "read": [
+      {
+       "h": "Dua detik pertama",
+       "t": "Sebut masalah penonton, bukan namamu."
+      },
+      {
+       "h": "Perlihatkan, jangan jelaskan",
+       "t": "Satu adegan sebelum dan sesudah lebih kuat daripada tiga kalimat pujian."
+      },
+      {
+       "h": "Hitung detiknya",
+       "t": "Baca naskah sambil memegang jam. Kalau terengah-engah, potong."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "visual",
+   "name": "Visual design",
+   "desc": "Mengatur mata orang supaya melihat hal yang benar dulu.",
+   "lessons": [
+    {
+     "id": "class_layout",
+     "skill": "desain",
+     "read": [
+      {
+       "h": "Mata butuh pintu masuk",
+       "t": "Satu elemen harus jelas paling besar. Kalau semua besar, tidak ada yang penting."
+      },
+      {
+       "h": "Garis yang tidak terlihat",
+       "t": "Sejajarkan elemen ke garis yang sama. Posternya langsung terasa rapi."
+      },
+      {
+       "h": "Kontras untuk semua",
+       "t": "Tulisan harus terbaca di layar redup dan di bawah matahari."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "name": "Analytics dan marketing",
+   "desc": "Membaca hasil, lalu memutuskan langkah berikutnya.",
+   "lessons": [
+    {
+     "id": "class_analytics",
+     "skill": "analitik",
+     "read": [
+      {
+       "h": "Angka besar bisa menipu",
+       "t": "Jangkauan memberi tahu berapa yang lewat. Tindakan memberi tahu berapa yang peduli."
+      },
+      {
+       "h": "Selalu kembali ke tujuan",
+       "t": "Laporan yang baik dibuka dengan tujuan dan hasilnya, bukan dengan total jangkauan."
+      },
+      {
+       "h": "Akhiri dengan keputusan",
+       "t": "Data tanpa rekomendasi hanya jadi pajangan."
+      }
+     ]
+    },
+    {
+     "id": "class_marketing",
+     "skill": "analitik",
+     "read": [
+      {
+       "h": "Organik dulu, dorong kemudian",
+       "t": "Konten organik adalah tempat uji. Iklan memperbesar yang sudah terbukti."
+      },
+      {
+       "h": "Ikuti perjalanannya",
+       "t": "Iklan, halaman tujuan, balasan pesan. Cari di mana orang berhenti."
+      },
+      {
+       "h": "Jangan menjanjikan viral",
+       "t": "Janjikan proses, target yang wajar, dan evaluasi rutin."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "mentor": {
+  "npc": "bimo",
+  "price": 40000,
+  "tips": {
+   "riset": [
+    "Sebelum menulis, baca 20 komentar terakhir di akun klien. Catat kata yang mereka pakai, bukan kata yang kamu suka.",
+    "Coba tanya klien: siapa pelanggan terakhir yang membuat Bapak senang? Dari cerita itu biasanya kelihatan audiens aslinya."
+   ],
+   "strategi": [
+    "Tulis strateginya dalam satu kalimat dan tempel di atas kalender. Setiap ide yang tidak mendukung kalimat itu, simpan dulu.",
+    "Kalau klien menambah tujuan, tanyakan mana yang boleh turun. Tiga prioritas utama itu sama dengan tidak punya prioritas."
+   ],
+   "menulis": [
+    "Tulis lima kalimat pembuka, lalu buang tiga yang pertama. Biasanya yang jujur baru keluar di nomor empat.",
+    "Baca captionmu keras-keras. Kalau kamu malu mengucapkannya ke teman, berarti terlalu iklan."
+   ],
+   "desain": [
+    "Kecilkan postermu sampai seukuran perangko. Yang masih terbaca itulah hierarkimu.",
+    "Mulai dari hitam putih. Kalau sudah jelas tanpa warna, warnanya tinggal membantu."
+   ],
+   "analitik": [
+    "Pilih satu angka yang paling dekat dengan tujuan klien. Angka lain cukup jadi catatan kaki.",
+    "Bandingkan unggahan dengan unggahan lain di akun yang sama, bukan dengan akun besar."
+   ],
+   "komunikasi": [
+    "Saat klien bilang kurang nendang, tanya: bagian mana yang membuat Kakak berhenti membaca? Jawabannya jauh lebih berguna.",
+    "Kirim kabar sebelum ditanya. Klien yang tahu perkembangannya jarang panik."
+   ]
+  }
+ },
+ "daily": [
+  {
+   "q": "Mana yang lebih dulu ditentukan?",
+   "options": [
+    "Format kontennya",
+    "Tujuan kontennya",
+    "Jam tayangnya"
+   ],
+   "right": 1,
+   "why": "Format dan jam mengikuti tujuan."
+  },
+  {
+   "q": "Komentar marah masuk di akun klien. Langkah pertama?",
+   "options": [
+    "Hapus komentarnya",
+    "Balas dengan tenang dan ajak ke pesan pribadi",
+    "Diamkan sampai reda"
+   ],
+   "right": 1,
+   "why": "Dibalas terbuka dengan tenang, diselesaikan secara pribadi."
+  },
+  {
+   "q": "Apa tanda caption terlalu ramai?",
+   "options": [
+    "Ada lebih dari satu ajakan",
+    "Ada satu pertanyaan",
+    "Kalimat pertamanya pendek"
+   ],
+   "right": 0,
+   "why": "Satu unggahan, satu tindakan."
+  },
+  {
+   "q": "Klien ingin memakai lagu yang sedang ramai. Periksa apa?",
+   "options": [
+    "Izin pemakaian untuk akun usaha",
+    "Jumlah penyanyinya",
+    "Warna sampulnya"
+   ],
+   "right": 0,
+   "why": "Musik untuk akun usaha punya aturan izin sendiri."
+  },
+  {
+   "q": "Mana yang paling pantas masuk portofolio?",
+   "options": [
+    "Semua yang pernah dibuat",
+    "Tiga karya beserta alasan di baliknya",
+    "Tangkapan layar jumlah pengikut"
+   ],
+   "right": 1,
+   "why": "Orang menilai cara berpikirmu."
+  },
+  {
+   "q": "Konten edukasi sepi, tapi banyak disimpan. Artinya?",
+   "options": [
+    "Gagal",
+    "Berguna, dan akan dibuka lagi",
+    "Harus dihapus"
+   ],
+   "right": 1,
+   "why": "Simpanan menandakan manfaat, meski sukanya sedikit."
+  },
+  {
+   "q": "Kapan revisi dianggap di luar lingkup?",
+   "options": [
+    "Saat meminta hal baru yang tidak ada di brief",
+    "Saat memperbaiki salah ketik",
+    "Saat warnanya kurang pas"
+   ],
+   "right": 0,
+   "why": "Memperbaiki itu revisi. Menambah hal baru itu pekerjaan baru."
+  },
+  {
+   "q": "Apa yang sebaiknya ditulis di awal laporan?",
+   "options": [
+    "Total jangkauan",
+    "Tujuan dan hasilnya",
+    "Daftar semua unggahan"
+   ],
+   "right": 1,
+   "why": "Klien ingin tahu apakah tujuannya tercapai."
+  }
+ ]
+}

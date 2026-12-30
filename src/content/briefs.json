@@ -1,0 +1,237 @@
+{
+ "list": [
+  {
+   "id": "toko_raka",
+   "by": "raka",
+   "title": "Toko dari depan",
+   "ask": "Tolong fotoin toko dari depan, ya. Kelihatan semua, jangan cuma pintunya.",
+   "kind": "foto",
+   "place": "gang",
+   "subject": "spot:warung",
+   "pay": 35000,
+   "caption": "Toko buka. Yang jaga juga buka, tapi pelan-pelan."
+  },
+  {
+   "id": "oyen",
+   "by": "nenek",
+   "title": "Oyen lima detik",
+   "ask": "Cucu Nenek kangen Oyen. Rekam lima detik saja, asal mukanya kelihatan.",
+   "kind": "video",
+   "place": "gang",
+   "subject": "prop:cat",
+   "pay": 45000,
+   "caption": "Oyen hari ini: tidur. Oyen kemarin: juga tidur.",
+   "secs": 5
+  },
+  {
+   "id": "etalase",
+   "by": "laras",
+   "title": "Kue di etalase",
+   "ask": "Etalase kue butuh foto baru. Ambil dekat, sampai orang lapar.",
+   "kind": "foto",
+   "place": "cafe",
+   "subject": "prop:cake_display",
+   "pay": 50000,
+   "caption": "Yang merah muda habis paling dulu. Selalu."
+  },
+  {
+   "id": "espreso",
+   "by": "bagas",
+   "title": "Mesin kopi bekerja",
+   "ask": "Rekam mesin espreso dari depan. Enam detik, tangannya jangan goyang.",
+   "kind": "video",
+   "place": "cafe",
+   "subject": "prop:espresso",
+   "pay": 55000,
+   "caption": "Suara pagi versi barista.",
+   "secs": 6
+  },
+  {
+   "id": "mangga",
+   "by": "kartar",
+   "title": "Pohon mangga warga",
+   "ask": "Buat pengumuman panen bersama. Fotonya pohon mangga di ujung gang.",
+   "kind": "foto",
+   "place": "gang",
+   "subject": "spot:mango",
+   "pay": 35000,
+   "caption": "Panen bersama Minggu. Bawa kantong, bukan karung."
+  },
+  {
+   "id": "kamar",
+   "by": "rajut",
+   "title": "Sudut kamar",
+   "ask": "Kami suka kamar yang hidup. Rekam keliling kamarmu delapan detik, kasur dan meja harus masuk.",
+   "kind": "video",
+   "place": "room",
+   "subject": "spot:bed",
+   "pay": 70000,
+   "caption": "Kamar kecil, cerita besar.",
+   "secs": 8,
+   "also": "spot:desk"
+  },
+  {
+   "id": "danau",
+   "by": "karel",
+   "title": "Danau jam lima",
+   "ask": "Opa mau lihat danau waktu sore. Tunggu cahayanya hangat, baru tekan tombol.",
+   "kind": "foto",
+   "place": "taman",
+   "subject": "spot:lake",
+   "pay": 65000,
+   "caption": "Cahaya tidak menunggu siapa pun.",
+   "light": "sore"
+  },
+  {
+   "id": "pink",
+   "by": "daun",
+   "title": "Pohon merah muda",
+   "ask": "Satu foto pohon merah muda di taman. Sisakan langit di atasnya.",
+   "kind": "foto",
+   "place": "taman",
+   "subject": "prop:tree_pink",
+   "pay": 50000,
+   "caption": "Mekar sendiri, tanpa disuruh."
+  },
+  {
+   "id": "selfie_arah",
+   "by": "vina",
+   "title": "Selfie di depan Studio Arah",
+   "ask": "Kami sedang mengumpulkan wajah baru. Kirim selfie dengan kantor kami di belakang.",
+   "kind": "foto",
+   "place": "kota",
+   "subject": "spot:office",
+   "pay": 80000,
+   "caption": "Wajah baru, semangat baru.",
+   "me": true
+  },
+  {
+   "id": "ruang",
+   "by": "bimo",
+   "title": "Gedung Ruang Sosmed",
+   "ask": "Bapak butuh foto gedung untuk undangan kelas. Papan namanya harus terbaca.",
+   "kind": "foto",
+   "place": "kota",
+   "subject": "spot:ruang",
+   "pay": 70000,
+   "caption": "Kelas malam dibuka. Kursi depan masih kosong."
+  },
+  {
+   "id": "malam_kota",
+   "by": "arah",
+   "title": "Air mancur malam",
+   "ask": "Rekam air mancur sesudah gelap, tujuh detik.",
+   "kind": "video",
+   "place": "kota",
+   "subject": "spot:fountain",
+   "pay": 95000,
+   "caption": "Kota ini lebih pelan sesudah jam tujuh.",
+   "light": "malam",
+   "secs": 7
+  },
+  {
+   "id": "mal_baju",
+   "by": "rajut",
+   "title": "Etalase toko baju",
+   "ask": "Rekam etalase toko baju di mal. Enam detik, bergerak pelan dari kiri ke kanan.",
+   "kind": "video",
+   "place": "mall",
+   "subject": "spot:fashion",
+   "pay": 110000,
+   "caption": "Cuma lihat-lihat, katanya.",
+   "secs": 6
+  }
+ ],
+ "daily": [
+  {
+   "place": "gang",
+   "subject": "npc:raka",
+   "title": "Potret Raka"
+  },
+  {
+   "place": "gang",
+   "subject": "prop:bicycle_mint",
+   "title": "Sepeda di gang"
+  },
+  {
+   "place": "gang",
+   "subject": "prop:cart_icecream",
+   "title": "Gerobak es krim"
+  },
+  {
+   "place": "cafe",
+   "subject": "npc:laras",
+   "title": "Kak Laras di kasir"
+  },
+  {
+   "place": "room",
+   "subject": "spot:desk",
+   "title": "Meja kerjamu"
+  },
+  {
+   "place": "gang",
+   "subject": "spot:cafedoor",
+   "title": "Kafe dari luar"
+  },
+  {
+   "place": "taman",
+   "subject": "prop:cart_tea",
+   "title": "Gerobak teh"
+  },
+  {
+   "place": "taman",
+   "subject": "prop:hammock",
+   "title": "Tempat tidur gantung"
+  },
+  {
+   "place": "kota",
+   "subject": "prop:stall_flower",
+   "title": "Kios bunga"
+  },
+  {
+   "place": "kota",
+   "subject": "spot:books",
+   "title": "Kios buku"
+  }
+ ],
+ "dailyPay": 20000,
+ "names": {
+  "cat": "Oyen",
+  "cake_display": "Etalase kue",
+  "espresso": "Mesin espreso",
+  "tree_pink": "Pohon merah muda",
+  "tree_green": "Pohon",
+  "tree_orange": "Pohon jingga",
+  "tree_apple": "Pohon apel",
+  "fountain": "Air mancur",
+  "bicycle_mint": "Sepeda",
+  "bicycle_yellow": "Sepeda",
+  "scooter_yellow": "Skuter",
+  "cart_icecream": "Gerobak es krim",
+  "cart_tea": "Gerobak teh",
+  "cart_bakery": "Gerobak roti",
+  "food_cart": "Gerobak cilok",
+  "hammock": "Tempat tidur gantung",
+  "stall_flower": "Kios bunga",
+  "stall_book": "Kios buku",
+  "stall_coffee": "Kios kopi",
+  "bridge_wood": "Jembatan kayu",
+  "waterfall": "Air terjun",
+  "topiary_bunny": "Semak kelinci",
+  "swing": "Ayunan",
+  "bench_cat": "Bangku kucing",
+  "vending": "Mesin minuman",
+  "vending_blue": "Mesin minuman",
+  "photo_booth": "Fotobooth",
+  "escalator": "Eskalator",
+  "mall_front": "Mal Bahari",
+  "agency_office": "Studio Arah",
+  "creative_hub": "Ruang Sosmed",
+  "f_sofa": "Sofa",
+  "wardrobe": "Lemari",
+  "shelf": "Rak buku",
+  "monstera": "Monstera",
+  "menu_board": "Papan menu",
+  "window": "Jendela"
+ }
+}

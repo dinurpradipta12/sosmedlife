@@ -1,0 +1,13 @@
+{"xpPerLevel":40,"maxLevel":10,
+"skills":[{"id":"riset","name":"Riset","desc":"Mengenal audiens dan pasar"},{"id":"strategi","name":"Strategi","desc":"Tujuan, pilar, dan jadwal"},{"id":"menulis","name":"Menulis","desc":"Hook, naskah, dan caption"},{"id":"desain","name":"Desain","desc":"Tata letak dan visual"},{"id":"analitik","name":"Analitik","desc":"Membaca data dan melapor"},{"id":"komunikasi","name":"Komunikasi","desc":"Brief, negosiasi, dan presentasi"}],
+"perks":[
+{"id":"r1","skill":"riset","level":1,"name":"Peka Audiens","desc":"Petunjuk audiens tampil di papan kerja riset.","effect":{"hint":["choice","strategy"]}},
+{"id":"r2","skill":"riset","level":3,"requires":"r1","name":"Pertanyaan Tepat","desc":"Klarifikasi brief memberi satu petunjuk tambahan.","effect":{"clarify":1}},
+{"id":"s1","skill":"strategi","level":1,"name":"Peta Konten","desc":"Petunjuk saat memilah pilar dan menyusun jadwal.","effect":{"hint":["sort","schedule"]}},
+{"id":"s2","skill":"strategi","level":3,"requires":"s1","name":"Ritme Kerja","desc":"Durasi semua tugas berkurang 8%.","effect":{"speed":0.08}},
+{"id":"m1","skill":"menulis","level":1,"name":"Telinga Hook","desc":"Petunjuk saat menyusun naskah dan caption.","effect":{"hint":["script","write"]}},
+{"id":"m2","skill":"menulis","level":3,"requires":"m1","name":"Suara Merek","desc":"Klien sedikit lebih puas dengan tulisanmu.","effect":{"satisfaction":4}},
+{"id":"d1","skill":"desain","level":1,"name":"Mata Hierarki","desc":"Garis bantu muncul di editor poster.","effect":{"hint":["layout"]}},
+{"id":"a1","skill":"analitik","level":1,"name":"Baca Grafik","desc":"Catatan bantu saat membaca laporan.","effect":{"hint":["analytics"]}},
+{"id":"k1","skill":"komunikasi","level":1,"name":"Nada Tenang","desc":"Hubungan naik lebih cepat saat mengobrol.","effect":{"rel":1}},
+{"id":"k2","skill":"komunikasi","level":3,"requires":"k1","name":"Batas Sehat","desc":"Negosiasi lingkup kerja dibayar 10% lebih baik.","effect":{"scope":0.1}}]}

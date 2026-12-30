@@ -1,0 +1,51 @@
+import { play } from '../audio'
+import { C } from '../core/content'
+import * as E from '../core/engine'
+import type { Spot } from '../core/schema'
+import { stage } from '../render/stage'
+import { useStore } from '../store'
+type Item = { label: string; note?: string; disabled?: boolean; run: () => void }
+const S = () => useStore.getState()
+export function openTalk(npc: string) { const g = S().g!, t = E.pickDialogue(g, npc); const scope = t.tree.special === 'scope' ? C.projects.find(p => p.client === npc && p.scopeChange)?.id : undefined; play('open'); S().set({ talk: { id: t.id, tree: t.tree, node: t.tree.start, npc, scope }, menu: null }) }
+export function talkNpc(id: string) { play('tap'); stage?.talkTo(id, () => openTalk(id)) }
+function sleep(nap: boolean) { const st = stage!; st.useSpot(st.spot('bed'), () => st.lie(() => { S().set({ fade: nap ? 'Tidur sebentar' : 'Selamat tidur' }); setTimeout(() => { S().mut(g => E.sleep(g, nap)); st.rise(); setTimeout(() => S().set({ fade: null }), 500) }, 900) })) }
+export function openComputer(tab = 'tugas') { const st = stage!; st.useSpot(st.spot('desk'), () => { st.type(true); S().mut(g => { E.setFlag(g, 'opened_laptop'); E.update(g) }); play('open'); S().open('computer', tab) }) }
+export function closePanel() { play('close'); S().open(null); stage?.type(false) }
+const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
+  work: () => ({ label: 'Buka laptop', note: 'Tugas, belajar, belanja', run: () => openComputer() }),
+  sleep: (_, g) => { const h = E.hour(g.minutes), ok = h >= 19 || h < 5 || g.needs.energy < 45; return { label: 'Tidur sampai pagi', note: ok ? 'Bangun jam 7' : 'Belum mengantuk', disabled: !ok, run: () => sleep(false) } },
+  nap: () => ({ label: 'Rebahan 1 jam', note: 'Energi +14', run: () => sleep(true) }),
+  scroll: s => ({ label: 'Rebahan main HP', note: 'Buka media sosial', run: () => stage!.useSpot(s, () => { stage!.lounge(); setTimeout(() => S().open('phone', ''), 700) }) }),
+  cook: s => ({ label: 'Masak atau makan', run: () => stage!.useSpot(s, () => S().open('food')) }),
+  dress: s => ({ label: 'Ganti baju', run: () => stage!.useSpot(s, () => S().open('wardrobe')) }),
+  read: s => ({ label: 'Baca buku', note: '45 menit, menambah keahlian', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.4, 'happy', () => S().mut(E.read))) }),
+  decorate: s => ({ label: 'Atur kamar', run: () => stage!.useSpot(s, () => S().open('decor')) }),
+  warung: s => ({ label: 'Lihat isi toko', run: () => stage!.useSpot(s, () => S().open('warung')) }),
+  map: s => ({ label: 'Lihat peta kota', note: 'Pindah ke kawasan lain', run: () => stage!.useSpot(s, () => S().open('peta')) }),
+  jog: s => ({ label: 'Jogging 30 menit', note: 'Suasana hati naik, sedikit lelah', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Tiga putaran kemudian' }); setTimeout(() => { S().mut(E.jog); S().set({ fade: null }); stage!.emote('cheer', 1.6, 'happy') }, 900) }) }),
+  inspire: s => ({ label: 'Cari ide di sini', note: '25 menit, menambah strategi', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.4, 'think', () => S().mut(E.inspire))) }),
+  photo: s => ({ label: 'Foto di sini', note: 'Langsung ke Lifagram', run: () => stage!.useSpot(s, () => stage!.emote('holdCamera', 1.4, 'happy', () => S().open('phone', 'lifagram+'))) }),
+  board: s => ({ label: 'Baca papan info', note: 'Lowongan terbaru', run: () => stage!.useSpot(s, () => S().open('phone', 'reads+')) }),
+  readstall: s => ({ label: 'Baca di tempat', note: '45 menit, menambah keahlian', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.4, 'happy', () => S().mut(E.read))) }),
+  ruang: s => ({ label: 'Masuk kelas', note: 'Belajar di sini menempel lebih lama', run: () => stage!.useSpot(s, () => S().open('toko', 'ruang')) }),
+  office: () => ({ label: 'Studio Arah', note: 'Belum menerima tamu. Bab 4 belum tersedia.', disabled: true, run: () => {} }),
+  shopbaju: s => ({ label: 'Lihat baju', run: () => stage!.useSpot(s, () => S().open('toko', 'baju')) }),
+  shopalat: s => ({ label: 'Lihat gadget', run: () => stage!.useSpot(s, () => S().open('toko', 'alat')) }),
+  foodcourt: s => ({ label: 'Pesan makanan', run: () => stage!.useSpot(s, () => S().open('pujasera')) }),
+  cafe: s => ({ label: 'Pesan di kasir', run: () => stage!.useSpot(s, () => S().open('cafe')) }),
+  pick: (s, g) => ({ label: 'Petik mangga', note: E.mangoReady(g) ? 'Satu buah per hari' : 'Besok lagi, ya', disabled: !E.mangoReady(g), run: () => stage!.useSpot(s, () => { S().mut(E.pickMango); play('good'); stage!.emote('happy', 1.9, 'happy') }) }),
+  pet: s => ({ label: 'Elus Oyen', run: () => stage!.useSpot(s, () => { stage!.emote('listen', 2, 'happy', () => S().mut(E.pet)) }) }),
+  hangout: s => ({ label: 'Nongkrong 1 jam', note: 'Sosial dan suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Satu jam kemudian' }); setTimeout(() => { S().mut(E.hangout); S().set({ fade: null }) }, 800) }) }),
+  exit: s => ({ label: s.label === 'Pintu keluar' ? 'Keluar ke gang' : s.label.startsWith('Keluar') ? s.label : `Masuk ke ${s.label}`, run: () => stage!.useSpot(s, () => stage!.leave(s)) })
+}
+export function interact(s0: Spot, x: number, y: number) {
+  const s = s0.id === 'kosdoor' ? { ...s0, label: E.kosHouse(S().g!).name } : s0
+  play('tap'); const g = S().g!, items = s.actions.map(a => ACT[a]?.(s, g)).filter((i): i is Item => !!i)
+  if (items.length === 1 && !items[0].disabled) { items[0].run(); return }
+  S().set({ menu: { x, y, title: s.label, items } })
+}
+export function serve(where: E.Eatery, id: string) {
+  const g = S().g!, f = C.economy[where].find(x => x.id === id)!; if (g.money < f.cost || (f.item && !(g.bag[f.item] > 0))) return
+  play(f.cost ? 'coin' : 'pick'); S().open(null)
+  const finish = () => S().mut(x => E.eat(x, where, id)); if (where === 'food') stage!.eatAt(finish); else { finish(); stage!.emote('happy', 1.4, 'happy') }
+}

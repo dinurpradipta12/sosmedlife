@@ -1,0 +1,34 @@
+import type { ReactNode } from 'react'
+import { PROPS } from '../core/content'
+import type { Environment } from '../core/schema'
+const S = '#6b4a3a', W = { stroke: S, strokeWidth: 0.045, strokeLinejoin: 'round' as const }
+const R = (x: number, z: number, w: number, d: number, f: string, r = 0.06) => <rect x={x - w / 2} y={z - d / 2} width={w} height={d} rx={Math.min(r, w / 2, d / 2)} fill={f} {...W} />
+const O = (x: number, z: number, r: number, f: string) => <circle cx={x} cy={z} r={r} fill={f} {...W} />
+/** Every kind of furniture as it looks from straight above. */
+function top(id: string, w: number, d: number): ReactNode {
+  if (/^bed/.test(id)) return <>{R(0, 0, w, d, '#b9784a')}{R(0, 0.03, w - 0.1, d - 0.12, '#fff6e6', 0.1)}{R(0, d * 0.16, w - 0.06, d * 0.62, id === 'bed' ? '#86a874' : '#c79ad0', 0.1)}{R(0, -d / 2 + 0.3, w * 0.66, 0.28, '#fffdf5', 0.12)}</>
+  if (/desk/.test(id)) return R(0, 0, w, d, '#d99a5c'); if (/^laptop/.test(id)) return <>{R(0, -0.05, w, 0.09, '#5b5566', 0.02)}{R(0, 0.06, w, 0.15, '#cfd6dd', 0.03)}</>
+  if (id === 'monitor') return R(0, 0, w, 0.12, '#4c4658', 0.03); if (id === 'mic') return O(0, 0, 0.08, '#4c4658')
+  if (/^chair/.test(id)) return <>{R(0, 0, w, d, id === 'chair' ? '#c98d55' : '#7f8fb5', 0.1)}{R(0, -d / 2 + 0.05, w * 0.9, 0.09, '#8a5a3a', 0.04)}</>
+  if (id === 'wardrobe') return <>{R(0, 0, w, d, '#c07f49')}<path d={`M0 ${-d / 2}V${d / 2}`} {...W} />{O(-0.07, d / 2 - 0.07, 0.025, '#ffd766')}{O(0.07, d / 2 - 0.07, 0.025, '#ffd766')}</>
+  if (/shelf/.test(id)) return <>{R(0, 0, w, d, '#a96b3c')}{['#e8836b', '#86a874', '#7fb2d6', '#ffd766', '#b79ad6'].map((c, i) => <rect key={c} x={-w / 2 + 0.06 + (i * (w - 0.12)) / 5} y={-d / 2 + 0.05} width={(w - 0.16) / 5} height={d - 0.1} fill={c} />)}</>
+  if (id === 'kitchenette') return <>{R(0, 0, w, d, '#8fae84')}{R(0, 0, w - 0.08, d - 0.1, '#f1dfc2')}{O(-w * 0.22, 0, 0.13, '#4c4658')}{O(-w * 0.22, 0, 0.07, '#f0924a')}{R(w * 0.22, 0, 0.3, 0.22, '#b8d3da', 0.05)}</>
+  if (id === 'dispenser') return <>{R(0, 0, w, d, '#f4ede2')}{O(0, 0, 0.1, '#7cc3dc')}</>; if (id === 'f_fridge') return <>{R(0, 0, w, d, '#a9bd8c', 0.1)}<path d={`M${-w / 2 + 0.05} ${d / 2 - 0.12}H${w / 2 - 0.05}`} {...W} /></>
+  if (id === 'rug') return <>{O(0, 0, w / 2, '#f3cf9b')}{O(0, 0, w / 3, '#e8a878')}</>; if (id === 'rug_batik') return <>{R(0, 0, w, d, '#f0924a', 0.04)}{R(0, 0, w - 0.2, d - 0.2, '#fbe9cb', 0.02)}{[-0.5, 0, 0.5].map(x => <path key={x} d={`M${x} -.2V.2M${x - 0.2} 0H${x + 0.2}`} stroke="#8f6f9c" strokeWidth="0.09" />)}</>
+  if (id === 'f_sofa') return <>{R(0, 0, w, d, '#f3e3cb', 0.14)}{R(-w * 0.2, 0.08, w * 0.38, d * 0.62, '#fffaf0', 0.1)}{R(w * 0.2, 0.08, w * 0.38, d * 0.62, '#fffaf0', 0.1)}</>
+  if (id === 'f_beanbag') return <>{O(0, 0, w / 2, '#f0a17e')}{O(0, -0.12, w / 3.4, '#f7bd9f')}</>; if (id === 'f_pouf') return R(0, 0, w, d, '#8fae84', 0.18); if (id === 'cushion') return R(0, 0, w, d, '#e8a3a3', 0.1)
+  if (/table|stool/.test(id)) return <>{O(0, 0, w / 2, '#d99a5c')}{id !== 'stool' && O(0.08, -0.05, 0.08, '#fffaf0')}</>
+  if (/plant|monstera|hydrangea|sunflower|tulips/.test(id)) { const r = Math.min(0.42, Math.max(w, d) / 2.4), c = /hydrangea/.test(id) ? '#8fa6e0' : /sunflower/.test(id) ? '#ffcf4d' : /tulips/.test(id) ? '#f08ba0' : '#6fa95c'; return <>{[0, 72, 144, 216, 288].map(a => <ellipse key={a} cx="0" cy={-r * 0.55} rx={r * 0.36} ry={r * 0.55} transform={`rotate(${a})`} fill={c} {...W} />)}{O(0, 0, r * 0.25, '#c9774a')}</> }
+  if (/lamp/.test(id)) return <>{O(0, 0, 0.36, 'rgba(255,223,130,.45)')}{O(0, 0, 0.2, '#ffe39a')}</>; if (id === 'fan') return <>{O(0, 0, 0.2, '#f4ede2')}<path d="M0-.14V.14M-.14 0H.14" {...W} /></>
+  if (id === 'ringlight') return <>{O(0, 0, 0.19, '#fffaf0')}{O(0, 0, 0.09, '#d8c9b2')}</>; if (id === 'camera_kit') return <>{R(0, 0, 0.26, 0.18, '#4c4658')}{O(0, 0.1, 0.07, '#8fcdec')}</>
+  if (id === 'window') return R(0, 0, w, 0.16, '#a9ddee', 0.03); if (id === 'door') return <>{R(0, 0, w, 0.16, '#5e8a5f', 0.03)}</>
+  if (/counter/.test(id)) return <>{R(0, 0, w, d, '#8fae84')}{R(0, 0, w - 0.1, d - 0.12, '#d99a5c')}</>; if (/banner|poster|board|string|clock/.test(id)) return R(0, 0, w, 0.09, /string/.test(id) ? '#ffd766' : '#b5713f', 0.03)
+  return R(0, 0, w, d, '#cf9a66')
+}
+const FLAT = /^rug/
+/** Floor plan of an indoor place, drawn from what is really standing there. */
+export function Plan({ env }: { env: Environment & { chair?: { prop: string; x: number; z: number; r: number } } }) {
+  const [W0, D0] = env.size, all = [...env.placements.filter(p => p.prop && !p.hang), ...(env.chair ? [{ ...env.chair, y: undefined, wall: undefined }] : [])].sort((a, b) => rank(a) - rank(b))
+  return <><rect x={-W0 / 2} y={-D0 / 2} width={W0} height={D0} fill="none" stroke="#fff6e2" strokeWidth="0.26" />{all.map((p, i) => { const m = PROPS[p.prop!]; if (!m) return null; const w = m[3] - m[0], d = m[5] - m[2]; return <g key={i} transform={`translate(${p.x} ${p.z}) rotate(${-p.r}) translate(${(m[0] + m[3]) / 2} ${p.wall ? 0.02 : (m[2] + m[5]) / 2})`}>{top(p.prop!, w, d)}</g> })}</>
+}
+const rank = (p: { prop?: string; y?: number; wall?: string }) => (FLAT.test(p.prop!) ? 0 : p.y && !p.wall ? 2 : 1)

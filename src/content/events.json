@@ -1,0 +1,7 @@
+[
+{"id":"rain","title":"Hujan turun","text":"Hujan deras di Gang Kenanga. Suaranya enak buat fokus.","weight":3,"cond":{"type":"always"},"effects":[{"type":"need","need":"mood","add":4},{"type":"weather","value":"rain"}]},
+{"id":"neighbor","title":"Kiriman tetangga","text":"Ibu kos menitipkan sepiring kolak di depan pintumu.","weight":3,"cond":{"type":"always"},"effects":[{"type":"need","need":"hunger","add":20},{"type":"need","need":"mood","add":6}]},
+{"id":"outage","title":"Listrik padam sebentar","text":"Listrik padam setengah jam. Untung draf sudah tersimpan.","weight":2,"cond":{"type":"flag","flag":"class_done"},"effects":[{"type":"need","need":"mood","add":-4}]},
+{"id":"oldpost","title":"Unggahan lama naik lagi","text":"Satu karyamu dibagikan ulang orang. Reputasi +1.","weight":2,"cond":{"type":"portfolio","gte":1},"effects":[{"type":"reputation","add":1},{"type":"need","need":"mood","add":6}]},
+{"id":"referral","title":"Titip salam","text":"Seseorang bertanya siapa yang membuat konten Kopi Tepi Gang.","weight":2,"cond":{"type":"flag","flag":"opening_done"},"effects":[{"type":"reputation","add":2}]}
+]

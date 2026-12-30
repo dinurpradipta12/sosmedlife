@@ -1,0 +1,905 @@
+{
+ "intro": {
+  "kind": "cinematic",
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "Ibu",
+    "text": "Sudah di kamar kos, {name}? Kamarnya gimana?",
+    "next": "b"
+   },
+   "b": {
+    "by": "player",
+    "text": "Kecil, Bu. Tapi ada jendela dan meja.",
+    "next": "c"
+   },
+   "c": {
+    "by": "Ibu",
+    "text": "Terus, sudah ada kerjaan? Katanya mau yang media sosial itu.",
+    "options": [
+     {
+      "t": "Belum, Bu. Ini mau mulai cari.",
+      "next": "d1"
+     },
+     {
+      "t": "Belum. Mau jadi social media specialist, Bu.",
+      "next": "d2"
+     }
+    ]
+   },
+   "d1": {
+    "by": "Ibu",
+    "text": "Pelan-pelan saja. Kata Pakde sih kerjanya cuma posting-posting. Gampang, katanya.",
+    "next": "e"
+   },
+   "d2": {
+    "by": "Ibu",
+    "text": "Panjang namanya. Kata Pakde sih itu cuma posting-posting saja.",
+    "next": "e"
+   },
+   "e": {
+    "by": "player",
+    "text": "(Cuma posting, katanya. Kita lihat nanti.)",
+    "next": "f"
+   },
+   "f": {
+    "by": "Ibu",
+    "text": "Ya sudah. Yang penting makan dulu. Ibu tutup, ya.",
+    "end": true
+   }
+  }
+ },
+ "raka_first": {
+  "npc": "raka",
+  "priority": 100,
+  "cond": {
+   "type": "notMet",
+   "npc": "raka"
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "raka",
+    "mood": "happy",
+    "anim": "wave",
+    "text": "Wih, {name}! Jadi ngekos di sini juga? Kita tetangga lagi, dong.",
+    "next": "b"
+   },
+   "b": {
+    "by": "raka",
+    "text": "Aku sudah kirim 43 lamaran. Yang balas dua. Yang satu salah kirim.",
+    "options": [
+     {
+      "t": "Semangat. Mau kubantu cek CV-mu?",
+      "next": "c1",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "raka",
+        "add": 6
+       },
+       {
+        "type": "skill",
+        "skill": "komunikasi",
+        "add": 6
+       }
+      ]
+     },
+     {
+      "t": "Aku coba jalur lepas dulu. Sambil belajar.",
+      "next": "c2",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "raka",
+        "add": 3
+       }
+      ]
+     },
+     {
+      "t": "Dua dari 43 itu masih data, lho.",
+      "next": "c3",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "raka",
+        "add": 4
+       },
+       {
+        "type": "skill",
+        "skill": "analitik",
+        "add": 6
+       }
+      ]
+     }
+    ]
+   },
+   "c1": {
+    "by": "raka",
+    "mood": "happy",
+    "text": "Serius? Nanti malam kutraktir es teh. Eh, kamu harus ketemu Pak Bimo.",
+    "next": "d"
+   },
+   "c2": {
+    "by": "raka",
+    "text": "Masuk akal. Kalau gitu kamu harus ketemu Pak Bimo.",
+    "next": "d"
+   },
+   "c3": {
+    "by": "raka",
+    "mood": "happy",
+    "text": "Hahaha, dasar anak konten. Kamu cocok sama Pak Bimo.",
+    "next": "d"
+   },
+   "d": {
+    "by": "raka",
+    "text": "Beliau mentor komunitas. Biasanya kerja di kafe ujung gang, jam 10 sampai jam 5 sore. Kelihatannya serius, tapi baik banget.",
+    "end": true
+   }
+  }
+ },
+ "raka_income": {
+  "npc": "raka",
+  "priority": 60,
+  "cond": {
+   "type": "flag",
+   "flag": "first_income"
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "raka",
+    "mood": "surprised",
+    "text": "Dibayar? Buat satu caption? Aku kira itu cuma nulis dua kalimat.",
+    "options": [
+     {
+      "t": "Dua kalimatnya sebentar. Mikirnya yang lama.",
+      "next": "b",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "raka",
+        "add": 5
+       },
+       {
+        "type": "need",
+        "need": "mood",
+        "add": 4
+       }
+      ]
+     },
+     {
+      "t": "Bu Tari yang baik hati, sih.",
+      "next": "c",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "raka",
+        "add": 2
+       }
+      ]
+     }
+    ]
+   },
+   "b": {
+    "by": "raka",
+    "mood": "happy",
+    "text": "Itu harusnya dicetak di kaus.",
+    "end": true
+   },
+   "c": {
+    "by": "raka",
+    "text": "Jangan merendah. Orang bayar karena hasilnya kepakai.",
+    "end": true
+   }
+  }
+ },
+ "raka_kopi": {
+  "npc": "raka",
+  "priority": 55,
+  "cond": {
+   "type": "flag",
+   "flag": "kopi_deal"
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "raka",
+    "text": "Kudengar kamu pegang pembukaan kafe. Kalau butuh figuran jalan kaki di gang, aku gratis. Bayar pakai roti bakar.",
+    "options": [
+     {
+      "t": "Deal. Jangan lihat kamera, ya.",
+      "next": "b",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "raka",
+        "add": 5
+       }
+      ]
+     },
+     {
+      "t": "Kubayar beneran, dong. Kerja ya kerja.",
+      "next": "c",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "raka",
+        "add": 8
+       },
+       {
+        "type": "skill",
+        "skill": "komunikasi",
+        "add": 6
+       }
+      ]
+     }
+    ]
+   },
+   "b": {
+    "by": "raka",
+    "mood": "happy",
+    "text": "Aku natural banget. Lihat nih. (Raka berjalan sangat kaku.)",
+    "end": true
+   },
+   "c": {
+    "by": "raka",
+    "mood": "surprised",
+    "text": "...Kamu bakal jadi bos yang baik.",
+    "end": true
+   }
+  }
+ },
+ "bimo_first": {
+  "npc": "bimo",
+  "priority": 100,
+  "cond": {
+   "type": "notMet",
+   "npc": "bimo"
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "bimo",
+    "text": "Duduk, duduk. Kamu {name}, ya? Raka sudah cerita, panjang sekali.",
+    "next": "b"
+   },
+   "b": {
+    "by": "bimo",
+    "text": "Saya mau tanya satu hal. Menurutmu, tugas orang media sosial itu apa?",
+    "options": [
+     {
+      "t": "Membantu bisnis dipahami orang yang tepat.",
+      "next": "c1",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 10
+       },
+       {
+        "type": "skill",
+        "skill": "strategi",
+        "add": 8
+       }
+      ]
+     },
+     {
+      "t": "Bikin konten yang bagus dan konsisten.",
+      "next": "c2",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 6
+       }
+      ]
+     },
+     {
+      "t": "Jujur, saya masih mencari jawabannya, Pak.",
+      "next": "c3",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 8
+       },
+       {
+        "type": "skill",
+        "skill": "riset",
+        "add": 6
+       }
+      ]
+     }
+    ]
+   },
+   "c1": {
+    "by": "bimo",
+    "mood": "happy",
+    "text": "Jawaban yang jarang saya dengar dari lulusan baru.",
+    "next": "d"
+   },
+   "c2": {
+    "by": "bimo",
+    "text": "Itu bagian yang kelihatan. Di bawahnya ada riset, keputusan, dan banyak percakapan.",
+    "next": "d"
+   },
+   "c3": {
+    "by": "bimo",
+    "mood": "happy",
+    "text": "Bagus. Yang sudah merasa tahu biasanya berhenti belajar.",
+    "next": "d"
+   },
+   "d": {
+    "by": "bimo",
+    "text": "Selesaikan satu pekerjaan berbayar sampai tuntas. Setelah itu temui saya lagi. Mungkin ada yang cocok untukmu.",
+    "end": true
+   }
+  }
+ },
+ "bimo_referral": {
+  "npc": "bimo",
+  "priority": 90,
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "questDone",
+     "quest": "q_first"
+    },
+    {
+     "type": "questDone",
+     "quest": "q_meet"
+    },
+    {
+     "type": "notFlag",
+     "flag": "bimo_referral"
+    }
+   ]
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "bimo",
+    "text": "Bu Tari cerita soal captionmu. Katanya pesanan jadi lebih mudah dijawab.",
+    "next": "b"
+   },
+   "b": {
+    "by": "bimo",
+    "text": "Pemilik kafe ini, Laras, mau buka resmi hari Sabtu. Dia butuh orang, dan saya menyebut namamu.",
+    "options": [
+     {
+      "t": "Saya siap, Pak. Apa yang harus saya perhatikan?",
+      "next": "c1",
+      "effects": [
+       {
+        "type": "skill",
+        "skill": "komunikasi",
+        "add": 8
+       },
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 4
+       }
+      ]
+     },
+     {
+      "t": "Saya agak takut mengecewakan, Pak.",
+      "next": "c2",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 5
+       },
+       {
+        "type": "need",
+        "need": "mood",
+        "add": 6
+       }
+      ]
+     }
+    ]
+   },
+   "c1": {
+    "by": "bimo",
+    "text": "Tiga hal. Tanya sampai jelas, sepakati batas pekerjaannya, dan jangan jawab 'gampang' sebelum tahu isinya.",
+    "next": "d"
+   },
+   "c2": {
+    "by": "bimo",
+    "text": "Takut itu wajar. Cukup jujur soal apa yang bisa kamu kerjakan dan kapan selesainya.",
+    "next": "d"
+   },
+   "d": {
+    "by": "bimo",
+    "mood": "happy",
+    "text": "Dia di balik kasir. Sana, sebelum dia minta sepupunya yang mengerjakan.",
+    "effects": [
+     {
+      "type": "flag",
+      "flag": "bimo_referral"
+     }
+    ],
+    "end": true
+   }
+  }
+ },
+ "bimo_scope": {
+  "npc": "bimo",
+  "priority": 70,
+  "cond": {
+   "type": "flag",
+   "flag": "scope_done"
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "bimo",
+    "text": "Laras menambah permintaan, ya? Semua klien begitu. Bukan karena jahat, tapi karena mereka tidak tahu ukurannya.",
+    "options": [
+     {
+      "t": "Jadi tugas saya memberi tahu ukurannya.",
+      "next": "b",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 6
+       },
+       {
+        "type": "skill",
+        "skill": "komunikasi",
+        "add": 10
+       }
+      ]
+     },
+     {
+      "t": "Kalau semua diiyakan, capek juga, Pak.",
+      "next": "c",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 4
+       },
+       {
+        "type": "need",
+        "need": "energy",
+        "add": 5
+       }
+      ]
+     }
+    ]
+   },
+   "b": {
+    "by": "bimo",
+    "mood": "happy",
+    "text": "Persis. Menyebut harga dan waktu itu bentuk menghargai, dua arah.",
+    "end": true
+   },
+   "c": {
+    "by": "bimo",
+    "text": "Capek bukan bukti kamu serius. Hasil yang rapi dan tepat waktu, itu buktinya.",
+    "end": true
+   }
+  }
+ },
+ "bimo_debrief": {
+  "npc": "bimo",
+  "priority": 85,
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "questDone",
+     "quest": "q_kopi"
+    },
+    {
+     "type": "notFlag",
+     "flag": "bimo_debrief"
+    }
+   ]
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "bimo",
+    "mood": "happy",
+    "text": "Seratus empat orang. Laras sampai kehabisan gelas. Apa yang paling kamu ingat?",
+    "options": [
+     {
+      "t": "Bertanya di awal menghemat banyak revisi.",
+      "next": "b",
+      "effects": [
+       {
+        "type": "skill",
+        "skill": "riset",
+        "add": 12
+       },
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 6
+       }
+      ]
+     },
+     {
+      "t": "Angka besar tidak selalu angka penting.",
+      "next": "b",
+      "effects": [
+       {
+        "type": "skill",
+        "skill": "analitik",
+        "add": 12
+       },
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 6
+       }
+      ]
+     },
+     {
+      "t": "Saya butuh tidur, Pak.",
+      "next": "b",
+      "effects": [
+       {
+        "type": "need",
+        "need": "mood",
+        "add": 8
+       },
+       {
+        "type": "rel",
+        "npc": "bimo",
+        "add": 4
+       }
+      ]
+     }
+    ]
+   },
+   "b": {
+    "by": "bimo",
+    "text": "Simpan itu. Berikutnya bukan satu klien, tapi tiga sekaligus. Dan mereka semua akan bilang 'mendesak'.",
+    "effects": [
+     {
+      "type": "flag",
+      "flag": "bimo_debrief"
+     }
+    ],
+    "end": true
+   }
+  }
+ },
+ "laras_early": {
+  "npc": "laras",
+  "priority": 80,
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "notMet",
+     "npc": "laras"
+    },
+    {
+     "type": "notFlag",
+     "flag": "bimo_referral"
+    }
+   ]
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "laras",
+    "text": "Silakan, silakan! Belum buka resmi, tapi kopinya sudah jalan. Duduk saja dulu.",
+    "end": true
+   }
+  }
+ },
+ "laras_brief": {
+  "npc": "laras",
+  "priority": 90,
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "flag",
+     "flag": "bimo_referral"
+    },
+    {
+     "type": "notFlag",
+     "flag": "kopi_deal"
+    }
+   ]
+  },
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "laras",
+    "mood": "happy",
+    "text": "Eh, kamu yang dibilang Pak Bimo? Pas banget! Aku mau buka resmi Sabtu ini. Maunya ramai. Tolong postingin, ya. Cuma posting, kan?",
+    "options": [
+     {
+      "t": "Boleh aku tanya dulu, Kak? Ramai itu seperti apa buat Kakak?",
+      "next": "b1",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "laras",
+        "add": 5
+       },
+       {
+        "type": "skill",
+        "skill": "riset",
+        "add": 10
+       },
+       {
+        "type": "flag",
+        "flag": "asked_goal"
+       }
+      ]
+     },
+     {
+      "t": "Siap, Kak. Langsung kukerjakan.",
+      "next": "b2",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "laras",
+        "add": 2
+       }
+      ]
+     }
+    ]
+   },
+   "b1": {
+    "by": "laras",
+    "text": "Hmm. Kalau 80 orang datang, aku sudah senang. Anak muda sekitar sini, mahasiswa, yang kerja juga.",
+    "next": "c"
+   },
+   "b2": {
+    "by": "laras",
+    "text": "Nah, gitu dong, cepat! Yang datang anak muda saja, sekitar sini.",
+    "next": "c"
+   },
+   "c": {
+    "by": "laras",
+    "text": "Biayanya berapa, ya? Sepupuku sih mau dibayar pakai kopi.",
+    "options": [
+     {
+      "t": "Rp1.500.000 untuk strategi, naskah, poster, jadwal, dan laporan.",
+      "next": "d1",
+      "effects": [
+       {
+        "type": "deal",
+        "project": "kopi",
+        "fee": 1500000
+       },
+       {
+        "type": "skill",
+        "skill": "komunikasi",
+        "add": 12
+       },
+       {
+        "type": "rel",
+        "npc": "laras",
+        "add": 3
+       }
+      ]
+     },
+     {
+      "t": "Rp1.800.000, termasuk dua kali revisi per konten.",
+      "next": "d2",
+      "require": {
+       "type": "any",
+       "of": [
+        {
+         "type": "flag",
+         "flag": "asked_goal"
+        },
+        {
+         "type": "stat",
+         "stat": "reputation",
+         "gte": 8
+        }
+       ]
+      },
+      "locked": "Butuh pemahaman brief yang lebih baik",
+      "effects": [
+       {
+        "type": "deal",
+        "project": "kopi",
+        "fee": 1800000
+       },
+       {
+        "type": "skill",
+        "skill": "komunikasi",
+        "add": 18
+       }
+      ]
+     },
+     {
+      "t": "Seikhlasnya saja, Kak.",
+      "next": "d3",
+      "effects": [
+       {
+        "type": "deal",
+        "project": "kopi",
+        "fee": 700000
+       },
+       {
+        "type": "rel",
+        "npc": "laras",
+        "add": 4
+       },
+       {
+        "type": "need",
+        "need": "mood",
+        "add": -6
+       }
+      ]
+     }
+    ]
+   },
+   "d1": {
+    "by": "laras",
+    "text": "Oh, isinya banyak juga, ya. Boleh. Kubayar 40% di depan.",
+    "next": "e"
+   },
+   "d2": {
+    "by": "laras",
+    "text": "Lumayan, tapi rinciannya jelas. Aku suka yang jelas begini. Uang muka 40%, ya.",
+    "next": "e"
+   },
+   "d3": {
+    "by": "laras",
+    "mood": "happy",
+    "text": "Tujuh ratus ribu, ya! Murah juga. (Kamu merasa ada yang kurang pas.)",
+    "next": "e"
+   },
+   "e": {
+    "by": "laras",
+    "text": "Tugasnya sudah kukirim lewat pesan. Sampai ketemu hari Sabtu!",
+    "effects": [
+     {
+      "type": "flag",
+      "flag": "kopi_deal"
+     }
+    ],
+    "end": true
+   }
+  }
+ },
+ "laras_scope": {
+  "npc": "laras",
+  "priority": 95,
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "flag",
+     "flag": "scope_pending"
+    },
+    {
+     "type": "notFlag",
+     "flag": "scope_done"
+    }
+   ]
+  },
+  "special": "scope",
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "laras",
+    "text": "",
+    "end": true
+   }
+  }
+ },
+ "laras_opening": {
+  "npc": "laras",
+  "priority": 92,
+  "cond": {
+   "type": "all",
+   "of": [
+    {
+     "type": "task",
+     "task": "kopi_schedule",
+     "in": [
+      "delivered",
+      "evaluation",
+      "closed"
+     ]
+    },
+    {
+     "type": "notFlag",
+     "flag": "opening_day"
+    },
+    {
+     "type": "weekday",
+     "in": [
+      5
+     ]
+    }
+   ]
+  },
+  "once": true,
+  "start": "a",
+  "nodes": {
+   "a": {
+    "by": "laras",
+    "mood": "happy",
+    "anim": "happy",
+    "text": "{name}! Lihat antreannya! Sampai ke depan tokonya Raka!",
+    "next": "b"
+   },
+   "b": {
+    "by": "laras",
+    "text": "Tadi ada yang bilang, 'Aku lihat videonya, ternyata dekat dari kos.' Kok bisa pas begitu?",
+    "options": [
+     {
+      "t": "Karena kita tahu siapa yang mau diajak, Kak.",
+      "next": "c",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "laras",
+        "add": 6
+       },
+       {
+        "type": "skill",
+        "skill": "strategi",
+        "add": 10
+       }
+      ]
+     },
+     {
+      "t": "Kopinya juga enak, Kak.",
+      "next": "c",
+      "effects": [
+       {
+        "type": "rel",
+        "npc": "laras",
+        "add": 8
+       },
+       {
+        "type": "need",
+        "need": "mood",
+        "add": 5
+       }
+      ]
+     }
+    ]
+   },
+   "c": {
+    "by": "laras",
+    "text": "Besok tolong ceritakan, yang bikin ramai itu apanya. Aku mau belajar juga.",
+    "effects": [
+     {
+      "type": "flag",
+      "flag": "opening_day"
+     },
+     {
+      "type": "task",
+      "task": "kopi_report"
+     },
+     {
+      "type": "need",
+      "need": "mood",
+      "add": 14
+     }
+    ],
+    "end": true
+   }
+  }
+ }
+}

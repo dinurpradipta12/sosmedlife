@@ -1,0 +1,53 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { blip, play } from '../audio'
+import { C } from '../core/content'
+import * as E from '../core/engine'
+import type { Mood } from '../render/face'
+import { speaking } from '../render/speaking'
+import { busy, useStore } from '../store'
+import { vh, vw } from '../rotate'
+import * as S from '../core/social'
+import { Icon } from './bits'
+import { Avatar } from './Shot'
+import { MiniMap } from './CityMap'
+export const NEEDS: [string, string][] = [['energy', 'Energi'], ['hunger', 'Kenyang'], ['mood', 'Suasana'], ['social', 'Sosial']]
+export function Hud() {
+  const { g, speed, set, open, panel, talk, challenge, settings, setSettings } = useStore(), q = E.activeQuest(g!)[0], unread = g!.messages.filter(m => !m.read).length, night = E.hour(g!.minutes) >= 18.5 || E.hour(g!.minutes) < 5.5
+  if (talk || challenge || panel === 'computer' || panel === 'peta' || panel === 'decor' || panel === 'kamera') return null
+  const cap = g!.level >= E.levelCap(g!), xp = cap ? 100 : (g!.xp / E.xpFor(g!.level)) * 100, music = settings.music > 0
+  return <div className="hud"><button className="me-card" onClick={() => { play('open'); open('profil') }} aria-label={`Profil ${g!.name}, level ${g!.level}. ${NEEDS.map(([k, n]) => `${n} ${Math.round(g!.needs[k])}`).join(', ')}`}>
+      <span className="me-face"><Avatar w={S.who(g!, 'me')} s={64} /><em>{g!.level}</em></span><span className="me-id"><b>{g!.name}</b><small>{E.title(g!)}</small><span className="xp" title={cap ? 'Batas level bab ini' : `${Math.round(g!.xp)} dari ${E.xpFor(g!.level)} XP`}><i style={{ width: `${Math.max(4, xp)}%` }} /></span></span>
+      <span className="me-needs">{NEEDS.map(([k, n]) => { const v = Math.round(g!.needs[k]); return <span key={k} className={`nd ${k} ${v < 25 ? 'low' : ''}`} title={`${n} ${v}`}><Icon n={k} size={20} /><span className="nb"><i style={{ width: `${Math.max(5, v)}%` }} /></span><b>{v}</b></span> })}</span></button>
+    <div className={`clock ${night ? 'night' : ''}`}><div><b>{E.clock(g!.minutes)}</b><span>{E.DAYS[E.weekday(g!.minutes)]}, hari {E.day(g!.minutes)}</span></div><div className="speed" role="group" aria-label="Kecepatan waktu">{([[0, 'pause', 'Jeda waktu'], [1, 'play', 'Kecepatan normal'], [3, 'fast', 'Percepat']] as const).map(([v, i, n]) => <button key={v} aria-pressed={speed === v} aria-label={n} title={n} onClick={() => { play('tap'); set({ speed: v }) }}><Icon n={i} size={16} /></button>)}</div><button className="tune" aria-pressed={music} aria-label={music ? 'Matikan musik' : 'Nyalakan musik'} title="Musik" onClick={() => { setSettings({ music: music ? 0 : 0.35 }); play('tap') }}><Icon n={music ? 'note' : 'mute'} size={20} /></button></div>
+    {panel !== 'phone' && <><button className="wallet" onClick={() => { play('open'); open('phone', 'dompet') }} aria-label="Buka dompet"><Icon n="wallet" size={20} />{E.rupiah(g!.money)}</button>
+    <button className="gear round" onClick={() => { play('open'); open('pause') }} aria-label="Jeda dan pengaturan"><Icon n="gear" /></button><MiniMap /></>}
+    {panel !== 'phone' && <button className="cam-btn round" onClick={() => { play('open'); open('kamera') }} aria-label="Buka kamera HP"><Icon n="camera" size={26} /></button>}
+    {panel !== 'phone' && g!.place === 'room' && <button className="tata" onClick={() => { play('open'); open('decor') }}><Icon n="sofa" size={24} />Tata kamar</button>}
+    {q?.step && <button className="sticky" onClick={() => { play('open'); open('phone', 'misi') }}><b>{q.q.title}</b><span>{q.step.text}</span></button>}
+    {panel !== 'phone' && <button className="phone-btn" onClick={() => { play('open'); open('phone', '') }} aria-label={`Buka ponsel${unread ? `, ${unread} pesan baru` : ''}`}><Icon n="phone" size={30} />{unread > 0 && <em>{unread}</em>}</button>}</div>
+}
+export function Toasts() {
+  const g = useStore(s => s.g), hold = useStore(s => !!s.challenge), seen = useRef(0), [show, setShow] = useState<E.GameState['toasts']>([])
+  useEffect(() => { if (!g || hold) return; let fresh = g.toasts.filter(t => t.id > seen.current); if (!fresh.length) return; seen.current = fresh.at(-1)!.id; const jobs = fresh.filter(t => t.text.startsWith('Tugas baru:')); if (jobs.length > 1) fresh = [...fresh.filter(t => !jobs.includes(t)), { ...jobs[0], text: `${jobs.length} tugas baru di laptop` }]; if (fresh.some(f => f.kind === 'warn')) play('warn'); else if (fresh.some(f => /masuk$/.test(f.text))) play('coin'); else if (fresh.some(f => f.kind === 'good')) play('good'); setShow(s => [...s, ...fresh].slice(-4)); for (const f of fresh) setTimeout(() => setShow(s => s.filter(x => x.id !== f.id)), 4600) }, [g, hold])
+  const up = useStore(s => !!s.talk)
+  if (hold) return null
+  return <div className={`toasts ${up ? 'up' : ''}`} role="status">{show.map(t => <p key={t.id} className={t.kind}>{t.text}</p>)}</div>
+}
+export function ActionMenu() {
+  const m = useStore(s => s.menu), set = useStore(s => s.set); const ref = useRef<HTMLDivElement>(null); useEffect(() => { ref.current?.querySelector('button')?.focus({ preventScroll: true }) }, [m]); if (!m) return null; const w = 260, x = Math.max(12, Math.min(vw() - w - 12, m.x - w / 2)), h = 60 + m.items.length * 62, y = Math.max(12, Math.min(vh() - h - 12, m.y - h - 14))
+  return <div ref={ref} className="bubble" role="menu" aria-label={m.title} style={{ left: x, top: y, width: w }} onKeyDown={e => e.key === 'Escape' && set({ menu: null })}><h3>{m.title}</h3>{m.items.map(i => <button key={i.label} role="menuitem" disabled={i.disabled} onClick={() => { play('tap'); set({ menu: null }); i.run() }}><b>{i.label}</b>{i.note && <span>{i.note}</span>}</button>)}</div>
+}
+const Portraits = lazy(() => import('../render/Portraits'))
+export function Talk() {
+  const { talk, g, mut, set } = useStore(), node = talk!.tree.nodes[talk!.node], proj = talk!.scope ? C.projects.find(p => p.id === talk!.scope)! : null, [result, setResult] = useState('')
+  const raw = proj ? result || proj.scopeChange!.ask : node.text, text = raw.replaceAll('{name}', g!.name), [n, setN] = useState(0), by = node.by, npc = C.npcs.find(x => x.id === by), who = by === 'player' ? g!.name : npc?.name ?? by, full = n >= text.length, slow = useStore(s => s.settings.reduceMotion)
+  useEffect(() => { setN(slow ? text.length : 0) }, [text, slow]); useEffect(() => { speaking.on = !full; if (full) return; const t = setTimeout(() => { setN(n + 1); if (n % 2 === 0) blip(text[n] ?? '', npc?.voice ?? (by === 'player' ? 360 : 290)) }, /[.,?!]/.test(text[n - 1] ?? '') ? 110 : 24); return () => { clearTimeout(t); speaking.on = false } }, [n, full, text]) // eslint-disable-line
+  const end = () => { const t = talk!; mut(x => E.finishDialogue(x, t.npc, t.id)); set({ talk: null }); play('close') }
+  const to = (id?: string) => { if (!id) return end(); mut(x => E.apply(x, talk!.tree.nodes[id].effects)); set({ talk: { ...talk!, node: id } }) }
+  const next = () => { if (!full) return setN(text.length); if (proj) { if (result) end(); return } if (node.options) return; play('tap'); node.next ? to(node.next) : end() }
+  const nx = useRef(next); nx.current = next; useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !(e.target as HTMLElement).closest('.replies button')) { e.preventDefault(); nx.current() } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
+  const opts = proj ? (result ? null : proj.scopeChange!.options.map(o => ({ t: o.label, ok: true, why: '', run: () => { let r = ''; mut(x => { r = E.resolveScope(x, proj.id, o.id) }); setResult(r); play('tap') } }))) : node.options?.map(o => { const ok = !o.require || E.check(g!, o.require); return { t: o.t, ok, why: o.locked ?? '', run: () => { play('tap'); mut(x => E.apply(x, o.effects)); to(o.next) } } })
+  const other = talk!.npc ?? Object.values(talk!.tree.nodes).find(x => x.by !== 'player')?.by, look = other ? C.looks[other] : undefined, mine = by === 'player', extra = { anim: node.anim, mood: node.mood as Mood | undefined }
+  return <div className={`talk ${talk!.tree.kind ?? ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('.replies')) next() }}>{full && opts && <div className="replies">{opts.map((o, i) => <button key={i} disabled={!o.ok} onClick={o.run}>{o.t}{!o.ok && <small>{o.why}</small>}</button>)}</div>}<Suspense fallback={null}><Portraits left={look ? { look, ...(mine ? {} : extra) } : null} right={{ look: g!.look, ...(mine ? extra : {}) }} on={mine ? 'right' : 'left'} /></Suspense><div className="speech" role="dialog" aria-label={`${who} berkata`}><b className={`who ${by === 'player' ? 'me' : ''}`}>{who}</b><p aria-live="polite" aria-label={text}>{text.slice(0, n)}<span className="unsaid">{text.slice(n)}</span></p>{full && !opts && <span className="more" aria-hidden="true" />}</div></div>
+}
+export { busy }

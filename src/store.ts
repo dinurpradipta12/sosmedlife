@@ -1,0 +1,31 @@
+import { create } from 'zustand'
+import * as E from './core/engine'
+import type { Dialogue, Look } from './core/schema'
+import { getKV, loadSlot, saveSlot, setKV } from './db'
+export type Screen = 'menu' | 'create' | 'prolog' | 'game'
+export type Panel = null | 'phone' | 'computer' | 'food' | 'warung' | 'cafe' | 'pujasera' | 'peta' | 'toko' | 'wardrobe' | 'decor' | 'kamera' | 'profil' | 'quests' | 'pause' | 'end'
+export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean }
+export interface ActiveTalk { id: string; tree: Dialogue; node: string; npc?: string; scope?: string }
+interface Store {
+  screen: Screen; g: E.GameState | null; slot: number; panel: Panel; tab: string; talk: ActiveTalk | null; menu: { x: number; y: number; title: string; items: { label: string; note?: string; disabled?: boolean; run: () => void }[] } | null
+  draft: { name: string; handle: string; look: Look; slot: number } | null; speed: 0 | 1 | 3; fade: string | null; settings: Settings; error: string | null; challenge: { kind: 'task' | 'lesson'; id: string } | null
+  reward: E.Reward[] | null; build: { key: string | null; why: string | null; moving: boolean }
+  mut: (f: (g: E.GameState) => unknown) => void; set: (p: Partial<Store>) => void; open: (p: Panel, tab?: string) => void; start: (g: E.GameState, slot: number) => void; load: (slot: number) => Promise<string | null>; save: () => Promise<void>; setSettings: (p: Partial<Settings>) => void
+}
+export const useStore = create<Store>((set, get) => ({
+  screen: 'menu', g: null, slot: 1, panel: null, tab: '', talk: null, menu: null, draft: null, speed: 1, fade: null, error: null, challenge: null, reward: null, build: { key: null, why: null, moving: false },
+  settings: { quality: 'auto', music: 0.35, sfx: 0.6, textScale: 1, reduceMotion: false, contrast: false },
+  mut: f => { const g = get().g; if (!g) return; const mark = sig(g); f(g); set({ g: { ...g } }); if (sig(g) !== mark) queueSave() },
+  set: p => set(p), open: (panel, tab) => set({ panel, tab: tab ?? '', menu: null }),
+  start: (g, slot) => { set({ g, slot, screen: 'game', panel: null, talk: null, menu: null, challenge: null, reward: null, speed: 1 }); void get().save() },
+  load: async slot => { const r = await loadSlot(slot); if (!r.file) return r.error ?? 'Slot ini kosong'; get().start(r.file.state, slot); return null },
+  save: async () => { const { g, slot } = get(); if (g) await saveSlot(slot, g) },
+  setSettings: p => { const s = { ...get().settings, ...p }; set({ settings: s }); void setKV('settings', s) }
+}))
+/** Autosave whenever something meaningful changes, not on every clock tick. */
+const sig = (g: E.GameState) => [g.money, g.level, g.chapter, g.place, g.owned.length, Object.values(g.slots).join(), JSON.stringify(g.room), g.tasks.map(t => t.status + t.clarified).join(), Object.values(g.quests).map(q => q.step).join(), Object.keys(g.flags).length, g.perks.length, g.seen.length, JSON.stringify(g.look), g.portfolio.map(p => p.note).join(), g.social.rev, g.rewards?.length, g.album?.length, g.album?.[0]?.id].join('|')
+let timer: ReturnType<typeof setTimeout> | undefined
+function queueSave() { clearTimeout(timer); timer = setTimeout(() => void useStore.getState().save(), 400) }
+void getKV<Settings>('settings').then(s => s && useStore.setState({ settings: { ...useStore.getState().settings, ...s } }))
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && useStore.getState().screen === 'game') void useStore.getState().save() })
+export const busy = (s: Store) => !!(s.panel || s.talk || s.challenge || s.fade || s.reward)

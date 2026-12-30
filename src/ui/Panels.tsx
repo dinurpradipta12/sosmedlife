@@ -1,0 +1,33 @@
+import { useState } from 'react'
+import { play } from '../audio'
+import { C } from '../core/content'
+import * as E from '../core/engine'
+import type { Look } from '../core/schema'
+import { Preview } from '../render/Preview'
+import { useStore } from '../store'
+import { Icon, Sheet } from './bits'
+import { Ruang } from './Ruang'
+import { ItemArt, Shop } from './Computer'
+import { closePanel, serve } from './interactions'
+import { COLORS, NAMES, Swatches } from './Creator'
+/** Buying in person at Mal Bahari: same goods and prices as the laptop shop. */
+export function MallShop() { const tab = useStore(s => s.tab); if (tab === 'ruang') return <Sheet title="Ruang Sosmed" wide onClose={closePanel} icon="learn"><Ruang /></Sheet>; return <Sheet title={tab === 'baju' ? 'Toko baju' : 'Toko gadget'} wide onClose={closePanel} icon="shop"><Shop from={tab || 'alat'} /></Sheet> }
+export function Food({ where }: { where: E.Eatery }) {
+  const g = useStore(s => s.g)!, T = { food: 'Dapur mini', warung: g.place === 'gang' ? 'Toko kebutuhan Raka' : 'Gerobak teh', cafe: g.place === 'cafe' ? 'Kopi Tepi Gang' : 'Kios kopi', pujasera: 'Pujasera' }[where]
+  return <Sheet title={T} onClose={closePanel} icon="hunger"><ul className="menu-list">{C.economy[where].map(f => { const none = !!f.item && !(g.bag[f.item] > 0), poor = g.money < f.cost; return <li key={f.id}><button disabled={none || poor} onClick={() => serve(where, f.id)}><b>{f.name}</b><span>{none ? 'Petik dulu di pohon mangga' : [f.hunger && `Kenyang +${f.hunger}`, f.energy && `Energi +${f.energy}`, f.mood && `Suasana +${f.mood}`].filter(Boolean).join(', ')}</span><em>{f.cost ? E.rupiah(f.cost) : 'Gratis'}</em></button></li> })}</ul></Sheet>
+}
+export function Wardrobe() {
+  const { g, mut } = useStore(), [L, setL] = useState<Look>(g!.look), parts = [['top', 'Atasan', 'topColor'], ['bottom', 'Bawahan', 'bottomColor'], ['shoes', 'Alas kaki', 'shoesColor'], ['hat', 'Penutup kepala', 'hatColor'], ['bag', 'Tas', 'bagColor'], ['neck', 'Di leher', 'neckColor'], ['acc', 'Aksesori', 'accColor']] as const
+  return <Sheet title="Lemari" wide onClose={closePanel} icon="shop"><div className="fit"><Preview look={L} /><div className="stack">{parts.filter(([k]) => !(k === 'bottom' && /pinafore|dress/.test(L.top)) && g!.wardrobe[k].length > (/top|bottom|shoes/.test(k) ? 0 : 1)).map(([k, n, c]) => <div key={k} className="pick"><h4>{n}</h4><div className="chips">{g!.wardrobe[k].map(v => <button key={v} className={`chip ${(L[k] ?? 'none') === v ? 'on' : ''}`} aria-pressed={(L[k] ?? 'none') === v} onClick={() => { play('tap'); setL({ ...L, [k]: v, ...(/hat|neck/.test(k) && v !== 'none' ? { hijab: undefined } : {}) }) }}>{NAMES[v] ?? v}</button>)}</div>{(L[k] ?? 'none') !== 'none' && !(k === 'bottom' && /pinafore|dress/.test(L.top)) && <Swatches value={L[c] ?? '#4b3a35'} colors={COLORS.cloth} onPick={v => setL({ ...L, [c]: v })} label={`Warna ${n.toLowerCase()}`} />}</div>)}<p className="soft">Pakaian lain bisa dibeli lewat laptop, tab Belanja.</p><button className="btn main" onClick={() => { mut(x => E.wear(x, L)); play('good'); closePanel() }}>Pakai ini</button></div></div></Sheet>
+}
+export function Ending() {
+  const g = useStore(s => s.g)!, st = g.tasks.filter(t => t.status === 'closed')
+  return <Sheet title="Bab 2 selesai" onClose={closePanel} icon="trophy"><p className="lead">"Cuma posting," kata mereka.</p><p>Dalam {E.day(g.minutes)} hari kamu menyelesaikan {st.length} pekerjaan, mengumpulkan {g.portfolio.length} karya, dan membuat 104 orang menemukan kafe di ujung gang.</p><p>Cerita versi ini berhenti di sini. Kamu masih bisa mengambil pekerjaan lepas, membeli alat, dan menata kamar. Bab 3, Freelance Survival, belum tersedia.</p><button className="btn main" onClick={closePanel}>Lanjut bermain bebas</button></Sheet>
+}
+export function Pause() {
+  const { settings: s, setSettings, open, set, save, slot } = useStore(), [ok, setOk] = useState(''); const R = (k: 'music' | 'sfx', n: string) => <label className="set"><span>{n}</span><input type="range" min={0} max={1} step={0.05} value={s[k]} onChange={e => setSettings({ [k]: +e.target.value })} /></label>
+  return <Sheet title="Jeda" onClose={() => open(null)} icon="pause"><div className="stack"><button className="btn main" onClick={() => open(null)}>Lanjut bermain</button><button className="btn" onClick={() => void save().then(() => { setOk('Tersimpan di slot ' + slot); play('good') })}>Simpan sekarang</button><p role="status" className="soft">{ok || 'Game juga menyimpan sendiri setiap ada kemajuan.'}</p>
+    <h3>Pengaturan</h3><div className="set"><span>Grafis</span><div className="chips">{([['auto', 'Otomatis'], ['low', 'Hemat'], ['high', 'Tajam']] as const).map(([k, n]) => <button key={k} className={`chip ${s.quality === k ? 'on' : ''}`} aria-pressed={s.quality === k} onClick={() => setSettings({ quality: k })}>{n}</button>)}</div></div>{R('music', 'Musik')}{R('sfx', 'Efek suara')}<label className="set"><span>Ukuran teks</span><input type="range" min={0.9} max={1.3} step={0.1} value={s.textScale} onChange={e => setSettings({ textScale: +e.target.value })} /></label><label className="set"><span>Kurangi gerakan</span><input type="checkbox" checked={s.reduceMotion} onChange={e => setSettings({ reduceMotion: e.target.checked })} /></label><label className="set"><span>Kontras tinggi</span><input type="checkbox" checked={s.contrast} onChange={e => setSettings({ contrast: e.target.checked })} /></label>
+    <details><summary>Cara bermain</summary><ul className="how"><li>Ketuk lantai untuk berjalan, ketuk benda atau orang untuk berinteraksi.</li><li>Geser layar untuk memutar kamera, cubit atau gulir untuk memperbesar.</li><li>Di komputer: W A S D atau panah untuk berjalan, Shift untuk lari, Q dan E untuk memutar kamera.</li></ul></details>
+    <button className="btn" onClick={() => void save().then(() => set({ screen: 'menu', panel: null, g: null }))}>Simpan dan ke menu utama</button></div></Sheet>
+}

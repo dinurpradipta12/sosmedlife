@@ -1,0 +1,888 @@
+[
+ {
+  "id": "laptop_old",
+  "name": "Laptop warisan kakak",
+  "cat": "alat",
+  "price": 0,
+  "slot": "laptop",
+  "prop": "laptop_old",
+  "desc": "Kipasnya berisik, tapi setia.",
+  "kind": "desk"
+ },
+ {
+  "id": "laptop_pro",
+  "name": "Laptop Rasi 14",
+  "cat": "alat",
+  "price": 6500000,
+  "slot": "laptop",
+  "prop": "laptop_pro",
+  "desc": "Tugas selesai 18% lebih cepat.",
+  "effect": {
+   "speed": 0.18
+  },
+  "kind": "desk"
+ },
+ {
+  "id": "monitor",
+  "name": "Monitor 24 inci",
+  "cat": "alat",
+  "price": 1450000,
+  "slot": "monitor",
+  "prop": "monitor",
+  "desc": "Desain dan laporan 10% lebih cepat.",
+  "effect": {
+   "speedSkill": {
+    "desain": 0.1,
+    "analitik": 0.1
+   }
+  },
+  "kind": "desk"
+ },
+ {
+  "id": "mic",
+  "name": "Mikrofon meja",
+  "cat": "alat",
+  "price": 420000,
+  "slot": "mic",
+  "prop": "mic",
+  "desc": "Naskah video 8% lebih cepat.",
+  "effect": {
+   "speedSkill": {
+    "menulis": 0.08
+   }
+  },
+  "kind": "desk"
+ },
+ {
+  "id": "ringlight",
+  "name": "Ring light",
+  "cat": "alat",
+  "price": 185000,
+  "slot": "light",
+  "prop": "ringlight",
+  "desc": "Produksi konten 8% lebih cepat.",
+  "effect": {
+   "speedSkill": {
+    "desain": 0.08
+   }
+  }
+ },
+ {
+  "id": "camera_kit",
+  "name": "Kamera bekas + tripod",
+  "cat": "alat",
+  "price": 3200000,
+  "slot": "camera",
+  "prop": "camera_kit",
+  "desc": "Naskah dan desain 8% lebih cepat.",
+  "effect": {
+   "speedSkill": {
+    "desain": 0.08,
+    "menulis": 0.08
+   }
+  }
+ },
+ {
+  "id": "template_sub",
+  "name": "Langganan templat desain",
+  "cat": "alat",
+  "price": 45000,
+  "subscription": true,
+  "desc": "Desain 12% lebih cepat. Ditagih tiap 7 hari.",
+  "effect": {
+   "speedSkill": {
+    "desain": 0.12
+   }
+  }
+ },
+ {
+  "id": "desk",
+  "name": "Meja kayu kos",
+  "cat": "kamar",
+  "price": 0,
+  "slot": "desk",
+  "prop": "desk",
+  "desc": "Bawaan kos."
+ },
+ {
+  "id": "desk_wide",
+  "name": "Meja kerja berlaci",
+  "cat": "kamar",
+  "price": 890000,
+  "slot": "desk",
+  "prop": "f_desk",
+  "desc": "Dua laci untuk semua kabel. Energi kerja lebih hemat 6%.",
+  "effect": {
+   "comfort": 0.06
+  }
+ },
+ {
+  "id": "chair",
+  "name": "Kursi kayu",
+  "cat": "kamar",
+  "price": 0,
+  "slot": "chair",
+  "prop": "chair",
+  "desc": "Bawaan kos."
+ },
+ {
+  "id": "chair_ergo",
+  "name": "Kursi ergonomis",
+  "cat": "kamar",
+  "price": 750000,
+  "slot": "chair",
+  "prop": "chair_ergo",
+  "desc": "Energi kerja lebih hemat 20%.",
+  "effect": {
+   "comfort": 0.2
+  }
+ },
+ {
+  "id": "bed",
+  "name": "Kasur kos",
+  "cat": "kamar",
+  "price": 0,
+  "slot": "bed",
+  "prop": "bed",
+  "desc": "Tipis tapi cukup."
+ },
+ {
+  "id": "bed_nice",
+  "name": "Kasur empuk plum",
+  "cat": "kamar",
+  "price": 1650000,
+  "slot": "bed",
+  "prop": "bed_nice",
+  "desc": "Tidur memulihkan energi lebih banyak.",
+  "effect": {
+   "sleep": 0.25
+  }
+ },
+ {
+  "id": "rug",
+  "name": "Karpet bundar",
+  "cat": "kamar",
+  "price": 160000,
+  "slot": "rug",
+  "prop": "rug",
+  "desc": "Hangat di kaki.",
+  "effect": {
+   "cozy": 2
+  },
+  "kind": "flat",
+  "many": true
+ },
+ {
+  "id": "rug_batik",
+  "name": "Karpet motif kawung",
+  "cat": "kamar",
+  "price": 240000,
+  "slot": "rug",
+  "prop": "rug_batik",
+  "desc": "Motif klasik, warna ceria.",
+  "effect": {
+   "cozy": 3
+  },
+  "kind": "flat",
+  "many": true
+ },
+ {
+  "id": "plant",
+  "name": "Tanaman hias",
+  "cat": "kamar",
+  "price": 85000,
+  "slot": "plant",
+  "prop": "plant",
+  "desc": "Teman kerja yang diam.",
+  "effect": {
+   "cozy": 2
+  },
+  "many": true
+ },
+ {
+  "id": "lamp_floor",
+  "name": "Lampu berdiri",
+  "cat": "kamar",
+  "price": 140000,
+  "slot": "lamp",
+  "prop": "lamp_floor",
+  "desc": "Cahaya hangat untuk malam.",
+  "effect": {
+   "cozy": 2
+  },
+  "many": true
+ },
+ {
+  "id": "fan",
+  "name": "Kipas angin",
+  "cat": "kamar",
+  "price": 175000,
+  "slot": "fan",
+  "prop": "fan",
+  "desc": "Penyelamat siang hari.",
+  "effect": {
+   "cozy": 2
+  }
+ },
+ {
+  "id": "corkboard",
+  "name": "Papan ide",
+  "cat": "kamar",
+  "price": 95000,
+  "slot": "board",
+  "prop": "corkboard",
+  "desc": "Tempat menempel ide jam dua pagi.",
+  "effect": {
+   "cozy": 1
+  },
+  "kind": "wall"
+ },
+ {
+  "id": "string_lights",
+  "name": "Lampu tumblr",
+  "cat": "kamar",
+  "price": 60000,
+  "slot": "string",
+  "prop": "string_lights",
+  "desc": "Kecil, tapi mengubah suasana.",
+  "effect": {
+   "cozy": 2
+  },
+  "kind": "wall"
+ },
+ {
+  "id": "cushion",
+  "name": "Bantal duduk",
+  "cat": "kamar",
+  "price": 55000,
+  "slot": "cushion",
+  "prop": "cushion",
+  "desc": "Untuk tamu dan kucing.",
+  "effect": {
+   "cozy": 1
+  },
+  "kind": "flat",
+  "many": true
+ },
+ {
+  "id": "top_hoodie",
+  "name": "Hoodie",
+  "cat": "baju",
+  "price": 165000,
+  "wear": {
+   "part": "top",
+   "value": "hoodie"
+  },
+  "desc": "Seragam begadang yang nyaman."
+ },
+ {
+  "id": "top_batik",
+  "name": "Kemeja kawung",
+  "cat": "baju",
+  "price": 185000,
+  "wear": {
+   "part": "top",
+   "value": "batik"
+  },
+  "desc": "Rapi untuk ketemu klien."
+ },
+ {
+  "id": "top_tunic",
+  "name": "Tunik",
+  "cat": "baju",
+  "price": 175000,
+  "base": "femme",
+  "wear": {
+   "part": "top",
+   "value": "tunic"
+  },
+  "desc": "Jatuh, adem, dan sopan."
+ },
+ {
+  "id": "bottom_wide",
+  "name": "Celana kulot",
+  "cat": "baju",
+  "price": 145000,
+  "base": "femme",
+  "wear": {
+   "part": "bottom",
+   "value": "wide"
+  },
+  "desc": "Longgar dan ringan."
+ },
+ {
+  "id": "shoes_loafers",
+  "name": "Sepatu pantofel santai",
+  "cat": "baju",
+  "price": 210000,
+  "wear": {
+   "part": "shoes",
+   "value": "loafers"
+  },
+  "desc": "Tidak bikin lecet."
+ },
+ {
+  "id": "acc_headphones",
+  "name": "Headphone oranye",
+  "cat": "baju",
+  "price": 275000,
+  "wear": {
+   "part": "acc",
+   "value": "headphones"
+  },
+  "desc": "Tanda sedang fokus."
+ },
+ {
+  "id": "top_shirt",
+  "name": "Kemeja panjang",
+  "cat": "baju",
+  "price": 150000,
+  "wear": {
+   "part": "top",
+   "value": "shirt"
+  },
+  "desc": "Aman untuk segala rapat.",
+  "base": "masc"
+ },
+ {
+  "id": "top_jacket",
+  "name": "Jaket denim",
+  "cat": "baju",
+  "price": 245000,
+  "wear": {
+   "part": "top",
+   "value": "jacket"
+  },
+  "desc": "Hangat dipakai pulang malam."
+ },
+ {
+  "id": "top_rolled",
+  "name": "Kemeja lengan gulung",
+  "cat": "baju",
+  "price": 140000,
+  "wear": {
+   "part": "top",
+   "value": "rolled"
+  },
+  "desc": "Siap kerja, siap angkat kardus."
+ },
+ {
+  "id": "top_pinafore",
+  "name": "Baju overal rajut",
+  "cat": "baju",
+  "price": 265000,
+  "wear": {
+   "part": "top",
+   "value": "pinafore"
+  },
+  "desc": "Sudah termasuk dalaman rajutnya.",
+  "base": "femme"
+ },
+ {
+  "id": "top_sweater",
+  "name": "Sweter rajut",
+  "cat": "baju",
+  "price": 195000,
+  "wear": {
+   "part": "top",
+   "value": "sweater"
+  },
+  "desc": "Lembut dan tidak gatal.",
+  "base": "femme"
+ },
+ {
+  "id": "top_flannel",
+  "name": "Kemeja flanel",
+  "cat": "baju",
+  "price": 175000,
+  "wear": {
+   "part": "top",
+   "value": "flannel"
+  },
+  "desc": "Kotak-kotaknya tidak pernah salah.",
+  "base": "masc"
+ },
+ {
+  "id": "bottom_cargo",
+  "name": "Celana kargo",
+  "cat": "baju",
+  "price": 165000,
+  "wear": {
+   "part": "bottom",
+   "value": "cargo"
+  },
+  "desc": "Sakunya cukup untuk dua ponsel."
+ },
+ {
+  "id": "bottom_slacks",
+  "name": "Celana bahan",
+  "cat": "baju",
+  "price": 160000,
+  "wear": {
+   "part": "bottom",
+   "value": "slacks"
+  },
+  "desc": "Setingkat lebih rapi.",
+  "base": "masc"
+ },
+ {
+  "id": "bottom_pleat",
+  "name": "Rok lipit",
+  "cat": "baju",
+  "price": 155000,
+  "wear": {
+   "part": "bottom",
+   "value": "pleat"
+  },
+  "desc": "Lipitannya ikut bergerak.",
+  "base": "femme"
+ },
+ {
+  "id": "bottom_plaidskirt",
+  "name": "Rok kotak",
+  "cat": "baju",
+  "price": 165000,
+  "wear": {
+   "part": "bottom",
+   "value": "plaidskirt"
+  },
+  "desc": "Hangat seperti selimut nenek.",
+  "base": "femme"
+ },
+ {
+  "id": "shoes_maryjane",
+  "name": "Sepatu mary jane",
+  "cat": "baju",
+  "price": 215000,
+  "wear": {
+   "part": "shoes",
+   "value": "maryjane"
+  },
+  "desc": "Manis dan tidak licin.",
+  "base": "femme"
+ },
+ {
+  "id": "hat_beanie",
+  "name": "Kupluk kucing",
+  "cat": "baju",
+  "price": 85000,
+  "wear": {
+   "part": "hat",
+   "value": "beanie"
+  },
+  "desc": "Ada emblem kucing di lipatannya."
+ },
+ {
+  "id": "hat_beret",
+  "name": "Baret bunga",
+  "cat": "baju",
+  "price": 95000,
+  "wear": {
+   "part": "hat",
+   "value": "beret"
+  },
+  "desc": "Datang dengan pita kotak-kotak."
+ },
+ {
+  "id": "hat_cap",
+  "name": "Topi ayam",
+  "cat": "baju",
+  "price": 75000,
+  "wear": {
+   "part": "hat",
+   "value": "cap"
+  },
+  "desc": "Sama seperti punya Raka.",
+  "base": "masc"
+ },
+ {
+  "id": "hat_straw",
+  "name": "Topi jerami",
+  "cat": "baju",
+  "price": 90000,
+  "wear": {
+   "part": "hat",
+   "value": "straw"
+  },
+  "desc": "Teduh ke mana pun pergi.",
+  "base": "masc"
+ },
+ {
+  "id": "hat_bandana",
+  "name": "Bandana kuning",
+  "cat": "baju",
+  "price": 45000,
+  "wear": {
+   "part": "hat",
+   "value": "bandana"
+  },
+  "desc": "Rambut rapi, hati juga.",
+  "base": "femme"
+ },
+ {
+  "id": "hat_flower",
+  "name": "Jepit bunga",
+  "cat": "baju",
+  "price": 35000,
+  "wear": {
+   "part": "hat",
+   "value": "flower"
+  },
+  "desc": "Kecil dan cerah.",
+  "base": "femme"
+ },
+ {
+  "id": "bag_crossbag",
+  "name": "Tas selempang",
+  "cat": "baju",
+  "price": 135000,
+  "wear": {
+   "part": "bag",
+   "value": "crossbag"
+  },
+  "desc": "Muat buku catatan dan charger."
+ },
+ {
+  "id": "bag_daisybag",
+  "name": "Tas daisy",
+  "cat": "baju",
+  "price": 155000,
+  "wear": {
+   "part": "bag",
+   "value": "daisybag"
+  },
+  "desc": "Gantungan kelincinya ikut.",
+  "base": "femme"
+ },
+ {
+  "id": "bag_satchel",
+  "name": "Tas kulit",
+  "cat": "baju",
+  "price": 185000,
+  "wear": {
+   "part": "bag",
+   "value": "satchel"
+  },
+  "desc": "Makin lama makin bagus.",
+  "base": "masc"
+ },
+ {
+  "id": "neck_headset",
+  "name": "Headphone leher",
+  "cat": "baju",
+  "price": 295000,
+  "wear": {
+   "part": "neck",
+   "value": "headset"
+  },
+  "desc": "Tanda sedang istirahat dari fokus."
+ },
+ {
+  "id": "top_blazer",
+  "name": "Blazer",
+  "cat": "baju",
+  "price": 325000,
+  "wear": {
+   "part": "top",
+   "value": "blazer"
+  },
+  "desc": "Untuk hari presentasi."
+ },
+ {
+  "id": "top_uniform",
+  "name": "Seragam kantor",
+  "cat": "baju",
+  "price": 285000,
+  "wear": {
+   "part": "top",
+   "value": "uniform"
+  },
+  "desc": "Rompi, dasi, dan niat baik."
+ },
+ {
+  "id": "top_blouse",
+  "name": "Blus pita",
+  "cat": "baju",
+  "price": 185000,
+  "wear": {
+   "part": "top",
+   "value": "blouse"
+  },
+  "desc": "Pitanya sudah rapi dari sananya.",
+  "base": "femme"
+ },
+ {
+  "id": "top_dress",
+  "name": "Gaun bunga",
+  "cat": "baju",
+  "price": 255000,
+  "wear": {
+   "part": "top",
+   "value": "dress"
+  },
+  "desc": "Cocok untuk Sabtu sore.",
+  "base": "femme"
+ },
+ {
+  "id": "shoes_boots",
+  "name": "Sepatu bot",
+  "cat": "baju",
+  "price": 275000,
+  "wear": {
+   "part": "shoes",
+   "value": "boots"
+  },
+  "desc": "Genangan bukan masalah lagi."
+ },
+ {
+  "id": "bag_backpack",
+  "name": "Ransel daisy",
+  "cat": "baju",
+  "price": 245000,
+  "wear": {
+   "part": "bag",
+   "value": "backpack"
+  },
+  "desc": "Muat laptop dan bekal."
+ },
+ {
+  "id": "neck_camera",
+  "name": "Kamera gantung",
+  "cat": "baju",
+  "price": 450000,
+  "wear": {
+   "part": "neck",
+   "value": "camera"
+  },
+  "desc": "Siap memotret kapan saja."
+ },
+ {
+  "id": "acc_lanyard",
+  "name": "Tanda pengenal",
+  "cat": "baju",
+  "price": 25000,
+  "wear": {
+   "part": "acc",
+   "value": "lanyard"
+  },
+  "desc": "Kelihatan resmi seketika."
+ },
+ {
+  "id": "plant_monstera",
+  "name": "Monstera",
+  "cat": "kamar",
+  "price": 120000,
+  "slot": "plant",
+  "prop": "monstera",
+  "desc": "Daunnya lebar, perawatannya gampang.",
+  "effect": {
+   "cozy": 3
+  },
+  "many": true
+ },
+ {
+  "id": "plant_hydrangea",
+  "name": "Hortensia ungu",
+  "cat": "kamar",
+  "price": 110000,
+  "slot": "plant",
+  "prop": "hydrangea",
+  "desc": "Warnanya bikin betah.",
+  "effect": {
+   "cozy": 3
+  },
+  "many": true
+ },
+ {
+  "id": "plant_sunflower",
+  "name": "Seember bunga matahari",
+  "cat": "kamar",
+  "price": 95000,
+  "slot": "plant",
+  "prop": "sunflowers",
+  "desc": "Selalu menghadap jendela.",
+  "effect": {
+   "cozy": 2
+  },
+  "many": true
+ },
+ {
+  "id": "beanbag",
+  "name": "Beanbag aprikot",
+  "cat": "kamar",
+  "price": 210000,
+  "slot": "cushion",
+  "prop": "f_beanbag",
+  "desc": "Sekali duduk, susah bangun.",
+  "effect": {
+   "cozy": 3
+  },
+  "many": true
+ },
+ {
+  "id": "pouf",
+  "name": "Pouf sage",
+  "cat": "kamar",
+  "price": 130000,
+  "slot": "cushion",
+  "prop": "f_pouf",
+  "desc": "Kursi tamu yang tahu diri.",
+  "effect": {
+   "cozy": 2
+  },
+  "many": true
+ },
+ {
+  "id": "sofa",
+  "name": "Sofa bunga",
+  "cat": "kamar",
+  "price": 1250000,
+  "prop": "f_sofa",
+  "desc": "Muat untuk rebahan sambil cari ide.",
+  "effect": {
+   "cozy": 2
+  }
+ },
+ {
+  "id": "coffee_table",
+  "name": "Meja kopi bundar",
+  "cat": "kamar",
+  "price": 280000,
+  "prop": "cafe_table",
+  "desc": "Pas untuk teh dan buku catatan.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "stool",
+  "name": "Bangku kecil",
+  "cat": "kamar",
+  "price": 75000,
+  "prop": "stool",
+  "desc": "Ringan, gampang dipindah.",
+  "effect": {
+   "cozy": 0
+  },
+  "many": true
+ },
+ {
+  "id": "shelf_arch",
+  "name": "Rak lengkung",
+  "cat": "kamar",
+  "price": 640000,
+  "prop": "f_archshelf",
+  "desc": "Tempat pajangan yang rapi.",
+  "effect": {
+   "cozy": 1
+  }
+ },
+ {
+  "id": "fridge",
+  "name": "Kulkas pastel",
+  "cat": "kamar",
+  "price": 1850000,
+  "prop": "f_fridge",
+  "desc": "Dingin, manis, dan tidak berisik.",
+  "effect": {
+   "cozy": 1
+  }
+ },
+ {
+  "id": "bookshelf",
+  "name": "Rak buku tambahan",
+  "cat": "kamar",
+  "price": 320000,
+  "prop": "shelf",
+  "desc": "Buku tidak pernah cukup.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "planter",
+  "name": "Kotak tanaman",
+  "cat": "kamar",
+  "price": 260000,
+  "prop": "planter_big",
+  "desc": "Sudut kamar jadi hidup.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "tulips",
+  "name": "Tulip",
+  "cat": "kamar",
+  "price": 90000,
+  "prop": "tulips",
+  "desc": "Warna cerah dekat jendela.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "lamp_garden",
+  "name": "Lampu lentera",
+  "cat": "kamar",
+  "price": 220000,
+  "prop": "lamp_lantern",
+  "desc": "Cahaya hangat seperti di gang.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "clock_wall",
+  "name": "Jam dinding",
+  "cat": "kamar",
+  "price": 85000,
+  "prop": "f_clock",
+  "desc": "Supaya tidak lupa istirahat.",
+  "effect": {
+   "cozy": 1
+  },
+  "kind": "wall"
+ },
+ {
+  "id": "poster_coffee",
+  "name": "Poster kopi",
+  "cat": "kamar",
+  "price": 45000,
+  "prop": "poster",
+  "desc": "Hiasan dinding yang ringan di kantong.",
+  "effect": {
+   "cozy": 1
+  },
+  "kind": "wall",
+  "many": true
+ },
+ {
+  "id": "chalkboard",
+  "name": "Papan tulis",
+  "cat": "kamar",
+  "price": 190000,
+  "prop": "menu_board",
+  "desc": "Untuk rencana konten bulan ini.",
+  "effect": {
+   "cozy": 1
+  },
+  "kind": "wall"
+ },
+ {
+  "id": "award",
+  "name": "Pajangan piala",
+  "cat": "kamar",
+  "price": 150000,
+  "prop": "f_award",
+  "desc": "Sebuah pengingat bahwa kamu bisa.",
+  "effect": {
+   "cozy": 1
+  }
+ }
+]

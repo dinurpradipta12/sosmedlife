@@ -1,0 +1,268 @@
+{
+ "photo": [
+  {
+   "id": "e_bolu",
+   "by": "tari",
+   "title": "Foto bolu yang gelap",
+   "ask": "Fotonya gelap sekali, padahal bolunya cantik. Tolong diterangkan, hangatkan sedikit, dan potong tegak supaya enak dilihat di HP.",
+   "pay": 55000,
+   "caption": "Bolu hari ini. Yang ini fotonya sudah saya minta dirapikan.",
+   "checks": [
+    {
+     "t": "Cukup terang",
+     "k": "bri",
+     "min": -6,
+     "max": 24
+    },
+    {
+     "t": "Warnanya hangat",
+     "k": "warm",
+     "min": 4,
+     "max": 34
+    },
+    {
+     "t": "Potongan 4:5",
+     "ratio": "4:5"
+    }
+   ],
+   "pic": {
+    "who": "tari",
+    "pose": "present",
+    "mood": "happy",
+    "place": "kafe"
+   },
+   "base": {
+    "bri": -34,
+    "warm": -18,
+    "con": -6
+   }
+  },
+  {
+   "id": "e_kue",
+   "by": "laras",
+   "title": "Etalase dengan harga",
+   "ask": "Butuh satu foto kotak. Warnanya terlalu pucat, dan tolong tulis harganya: Rp15.000.",
+   "pay": 60000,
+   "caption": "Potongan kue Rp15.000. Potongan harga: belum.",
+   "checks": [
+    {
+     "t": "Warnanya hidup",
+     "k": "sat",
+     "min": 4,
+     "max": 38
+    },
+    {
+     "t": "Potongan 1:1",
+     "ratio": "1:1"
+    },
+    {
+     "t": "Ada tulisan 15.000",
+     "text": "15.000"
+    }
+   ],
+   "pic": {
+    "item": "cake_display",
+    "place": "kafe"
+   },
+   "base": {
+    "sat": -26,
+    "con": -10
+   }
+  },
+  {
+   "id": "e_cover",
+   "by": "nadia",
+   "title": "Sampul cerita",
+   "ask": "Aku mau pakai foto ini buat cerita. Potong 9:16, kasih judul singkat, dan jangan terlalu terang.",
+   "pay": 65000,
+   "caption": "Satu foto, satu kalimat. Cukup.",
+   "checks": [
+    {
+     "t": "Potongan 9:16",
+     "ratio": "9:16"
+    },
+    {
+     "t": "Ada judul",
+     "text": ""
+    },
+    {
+     "t": "Tidak terlalu terang",
+     "k": "bri",
+     "min": -14,
+     "max": 8
+    }
+   ],
+   "pic": {
+    "who": "nadia",
+    "pose": "phone",
+    "mood": "happy",
+    "place": "kota"
+   },
+   "base": {
+    "bri": 30,
+    "con": -14
+   }
+  },
+  {
+   "id": "e_film",
+   "by": "karel",
+   "title": "Rasa film lama",
+   "ask": "Opa ingin warnanya seperti foto lama: pudar, hangat, kontrasnya lembut. Bentuknya kotak.",
+   "pay": 70000,
+   "caption": "Difoto tahun ini. Rasanya tahun delapan puluh.",
+   "checks": [
+    {
+     "t": "Warnanya pudar",
+     "k": "sat",
+     "min": -60,
+     "max": -14
+    },
+    {
+     "t": "Hangat",
+     "k": "warm",
+     "min": 10,
+     "max": 45
+    },
+    {
+     "t": "Kontras lembut",
+     "k": "con",
+     "min": -34,
+     "max": -4
+    },
+    {
+     "t": "Potongan 1:1",
+     "ratio": "1:1"
+    }
+   ],
+   "pic": {
+    "who": "karel",
+    "view": "back",
+    "place": "taman"
+   }
+  },
+  {
+   "id": "e_kartar",
+   "by": "kartar",
+   "title": "Pengumuman kerja bakti",
+   "ask": "Buat jadi pengumuman mendatar 16:9. Tulis \"Minggu 07.00\" dan pastikan terbaca.",
+   "pay": 60000,
+   "caption": "Minggu 07.00. Yang datang dapat bubur.",
+   "checks": [
+    {
+     "t": "Potongan 16:9",
+     "ratio": "16:9"
+    },
+    {
+     "t": "Ada tulisan Minggu 07.00",
+     "text": "minggu 07.00"
+    },
+    {
+     "t": "Kontras jelas",
+     "k": "con",
+     "min": 4,
+     "max": 40
+    }
+   ],
+   "pic": {
+    "view": "scene",
+    "place": "gang"
+   },
+   "base": {
+    "con": -16
+   }
+  }
+ ],
+ "video": [
+  {
+   "id": "v_gang",
+   "by": "kartar",
+   "title": "Sehari di gang",
+   "ask": "Rangkai minimal dua klip jadi satu video 6 sampai 14 detik. Kasih judul, ya.",
+   "pay": 90000,
+   "caption": "Sehari di gang kita. Oyen ikut, tanpa diajak.",
+   "checks": [
+    {
+     "t": "Minimal 2 klip",
+     "clips": 2
+    },
+    {
+     "t": "Panjang 6 sampai 14 detik",
+     "secs": [
+      6,
+      14
+     ]
+    },
+    {
+     "t": "Ada judul",
+     "title": true
+    },
+    {
+     "t": "Satu klip dari Gang Kenanga",
+     "place": "gang"
+    }
+   ]
+  },
+  {
+   "id": "v_kafe",
+   "by": "laras",
+   "title": "Suasana kafe",
+   "ask": "Tiga klip, 8 sampai 16 detik, perpindahannya halus. Minimal satu diambil di kafe.",
+   "pay": 130000,
+   "caption": "Datang untuk kopi, menetap karena kursinya.",
+   "checks": [
+    {
+     "t": "Minimal 3 klip",
+     "clips": 3
+    },
+    {
+     "t": "Panjang 8 sampai 16 detik",
+     "secs": [
+      8,
+      16
+     ]
+    },
+    {
+     "t": "Perpindahan pudar",
+     "fade": true
+    },
+    {
+     "t": "Satu klip dari kafe",
+     "place": "cafe"
+    },
+    {
+     "t": "Ada judul",
+     "title": true
+    }
+   ]
+  },
+  {
+   "id": "v_taman",
+   "by": "daun",
+   "title": "Taman dalam 10 detik",
+   "ask": "Rangkai suasana taman, 8 sampai 12 detik, warnanya hangat.",
+   "pay": 140000,
+   "caption": "Sepuluh detik tanpa notifikasi.",
+   "checks": [
+    {
+     "t": "Minimal 2 klip",
+     "clips": 2
+    },
+    {
+     "t": "Panjang 8 sampai 12 detik",
+     "secs": [
+      8,
+      12
+     ]
+    },
+    {
+     "t": "Satu klip dari taman",
+     "place": "taman"
+    },
+    {
+     "t": "Warna hangat",
+     "look": "hangat"
+    }
+   ]
+  }
+ ]
+}

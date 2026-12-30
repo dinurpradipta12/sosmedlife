@@ -1,0 +1,6 @@
+{
+  // Situs statis: hanya isi dist, tanpa kode server dan tanpa kunci API
+  "name": "sosmed-life",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

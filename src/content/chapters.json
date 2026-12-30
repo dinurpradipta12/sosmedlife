@@ -1,0 +1,12 @@
+[
+ {"id":1,"title":"The Fresh Graduate","subtitle":"Ijazah ada, pengalaman belum","levelCap":5,"playable":true,"milestones":[{"label":"Selesaikan kelas dasar","cond":{"type":"flag","flag":"class_done"}},{"label":"Dapat bayaran pertama","cond":{"type":"flag","flag":"first_income"}},{"label":"Kenalan dengan Pak Bimo","cond":{"type":"met","npc":"bimo"}}]},
+ {"id":2,"title":"My First Client","subtitle":"Kopi Tepi Gang mau buka","levelCap":12,"playable":true,"milestones":[{"label":"Tuntaskan proyek Kopi Tepi Gang","cond":{"type":"flag","flag":"opening_done"}},{"label":"Reputasi minimal 15","cond":{"type":"stat","stat":"reputation","gte":15}},{"label":"Punya 3 karya di portofolio","cond":{"type":"portfolio","gte":3}}]},
+ {"id":3,"title":"Freelance Survival","subtitle":"Tiga klien, satu kepala","levelCap":22,"playable":false,"milestones":[]},
+ {"id":4,"title":"Welcome to the Agency","subtitle":"Kartu akses dan rapat pagi","levelCap":32,"playable":false,"milestones":[]},
+ {"id":5,"title":"It's Just Content, Right?","subtitle":"Kalender konten tidak pernah tidur","levelCap":42,"playable":false,"milestones":[]},
+ {"id":6,"title":"Revision Number 17","subtitle":"final_fix_banget_v17","levelCap":52,"playable":false,"milestones":[]},
+ {"id":7,"title":"Everything Is Urgent","subtitle":"Semua prioritas, jadi tidak ada prioritas","levelCap":64,"playable":false,"milestones":[]},
+ {"id":8,"title":"Beyond the Algorithm","subtitle":"Dari angka ke makna","levelCap":76,"playable":false,"milestones":[]},
+ {"id":9,"title":"The Leadership Dilemma","subtitle":"Menjaga tim, menjaga target","levelCap":88,"playable":false,"milestones":[]},
+ {"id":10,"title":"Build Your Own Path","subtitle":"Jalanmu sendiri","levelCap":100,"playable":false,"milestones":[]}
+]

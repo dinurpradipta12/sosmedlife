@@ -1,0 +1,1255 @@
+{
+ "authors": [
+  {
+   "id": "raka",
+   "handle": "raka.jagatoko",
+   "name": "Raka",
+   "followers": 412,
+   "bio": "Jaga toko, jaga mood.",
+   "npc": "raka"
+  },
+  {
+   "id": "bimo",
+   "handle": "bimo.ruangsosmed",
+   "name": "Pak Bimo",
+   "followers": 8420,
+   "bio": "Belajar konten pelan-pelan. Ruang Sosmed.",
+   "npc": "bimo"
+  },
+  {
+   "id": "laras",
+   "handle": "laras.kopi",
+   "name": "Kak Laras",
+   "followers": 1930,
+   "bio": "Kopi, kursi, cerita.",
+   "npc": "laras"
+  },
+  {
+   "id": "tari",
+   "handle": "dapur.butari",
+   "name": "Bu Tari",
+   "followers": 640,
+   "bio": "Kue rumahan Gang Kenanga.",
+   "npc": "tari"
+  },
+  {
+   "id": "sinta",
+   "handle": "sintagambar",
+   "name": "Sinta",
+   "followers": 880,
+   "bio": "kelas 11. gambar kalau PR selesai.",
+   "npc": "sinta"
+  },
+  {
+   "id": "yusuf",
+   "handle": "yusuf.catat",
+   "name": "Yusuf",
+   "followers": 356,
+   "bio": "Mahasiswa ilkom. Skripsi: berjalan (di tempat).",
+   "npc": "yusuf"
+  },
+  {
+   "id": "arga",
+   "handle": "arga.antar",
+   "name": "Arga",
+   "followers": 291,
+   "bio": "Paket sampai, senyum menyusul.",
+   "npc": "arga"
+  },
+  {
+   "id": "nadia",
+   "handle": "nadia.sms",
+   "name": "Nadia",
+   "followers": 5210,
+   "bio": "Social media specialist. Cerita dari balik admin.",
+   "npc": "nadia"
+  },
+  {
+   "id": "kevin",
+   "handle": "kevin.kunyah",
+   "name": "Kevin",
+   "followers": 23400,
+   "bio": "Makan dulu, ngomong belakangan.",
+   "npc": "kevin"
+  },
+  {
+   "id": "bagas",
+   "handle": "bagas.barista",
+   "name": "Bagas",
+   "followers": 760,
+   "bio": "Barista. Oat boleh, sedih jangan.",
+   "npc": "bagas"
+  },
+  {
+   "id": "ujang",
+   "handle": "cilok.mangujang",
+   "name": "Mang Ujang",
+   "followers": 1280,
+   "bio": "Cilok keliling. Lewat depan rumahmu jam 4.",
+   "npc": "ujang"
+  },
+  {
+   "id": "ratna",
+   "handle": "bu.ratna.bahasa",
+   "name": "Bu Ratna",
+   "followers": 930,
+   "bio": "Guru Bahasa. Koma itu penting.",
+   "npc": "ratna"
+  },
+  {
+   "id": "dion",
+   "handle": "dionkantoran",
+   "name": "Dion",
+   "followers": 344,
+   "bio": "Kerja, kerja, kereta.",
+   "npc": "dion"
+  },
+  {
+   "id": "vina",
+   "handle": "vina.hiring",
+   "name": "Bu Vina",
+   "followers": 6120,
+   "bio": "Manajer di Studio Arah. Sering cari orang.",
+   "npc": "vina"
+  },
+  {
+   "id": "hendra",
+   "handle": "roti.kohhendra",
+   "name": "Koh Hendra",
+   "followers": 2210,
+   "bio": "Roti hangat jam 6 dan jam 3.",
+   "npc": "hendra"
+  },
+  {
+   "id": "maya",
+   "handle": "mayamenggambar",
+   "name": "Maya",
+   "followers": 11800,
+   "bio": "Ilustrator lepas. Terima pesanan bulan depan.",
+   "npc": "maya"
+  },
+  {
+   "id": "karel",
+   "handle": "opakarel.foto",
+   "name": "Opa Karel",
+   "followers": 1740,
+   "bio": "50 tahun memotret. Masih belajar.",
+   "npc": "karel"
+  },
+  {
+   "id": "nenek",
+   "handle": "nenekasih.kebun",
+   "name": "Nenek Asih",
+   "followers": 2050,
+   "bio": "Tanaman, Oyen, dan teh melati.",
+   "npc": "nenek"
+  },
+  {
+   "id": "lokerkota",
+   "handle": "lokerkota",
+   "name": "Loker Kota",
+   "followers": 48200,
+   "bio": "Info kerja setiap hari. Cek dulu, baru kirim.",
+   "color": "#4c7fb0"
+  },
+  {
+   "id": "rajut",
+   "handle": "rajutsenja",
+   "name": "Rajut Senja",
+   "followers": 3120,
+   "bio": "Tas dan rajutan buatan tangan.",
+   "color": "#d98a6a"
+  },
+  {
+   "id": "daun",
+   "handle": "daunkecil.id",
+   "name": "Daun Kecil",
+   "followers": 2480,
+   "bio": "Tanaman kecil buat meja kecil.",
+   "color": "#7fa35c"
+  },
+  {
+   "id": "kartar",
+   "handle": "kartar.kenanga",
+   "name": "Karang Taruna Kenanga",
+   "followers": 610,
+   "bio": "Acara warga, semangat muda.",
+   "color": "#d9a441"
+  },
+  {
+   "id": "arah",
+   "handle": "studioarah",
+   "name": "Studio Arah",
+   "followers": 15400,
+   "bio": "Agensi kreatif. Kami bikin ribut yang bermanfaat.",
+   "color": "#8a6aa8"
+  },
+  {
+   "id": "cepat",
+   "handle": "kerja.cepat.kaya",
+   "name": "KERJA CEPAT KAYA",
+   "followers": 97,
+   "bio": "Gaji 15 jt tanpa pengalaman!!! Admin fast respon",
+   "color": "#c0504a"
+  },
+  {
+   "id": "receh",
+   "handle": "receh.harian",
+   "name": "Receh Harian",
+   "followers": 31200,
+   "bio": "Lucu tiga detik, lupa selamanya.",
+   "color": "#6aa8a0"
+  }
+ ],
+ "lifagram": [
+  {
+   "by": "raka",
+   "t": "Shift pagi. Pembeli pertama hari ini: kucing.",
+   "pic": {
+    "who": "raka",
+    "pose": "wave",
+    "mood": "happy",
+    "place": "gang"
+   },
+   "tag": "umum",
+   "id": "l0"
+  },
+  {
+   "by": "tari",
+   "t": "Bolu pandan keluar dari oven. Yang belakang tolong jangan senyum begitu, nanti saya tambah irisannya.",
+   "pic": {
+    "who": "tari",
+    "pose": "present",
+    "mood": "happy",
+    "place": "kafe"
+   },
+   "tag": "makan",
+   "id": "l1"
+  },
+  {
+   "by": "laras",
+   "t": "Uji coba menu ke-9. Kasirnya sudah tidak bisa tidur.",
+   "pic": {
+    "who": "laras",
+    "pose": "thumbsUp",
+    "mood": "wink",
+    "place": "kafe"
+   },
+   "tag": "makan",
+   "id": "l2"
+  },
+  {
+   "by": "nenek",
+   "t": "Bunganya mekar tepat sebelum hujan. Tanaman lebih pintar dari ramalan cuaca.",
+   "pic": {
+    "who": "nenek",
+    "pose": "idle",
+    "mood": "happy",
+    "place": "taman"
+   },
+   "tag": "jalan",
+   "id": "l3"
+  },
+  {
+   "by": "karel",
+   "t": "Cahaya jam lima sore. Tidak bisa dibeli, untung gratis.",
+   "pic": {
+    "pose": "idle",
+    "mood": "happy",
+    "place": "taman",
+    "item": "tree_pink"
+   },
+   "tag": "jalan",
+   "id": "l4"
+  },
+  {
+   "by": "maya",
+   "t": "Sketsa buat poster. Klien bilang sederhana saja. Ini versi ke-6.",
+   "pic": {
+    "who": "maya",
+    "pose": "work",
+    "mood": "think",
+    "place": "kamar"
+   },
+   "tag": "kerja",
+   "id": "l5"
+  },
+  {
+   "by": "kevin",
+   "t": "Cilok ini lebih konsisten daripada hidup saya.",
+   "pic": {
+    "who": "kevin",
+    "pose": "eat",
+    "mood": "happy",
+    "place": "gang"
+   },
+   "tag": "makan",
+   "id": "l6"
+  },
+  {
+   "by": "hendra",
+   "t": "Roti jam tiga sudah siap. Antreannya sudah dari jam dua.",
+   "pic": {
+    "pose": "idle",
+    "mood": "happy",
+    "place": "kafe",
+    "item": "cake_display"
+   },
+   "tag": "makan",
+   "id": "l7"
+  },
+  {
+   "by": "sinta",
+   "t": "Nilai seni 92. Matematika kita bahas lain kali.",
+   "pic": {
+    "who": "sinta",
+    "pose": "cheer",
+    "mood": "happy",
+    "place": "taman"
+   },
+   "tag": "umum",
+   "id": "l8"
+  },
+  {
+   "by": "bagas",
+   "t": "Belajar gambar daun di atas kopi. Hasilnya awan. Awan juga alam.",
+   "pic": {
+    "who": "bagas",
+    "pose": "hold",
+    "mood": "wink",
+    "place": "kafe"
+   },
+   "tag": "makan",
+   "id": "l9"
+  },
+  {
+   "by": "rajut",
+   "t": "Warna baru: bata sore. Dibuat empat hari, difoto dua jam.",
+   "pic": {
+    "pose": "idle",
+    "mood": "happy",
+    "place": "kamar",
+    "item": "cushion"
+   },
+   "tag": "belanja",
+   "id": "l10"
+  },
+  {
+   "by": "daun",
+   "t": "Monstera kecil butuh cahaya, bukan nasihat.",
+   "pic": {
+    "pose": "idle",
+    "mood": "happy",
+    "place": "kamar",
+    "item": "monstera"
+   },
+   "tag": "belanja",
+   "id": "l11"
+  },
+  {
+   "by": "ujang",
+   "t": "Gerobak baru dicat. Cilok tetap sama, soalnya sudah enak.",
+   "pic": {
+    "who": "ujang",
+    "pose": "wave",
+    "mood": "happy",
+    "place": "gang"
+   },
+   "tag": "makan",
+   "id": "l12"
+  },
+  {
+   "by": "nadia",
+   "t": "Meja kerja hari Senin. Kopinya dua, tabnya empat puluh.",
+   "pic": {
+    "who": "nadia",
+    "pose": "work",
+    "mood": "neutral",
+    "place": "kamar"
+   },
+   "tag": "kerja",
+   "id": "l13"
+  },
+  {
+   "by": "kartar",
+   "t": "Kerja bakti Minggu pagi. Yang datang dapat bubur, yang tidak datang dapat pertanyaan.",
+   "pic": {
+    "pose": "idle",
+    "mood": "happy",
+    "place": "gang",
+    "item": "notice_board"
+   },
+   "tag": "umum",
+   "id": "l14"
+  },
+  {
+   "by": "arah",
+   "t": "Studio kami sedang tenang. Ini foto langka.",
+   "pic": {
+    "who": "vina",
+    "pose": "present",
+    "mood": "happy",
+    "place": "kota"
+   },
+   "tag": "kerja",
+   "id": "l15"
+  },
+  {
+   "by": "arga",
+   "t": "150 paket, 1 anjing galak, 0 menyerah.",
+   "pic": {
+    "who": "arga",
+    "pose": "thumbsUp",
+    "mood": "happy",
+    "place": "gang"
+   },
+   "tag": "kerja",
+   "id": "l16"
+  },
+  {
+   "by": "dion",
+   "t": "Berhasil duduk di kereta pagi. Ini pencapaian terbesar minggu ini.",
+   "pic": {
+    "who": "dion",
+    "pose": "thumbsUp",
+    "mood": "happy",
+    "place": "kota"
+   },
+   "tag": "jalan",
+   "id": "l17"
+  },
+  {
+   "by": "kevin",
+   "t": "Makan malam versi mode senyap.",
+   "tag": "makan",
+   "pic": {
+    "view": "flat",
+    "items": [
+     "takeaway",
+     "mug",
+     "skewer",
+     "cushion"
+    ],
+    "tint": "#e8b06a"
+   },
+   "id": "l18"
+  },
+  {
+   "by": "maya",
+   "t": "Meja kerja, versi jujur.",
+   "tag": "kerja",
+   "pic": {
+    "view": "flat",
+    "items": [
+     "tablet",
+     "mug",
+     "book",
+     "clipboard",
+     "bowl"
+    ],
+    "tint": "#b9d3c2"
+   },
+   "id": "l19"
+  },
+  {
+   "by": "karel",
+   "t": "Jam enam lewat sepuluh. Pulang bisa menunggu.",
+   "tag": "jalan",
+   "pic": {
+    "who": "karel",
+    "view": "back",
+    "place": "taman",
+    "light": "sore"
+   },
+   "id": "l20"
+  },
+  {
+   "by": "dion",
+   "t": "Kereta terakhir. Kota tetap menyala.",
+   "tag": "jalan",
+   "pic": {
+    "who": "dion",
+    "view": "back",
+    "place": "kota",
+    "light": "malam"
+   },
+   "id": "l21"
+  },
+  {
+   "by": "raka",
+   "t": "Fotografer: Yusuf. Model: dipaksa.",
+   "tag": "umum",
+   "pic": {
+    "who": "raka",
+    "who2": "yusuf",
+    "view": "duo",
+    "place": "gang",
+    "pose": "cheer",
+    "mood": "happy"
+   },
+   "id": "l22"
+  },
+  {
+   "by": "laras",
+   "t": "Tim pagi. Yang satu belum benar-benar bangun.",
+   "tag": "kerja",
+   "pic": {
+    "who": "laras",
+    "who2": "bagas",
+    "view": "duo",
+    "place": "kafe",
+    "pose": "wave",
+    "mood": "happy"
+   },
+   "id": "l23"
+  },
+  {
+   "by": "nadia",
+   "t": "Pelan-pelan juga sampai.",
+   "tag": "kerja",
+   "pic": {
+    "view": "quote",
+    "words": "Konsisten itu\nmembosankan.\nHasilnya tidak.",
+    "tint": "#75587f"
+   },
+   "id": "l24"
+  },
+  {
+   "by": "bimo",
+   "t": "Dari kelas minggu ini.",
+   "tag": "belajar",
+   "pic": {
+    "view": "quote",
+    "words": "Tulis untuk\nsatu orang,\nbukan semua.",
+    "tint": "#3f6447"
+   },
+   "id": "l25"
+  },
+  {
+   "by": "ratna",
+   "t": "Pelajaran hari ini.",
+   "tag": "belajar",
+   "pic": {
+    "view": "quote",
+    "words": "\"Di\" untuk tempat\nditulis terpisah.\nSelalu.",
+    "tint": "#b5541c"
+   },
+   "id": "l26"
+  },
+  {
+   "by": "daun",
+   "t": "Selamat datang, anak-anak.",
+   "tag": "belanja",
+   "pic": {
+    "view": "row",
+    "items": [
+     "monstera",
+     "hydrangea",
+     "sunflowers",
+     "tulips"
+    ],
+    "tint": "#dfeccb"
+   },
+   "id": "l27"
+  },
+  {
+   "by": "bagas",
+   "t": "Urutan kerja, dari kiri.",
+   "tag": "makan",
+   "pic": {
+    "view": "row",
+    "items": [
+     "espresso",
+     "mug",
+     "cake_display"
+    ],
+    "tint": "#f3dcc0"
+   },
+   "id": "l28"
+  },
+  {
+   "by": "nenek",
+   "t": "Pagi di taman. Oyen tidak mau pulang.",
+   "tag": "jalan",
+   "pic": {
+    "view": "scene",
+    "place": "taman",
+    "item": "cat",
+    "light": "pagi"
+   },
+   "id": "l29"
+  },
+  {
+   "by": "kartar",
+   "t": "Gang kita sesudah hujan.",
+   "tag": "umum",
+   "pic": {
+    "view": "scene",
+    "place": "gang",
+    "light": "sore"
+   },
+   "id": "l30"
+  },
+  {
+   "by": "arah",
+   "t": "Lembur bukan prestasi. Lampu kota iya.",
+   "tag": "kerja",
+   "pic": {
+    "view": "scene",
+    "place": "kota",
+    "light": "malam"
+   },
+   "id": "l31"
+  },
+  {
+   "by": "sinta",
+   "t": "jangan di-zoom",
+   "tag": "umum",
+   "pic": {
+    "who": "sinta",
+    "view": "close",
+    "mood": "surprised",
+    "tint": "#f3c4cc"
+   },
+   "id": "l32"
+  },
+  {
+   "by": "kevin",
+   "t": "Reaksi gigitan pertama.",
+   "tag": "makan",
+   "pic": {
+    "who": "kevin",
+    "view": "close",
+    "mood": "wink",
+    "tint": "#ffd98a"
+   },
+   "id": "l33"
+  },
+  {
+   "by": "ujang",
+   "t": "Senyum pelanggan nomor satu.",
+   "tag": "makan",
+   "pic": {
+    "who": "ujang",
+    "view": "close",
+    "mood": "happy",
+    "tint": "#bfe0d0"
+   },
+   "id": "l34"
+  },
+  {
+   "by": "arga",
+   "t": "Dari bawah biar kelihatan tinggi.",
+   "tag": "umum",
+   "pic": {
+    "who": "arga",
+    "view": "low",
+    "place": "kota",
+    "pose": "thumbsUp",
+    "mood": "wink"
+   },
+   "id": "l35"
+  },
+  {
+   "by": "sinta",
+   "t": "Lompat ke-14. Akhirnya kena.",
+   "tag": "jalan",
+   "pic": {
+    "who": "sinta",
+    "view": "low",
+    "place": "taman",
+    "pose": "happy",
+    "mood": "happy"
+   },
+   "id": "l36"
+  },
+  {
+   "by": "karel",
+   "t": "Rol film nomor 212.",
+   "tag": "jalan",
+   "pic": {
+    "who": "nenek",
+    "view": "film",
+    "place": "taman",
+    "pose": "idle",
+    "mood": "happy"
+   },
+   "id": "l37"
+  },
+  {
+   "by": "dion",
+   "t": "Kantor lama. Masih rapi, orangnya tidak.",
+   "tag": "kerja",
+   "pic": {
+    "who": "dion",
+    "view": "film",
+    "place": "kota",
+    "pose": "phone",
+    "mood": "think"
+   },
+   "id": "l38"
+  },
+  {
+   "by": "rajut",
+   "t": "Empat warna, satu sore.",
+   "tag": "belanja",
+   "pic": {
+    "view": "flat",
+    "items": [
+     "cushion",
+     "f_pouf",
+     "rug",
+     "cushion"
+    ],
+    "tint": "#efc7b0"
+   },
+   "id": "l39"
+  },
+  {
+   "by": "maya",
+   "t": "Mood hari ini.",
+   "tag": "umum",
+   "pic": {
+    "view": "quote",
+    "words": "Revisi\nke-7.\nMasih cinta.",
+    "tint": "#d2554a"
+   },
+   "id": "l40"
+  },
+  {
+   "by": "hendra",
+   "t": "Yang tersisa jam lima.",
+   "tag": "makan",
+   "pic": {
+    "item": "cake_display",
+    "place": "kafe",
+    "light": "sore"
+   },
+   "id": "l41"
+  }
+ ],
+ "reads": [
+  {
+   "by": "nadia",
+   "t": "Klien: kontennya bebas, terserah kamu.\nSaya: *kirim*\nKlien: kok begini.",
+   "tag": "kerja",
+   "id": "r0"
+  },
+  {
+   "by": "nadia",
+   "t": "Buat yang baru mau jadi social media specialist: tiga contoh karya yang rapi lebih kuat daripada dua puluh sertifikat.",
+   "tag": "loker",
+   "id": "r1"
+  },
+  {
+   "by": "bimo",
+   "t": "Kalimat pertama caption itu seperti pintu. Kalau pintunya berat, orang tidak masuk.",
+   "tag": "belajar",
+   "id": "r2"
+  },
+  {
+   "by": "bimo",
+   "t": "Belum punya klien? Buat konten untuk warung dekat rumahmu. Itu sudah portofolio.",
+   "tag": "loker",
+   "id": "r3"
+  },
+  {
+   "by": "yusuf",
+   "t": "dosen: revisinya sedikit saja\nrevisinya: judul, isi, dan hidup saya",
+   "tag": "umum",
+   "id": "r4"
+  },
+  {
+   "by": "raka",
+   "t": "kenapa \"posting doang\" capeknya kayak mindahin galon",
+   "tag": "kerja",
+   "id": "r5"
+  },
+  {
+   "by": "sinta",
+   "t": "ada yang mau tukeran jadwal piket sama jadwal hidup?",
+   "tag": "umum",
+   "id": "r6"
+  },
+  {
+   "by": "dion",
+   "t": "Rapat yang bisa jadi pesan: 4\nPesan yang bisa jadi diam: 11",
+   "tag": "kerja",
+   "id": "r7"
+  },
+  {
+   "by": "ratna",
+   "t": "\"Di\" sebagai kata depan ditulis terpisah. Saya ulang sampai pensiun.",
+   "tag": "belajar",
+   "id": "r8"
+  },
+  {
+   "by": "maya",
+   "t": "Tips freelance: tulis batas revisi di awal. Bukan di air mata.",
+   "tag": "kerja",
+   "id": "r9"
+  },
+  {
+   "by": "vina",
+   "t": "Saya baca lamaran sekitar 40 detik. Taruh karya terbaikmu di paling atas.",
+   "tag": "loker",
+   "id": "r10"
+  },
+  {
+   "by": "vina",
+   "t": "Pelamar yang bertanya \"tujuan akun ini apa?\" langsung saya ingat namanya.",
+   "tag": "loker",
+   "id": "r11"
+  },
+  {
+   "by": "kevin",
+   "t": "makan sambil direkam itu dingin. saya korbankan demi kalian.",
+   "tag": "umum",
+   "id": "r12"
+  },
+  {
+   "by": "arga",
+   "t": "rumah nomor 12 yang catnya biru, tolong bel-nya dibenerin. saya bukan penyanyi.",
+   "tag": "umum",
+   "id": "r13"
+  },
+  {
+   "by": "bagas",
+   "t": "pelanggan: kopi yang nggak pahit\nsaya: berarti susu\npelanggan: iya tapi kopi",
+   "tag": "umum",
+   "id": "r14"
+  },
+  {
+   "by": "lokerkota",
+   "t": "Pengingat: lowongan resmi TIDAK minta uang pendaftaran, uang seragam, atau \"biaya jaminan\". Kalau diminta, laporkan.",
+   "tag": "loker",
+   "id": "r15"
+  },
+  {
+   "by": "lokerkota",
+   "t": "Tanda lowongan sehat: nama usahanya jelas, tugasnya jelas, bayarannya disebut, dan kamu boleh bertanya.",
+   "tag": "loker",
+   "id": "r16"
+  },
+  {
+   "by": "receh",
+   "t": "Uang gajian mampir sebentar, titip salam, lalu pulang.",
+   "tag": "umum",
+   "id": "r17"
+  },
+  {
+   "by": "receh",
+   "t": "Tidur siang 20 menit. Bangun tahun 2041.",
+   "tag": "umum",
+   "id": "r18"
+  },
+  {
+   "by": "tari",
+   "t": "Bu, konten itu apa? Kata anak saya, foto kue sebelum dimakan. Lho, itu sih dari dulu.",
+   "tag": "umum",
+   "id": "r19"
+  },
+  {
+   "by": "laras",
+   "t": "Buka usaha itu 10% jualan, 90% nyari colokan.",
+   "tag": "kerja",
+   "id": "r20"
+  },
+  {
+   "by": "hendra",
+   "t": "Yang tanya resep: boleh. Yang tanya kapan diskon: juga boleh. Yang tanya kapan nikah: roti habis.",
+   "tag": "umum",
+   "id": "r21"
+  },
+  {
+   "by": "karel",
+   "t": "Dulu 1 rol film isinya 36 foto. Sekarang 36 foto hanya untuk 1 cangkir kopi.",
+   "tag": "umum",
+   "id": "r22"
+  },
+  {
+   "by": "yusuf",
+   "t": "riset kecil: akun warung yang balas komentar dalam sejam, komentarnya naik terus. bukan soal alat.",
+   "tag": "belajar",
+   "id": "r23"
+  }
+ ],
+ "nyetok": [
+  {
+   "by": "kevin",
+   "t": "Gigitan pertama jam 7 pagi",
+   "pic": {
+    "who": "kevin",
+    "pose": "eat",
+    "mood": "happy",
+    "place": "gang"
+   },
+   "sound": "suara kriuk asli",
+   "tag": "umum",
+   "id": "n0"
+  },
+  {
+   "by": "raka",
+   "t": "POV: pembeli tanya barang yang ada tepat di depannya",
+   "pic": {
+    "who": "raka",
+    "pose": "present",
+    "mood": "wink",
+    "place": "gang"
+   },
+   "sound": "musik lift",
+   "tag": "umum",
+   "id": "n1"
+  },
+  {
+   "by": "sinta",
+   "t": "Dance habis ulangan",
+   "pic": {
+    "who": "sinta",
+    "pose": "cheer",
+    "mood": "happy",
+    "place": "taman"
+   },
+   "sound": "pop riang",
+   "tag": "umum",
+   "id": "n2"
+  },
+  {
+   "by": "bagas",
+   "t": "3 cara pegang kopi biar kelihatan sibuk",
+   "pic": {
+    "who": "bagas",
+    "pose": "hold",
+    "mood": "wink",
+    "place": "kafe"
+   },
+   "sound": "jazz pelan",
+   "tag": "umum",
+   "id": "n3"
+  },
+  {
+   "by": "maya",
+   "t": "Dari sketsa ke poster dalam 15 detik (aslinya 15 jam)",
+   "pic": {
+    "who": "maya",
+    "pose": "work",
+    "mood": "think",
+    "place": "kamar"
+   },
+   "sound": "lofi hujan",
+   "tag": "umum",
+   "id": "n4"
+  },
+  {
+   "by": "ujang",
+   "t": "Tutorial nusuk cilok, tingkat ahli",
+   "pic": {
+    "who": "ujang",
+    "pose": "present",
+    "mood": "happy",
+    "place": "gang"
+   },
+   "sound": "dangdut santai",
+   "tag": "umum",
+   "id": "n5"
+  },
+  {
+   "by": "nadia",
+   "t": "Sehari jadi admin: wajah saya jam 9 vs jam 5",
+   "pic": {
+    "who": "nadia",
+    "pose": "frustrated",
+    "mood": "sad",
+    "place": "kamar"
+   },
+   "sound": "piano dramatis",
+   "tag": "umum",
+   "id": "n6"
+  },
+  {
+   "by": "arga",
+   "t": "Antar paket sambil olahraga",
+   "pic": {
+    "who": "arga",
+    "pose": "run",
+    "mood": "happy",
+    "place": "gang"
+   },
+   "sound": "drum cepat",
+   "tag": "umum",
+   "id": "n7"
+  },
+  {
+   "by": "receh",
+   "t": "Kucing ini punya jam kerja lebih baik dari kamu",
+   "pic": {
+    "who": "nenek",
+    "pose": "idle",
+    "mood": "happy",
+    "place": "taman"
+   },
+   "sound": "suara dengkur",
+   "tag": "umum",
+   "id": "n8"
+  },
+  {
+   "by": "bimo",
+   "t": "Hook dalam 2 detik: sebut masalahnya, bukan namamu",
+   "pic": {
+    "who": "bimo",
+    "pose": "talk",
+    "mood": "happy",
+    "place": "kota"
+   },
+   "sound": "tanpa musik",
+   "tag": "umum",
+   "id": "n9"
+  },
+  {
+   "by": "laras",
+   "t": "Kursi baru datang. Tes duduk resmi.",
+   "pic": {
+    "who": "laras",
+    "pose": "happy",
+    "mood": "happy",
+    "place": "kafe"
+   },
+   "sound": "bossa nova",
+   "tag": "umum",
+   "id": "n10"
+  },
+  {
+   "by": "dion",
+   "t": "Lari ke kereta, episode 214",
+   "pic": {
+    "who": "dion",
+    "pose": "run",
+    "mood": "surprised",
+    "place": "kota"
+   },
+   "sound": "musik kejar-kejaran",
+   "tag": "umum",
+   "id": "n11"
+  },
+  {
+   "by": "hendra",
+   "t": "Bunyi roti disobek",
+   "pic": {
+    "who": "hendra",
+    "pose": "present",
+    "mood": "happy",
+    "place": "kafe"
+   },
+   "sound": "suara asli",
+   "tag": "umum",
+   "id": "n12"
+  },
+  {
+   "by": "nenek",
+   "t": "Oyen tidak mau pindah dari pot",
+   "pic": {
+    "who": "nenek",
+    "pose": "wave",
+    "mood": "happy",
+    "place": "taman"
+   },
+   "sound": "suling",
+   "tag": "umum",
+   "id": "n13"
+  }
+ ],
+ "jobs": [
+  {
+   "id": "j_rajut",
+   "by": "rajut",
+   "app": "reads",
+   "title": "Admin komentar lepas",
+   "pay": "Rp90.000 per tugas",
+   "type": "lepas",
+   "text": "Kami lagi butuh bantuan balas komentar pelanggan. Lepas, bisa dari rumah. Yang sabar kami utamakan.",
+   "need": {
+    "cls": true
+   },
+   "task": "gig_reply",
+   "yes": "Hai! Kami suka caramu memperkenalkan diri. Coba bantu dua komentar dulu, ya. Detailnya sudah kami kirim ke tugasmu.",
+   "no": "Terima kasih sudah melamar. Kami cari yang sudah pernah belajar dasar konten. Kalau sudah ikut kelas, kirim lagi, ya."
+  },
+  {
+   "id": "j_daun",
+   "by": "daun",
+   "app": "reads",
+   "title": "Bantu rapikan ide konten",
+   "pay": "Rp100.000",
+   "type": "lepas",
+   "text": "Ide kami numpuk di catatan. Butuh orang yang bisa mengelompokkan jadi rapi. Sekali kerja, dibayar.",
+   "need": {
+    "cls": true,
+    "folio": 1
+   },
+   "task": "gig_pillars",
+   "yes": "Contoh karyamu rapi. Pas, kami memang butuh yang rapi. Tugasnya sudah masuk, silakan dilihat.",
+   "no": "Makasih, ya. Kami mau lihat minimal satu contoh karya dulu. Kabari kalau sudah ada."
+  },
+  {
+   "id": "j_kartar",
+   "by": "kartar",
+   "app": "lifagram",
+   "title": "Desain poster bazar warga",
+   "pay": "Rp175.000",
+   "type": "lepas",
+   "text": "DICARI: pembuat poster bazar warga! Dibayar, plus es teh. Lamar lewat tombol di bawah.",
+   "need": {
+    "cls": true,
+    "folio": 1
+   },
+   "task": "gig_poster",
+   "yes": "Siap! Warga setuju kamu yang pegang posternya. Briefnya sudah kami kirim.",
+   "no": "Kak, kami butuh lihat satu karyamu dulu buat ditunjukkan ke Pak RT. Ditunggu, ya."
+  },
+  {
+   "id": "j_rajut2",
+   "by": "rajut",
+   "app": "lifagram",
+   "title": "Penulis caption produk",
+   "pay": "Rp160.000",
+   "type": "lepas",
+   "text": "Tas kanvas baru butuh kata-kata yang pas. Kami cari penulis caption, sekali kerja dulu.",
+   "need": {
+    "cls": true,
+    "folio": 1
+   },
+   "task": "gig_caption",
+   "yes": "Tulisanmu enak dibaca. Kita coba satu caption, ya. Tugasnya sudah kami kirim.",
+   "no": "Belum dulu, ya. Kami ingin baca minimal satu tulisanmu yang sudah jadi."
+  },
+  {
+   "id": "j_arah",
+   "by": "arah",
+   "app": "reads",
+   "title": "Social Media Specialist (tetap)",
+   "pay": "Rp5,2 juta per bulan",
+   "type": "tetap",
+   "text": "Studio Arah mencari Social Media Specialist. Pengalaman 1 tahun atau portofolio setara. Kirim karya terbaikmu.",
+   "need": {
+    "folio": 12,
+    "chapter": 4
+   },
+   "yes": "Kami ingin mengundangmu wawancara.",
+   "no": "Terima kasih, lamaranmu kami baca sampai habis. Untuk posisi ini kami butuh portofolio yang lebih tebal. Namamu kami simpan, jangan berhenti berkarya."
+  },
+  {
+   "id": "j_magang",
+   "by": "vina",
+   "app": "reads",
+   "title": "Magang konten 3 bulan",
+   "pay": "Uang saku Rp1,5 juta",
+   "type": "magang",
+   "text": "Buka satu kursi magang konten. Tidak harus jago, tapi harus mau bertanya. Ceritakan satu akun kecil yang kamu suka dan alasannya.",
+   "need": {
+    "folio": 8,
+    "chapter": 4
+   },
+   "yes": "Selamat, kita ngobrol minggu depan.",
+   "no": "Kursinya sudah terisi, tapi jawabanmu menarik. Tahun ini kami buka lagi. Sementara itu, kumpulkan karya dari usaha di sekitarmu."
+  },
+  {
+   "id": "j_scam",
+   "by": "cepat",
+   "app": "reads",
+   "title": "ADMIN SOSMED GAJI 15 JT!!!",
+   "pay": "15 JT/minggu",
+   "type": "tetap",
+   "text": "DIBUTUHKAN SEGERA!!! admin sosmed gaji 15 jt tanpa pengalaman tanpa wawancara!!! cukup bayar administrasi 150rb LANGSUNG KERJA",
+   "need": {},
+   "scam": true,
+   "yes": "",
+   "no": "Selamat anda DITERIMA!!! Segera transfer 150rb untuk seragam ya kak, hari ini terakhir."
+  }
+ ],
+ "comments": {
+  "makan": [
+   "Kirim ke sini satu.",
+   "Bangun tidur langsung lapar lihat ini.",
+   "Alamatnya di mana, Kak?",
+   "Ini masih ada nggak sore nanti?"
+  ],
+  "kerja": [
+   "Terasa sekali ini.",
+   "Semangat, Kak!",
+   "Aku baca ini sambil lembur.",
+   "Relate sampai ke tulang."
+  ],
+  "jalan": [
+   "Bagus banget cahayanya.",
+   "Tempatnya di mana ini?",
+   "Pengen ke sana.",
+   "Cantik!"
+  ],
+  "belanja": [
+   "Ada warna lain?",
+   "Harganya berapa, Kak?",
+   "Masuk daftar keinginan.",
+   "Bisa kirim luar kota?"
+  ],
+  "loker": [
+   "Izin simpan.",
+   "Makasih infonya, Kak.",
+   "Barusan aku kirim lamaran, semoga jodoh.",
+   "Ini yang aku cari."
+  ],
+  "belajar": [
+   "Dicatat.",
+   "Makasih ilmunya.",
+   "Baru tahu.",
+   "Boleh dibahas lebih panjang?"
+  ],
+  "umum": [
+   "Hahaha.",
+   "Sama!",
+   "Kok pas banget.",
+   "Ini aku tadi pagi."
+  ],
+  "good": [
+   "Ini rapi banget!",
+   "Kalimat pertamanya langsung nangkep aku.",
+   "Konten begini yang aku tunggu.",
+   "Kak, ini kepakai banget.",
+   "Simpan dulu."
+  ],
+  "mid": [
+   "Lucu!",
+   "Wah, akun baru? Semangat!",
+   "Bagus.",
+   "Hai, salam kenal!"
+  ],
+  "low": [
+   "Ini tentang apa, Kak?",
+   "Hehe.",
+   "Kurang jelas tapi semangat."
+  ],
+  "reply": [
+   "Makasih, ya!",
+   "Haha, benar juga.",
+   "Siap, nanti kubahas.",
+   "Wah, makasih sudah mampir!",
+   "Betul. Itu yang susah dijelaskan."
+  ],
+  "ask": [
+   "Bisa, cek pesan, ya!",
+   "Masih ada. Ditunggu!",
+   "Nanti kubuatkan satu unggahan khusus soal itu."
+  ]
+ },
+ "clients": {
+  "Bu Tari": "dapur.butari",
+  "laras": "kopitepigang",
+  "Rajut Senja": "rajutsenja",
+  "Daun Kecil": "daunkecil.id",
+  "Karang Taruna": "kartar.kenanga"
+ },
+ "letters": [
+  "Halo, saya {name}. Saya baru lulus dan sedang mendalami konten media sosial. Saya cepat belajar dan rapi soal tenggat.",
+  "Halo, saya {name}. Sebelum mulai, boleh tahu tujuan akunnya? Mau lebih dikenal, atau mau lebih banyak pesanan?",
+  "Halo, saya {name}. Saya sudah melihat akunnya. Menurut saya, foto produknya kuat, tapi kalimat pertamanya bisa lebih mengajak. Saya mau bantu."
+ ]
+}

@@ -1,0 +1,221 @@
+import { vh, vw } from '../rotate'
+/** Turns GameState + input into motion: walking, sitting, NPC routines, camera. Reads rules from core, never defines them. */
+import { speaking } from './speaking'
+import * as THREE from 'three'
+import { C } from '../core/content'
+import * as E from '../core/engine'
+import { buildGrid, findPath, isFree, nearestFree, type Grid, type P2 } from '../core/nav'
+import type { Environment, Spot } from '../core/schema'
+import { play } from '../audio'
+import { busy, useStore } from '../store'
+import { props } from './assets'
+import { Character, HOLD_CLIP } from './character'
+import type { Mood } from './face'
+import * as R from '../core/room'
+import { Builder } from './builder'
+import { Lens } from './lens'
+import { beacon } from './beacon'
+import { buildWorld, occluders, type BuiltWorld } from './world'
+
+const rad = (d: number) => (d * Math.PI) / 180, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vector3
+const WALK = 1.25, RUN = 2.75, STAND = 0.265
+type Step = (dt: number) => boolean
+interface Actor { c: Character; pos: THREE.Vector3; rot: number; path: P2[]; speed: number; seated: null | { x: number; z: number; r: number; pull: number }; steps: Step[]; idle: string; place: string | null; spot: string | null; mood: Mood; next: number }
+const actor = (): Actor => ({ c: new Character(), pos: new V(), rot: 0, path: [], speed: WALK, seated: null, steps: [], idle: 'idle', place: null, spot: null, mood: 'neutral', next: 8 })
+/** Personality shows in how quickly someone moves and what they do when nobody is talking to them. */
+const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, malu: 0.8 }, HABIT: Record<string, [string, number][]> = { ceria: [['cheer', 1.9], ['wave', 1.5], ['thumbsUp', 1.9]], tenang: [['listen', 2.4]], sibuk: [['interact', 1.4], ['phone', 3]], malu: [['listen', 2]] }
+
+export class Stage {
+  scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>()
+  cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
+  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); private again = false
+  onReady: (() => void) | null = null
+  constructor() {
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -0.0012; this.sun.shadow.normalBias = 0.03; this.scene.add(this.sun, this.sun.target, this.sky, ...this.lamps, this.player.c.group)
+    this.marker.visible = false; this.scene.add(this.marker)
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(0.13, 0.19, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fffaf0', transparent: true, opacity: 0, depthWrite: false })); this.scene.add(this.ring)
+    const n = 260, p = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = (Math.random() - 0.5) * 22, y = Math.random() * 8, z = (Math.random() - 0.5) * 16; p.set([x, y, z, x + 0.03, y - 0.34, z], i * 6) } const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(p, 3)); this.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: '#e6f4f8', transparent: true, opacity: 0.55 })); this.rain.visible = false; this.rain.frustumCulled = false; this.scene.add(this.rain)
+    void props().then(P => { const mk = (k: string, f: (m: THREE.Object3D) => void) => { const m = new THREE.Mesh(P.get(k)!, this.world ? (this.world.group.children.find(o => (o as THREE.Mesh).material) as THREE.Mesh).material : new THREE.MeshLambertMaterial({ vertexColors: true })); f(m); const g = new THREE.Group(); g.add(m); this.held[k] = g }; mk('phone', m => { m.position.set(0, 0.115, 0.055); m.rotation.set(0.1, Math.PI, 0) }); mk('mug', m => { m.position.set(0, 0.09, 0.05); m.scale.setScalar(1.1) }) })
+  }
+  get g() { return useStore.getState().g! }
+  // ------------------------------------------------------------ scene loading
+  async sync(force = false) {
+    const g = useStore.getState().g; if (!g) return; if (this.loading) { this.again = true; return }
+    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags), look = JSON.stringify(g.look), changed = g.place !== this.envId
+    if (!force && !changed && slots === this.slots && look === this.look) return
+    this.loading = true
+    try {
+      if (look !== this.look) { await this.player.c.setLook(g.look); this.look = look }
+      if (changed || force || (skip && this.slots.startsWith('~') ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots) !== this.slots) {
+        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : C.environments[g.place], view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...live.placements.filter(p => p.prop === 'window' || p.prop === 'door')], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.grid = buildGrid(this.env, g.slots); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
+        if (changed) { const first = !this.envId; this.envId = g.place; this.enter(first); this.placeNpcs(true) }
+      }
+      this.ready = true; this.onReady?.()
+    } catch (e) { useStore.setState({ error: 'Aset 3D gagal dimuat. Periksa koneksi lalu coba lagi. (' + (e as Error).message + ')' }) } finally { this.loading = false; if (this.again) { this.again = false; void this.sync() } }
+  }
+  private enter(first: boolean) {
+    const e = this.env, s = this.pendingSpawn ? e.spots.find(x => x.id === this.pendingSpawn) : null; this.pendingSpawn = null; const p = this.player; p.path = []; p.steps = []; p.seated = null; this.chairPull = 0
+    const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0)
+    const c = this.cam, k = e.camera; c.tYaw = c.yaw = rad(k.yaw); c.tPitch = c.pitch = rad(k.pitch); c.tDist = c.dist = k.dist * (vw() < vh() ? 1.25 : 1); this.focus(c.look, 1)
+    this.fog.near = e.indoor ? 40 : 20; this.fog.far = e.indoor ? 80 : 40
+  }
+  // ------------------------------------------------------------ player commands
+  cancel() { const p = this.player; p.path = []; p.steps = []; this.bowl?.removeFromParent(); this.bowl = null; if (p.idle !== 'idle' && !p.seated) p.idle = 'idle' }
+  walkTo(x: number, z: number, then?: () => void) {
+    const p = this.player; this.cancel(); const go = () => { const path = findPath(this.grid, [p.pos.x, p.pos.z], [x, z]); p.path = path; const far = path.reduce((a, q, i) => a + Math.hypot(q[0] - (i ? path[i - 1][0] : p.pos.x), q[1] - (i ? path[i - 1][1] : p.pos.z)), 0); p.speed = far > 3.4 ? RUN : WALK }
+    if (p.seated) p.steps.push(...this.standSteps(p)); p.steps.push(() => { go(); return true }, () => !p.path.length); if (then) p.steps.push(() => { then(); return true })
+  }
+  private face(a: Actor, to: number): Step { return dt => { const d = wrap(to - a.rot); if (Math.abs(d) < 0.06) { a.rot = to; if (a.c.current === 'turn') a.c.play('idle'); return true } if (Math.abs(d) > 0.7) a.c.play('turn', 0.12); a.rot += Math.sign(d) * Math.min(Math.abs(d), dt * 7); return false } }
+  private wait(s: number): Step { let t = 0; return dt => (t += dt) >= s }
+  private slide(a: Actor, x: number, z: number, sp = 1): Step { return dt => { const dx = x - a.pos.x, dz = z - a.pos.z, d = Math.hypot(dx, dz); if (d < 0.015) { a.pos.x = x; a.pos.z = z; return true } const to = Math.atan2(dx, dz); a.rot += wrap(to - a.rot) * Math.min(1, dt * 12); a.c.play('walk'); const k = Math.min(d, dt * sp); a.pos.x += (dx / d) * k; a.pos.z += (dz / d) * k; return false } }
+  /** Walk to the stand point, turn, sit with feet planted, then slide the chair in if it rolls. */
+  private sitSteps(a: Actor, s: { x: number; z: number; r: number; pull: number }, instant = false): Step[] {
+    const r = rad(s.r), fx = Math.sin(r), fz = Math.cos(r), px = s.x - fx * s.pull, pz = s.z - fz * s.pull; let t = 0
+    const seat: Step = () => { a.pos.set(px, 0, pz); a.rot = r; a.seated = s; a.c.play('sitDown', 0); return true }
+    if (instant) return [() => { a.pos.set(s.x, 0, s.z); a.rot = r; a.seated = s; a.c.play('seatedIdle', 0); a.idle = 'seatedIdle'; return true }]
+    return [dt => { if (!s.pull) return true; this.chairPull = Math.min(1, this.chairPull + dt * 3); return this.chairPull >= 1 }, this.slide(a, px + fx * STAND, pz + fz * STAND, 0.9), dt => this.face(a, r)(dt), dt => { a.c.play('idle', 0.1); return (t += dt) > 0.12 }, seat, this.wait(1.1), () => { a.c.play('seatedIdle', 0.2); a.idle = 'seatedIdle'; return true },
+      dt => { if (!s.pull) return true; this.chairPull = Math.max(0, this.chairPull - dt * 2.2); const k = this.chairPull; a.pos.set(s.x - fx * s.pull * k, 0, s.z - fz * s.pull * k); return k <= 0 }]
+  }
+  private standSteps(a: Actor): Step[] {
+    const s = a.seated!, r = rad(s.r), fx = Math.sin(r), fz = Math.cos(r)
+    return [dt => { if (!s.pull) return true; a.c.play('seatedIdle'); this.chairPull = Math.min(1, this.chairPull + dt * 2.6); a.pos.set(s.x - fx * s.pull * this.chairPull, 0, s.z - fz * s.pull * this.chairPull); return this.chairPull >= 1 }, () => { a.c.handTargets = null; a.c.play('standUp', 0.05); return true }, this.wait(0.92), () => { a.pos.x += fx * STAND; a.pos.z += fz * STAND; a.seated = null; a.idle = 'idle'; a.c.play('idle', 0); return true },
+      ...(s.pull ? [this.slide(a, s.x - fx * s.pull * 0.6 + Math.cos(r) * -0.52, s.z - fz * s.pull * 0.6 + Math.sin(r) * 0.52, 1.1), () => { this.chairPull = 0; const f = nearestFree(this.grid, a.pos.x, a.pos.z); a.pos.set(f[0], 0, f[1]); return true }] : [() => { const f = nearestFree(this.grid, a.pos.x, a.pos.z); if (Math.hypot(f[0] - a.pos.x, f[1] - a.pos.z) > 0.6) return true; a.pos.set(f[0], 0, f[1]); return true }])]
+  }
+  useSpot(s: Spot, done: () => void) {
+    const p = this.player; if (s.seat && p.seated && p.seated.x === s.seat.x && p.seated.z === s.seat.z) { done(); return }
+    this.walkTo(s.at[0], s.at[1]); if (s.seat) { const seat = s.seat; p.steps.push(...this.sitSteps(p, seat)) } else p.steps.push(this.face(p, rad(s.face))); p.steps.push(() => { done(); return true })
+  }
+  spot(id: string) { return this.env.spots.find(s => s.id === id)! }
+  emote(anim: string, secs: number, mood: Mood = 'neutral', then?: () => void) { const p = this.player; p.steps.push(() => { p.c.play(anim); p.mood = mood; return true }, this.wait(secs), () => { p.mood = 'neutral'; p.c.play(p.idle); then?.(); return true }) }
+  eatAt(done: () => void) { const go = () => { const p = this.player; void props().then(P => { this.bowl = new THREE.Mesh(P.get('bowl')!, (this.world!.group.children.find(o => o === this.world!.chair) as THREE.Mesh)?.material ?? new THREE.MeshLambertMaterial({ vertexColors: true })); const d = this.g.room.at.desk, a = rad(d.r); this.bowl.position.set(d.x + Math.sin(a) * 0.25, 0.565, d.z + Math.cos(a) * 0.25); this.scene.add(this.bowl) }); this.emote('eat', 4.8, 'happy', () => { this.bowl?.removeFromParent(); this.bowl = null; done() }); void p }; this.useSpot(this.spot('desk'), go) }
+  lie(done: () => void) { const p = this.player, l = this.spot('bed').lie!; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.c.play('sleep', 0); p.mood = 'closed'; return true }, this.wait(1), () => { done(); return true }) }
+  /** On the bed, phone held up over the face. */
+  lounge() { const p = this.player, l = this.spot('bed').lie!; p.path = []; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.idle = 'scroll'; p.c.play('scroll', 0); p.mood = 'neutral'; void p.c.equip('phoneLie'); return true }) }
+  /** The phone panel is open or closed: hold the phone while it is, put it away and stand up after. */
+  phone(on: boolean) { const p = this.player; if (on) { if (p.idle !== 'scroll' && !p.seated) { this.cancel(); void p.c.equip('phone') } return } void p.c.equip(undefined); if (p.idle === 'scroll') { p.idle = 'idle'; this.rise() } }
+  rise() { const p = this.player, s = this.spot('bed'); p.steps = []; const f = nearestFree(this.grid, ...s.at); p.pos.set(f[0], 0, f[1]); p.rot = rad(90); p.mood = 'neutral'; p.c.play('idle', 0) }
+  /** After furnishing: stand somewhere that is still floor. */
+  stepOut() { const p = this.player, f = nearestFree(this.grid, p.pos.x, p.pos.z); p.steps = []; p.path = []; this.chairPull = 0; p.pos.set(f[0], 0, f[1]) }
+  type(on: boolean) { const p = this.player; if (!p.seated) return; p.idle = on ? 'typing' : 'seatedIdle'; p.c.play(p.idle) }
+  leave(s: Spot) { const st = useStore.getState(); play('open'); st.set({ fade: C.environments[s.exit!.to].name }); setTimeout(() => { this.pendingSpawn = s.exit!.spot; st.mut(g => { g.place = s.exit!.to; E.pass(g, 5); E.update(g) }); this.arrive(s.exit!.to) }, 380) }
+  /** Ride to another part of town. */
+  travel(to: string) { const st = useStore.getState(), a = C.areas.find(x => x.id === to)!; play('open'); st.set({ fade: a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, a.minutes); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
+  /** Lift the curtain only when the new place is really standing. */
+  private arrive(to: string, tries = 0) { if (this.envId === to && !this.loading) { setTimeout(() => useStore.setState({ fade: null }), 220); return } if (!this.loading) void this.sync(); if (tries > 400) { useStore.setState({ fade: null }); return } setTimeout(() => this.arrive(to, tries + 1), 80) }
+  /** Where neighbours come from: a door, or the bus stop. */
+  private wayIn() { return this.env.spots.find(x => x.exit) ?? this.env.spots.find(x => x.id === 'halte') ?? this.env.spots[0] }
+  /** What the minimap needs, straight from the live scene. */
+  dots() { return { place: this.envId, me: [this.player.pos.x, this.player.pos.z, this.player.rot] as const, people: [...this.npcs].filter(([, a]) => a.place === this.envId && a.c.group.visible).map(([id, a]) => [id, a.pos.x, a.pos.z] as const), goal: this.marker.visible ? ([this.marker.position.x, this.marker.position.z] as const) : null } }
+  talkTo(id: string, open: () => void) {
+    const n = this.npcs.get(id); if (!n) return; const p = this.player
+    let at: P2; if (n.spot?.startsWith('counter')) at = [n.spot === 'counter' ? 1.0 : 1.55, -0.78]; else { const r = n.rot, d = 0.85, c: P2[] = [[n.pos.x + Math.sin(r) * d, n.pos.z + Math.cos(r) * d], [n.pos.x + Math.sin(r + 1.1) * d, n.pos.z + Math.cos(r + 1.1) * d], [n.pos.x + Math.sin(r - 1.1) * d, n.pos.z + Math.cos(r - 1.1) * d], [n.pos.x + Math.sin(r + 2.2) * d, n.pos.z + Math.cos(r + 2.2) * d], [n.pos.x + Math.sin(r - 2.2) * d, n.pos.z + Math.cos(r - 2.2) * d]]; at = c.find(q => isFree(this.grid, ...q)) ?? nearestFree(this.grid, n.pos.x, n.pos.z) }
+    if (n.path.length) { n.path = []; n.steps = [] }
+    this.walkTo(at[0], at[1]); p.steps.push(dt => { const ok = this.face(p, Math.atan2(n.pos.x - p.pos.x, n.pos.z - p.pos.z))(dt); if (!n.seated && !n.spot?.startsWith('counter')) this.face(n, Math.atan2(p.pos.x - n.pos.x, p.pos.z - n.pos.z))(dt); return ok }, () => { open(); return true })
+  }
+  // ------------------------------------------------------------ NPCs: schedule decides where, need for company decides greetings
+  private placeNpcs(instant: boolean) {
+    const g = useStore.getState().g; if (!g) return
+    for (const def of C.npcs) {
+      const s = E.npcAt(g, def.id); let a = this.npcs.get(def.id); const here = s.place === this.envId
+      if (!here) { if (a?.place === this.envId && !instant && this.env) { if (a.spot === 'leaving') continue; const door = this.wayIn(); const act = a; act.spot = 'leaving'; act.steps = act.seated ? this.standSteps(act) : []; act.steps.push(() => { act.path = findPath(this.grid, [act.pos.x, act.pos.z], door.at); act.speed = WALK; return true }, () => !act.path.length, () => { act.place = null; act.spot = null; act.c.group.visible = false; return true }) } else if (a) { a.place = null; a.spot = null; a.c.group.visible = false } continue }
+      if (!a) { a = actor(); this.npcs.set(def.id, a); this.scene.add(a.c.group); void a.c.setLook(def.look) }
+      if (a.place === this.envId && a.spot === s.spot && !instant) continue
+      const act = a, sp = this.env.npcSpots![s.spot!], fresh = instant || act.place !== this.envId; const anim = s.act === 'phone' ? 'phone' : s.act === 'work' ? 'seatedIdle' : s.act === 'item' ? HOLD_CLIP(def.look.hand) : 'idle'
+      act.c.group.visible = true; act.place = this.envId; act.spot = s.spot!; act.path = []; const settle: Step = () => { act.idle = sp.sit ? 'seatedIdle' : anim; act.c.hold(!sp.sit && s.act === 'phone' ? this.held.phone?.clone() ?? null : null); void act.c.equip(!sp.sit && s.act === 'item' ? def.look.hand : undefined); act.c.play(act.idle, 0.22, TEMPO[def.vibe ?? 'tenang']); act.next = 6 + Math.random() * 10; return true }
+      if (fresh && instant) { act.seated = null; act.steps = []; if (sp.sit) act.steps.push(...this.sitSteps(act, { x: sp.x, z: sp.z, r: sp.r, pull: 0 }, true)); else { act.pos.set(sp.x, 0, sp.z); act.rot = rad(sp.r) } act.steps.push(settle) }
+      else {
+        if (fresh) { const door = this.wayIn(); act.pos.set(door.at[0], 0, door.at[1]); act.seated = null; act.steps = [] } else act.steps = act.seated ? this.standSteps(act) : []
+        act.c.hold(null); const at = sp.at ?? [sp.x, sp.z]; act.steps.push(() => { act.speed = WALK; act.path = findPath(this.grid, [act.pos.x, act.pos.z], at); return true }, () => !act.path.length, ...(sp.sit ? this.sitSteps(act, { x: sp.x, z: sp.z, r: sp.r, pull: 0 }) : [this.slide(act, sp.x, sp.z, 1), this.face(act, rad(sp.r))]), settle)
+      }
+    }
+  }
+  // ------------------------------------------------------------ picking
+  pick(ray: THREE.Ray): { kind: 'npc'; id: string } | { kind: 'spot'; spot: Spot } | { kind: 'ground'; x: number; z: number } | null {
+    let best: { d: number; r: NonNullable<ReturnType<Stage['pick']>> } | null = null; const hit = new V(), b = new THREE.Box3()
+    const test = (d: number, r: NonNullable<ReturnType<Stage['pick']>>) => { if (!best || d < best.d) best = { d, r } }
+    for (const [id, a] of this.npcs) { if (a.place !== this.envId) continue; const h = a.seated ? 1.35 : 1.62; b.min.set(a.pos.x - 0.3, 0, a.pos.z - 0.3); b.max.set(a.pos.x + 0.3, h, a.pos.z + 0.3); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.35, { kind: 'npc', id }) }
+    for (const s of this.env.spots) { const [x, y, z, w, h, d] = s.hit; b.min.set(x - w / 2, y - h / 2, z - d / 2); b.max.set(x + w / 2, y + h / 2, z + d / 2); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin), { kind: 'spot', spot: s }) }
+    if (best) return (best as { r: NonNullable<ReturnType<Stage['pick']>> }).r
+    if (ray.direction.y < -0.01) { const t = -ray.origin.y / ray.direction.y, x = ray.origin.x + ray.direction.x * t, z = ray.origin.z + ray.direction.z * t, [W, D] = this.env.size; if (Math.abs(x) < W / 2 + 1 && Math.abs(z) < D / 2 + 1) return { kind: 'ground', x, z } }
+    return null
+  }
+  ping(x: number, z: number) { this.ring.position.set(x, 0.03, z); (this.ring.material as THREE.MeshBasicMaterial).opacity = 0.9; this.ring.scale.setScalar(0.6) }
+  // ------------------------------------------------------------ per frame
+  private drive(a: Actor, dt: number) {
+    if (a.steps.length) { if (a.steps[0](dt)) a.steps.shift() }
+    if (a.path.length) {
+      const [x, z] = a.path[0], dx = x - a.pos.x, dz = z - a.pos.z, d = Math.hypot(dx, dz), to = Math.atan2(dx, dz), off = Math.abs(wrap(to - a.rot)); a.rot += wrap(to - a.rot) * Math.min(1, dt * 11)
+      const sp = a.speed * (off > 1.2 ? 0.25 : 1), k = Math.min(d, sp * dt); if (d > 1e-4) { a.pos.x += (dx / d) * k; a.pos.z += (dz / d) * k } if (d - k < 0.03) { a.path.shift(); if (!a.path.length) { a.c.play(a.idle === 'seatedIdle' || a.idle === 'typing' ? 'idle' : a.idle, 0.18) } }
+      if (a.path.length) a.c.play(a.speed > 2 ? 'run' : 'walk', 0.16, a.speed > 2 ? a.speed / 2.15 : a.speed / 1.0)
+    }
+    a.c.group.position.copy(a.pos); a.c.group.rotation.y = a.rot; a.c.mood = a.mood; a.c.update(dt)
+  }
+  private focus(out: THREE.Vector3, k: number) {
+    if (this.builder.on) { out.lerp(new V(0, 0.35, 0), k); return }
+    const e = this.env, p = this.player.pos, st = useStore.getState(), t = new V(); if (e.indoor) { t.fromArray(e.camera.target); const tall = vw() < vh(); const near = st.panel === 'phone'; t.x += p.x * (near ? 0.95 : tall ? 0.85 : e.size[0] > 8 ? 0.8 : 0.35); t.z += p.z * (near ? 0.8 : tall ? 0.7 : e.size[0] > 8 ? 0.6 : 0.3) } else t.set(p.x, 0.75, p.z)
+    const n = st.talk?.npc ? this.npcs.get(st.talk.npc) : null; if (n && n.place === this.envId) t.set((p.x + n.pos.x) / 2, 0.55, (p.z + n.pos.z) / 2); out.lerp(t, k)
+  }
+  update(dt: number, camera: THREE.PerspectiveCamera) {
+    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; const p = this.player
+    // keyboard: camera-relative
+    const kx = (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0), kz = (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0)
+    if ((kx || kz) && !busy(st)) {
+      if (p.seated) { if (!p.steps.length) p.steps.push(...this.standSteps(p)) }
+      else if (!p.steps.length || p.path.length) { this.cancel(); if (st.menu) st.set({ menu: null }); const y = this.cam.yaw, dx = kx * Math.cos(y) + kz * Math.sin(y), dz = -kx * Math.sin(y) + kz * Math.cos(y), l = Math.hypot(dx, dz), run = this.keys.has('shift'), sp = (run ? RUN : 1.7) * dt; p.rot += wrap(Math.atan2(dx, dz) - p.rot) * Math.min(1, dt * 12); const nx = p.pos.x + (dx / l) * sp, nz = p.pos.z + (dz / l) * sp; if (isFree(this.grid, nx, nz)) { p.pos.x = nx; p.pos.z = nz } else if (isFree(this.grid, nx, p.pos.z)) p.pos.x = nx; else if (isFree(this.grid, p.pos.x, nz)) p.pos.z = nz; p.c.play(run ? 'run' : 'walk', 0.15, run ? 1.25 : 1.6); this.stepT = 0.12 }
+    } else if (this.stepT > 0) { this.stepT -= dt; if (this.stepT <= 0 && !p.path.length && !p.steps.length) p.c.play(p.idle) }
+    if (!p.steps.length && !p.path.length && !p.seated && !st.talk && this.stepT <= 0 && p.idle !== 'scroll') { p.idle = st.panel === 'phone' ? 'phone' : g.needs.energy < 18 ? 'exhausted' : 'idle'; if (p.c.current !== p.idle) p.c.play(p.idle, 0.3); p.mood = g.needs.energy < 22 ? 'sleepy' : g.needs.mood < 22 ? 'sad' : 'neutral' }
+    // hands stay on the keyboard whatever the desk or body
+    if (p.idle === 'typing' && p.seated && p.c.current === 'typing' && !p.steps.length) { const w = Math.sin(this.t * 13) * 0.006, v = Math.sin(this.t * 13 + 2.2) * 0.006, s = p.seated, r = rad(s.r), fx = Math.sin(r) * 0.29, fz = Math.cos(r) * 0.29, sx = Math.cos(r) * 0.095, sz = -Math.sin(r) * 0.095; p.c.handTargets = [new V(s.x + fx + sx, 0.63 + w, s.z + fz + sz), new V(s.x + fx - sx, 0.63 + v, s.z + fz - sz)] } else p.c.handTargets = null
+    this.drive(p, dt); this.placeNpcs(false)
+    for (const [id, n] of this.npcs) {
+      if (n.place !== this.envId) continue; const near = Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z) < 2.2, on = st.talk?.npc === id
+      n.c.lookAt = near || on ? new V(p.pos.x, 1.2, p.pos.z) : null
+      if (on) { const node = st.talk!.tree.nodes[st.talk!.node], me = node.by === id; n.c.talking = me && speaking.on; n.mood = me ? (node.mood as Mood) ?? 'neutral' : 'neutral'; if (!n.seated && !n.steps.length) n.c.play(me ? node.anim ?? (node.mood === 'happy' ? 'talk' : 'talk') : 'listen'); p.c.talking = node.by === 'player' && speaking.on; p.c.lookAt = new V(n.pos.x, 1.2, n.pos.z); if (!p.seated && !p.steps.length) p.c.play(me ? 'listen' : 'talk') }
+      else { n.c.talking = false; if (n.mood !== 'neutral') n.mood = 'neutral'; if (!n.steps.length && !n.path.length && ['talk', 'listen', 'happy', 'wave'].includes(n.c.current)) n.c.play(n.idle); if (near && g.npcs[id].met && /^(idle|hold|work|phone)$/.test(n.idle) && !n.steps.length && !n.path.length && !(n as { waved?: number }).waved) { (n as { waved?: number }).waved = 1; n.steps.push(() => { n.c.play('wave'); return true }, this.wait(1.5), () => { n.c.play(n.idle); return true }) } if (!near && Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z) > 5) (n as { waved?: number }).waved = 0 }
+      if (!on && n.idle === 'idle' && !n.steps.length && !n.path.length && (n.next -= dt) < 0) { const h = HABIT[C.npcs.find(d => d.id === id)?.vibe ?? 'tenang'], [clip, s] = h[Math.floor(Math.random() * h.length)]; n.next = 9 + Math.random() * 12; n.steps.push(() => { n.c.play(clip); return true }, this.wait(s), () => { n.c.play(n.idle); return true }) }
+      this.drive(n, dt)
+    }
+    if (!st.talk) { p.c.talking = false; p.c.lookAt = null; if (['listen', 'talk'].includes(p.c.current) && !p.steps.length) p.c.play(p.idle) }
+    if (this.world.chair) { const c = (this.env as ReturnType<typeof R.env>).chair, a = rad(g.room.at.desk.r), fx = Math.sin(a), fz = Math.cos(a), k = p.seated?.pull ? 0.02 : this.chairPull * 0.28; if (c) this.world.chair.position.set((p.seated?.pull ? p.pos.x : c.x) + fx * k, 0, (p.seated?.pull ? p.pos.z : c.z) + fz * k) }
+    this.builder.update(dt)
+    if (this.world.cat) { this.world.cat.scale.set(1 + Math.sin(this.t * 2) * 0.015, 1 + Math.sin(this.t * 2) * 0.03, 1) } if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
+    this.markers(g); this.light(g); const rm = this.ring.material as THREE.MeshBasicMaterial; if (rm.opacity > 0) { rm.opacity = Math.max(0, rm.opacity - dt * 2); this.ring.scale.addScalar(dt * 1.4) }
+    this.rain.visible = g.weather === 'rain' && !this.env.indoor; if (this.rain.visible) { const a = this.rain.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i += 2) { let y = a.getY(i) - dt * 9; if (y < 0.3) y += 8; a.setY(i, y); a.setY(i + 1, y - 0.34) } a.needsUpdate = true; this.rain.position.set(p.pos.x, 0, p.pos.z) }
+    this.camera(dt, camera)
+  }
+  private aside = 0; private lift = 0
+  private camera(dt: number, camera: THREE.PerspectiveCamera) {
+    if (this.lens.on) { this.lens.place(dt, camera); return } if (camera.fov !== 32) { camera.fov = 32; camera.clearViewOffset(); camera.updateProjectionMatrix() }
+    const c = this.cam, e = this.env.camera, st = useStore.getState(), k = 1 - Math.exp(-dt * 9), talk = !!st.talk?.npc, n = talk ? this.npcs.get(st.talk!.npc!) : undefined
+    // conversation framing: a three-quarter view from whichever side shows the other person's face
+    if (n && this.talkYaw === null) { this.talkYaw = c.tYaw; const p = this.player.pos, a = Math.atan2(p.x - n.pos.x, p.z - n.pos.z), f = n.seated || n.spot?.startsWith('counter') ? n.rot : a, best = [a + 1.05, a - 1.05].sort((x, y) => Math.cos(y - f) - Math.cos(x - f) || Math.cos(y) - Math.cos(x))[0]; c.tYaw = c.yaw + wrap(best - c.yaw) }
+    if (!talk && this.talkYaw !== null) { c.tYaw = c.yaw + wrap(this.talkYaw - c.yaw); this.talkYaw = null }
+    c.tPitch = Math.max(rad(16), Math.min(rad(68), c.tPitch)); c.tDist = Math.max(e.min, Math.min(e.max * (this.builder.on ? 1.25 : 1), c.tDist))
+    c.yaw += (c.tYaw - c.yaw) * k; c.pitch += ((talk ? rad(20) : c.tPitch) - c.pitch) * k; c.dist += ((talk ? 4.4 : c.tDist) - c.dist) * (1 - Math.exp(-dt * 5)); this.focus(c.look, 1 - Math.exp(-dt * 6))
+    const dir = new V(Math.sin(c.yaw) * Math.cos(c.pitch), Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); let d = c.dist
+    // collision: pull in before entering a building
+    for (const o of occluders(this.env)) for (let t = 0.6; t < d; t += 0.25) { const x = c.look.x + dir.x * t, y = c.look.y + dir.y * t, z = c.look.z + dir.z * t; if (x > o.x0 - 0.15 && x < o.x1 + 0.15 && z > o.z0 - 0.15 && z < o.z1 + 0.15 && y < o.h) { d = Math.max(1.6, t - 0.3); break } }
+    // with the phone open the view slides aside, so the character stays visible next to it
+    this.lift += ((this.builder.on ? 1 : 0) - this.lift) * (1 - Math.exp(-dt * 6)); this.aside += ((st.panel === 'phone' && vw() > vh() ? 1 : 0) - this.aside) * (1 - Math.exp(-dt * 6)); if (this.aside > 0.002 || this.lift > 0.002) camera.setViewOffset(vw(), vh(), Math.round(this.aside * Math.min(vw() * 0.2, 230)), Math.round(this.lift * vh() * 0.07), vw(), vh()); else if (camera.view?.enabled) camera.clearViewOffset()
+    camera.position.copy(c.look).addScaledVector(dir, d); const up = talk ? 0.0 : 0; camera.lookAt(c.look.x, c.look.y + up + (talk ? 0.15 : 0), c.look.z)
+    for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : c.pitch > rad(58); w.obj.visible = !hide }
+  }
+  private markers(g: E.GameState) {
+    const q = E.activeQuest(g).find(x => x.step?.mark), m = this.marker; m.visible = false; const st = useStore.getState(); if (!q || busy(st) || this.lens.on) return; const [k, a, b] = q.step.mark!.split(':'); let at: THREE.Vector3 | null = null; const exitTo = (place: string | null) => { if (!place) return; const s = this.env.spots.find(x => x.exit?.to === place) ?? this.env.spots.find(x => x.exit?.to === 'gang'); if (s) at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.25, s.hit[2]) }
+    if (k === 'npc') { const n = this.npcs.get(a); if (n?.place === this.envId) at = new V(n.pos.x, n.seated ? 1.62 : 1.9, n.pos.z); else exitTo(E.npcAt(g, a).place) } else if (a === this.envId) { const s = this.spot(b); at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.3, s.hit[2]) } else exitTo(a)
+    if (at) { m.visible = true; m.position.copy(at); m.position.y += 0.06 + Math.sin(this.t * 3) * 0.05; m.userData.spin(this.t) }
+  }
+  private light(g: E.GameState) {
+    const h = this.envId === 'mall' ? 12 : E.hour(g.minutes), d = Math.max(0, Math.min(1, h < 12 ? (h - 5.2) / 1.8 : (18.8 - h) / 1.8)), dusk = Math.max(0, 1 - Math.abs(h - 17.7) / 1.6) + Math.max(0, 1 - Math.abs(h - 6.1) / 1.1), inn = this.env.indoor, rain = g.weather === 'rain' ? 0.72 : 1
+    const sun = new THREE.Color('#fff1d6').lerp(new THREE.Color('#ffb070'), Math.min(1, dusk) * 0.8).lerp(new THREE.Color('#8fa5dc'), 1 - d); this.sun.color.copy(sun); this.sun.intensity = (0.6 + d * (inn ? 1.65 : 2.3)) * rain
+    this.sky.color.set('#fff6e8').lerp(new THREE.Color('#a9b1e2'), 1 - d); this.sky.groundColor.set(inn ? '#d6a985' : '#a8c487').lerp(new THREE.Color('#6a6288'), 1 - d); this.sky.intensity = (1.55 + d * 0.35) * (inn ? 1.05 : 1)
+    const a = rad(-38 + (h - 12) * 5), t = inn ? new V(0, 0, 0) : this.player.pos; this.sun.position.set(t.x + Math.sin(a) * 7 + 2, 9, t.z + 6); this.sun.target.position.set(t.x, 0, t.z); const s = this.sun.shadow.camera, r = inn ? 5 : 8.5; if (s.right !== r) { s.left = s.bottom = -r; s.right = s.top = r; s.far = 26; s.updateProjectionMatrix() }
+    this.bg.set(inn ? '#e9d8bf' : '#bfe5ee').lerp(new THREE.Color('#f7c79c'), Math.min(1, dusk) * (inn ? 0.25 : 0.55)).lerp(new THREE.Color(inn ? '#4a4560' : '#3b426b'), 1 - d).multiplyScalar(rain === 1 ? 1 : 0.9); this.fog.color.copy(this.bg)
+    const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)/.test(p.prop ?? '')).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) })
+  }
+  dispose() { this.world?.dispose(); this.player.c.dispose(); for (const n of this.npcs.values()) n.c.dispose(); this.npcs.clear() }
+}
+/** Shared flag: is text currently being typed out in the dialogue box? */
+export { speaking }
+export let stage: Stage | null = null
+export const setStage = (s: Stage | null) => { stage = s }

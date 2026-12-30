@@ -1,0 +1,44 @@
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import * as THREE from 'three'
+import * as E from '../core/engine'
+import { interact, talkNpc } from '../ui/interactions'
+import { busy, useStore } from '../store'
+import { setStage, Stage } from './stage'
+
+function Loop({ stage }: { stage: Stage }) {
+  const { camera, gl, scene, setDpr } = useThree(); useEffect(() => { stage.lens.attach(gl, scene, camera as THREE.PerspectiveCamera) }, [stage, gl, scene, camera]); const acc = useRef({ t: 0, n: 0, slow: 0, fast: 0, dpr: 1 }), clock = useRef(0)
+  const quality = useStore(s => s.settings.quality)
+  useEffect(() => { scene.background = stage.bg; scene.fog = stage.fog; return () => { scene.background = null; scene.fog = null } }, [scene, stage])
+  useEffect(() => { const max = Math.min(devicePixelRatio, quality === 'high' ? 2 : 1.5), d = quality === 'low' ? 0.75 : max; acc.current.dpr = d; setDpr(d); gl.shadowMap.enabled = quality !== 'low'; gl.shadowMap.needsUpdate = true; scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true }) }, [quality, gl, setDpr, scene])
+  useEffect(() => useStore.subscribe((s, p) => { if (s.g !== p.g && s.g && (s.g.place !== stage.envId || s.g.look !== p.g?.look || s.g.slots !== p.g?.slots || Object.keys(s.g.flags).length !== Object.keys(p.g?.flags ?? {}).length || JSON.stringify(s.g.slots) !== '')) void stage.sync() }), [stage])
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 0.066), st = useStore.getState(); stage.update(dt, camera as THREE.PerspectiveCamera)
+    // game clock
+    if (st.g && (!busy(st) || (st.panel === 'phone' && !st.reward)) && st.speed && stage.ready) { clock.current += raw * st.speed; if (clock.current > 0.5) { const n = clock.current; clock.current = 0; st.mut(g => E.tick(g, Math.min(4, n) * C_MIN())) } }
+    // adaptive resolution: drop when slow, climb back when there is headroom
+    const a = acc.current; a.t += raw; a.n++; if (a.t > 2) { const fps = a.n / a.t; (window as unknown as { __fps: number }).__fps = fps; a.t = a.n = 0; if (quality === 'auto') { const max = Math.min(devicePixelRatio, 1.5); if (fps < 27 && a.dpr > 0.6) { a.dpr = Math.max(0.6, a.dpr - 0.2); setDpr(a.dpr) } else if (fps > 56 && a.dpr < max && ++a.fast > 4) { a.fast = 0; a.dpr = Math.min(max, a.dpr + 0.15); setDpr(a.dpr) } } }
+  })
+  return <primitive object={stage.scene} />
+}
+import { C } from '../core/content'
+const C_MIN = () => C.economy.minutesPerSecond
+
+export function GameCanvas() {
+  const stage = useMemo(() => new Stage(), []), host = useRef<HTMLDivElement>(null), cam = useRef<THREE.Camera | null>(null), full = useStore(s => !!(s.challenge || s.panel === 'computer' || s.panel === 'pause' || s.panel === 'wardrobe'))
+  useEffect(() => { setStage(stage); void stage.sync(true); return () => { setStage(null); stage.dispose() } }, [stage])
+  useEffect(() => {
+    const el = host.current!, pts = new Map<number, { x: number; y: number }>(); let moved = 0, pinch = 0, last = { x: 0, y: 0 }
+    const ray = (e: PointerEvent) => { const r = el.getBoundingClientRect(), v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(v, cam.current!); return rc.ray }
+    const down = (e: PointerEvent) => { if (stage.builder.on && cam.current && !pts.size && stage.builder.grab(ray(e))) { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; try { el.setPointerCapture(e.pointerId) } catch { /* synthetic */ } return } pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) { moved = 0; last = { x: e.clientX, y: e.clientY } } if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); moved = 99 } try { el.setPointerCapture(e.pointerId) } catch { /* synthetic pointers */ } }
+    const move = (e: PointerEvent) => { const p = pts.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (stage.builder.held) { stage.builder.drag(ray(e)); return } if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (stage.lens.on) stage.lens.zoom(pinch / d); else stage.cam.tDist *= pinch / d; pinch = d; return } const dx = e.clientX - last.x, dy = e.clientY - last.y; moved += Math.abs(dx) + Math.abs(dy); if (stage.lens.on) stage.lens.turn(dx, dy); else if (moved > 8) { stage.cam.tYaw -= dx * 0.0075; stage.cam.tPitch += dy * 0.005 } last = { x: e.clientX, y: e.clientY } }
+    const up = (e: PointerEvent) => { if (stage.builder.held) { pts.delete(e.pointerId); stage.builder.drop(); return } if (stage.builder.on && pts.size === 1 && moved <= 8 && e.type !== 'pointercancel') stage.builder.select(null); const tap = pts.size === 1 && moved <= 8; pts.delete(e.pointerId); if (!tap || e.type === 'pointercancel' || !cam.current || !stage.ready) return; const st = useStore.getState(); if (busy(st)) return; const r = el.getBoundingClientRect(), v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(v, cam.current); const h = stage.pick(rc.ray); if (st.menu) st.set({ menu: null }); if (!h) return; if (h.kind === 'ground') { stage.ping(h.x, h.z); stage.walkTo(h.x, h.z) } else if (h.kind === 'npc') talkNpc(h.id); else interact(h.spot, e.clientX, e.clientY) }
+    const wheel = (e: WheelEvent) => { e.preventDefault(); if (stage.lens.on) { stage.lens.zoom(1 + Math.sign(e.deltaY) * 0.07); return } stage.cam.tDist *= 1 + Math.sign(e.deltaY) * 0.09 }
+    const kd = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest?.('input,textarea,[contenteditable]')) return; const k = e.key.toLowerCase(); stage.keys.add(k); if (k === 'q') stage.cam.tYaw -= 0.4; if (k === 'e') stage.cam.tYaw += 0.4 }, ku = (e: KeyboardEvent) => { stage.keys.delete(e.key.toLowerCase()) }, bl = () => stage.keys.clear()
+    el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('wheel', wheel, { passive: false }); addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('blur', bl)
+    return () => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', bl) }
+  }, [stage])
+  return <div ref={host} className="world" data-paused={full}>
+    <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop={full ? 'never' : 'always'} dpr={1} camera={{ fov: 32, near: 0.1, far: 70 }} gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={s => { cam.current = s.camera; s.gl.toneMapping = THREE.NoToneMapping; s.gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); useStore.setState({ error: 'Tampilan 3D terhenti. Progresmu sudah tersimpan. Muat ulang untuk melanjutkan.' }) }); Object.assign(window, { __gl: s.gl, __at: (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(s.camera), r = s.gl.domElement.getBoundingClientRect(); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height] }, __stage: () => ({ env: stage.envId, ready: stage.ready, pos: stage.player.pos.toArray(), anim: stage.player.c.current, idle: !stage.player.steps.length && !stage.player.path.length, seated: !!stage.player.seated, cam: stage.cam, tris: stage.player.c.triangles, npcs: [...stage.npcs].filter(([, n]) => n.place === stage.envId).map(([id, n]) => ({ id, pos: n.pos.toArray(), idle: !n.steps.length && !n.path.length, spot: n.spot, seated: !!n.seated })) }) }) }}><Loop stage={stage} /></Canvas>
+  </div>
+}

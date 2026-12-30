@@ -1,0 +1,70 @@
+import { files, type ContentSet, type FileName } from './schema'
+import chapters from '../content/chapters.json'
+import levels from '../content/levels.json'
+import skills from '../content/skills.json'
+import economy from '../content/economy.json'
+import items from '../content/items.json'
+import npcs from '../content/npcs.json'
+import environments from '../content/environments.json'
+import events from '../content/events.json'
+import challenges from '../content/challenges.json'
+import tasks from '../content/tasks.json'
+import projects from '../content/projects.json'
+import quests from '../content/quests.json'
+import dialogues from '../content/dialogues.json'
+import smalltalk from '../content/smalltalk.json'
+import looks from '../content/looks.json'
+import social from '../content/social.json'
+import decor from '../content/decor.json'
+import edits from '../content/edits.json'
+import briefs from '../content/briefs.json'
+import ruang from '../content/ruang.json'
+import areas from '../content/areas.json'
+import town from '../content/props-town.json'
+import kos from '../content/kos.json'
+import meta from '../content/props-meta.json'
+
+export const RAW: Record<FileName, unknown> = { chapters, levels, skills, economy, items, npcs, environments, events, challenges, tasks, projects, quests, dialogues, smalltalk, looks, social, kos, areas, ruang, decor, briefs, edits }
+export const PROPS = { ...town, ...meta } as unknown as Record<string, [number, number, number, number, number, number]>
+
+/** Single mutable registry so the dev editor can hot-swap validated files. */
+export const C = {} as ContentSet
+export function applyFile(name: FileName, data: unknown): string[] {
+  const r = files[name].safeParse(data)
+  if (!r.success) return r.error.issues.map(i => `${i.path.join('.') || name}: ${i.message}`)
+  ;(C as Record<string, unknown>)[name] = r.data
+  return []
+}
+for (const k of Object.keys(RAW) as FileName[]) {
+  const errs = applyFile(k, RAW[k])
+  if (errs.length) throw new Error(`Konten ${k}.json tidak valid:\n${errs.join('\n')}`)
+}
+/** Cross-file checks zod cannot see. */
+export function crossCheck(c: ContentSet = C): string[] {
+  const e: string[] = [], T = new Map(c.tasks.map(t => [t.id, t])), S = new Set(c.skills.skills.map(s => s.id)), N = new Set(c.npcs.map(n => n.id))
+  for (const t of c.tasks) {
+    if (!c.challenges[t.challenge]) e.push(`Tugas ${t.id}: tantangan ${t.challenge} tidak ada`)
+    for (const s of Object.keys(t.skills)) if (!S.has(s)) e.push(`Tugas ${t.id}: keahlian ${s} tidak ada`)
+    const seen = new Set<string>(), walk = (id: string): void => { if (seen.has(id)) return; seen.add(id); const d = T.get(id); if (!d) { e.push(`Tugas ${t.id}: dependensi ${id} tidak ada`); return } for (const x of d.deps ?? []) { if (x === t.id) e.push(`Tugas ${t.id}: dependensi melingkar`); else walk(x) } }
+    ;(t.deps ?? []).forEach(walk)
+  }
+  for (const p of c.projects) for (const t of p.tasks) if (T.get(t)?.project !== p.id) e.push(`Proyek ${p.id}: tugas ${t} tidak menunjuk balik`)
+  for (const [id, d] of Object.entries(c.dialogues)) if (d.npc && !N.has(d.npc)) e.push(`Dialog ${id}: NPC ${d.npc} tidak ada`)
+  for (const n of c.npcs) for (const s of n.schedule) if (s.place && !c.environments[s.place]?.npcSpots?.[s.spot ?? '']) e.push(`NPC ${n.id}: tempat ${s.place}/${s.spot} tidak ada`)
+  for (const i of c.items) if (i.prop && !PROPS[i.prop]) e.push(`Barang ${i.id}: model ${i.prop} tidak ada`)
+  for (const [id, v] of Object.entries(c.environments)) {
+    for (const p of v.placements) if (p.prop && !PROPS[p.prop]) e.push(`Lokasi ${id}: model ${p.prop} tidak ada`)
+    for (const s of v.spots) if (s.exit && !c.environments[s.exit.to]?.spots.some(x => x.id === s.exit!.spot)) e.push(`Lokasi ${id}: pintu ${s.id} tidak punya tujuan`)
+  }
+  const A = new Set(c.social.authors.map(a => a.id)); for (const p of [...c.social.lifagram, ...c.social.reads, ...c.social.nyetok, ...c.social.jobs]) if (!A.has(p.by)) e.push(`Unggahan ${p.id}: akun ${p.by} tidak ada`)
+  for (const a of c.social.authors) if (a.npc && !N.has(a.npc)) e.push(`Akun ${a.id}: NPC ${a.npc} tidak ada`)
+  for (const j of c.social.jobs) if (j.task && !T.get(j.task)?.gig) e.push(`Loker ${j.id}: tugas ${j.task} bukan pekerjaan lepas`)
+  for (const p of [...c.social.lifagram, ...c.social.nyetok]) if (p.pic?.item && !PROPS[p.pic.item]) e.push(`Unggahan ${p.id}: model ${p.pic.item} tidak ada`)
+  for (const h of c.kos.houses) if (!c.looks[h.mom.look]) e.push(`Kos ${h.id}: tampilan ${h.mom.look} tidak ada`)
+  for (const r of c.kos.rooms) for (const i of r.items) if (!c.items.some(x => x.id === i)) e.push(`Kamar ${r.id}: barang ${i} tidak ada`)
+  for (const b of [...c.briefs.list, ...c.briefs.daily.map(d => ({ ...d, id: d.title, by: 'nadia', also: undefined }))]) { const v = c.environments[b.place], ok = (key: string) => { const [k, id] = key.split(':'); return k === 'npc' ? c.npcs.some(n => n.id === id && n.schedule.some(s => s.place === b.place)) : k === 'spot' ? v?.spots.some(s => s.id === id) : id === 'cat' ? b.place === 'gang' : v?.placements.some(p => p.prop === id) }; if (!v || !ok(b.subject) || (b.also && !ok(b.also))) e.push(`Misi konten ${b.id}: subjeknya tidak ada di ${b.place}`); if (!c.social.authors.some(a => a.id === b.by)) e.push(`Misi konten ${b.id}: pemberinya tidak dikenal`) }
+  for (const l of c.ruang.levels.flatMap(x => x.lessons)) { if (!c.challenges[l.id]) e.push(`Kelas ${l.id}: latihannya tidak ada`); if (!S.has(l.skill)) e.push(`Kelas ${l.id}: keahlian ${l.skill} tidak ada`) }
+  for (const s of Object.keys(c.ruang.mentor.tips)) if (!S.has(s)) e.push(`Mentor: keahlian ${s} tidak ada`)
+  for (const a of c.areas) if (!a.soon && !c.environments[a.id]) e.push(`Kawasan ${a.id}: tempatnya belum ada`)
+  return e
+}

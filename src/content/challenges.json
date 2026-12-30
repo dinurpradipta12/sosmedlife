@@ -1,0 +1,1634 @@
+{
+ "class_objective": {
+  "type": "choice",
+  "title": "Mulai dari tujuan",
+  "intro": "Sebelum bikin konten apa pun, jawab dulu: kontennya untuk apa?",
+  "hint": "Cocokkan masalah bisnisnya dengan perubahan yang ingin dilihat pada audiens.",
+  "questions": [
+   {
+    "q": "Toko kue rumahan baru buka dan belum dikenal warga sekitar. Tujuan konten yang paling pas?",
+    "options": [
+     {
+      "t": "Mengenalkan toko ke warga sekitar",
+      "v": 1,
+      "f": "Tepat. Masalahnya belum dikenal, jadi mulai dari awareness."
+     },
+     {
+      "t": "Menaikkan pembelian ulang pelanggan lama",
+      "v": 0.2,
+      "f": "Itu untuk toko yang sudah punya pelanggan. Toko ini belum dikenal."
+     },
+     {
+      "t": "Mendapat 100 ribu pengikut",
+      "v": 0,
+      "f": "Jumlah pengikut bukan tujuan bisnis. Warga sekitar lebih berharga daripada angka besar yang jauh."
+     }
+    ]
+   },
+   {
+    "q": "Mana contoh tujuan yang bisa diukur?",
+    "options": [
+     {
+      "t": "Kontennya harus keren dan viral",
+      "v": 0,
+      "f": "Keren menurut siapa? Tujuan seperti ini tidak bisa dievaluasi."
+     },
+     {
+      "t": "50 pesan masuk tanya menu dalam 2 minggu",
+      "v": 1,
+      "f": "Jelas: ada angka, ada tindakan, ada batas waktu."
+     },
+     {
+      "t": "Lebih aktif di media sosial",
+      "v": 0.3,
+      "f": "Arahnya ada, tapi seberapa aktif dan untuk hasil apa?"
+     }
+    ]
+   },
+   {
+    "q": "Klien bilang, 'Pokoknya posting tiap hari.' Respons terbaik?",
+    "options": [
+     {
+      "t": "Langsung setuju supaya klien senang",
+      "v": 0.2,
+      "f": "Klien senang sebentar. Kamu bisa kehabisan tenaga tanpa hasil yang jelas."
+     },
+     {
+      "t": "Tanya dulu hasil apa yang diharapkan dari posting harian",
+      "v": 1,
+      "f": "Pertanyaan yang baik membuka kebutuhan sebenarnya di balik permintaan."
+     },
+     {
+      "t": "Bilang itu ide buruk",
+      "v": 0.1,
+      "f": "Isinya mungkin benar, tapi cara ini menutup percakapan."
+     }
+    ]
+   }
+  ]
+ },
+ "class_pillars": {
+  "type": "sort",
+  "title": "Pilar konten",
+  "intro": "Pilahkan tiap ide ke pilar yang paling cocok. Akun yang sehat punya campuran, bukan jualan terus.",
+  "hint": "Edukasi memberi tahu, hiburan menghibur, promosi mengajak membeli, komunitas mengajak ikut bicara.",
+  "buckets": [
+   "Edukasi",
+   "Hiburan",
+   "Promosi",
+   "Komunitas"
+  ],
+  "cards": [
+   {
+    "t": "3 cara menyimpan kue supaya tetap lembut",
+    "b": "Edukasi"
+   },
+   {
+    "t": "Diskon 20% untuk pesanan hari Jumat",
+    "b": "Promosi"
+   },
+   {
+    "t": "Drama adonan gagal jam lima pagi",
+    "b": "Hiburan"
+   },
+   {
+    "t": "Kirim foto kue favorit keluargamu",
+    "b": "Komunitas"
+   },
+   {
+    "t": "Bedanya mentega dan margarin",
+    "b": "Edukasi"
+   },
+   {
+    "t": "Paket hantaran sudah bisa dipesan",
+    "b": "Promosi"
+   },
+   {
+    "t": "Polling: tim cokelat atau tim keju?",
+    "b": "Komunitas"
+   },
+   {
+    "t": "Tebak harga, yang kalah cuci loyang",
+    "b": "Hiburan"
+   }
+  ]
+ },
+ "caption_kue": {
+  "type": "write",
+  "title": "Caption untuk Kue Bu Tari",
+  "intro": "Tulis satu caption untuk bolu pandan Bu Tari, Rp35.000 per loyang, bisa diantar sekitar Gang Kenanga.",
+  "hint": "Buka dengan sesuatu yang bisa dibayangkan pembaca. Satu info penting, satu ajakan.",
+  "min": 60,
+  "max": 320,
+  "placeholder": "Tulis caption di sini...",
+  "templates": [
+   "Sore-sore, teh hangat, dan ...",
+   "Bolu pandan Bu Tari baru matang. ...",
+   "Siapa yang kangen ..."
+  ],
+  "criteria": [
+   {
+    "id": "hook",
+    "label": "Kalimat pembuka menarik",
+    "kind": "hook",
+    "weight": 25,
+    "good": "Pembukanya langsung memancing rasa atau rasa penasaran.",
+    "bad": "Mulai dengan suasana, pertanyaan, atau rasa. Hindari 'Halo' atau 'Kami menjual'."
+   },
+   {
+    "id": "product",
+    "label": "Produknya jelas",
+    "kind": "any",
+    "words": [
+     "bolu",
+     "pandan",
+     "kue"
+    ],
+    "weight": 20,
+    "good": "Pembaca langsung tahu apa yang ditawarkan.",
+    "bad": "Sebutkan bolu pandannya. Pembaca belum tahu apa yang dijual."
+   },
+   {
+    "id": "info",
+    "label": "Info penting lengkap",
+    "kind": "any",
+    "words": [
+     "35",
+     "antar",
+     "gang kenanga",
+     "loyang"
+    ],
+    "need": 2,
+    "weight": 20,
+    "good": "Harga dan cara dapatnya jelas.",
+    "bad": "Tambahkan dua info: harga (Rp35.000), ukuran, atau area antar."
+   },
+   {
+    "id": "cta",
+    "label": "Ada ajakan bertindak",
+    "kind": "any",
+    "words": [
+     "pesan",
+     "chat",
+     "hubungi",
+     "dm",
+     "order",
+     "kirim pesan",
+     "tag",
+     "yuk",
+     "komen",
+     "mampir"
+    ],
+    "weight": 20,
+    "good": "Pembaca tahu harus melakukan apa.",
+    "bad": "Tutup dengan satu ajakan, misalnya cara memesan."
+   },
+   {
+    "id": "claim",
+    "label": "Tidak berlebihan",
+    "kind": "avoid",
+    "words": [
+     "terenak sedunia",
+     "paling enak",
+     "nomor 1",
+     "no 1",
+     "dijamin",
+     "100%",
+     "termurah"
+    ],
+    "weight": 15,
+    "good": "Klaimnya wajar dan bisa dipercaya.",
+    "bad": "Ganti klaim berlebihan dengan detail nyata, misalnya aroma atau tekstur."
+   }
+  ]
+ },
+ "kopi_strategy": {
+  "type": "strategy",
+  "title": "Peta strategi pembukaan",
+  "intro": "Kak Laras ingin kafenya ramai saat pembukaan hari Sabtu. Sasarannya pekerja muda dan mahasiswa sekitar gang. Susun strateginya jadi satu alur yang nyambung.",
+  "hint": "Pilih kartu yang saling mendukung. Audiens sekitar gang cocok dengan pesan yang dekat dan ajakan datang langsung.",
+  "slots": [
+   {
+    "id": "goal",
+    "label": "Tujuan",
+    "options": [
+     {
+      "t": "80 orang datang di hari pembukaan",
+      "v": 1,
+      "tag": "visit",
+      "f": "Terukur dan sesuai masalah Kak Laras."
+     },
+     {
+      "t": "Viral se-Indonesia",
+      "v": 0,
+      "tag": "viral",
+      "f": "Orang di kota lain tidak bisa mampir hari Sabtu."
+     },
+     {
+      "t": "Jualan kopi botolan online",
+      "v": 0.2,
+      "tag": "online",
+      "f": "Menarik, tapi bukan yang diminta di brief."
+     }
+    ]
+   },
+   {
+    "id": "audience",
+    "label": "Audiens utama",
+    "options": [
+     {
+      "t": "Semua pencinta kopi",
+      "v": 0.3,
+      "tag": "viral",
+      "f": "Terlalu lebar. Pesannya jadi untuk siapa saja dan tidak mengena siapa pun."
+     },
+     {
+      "t": "Mahasiswa dan pekerja muda radius 2 km",
+      "v": 1,
+      "tag": "visit",
+      "f": "Spesifik dan realistis untuk datang."
+     },
+     {
+      "t": "Kolektor mesin espreso",
+      "v": 0,
+      "tag": "online",
+      "f": "Kecil sekali dan tidak ada di brief."
+     }
+    ]
+   },
+   {
+    "id": "message",
+    "label": "Pesan utama",
+    "options": [
+     {
+      "t": "Biji kopi dengan skor cupping 86",
+      "v": 0.3,
+      "tag": "online",
+      "f": "Benar, tapi istilah ini belum berarti buat audiensnya."
+     },
+     {
+      "t": "Tempat nongkrong dekat, nyaman, dan ramah kantong",
+      "v": 1,
+      "tag": "visit",
+      "f": "Menjawab kebutuhan harian audiensnya."
+     },
+     {
+      "t": "Kafe paling hits tahun ini",
+      "v": 0.1,
+      "tag": "viral",
+      "f": "Belum buka kok sudah paling hits. Sulit dipercaya."
+     }
+    ]
+   },
+   {
+    "id": "format",
+    "label": "Format andalan",
+    "options": [
+     {
+      "t": "Video pendek: jalan kaki dari gang ke kafe",
+      "v": 1,
+      "tag": "visit",
+      "f": "Menunjukkan jaraknya dekat. Kuat untuk mengajak datang."
+     },
+     {
+      "t": "Utas panjang sejarah kopi",
+      "v": 0.2,
+      "tag": "online",
+      "f": "Edukatif, tapi tidak mendorong orang datang hari Sabtu."
+     },
+     {
+      "t": "Tantangan menari massal",
+      "v": 0.1,
+      "tag": "viral",
+      "f": "Mahal tenaga dan jauh dari pesannya."
+     }
+    ]
+   },
+   {
+    "id": "cta",
+    "label": "Ajakan",
+    "options": [
+     {
+      "t": "Ikuti akun kami",
+      "v": 0.3,
+      "tag": "viral",
+      "f": "Menambah pengikut, bukan pengunjung."
+     },
+     {
+      "t": "Datang Sabtu jam 9, 50 gelas pertama gratis topping",
+      "v": 1,
+      "tag": "visit",
+      "f": "Jelas kapan, di mana, dan kenapa harus datang."
+     },
+     {
+      "t": "Klik tautan di bio",
+      "v": 0.2,
+      "tag": "online",
+      "f": "Tautannya mau ke mana? Tidak nyambung dengan tujuan."
+     }
+    ]
+   }
+  ]
+ },
+ "kopi_script": {
+  "type": "script",
+  "title": "Naskah video pembukaan",
+  "intro": "Susun video 15 sampai 22 detik untuk platform Nyetok. Pilih adegan, urutkan, dan jaga durasinya.",
+  "hint": "Hook dulu, lalu tunjukkan tempatnya, beri alasan percaya, dan tutup dengan ajakan.",
+  "min": 15,
+  "max": 22,
+  "order": [
+   "hook",
+   "place",
+   "proof",
+   "cta"
+  ],
+  "cards": [
+   {
+    "id": "a",
+    "t": "'Dua menit dari kosmu, ada tempat ini.'",
+    "role": "hook",
+    "sec": 3,
+    "v": 1,
+    "f": "Hook-nya dekat dengan hidup audiens."
+   },
+   {
+    "id": "b",
+    "t": "Logo berputar dengan musik megah",
+    "role": "hook",
+    "sec": 5,
+    "v": 0.2,
+    "f": "Lima detik pertama habis untuk logo. Penonton keburu menggulir."
+   },
+   {
+    "id": "c",
+    "t": "Jalan kaki menyusuri gang sampai pintu kafe",
+    "role": "place",
+    "sec": 5,
+    "v": 1,
+    "f": "Memperlihatkan jarak dan suasana."
+   },
+   {
+    "id": "d",
+    "t": "Daftar 24 menu dibaca satu per satu",
+    "role": "place",
+    "sec": 12,
+    "v": 0.1,
+    "f": "Terlalu panjang. Cukup satu menu andalan."
+   },
+   {
+    "id": "e",
+    "t": "Es kopi susu dituang, harga Rp18.000 muncul",
+    "role": "proof",
+    "sec": 4,
+    "v": 1,
+    "f": "Konkret: produk dan harga terlihat."
+   },
+   {
+    "id": "f",
+    "t": "'Kopi kami paling enak, pokoknya percaya deh.'",
+    "role": "proof",
+    "sec": 4,
+    "v": 0.2,
+    "f": "Klaim tanpa bukti. Lebih baik diperlihatkan."
+   },
+   {
+    "id": "g",
+    "t": "'Sabtu jam 9. 50 gelas pertama gratis topping.'",
+    "role": "cta",
+    "sec": 4,
+    "v": 1,
+    "f": "Ajakannya lengkap: kapan dan apa untungnya."
+   },
+   {
+    "id": "h",
+    "t": "'Jangan lupa like, share, subscribe!'",
+    "role": "cta",
+    "sec": 3,
+    "v": 0.2,
+    "f": "Ajakan umum. Tujuan kita orang datang."
+   }
+  ]
+ },
+ "kopi_poster": {
+  "type": "layout",
+  "title": "Poster hari pembukaan",
+  "intro": "Susun poster untuk Lifagram. Orang melihatnya sambil menggulir, jadi harus terbaca dalam dua detik.",
+  "hint": "Judul paling besar. Sejajarkan elemen ke satu garis. Sisakan ruang kosong di tepi.",
+  "elements": [
+   {
+    "id": "title",
+    "label": "Kopi Tepi Gang buka!",
+    "kind": "title",
+    "w": 0.7,
+    "h": 0.17
+   },
+   {
+    "id": "photo",
+    "label": "Foto es kopi susu",
+    "kind": "photo",
+    "w": 0.6,
+    "h": 0.36
+   },
+   {
+    "id": "date",
+    "label": "Sabtu, 09.00",
+    "kind": "text",
+    "w": 0.42,
+    "h": 0.09
+   },
+   {
+    "id": "cta",
+    "label": "50 gelas pertama gratis topping",
+    "kind": "cta",
+    "w": 0.62,
+    "h": 0.1
+   },
+   {
+    "id": "logo",
+    "label": "Logo",
+    "kind": "logo",
+    "w": 0.18,
+    "h": 0.09
+   }
+  ],
+  "palettes": [
+   {
+    "id": "warm",
+    "name": "Krem dan cokelat",
+    "bg": "#fdf0d9",
+    "fg": "#4b2e22",
+    "accent": "#d9702f"
+   },
+   {
+    "id": "pale",
+    "name": "Krem dan kuning muda",
+    "bg": "#fff6dd",
+    "fg": "#e8cf8d",
+    "accent": "#f3e0a8"
+   },
+   {
+    "id": "night",
+    "name": "Hijau tua dan krem",
+    "bg": "#35503f",
+    "fg": "#fdf0d9",
+    "accent": "#f0924a"
+   }
+  ]
+ },
+ "kopi_schedule": {
+  "type": "schedule",
+  "title": "Kalender tayang",
+  "intro": "Jadwalkan lima konten minggu ini. Kafe buka hari Sabtu jam 9 pagi. Audiens paling aktif di slot berwarna pekat.",
+  "hint": "Rasa penasaran dulu, info lengkap mendekati hari H, lalu dokumentasi setelah acara.",
+  "days": [
+   "Sen",
+   "Sel",
+   "Rab",
+   "Kam",
+   "Jum",
+   "Sab",
+   "Min"
+  ],
+  "slots": [
+   "Pagi",
+   "Siang",
+   "Malam"
+  ],
+  "heat": [
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    2,
+    2,
+    1
+   ],
+   [
+    2,
+    3,
+    2
+   ]
+  ],
+  "posts": [
+   {
+    "id": "teaser",
+    "t": "Teaser: pintu misterius di gang",
+    "window": [
+     0,
+     2
+    ],
+    "f": "Teaser paling berguna di awal minggu, sebelum infonya dibuka."
+   },
+   {
+    "id": "video",
+    "t": "Video jalan kaki ke kafe",
+    "window": [
+     2,
+     4
+    ],
+    "after": "teaser",
+    "f": "Video utama cocok di tengah minggu, setelah teaser."
+   },
+   {
+    "id": "poster",
+    "t": "Poster info pembukaan",
+    "window": [
+     3,
+     4
+    ],
+    "after": "teaser",
+    "f": "Info jam dan lokasi paling diingat satu atau dua hari sebelum acara."
+   },
+   {
+    "id": "live",
+    "t": "Cerita langsung hari pembukaan",
+    "window": [
+     5,
+     5
+    ],
+    "f": "Liputan langsung harus tayang hari Sabtu."
+   },
+   {
+    "id": "recap",
+    "t": "Rekap dan ucapan terima kasih",
+    "window": [
+     6,
+     6
+    ],
+    "after": "live",
+    "f": "Rekap menyusul sehari setelah acara."
+   }
+  ]
+ },
+ "kopi_report": {
+  "type": "analytics",
+  "title": "Laporan pembukaan",
+  "intro": "Baca hasilnya, lalu simpulkan untuk Kak Laras. Jangan berhenti di angka yang besar.",
+  "hint": "Bandingkan dengan tujuan awal: 80 orang datang. Jangkauan besar belum tentu membawa orang.",
+  "unit": "orang",
+  "series": [
+   {
+    "name": "Teaser",
+    "reach": 1200,
+    "action": 18
+   },
+   {
+    "name": "Video",
+    "reach": 6400,
+    "action": 142
+   },
+   {
+    "name": "Poster",
+    "reach": 2100,
+    "action": 96
+   },
+   {
+    "name": "Cerita langsung",
+    "reach": 900,
+    "action": 31
+   },
+   {
+    "name": "Rekap",
+    "reach": 1500,
+    "action": 12
+   }
+  ],
+  "labels": {
+   "reach": "Jangkauan",
+   "action": "Simpan dan bagikan"
+  },
+  "facts": [
+   "Tujuan: 80 orang datang",
+   "Hasil: 104 orang datang",
+   "37 orang bilang tahu dari poster, 49 dari video"
+  ],
+  "questions": [
+   {
+    "q": "Konten mana yang paling efisien, dilihat dari tindakan per jangkauan?",
+    "options": [
+     {
+      "t": "Video, karena jangkauannya terbesar",
+      "v": 0.3,
+      "f": "Video 142 dari 6.400, sekitar 2,2%. Ada yang lebih tinggi."
+     },
+     {
+      "t": "Poster, sekitar 4,6%",
+      "v": 1,
+      "f": "96 dari 2.100. Kecil jangkauannya, tapi kuat mendorong tindakan."
+     },
+     {
+      "t": "Teaser, karena tayang pertama",
+      "v": 0,
+      "f": "18 dari 1.200, hanya 1,5%. Urutan tayang bukan ukuran efisiensi."
+     }
+    ]
+   },
+   {
+    "q": "Kalimat pembuka laporan yang paling membantu Kak Laras?",
+    "options": [
+     {
+      "t": "'Total jangkauan kita 12.100 akun, Kak!'",
+      "v": 0.3,
+      "f": "Angkanya besar, tapi Kak Laras ingin tahu soal orang yang datang."
+     },
+     {
+      "t": "'Target 80 orang, yang datang 104. Video dan poster paling berperan.'",
+      "v": 1,
+      "f": "Langsung ke tujuan, hasil, dan penyebabnya."
+     },
+     {
+      "t": "'Algoritmanya sedang bagus, Kak.'",
+      "v": 0,
+      "f": "Tidak menjelaskan apa yang harus diulang."
+     }
+    ]
+   },
+   {
+    "q": "Rekomendasi untuk minggu depan?",
+    "options": [
+     {
+      "t": "Ulangi format poster info dan video dekat gang, ukur jam ramai",
+      "v": 1,
+      "f": "Berdasar data dan bisa langsung dikerjakan."
+     },
+     {
+      "t": "Posting tiga kali sehari supaya makin naik",
+      "v": 0.2,
+      "f": "Lebih banyak belum tentu lebih baik, dan siapa yang mengerjakan?"
+     },
+     {
+      "t": "Beli pengikut supaya terlihat ramai",
+      "v": 0,
+      "f": "Pengikut palsu merusak data dan kepercayaan."
+     }
+    ]
+   }
+  ]
+ },
+ "gig_reply": {
+  "type": "choice",
+  "title": "Balas komentar pelanggan",
+  "intro": "Jaga nada merek saat membalas komentar toko tas kanvas Rajut Senja.",
+  "hint": "Akui perasaannya, beri langkah nyata, pindahkan detail pribadi ke pesan.",
+  "questions": [
+   {
+    "q": "'Tas saya datang dengan jahitan lepas. Kecewa.'",
+    "options": [
+     {
+      "t": "'Maaf ya Kak, itu bukan pengalaman yang kami mau. Kami kirim pesan sekarang untuk ganti barangnya.'",
+      "v": 1,
+      "f": "Mengakui, memberi solusi, dan memindahkan detail ke pesan."
+     },
+     {
+      "t": "'Mungkin rusak di ekspedisi, Kak.'",
+      "v": 0.1,
+      "f": "Menyalahkan pihak lain di depan umum memperburuk suasana."
+     },
+     {
+      "t": "Hapus komentarnya",
+      "v": 0,
+      "f": "Biasanya memancing komentar kedua yang lebih marah."
+     }
+    ]
+   },
+   {
+    "q": "'Bagus, tapi kok mahal?'",
+    "options": [
+     {
+      "t": "'Ada harga ada rupa, Kak.'",
+      "v": 0.2,
+      "f": "Terdengar menyindir."
+     },
+     {
+      "t": "'Makasih, Kak! Kainnya kanvas tebal dan dijahit dua kali, jadi awet. Ada ukuran kecil juga mulai 60 ribu.'",
+      "v": 1,
+      "f": "Ramah, menjelaskan nilai, dan memberi pilihan."
+     },
+     {
+      "t": "Tidak perlu dibalas",
+      "v": 0.2,
+      "f": "Ini calon pembeli yang sedang ragu. Sayang dilewatkan."
+     }
+    ]
+   }
+  ]
+ },
+ "gig_pillars": {
+  "type": "sort",
+  "title": "Rapikan bank ide",
+  "intro": "Toko tanaman Daun Kecil punya ide berserakan. Kelompokkan ke pilar yang pas.",
+  "hint": "Tanya: kartu ini memberi tahu, mengajak bicara, atau mengajak membeli?",
+  "buckets": [
+   "Edukasi",
+   "Promosi",
+   "Komunitas"
+  ],
+  "cards": [
+   {
+    "t": "Tanda monstera kelebihan air",
+    "b": "Edukasi"
+   },
+   {
+    "t": "Paket pemula tiga tanaman",
+    "b": "Promosi"
+   },
+   {
+    "t": "Pamer sudut hijau di kamarmu",
+    "b": "Komunitas"
+   },
+   {
+    "t": "Cara memindah pot tanpa stres",
+    "b": "Edukasi"
+   },
+   {
+    "t": "Gratis ongkir akhir pekan",
+    "b": "Promosi"
+   },
+   {
+    "t": "Kasih nama untuk kaktus baru ini",
+    "b": "Komunitas"
+   }
+  ]
+ },
+ "gig_poster": {
+  "type": "layout",
+  "title": "Poster bazar warga",
+  "intro": "Karang taruna butuh poster bazar. Harus terbaca dari layar kecil.",
+  "hint": "Judul paling besar, jangan ada yang bertumpuk, pilih warna yang kontras.",
+  "elements": [
+   {
+    "id": "title",
+    "label": "Bazar Gang Kenanga",
+    "kind": "title",
+    "w": 0.72,
+    "h": 0.16
+   },
+   {
+    "id": "photo",
+    "label": "Ilustrasi tenda",
+    "kind": "photo",
+    "w": 0.58,
+    "h": 0.34
+   },
+   {
+    "id": "date",
+    "label": "Minggu, 08.00 sampai 14.00",
+    "kind": "text",
+    "w": 0.56,
+    "h": 0.09
+   },
+   {
+    "id": "cta",
+    "label": "Daftar lapak ke Bu Tari",
+    "kind": "cta",
+    "w": 0.5,
+    "h": 0.1
+   }
+  ],
+  "palettes": [
+   {
+    "id": "sun",
+    "name": "Kuning dan ungu tua",
+    "bg": "#ffe3a1",
+    "fg": "#4a2f55",
+    "accent": "#d9702f"
+   },
+   {
+    "id": "mist",
+    "name": "Abu dan putih",
+    "bg": "#e3e3e0",
+    "fg": "#f8f8f6",
+    "accent": "#cfcfca"
+   },
+   {
+    "id": "leaf",
+    "name": "Krem dan hijau tua",
+    "bg": "#f7f1df",
+    "fg": "#35503f",
+    "accent": "#e9803a"
+   }
+  ]
+ },
+ "gig_caption": {
+  "type": "write",
+  "title": "Caption toko tas kanvas",
+  "intro": "Tulis caption untuk tas kanvas Rajut Senja: muat laptop 14 inci, jahitan ganda, Rp120.000.",
+  "hint": "Bayangkan orang yang memakainya. Sebut satu manfaat, bukan semua fitur.",
+  "min": 60,
+  "max": 300,
+  "placeholder": "Tulis caption di sini...",
+  "templates": [
+   "Laptop, charger, dan bekal. ...",
+   "Tas yang diam-diam kuat. ..."
+  ],
+  "criteria": [
+   {
+    "id": "hook",
+    "label": "Kalimat pembuka menarik",
+    "kind": "hook",
+    "weight": 25,
+    "good": "Pembukanya memancing perhatian.",
+    "bad": "Mulai dari situasi pemakainya, bukan dari nama toko."
+   },
+   {
+    "id": "product",
+    "label": "Produknya jelas",
+    "kind": "any",
+    "words": [
+     "tas",
+     "kanvas"
+    ],
+    "weight": 20,
+    "good": "Jelas menawarkan apa.",
+    "bad": "Sebutkan tasnya."
+   },
+   {
+    "id": "info",
+    "label": "Manfaat konkret",
+    "kind": "any",
+    "words": [
+     "laptop",
+     "14",
+     "jahit",
+     "120",
+     "kuat",
+     "muat"
+    ],
+    "need": 2,
+    "weight": 25,
+    "good": "Manfaatnya bisa dibayangkan.",
+    "bad": "Sebut dua detail nyata, misalnya muat laptop dan jahitan ganda."
+   },
+   {
+    "id": "cta",
+    "label": "Ada ajakan bertindak",
+    "kind": "any",
+    "words": [
+     "pesan",
+     "chat",
+     "dm",
+     "order",
+     "cek",
+     "klik",
+     "yuk",
+     "komen",
+     "mampir",
+     "pilih"
+    ],
+    "weight": 20,
+    "good": "Langkah berikutnya jelas.",
+    "bad": "Tambahkan satu ajakan."
+   },
+   {
+    "id": "claim",
+    "label": "Tidak berlebihan",
+    "kind": "avoid",
+    "words": [
+     "terbaik",
+     "paling",
+     "nomor 1",
+     "dijamin",
+     "100%",
+     "termurah"
+    ],
+    "weight": 10,
+    "good": "Klaimnya wajar.",
+    "bad": "Ganti kata superlatif dengan bukti."
+   }
+  ]
+ },
+ "class_audience": {
+  "type": "choice",
+  "title": "Kenali audiens",
+  "intro": "Konten yang untuk semua orang biasanya tidak mengena siapa pun. Latih matamu melihat orang di balik angka.",
+  "hint": "Cari siapa orangnya, kapan ia butuh, dan apa yang sedang ia hadapi.",
+  "questions": [
+   {
+    "q": "Warung sarapan ingin ramai pagi hari. Deskripsi audiens mana yang paling berguna?",
+    "options": [
+     {
+      "t": "Laki-laki dan perempuan, 17 sampai 50 tahun",
+      "v": 0.2,
+      "f": "Itu hampir semua orang. Kamu belum tahu harus bicara soal apa."
+     },
+     {
+      "t": "Pekerja yang lewat jam 6 sampai 8 dan belum sempat makan",
+      "v": 1,
+      "f": "Ada situasi, waktu, dan kebutuhan. Idenya langsung bermunculan."
+     },
+     {
+      "t": "Pencinta kuliner Nusantara",
+      "v": 0.3,
+      "f": "Hobinya jelas, tapi belum tentu lewat depan warung pagi hari."
+     }
+    ]
+   },
+   {
+    "q": "Dari mana sumber terbaik untuk tahu masalah audiens?",
+    "options": [
+     {
+      "t": "Komentar, pesan masuk, dan pertanyaan yang berulang",
+      "v": 1,
+      "f": "Itu bahasa asli mereka. Sering kali bisa langsung jadi kalimat pembuka."
+     },
+     {
+      "t": "Menebak dari pengalaman sendiri",
+      "v": 0.2,
+      "f": "Boleh jadi titik awal, tapi harus dicek."
+     },
+     {
+      "t": "Meniru akun yang pengikutnya paling banyak",
+      "v": 0.1,
+      "f": "Audiens mereka belum tentu audiensmu."
+     }
+    ]
+   },
+   {
+    "q": "Toko tanaman menerima banyak komentar \"takut mati di tangan saya\". Konten apa yang menjawabnya?",
+    "options": [
+     {
+      "t": "Diskon 30% semua tanaman",
+      "v": 0.2,
+      "f": "Harganya turun, takutnya tetap."
+     },
+     {
+      "t": "Foto toko dari luar",
+      "v": 0,
+      "f": "Tidak menyentuh masalahnya."
+     },
+     {
+      "t": "Tiga tanaman yang tahan ditinggal seminggu",
+      "v": 1,
+      "f": "Menjawab ketakutannya, dan tokonya tetap relevan."
+     }
+    ]
+   }
+  ]
+ },
+ "class_strategy": {
+  "type": "strategy",
+  "title": "Dari tujuan sampai ajakan",
+  "intro": "Toko roti Koh Hendra ramai pagi, tapi sepi jam tiga sore, padahal roti kedua baru matang jam segitu. Susun satu alur strategi yang nyambung.",
+  "hint": "Baca kartumu dari atas ke bawah sebagai satu kalimat. Kalau tersendat, ada kartu yang salah tempat.",
+  "slots": [
+   {
+    "id": "goal",
+    "label": "Tujuan",
+    "options": [
+     {
+      "t": "30 pembeli tambahan jam 3 sampai 5 sore",
+      "v": 1,
+      "f": "Jelas angkanya, jelas jamnya.",
+      "tag": "sore"
+     },
+     {
+      "t": "Dikenal di seluruh kota",
+      "v": 0.1,
+      "f": "Terlalu jauh dari masalah jam tiga.",
+      "tag": "tenar"
+     },
+     {
+      "t": "Punya 10 ribu pengikut",
+      "v": 0.1,
+      "f": "Pengikut belum tentu lewat depan toko.",
+      "tag": "tenar"
+     }
+    ]
+   },
+   {
+    "id": "audience",
+    "label": "Audiens utama",
+    "options": [
+     {
+      "t": "Penggemar roti di mana saja",
+      "v": 0.2,
+      "f": "Terlalu lebar.",
+      "tag": "tenar"
+     },
+     {
+      "t": "Orang tua yang menjemput anak dan pegawai pulang kerja",
+      "v": 1,
+      "f": "Mereka lewat pada jam yang tepat.",
+      "tag": "sore"
+     },
+     {
+      "t": "Pemilik kafe pencari pemasok",
+      "v": 0.2,
+      "f": "Peluang bagus, tapi untuk tujuan lain.",
+      "tag": "grosir"
+     }
+    ]
+   },
+   {
+    "id": "message",
+    "label": "Pesan utama",
+    "options": [
+     {
+      "t": "Resep keluarga sejak lama",
+      "v": 0.3,
+      "f": "Hangat, tapi tidak memberi alasan datang sore.",
+      "tag": "tenar"
+     },
+     {
+      "t": "Harga khusus pesanan 100 biji",
+      "v": 0.1,
+      "f": "Itu pesan untuk pembeli besar.",
+      "tag": "grosir"
+     },
+     {
+      "t": "Roti kedua baru matang jam tiga, masih hangat",
+      "v": 1,
+      "f": "Alasannya spesifik dan mudah diingat.",
+      "tag": "sore"
+     }
+    ]
+   },
+   {
+    "id": "format",
+    "label": "Format andalan",
+    "options": [
+     {
+      "t": "Cerita harian: pintu oven dibuka jam 14.55",
+      "v": 1,
+      "f": "Tepat waktu dan bikin lapar.",
+      "tag": "sore"
+     },
+     {
+      "t": "Video profil toko tiga menit",
+      "v": 0.2,
+      "f": "Sekali tonton, lalu lupa.",
+      "tag": "tenar"
+     },
+     {
+      "t": "Katalog PDF",
+      "v": 0.1,
+      "f": "Tidak ada yang membuka PDF sambil jalan pulang.",
+      "tag": "grosir"
+     }
+    ]
+   },
+   {
+    "id": "cta",
+    "label": "Ajakan",
+    "options": [
+     {
+      "t": "Minta daftar harga grosir",
+      "v": 0.1,
+      "f": "Salah orang.",
+      "tag": "grosir"
+     },
+     {
+      "t": "Mampir sebelum jam 5, sebut \"roti sore\" dapat satu gratis",
+      "v": 1,
+      "f": "Ada batas waktu, dan mudah dihitung hasilnya.",
+      "tag": "sore"
+     },
+     {
+      "t": "Jangan lupa ikuti kami",
+      "v": 0.2,
+      "f": "Tidak membuat orang mampir hari ini.",
+      "tag": "tenar"
+     }
+    ]
+   }
+  ]
+ },
+ "class_calendar": {
+  "type": "schedule",
+  "title": "Kalender konten mingguan",
+  "intro": "Jadwalkan lima konten untuk toko buku kecil yang mengadakan bedah buku hari Kamis malam. Slot pekat berarti audiens lebih aktif.",
+  "hint": "Bangun rasa ingin tahu dulu, beri info lengkap sebelum acara, lalu dokumentasi sesudahnya.",
+  "days": [
+   "Sen",
+   "Sel",
+   "Rab",
+   "Kam",
+   "Jum",
+   "Sab",
+   "Min"
+  ],
+  "slots": [
+   "Pagi",
+   "Siang",
+   "Malam"
+  ],
+  "heat": [
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    1,
+    3,
+    2
+   ],
+   [
+    1,
+    2,
+    3
+   ],
+   [
+    2,
+    3,
+    2
+   ],
+   [
+    2,
+    3,
+    2
+   ]
+  ],
+  "posts": [
+   {
+    "id": "quote",
+    "t": "Kutipan yang bikin penasaran",
+    "window": [
+     0,
+     1
+    ],
+    "f": "Pancing rasa ingin tahu di awal minggu."
+   },
+   {
+    "id": "info",
+    "t": "Info lengkap: jam, tempat, cara daftar",
+    "window": [
+     1,
+     2
+    ],
+    "after": "quote",
+    "f": "Orang perlu satu atau dua hari untuk mengatur jadwal."
+   },
+   {
+    "id": "remind",
+    "t": "Pengingat hari ini",
+    "window": [
+     3,
+     3
+    ],
+    "after": "info",
+    "f": "Pengingat paling berguna di hari acara, sebelum malam."
+   },
+   {
+    "id": "recap",
+    "t": "Tiga hal menarik dari diskusi",
+    "window": [
+     4,
+     5
+    ],
+    "after": "remind",
+    "f": "Rekap selagi masih hangat."
+   },
+   {
+    "id": "poll",
+    "t": "Polling: buku berikutnya apa?",
+    "window": [
+     5,
+     6
+    ],
+    "after": "recap",
+    "f": "Akhir pekan orang lebih santai menjawab."
+   }
+  ]
+ },
+ "class_caption": {
+  "type": "write",
+  "title": "Kalimat pertama yang menahan jempol",
+  "intro": "Tulis caption untuk botol minum lipat: muat di saku, isi 500 ml, Rp75.000. Pembacanya orang yang sering beli air kemasan di jalan.",
+  "hint": "Mulai dari momen yang mereka kenal, bukan dari nama produk. Sebut satu manfaat nyata, lalu ajak melakukan satu hal.",
+  "min": 60,
+  "max": 300,
+  "placeholder": "Tulis caption di sini...",
+  "templates": [
+   "Pernah hitung berapa kali kamu beli air hari ini? ...",
+   "Sore, macet, haus. ..."
+  ],
+  "criteria": [
+   {
+    "id": "hook",
+    "label": "Kalimat pembuka menarik",
+    "kind": "hook",
+    "weight": 30,
+    "good": "Pembukanya membuat orang berhenti.",
+    "bad": "Mulai dari situasi pembaca atau satu pertanyaan."
+   },
+   {
+    "id": "product",
+    "label": "Produknya jelas",
+    "kind": "any",
+    "words": [
+     "botol"
+    ],
+    "weight": 18,
+    "good": "Jelas menawarkan apa.",
+    "bad": "Sebutkan botolnya."
+   },
+   {
+    "id": "info",
+    "label": "Manfaat konkret",
+    "kind": "any",
+    "words": [
+     "lipat",
+     "saku",
+     "500",
+     "75",
+     "hemat",
+     "kantong"
+    ],
+    "need": 2,
+    "weight": 24,
+    "good": "Manfaatnya terbayang.",
+    "bad": "Sebut dua detail nyata, misalnya muat di saku dan isi 500 ml."
+   },
+   {
+    "id": "cta",
+    "label": "Ada ajakan bertindak",
+    "kind": "any",
+    "words": [
+     "pesan",
+     "chat",
+     "dm",
+     "order",
+     "cek",
+     "klik",
+     "yuk",
+     "komen",
+     "mampir",
+     "pilih",
+     "coba"
+    ],
+    "weight": 18,
+    "good": "Langkah berikutnya jelas.",
+    "bad": "Tambahkan satu ajakan."
+   },
+   {
+    "id": "claim",
+    "label": "Tidak berlebihan",
+    "kind": "avoid",
+    "words": [
+     "terbaik",
+     "paling",
+     "nomor 1",
+     "dijamin",
+     "100%",
+     "termurah"
+    ],
+    "weight": 10,
+    "good": "Klaimnya wajar.",
+    "bad": "Ganti kata superlatif dengan bukti."
+   }
+  ]
+ },
+ "class_script": {
+  "type": "script",
+  "title": "Naskah video 20 detik",
+  "intro": "Susun video pendek untuk jasa servis sepeda keliling. Durasi 15 sampai 22 detik. Pilih adegan, urutkan, jaga waktunya.",
+  "hint": "Masalah penonton dulu, lalu tunjukkan layanannya, beri bukti, tutup dengan satu ajakan.",
+  "min": 15,
+  "max": 22,
+  "order": [
+   "hook",
+   "place",
+   "proof",
+   "cta"
+  ],
+  "cards": [
+   {
+    "id": "a",
+    "t": "'Rantai copot lagi? Jangan didorong ke bengkel.'",
+    "role": "hook",
+    "sec": 3,
+    "v": 1,
+    "f": "Menyebut masalah yang langsung dikenali."
+   },
+   {
+    "id": "b",
+    "t": "'Perkenalkan, kami berdiri sejak lama.'",
+    "role": "hook",
+    "sec": 5,
+    "v": 0.2,
+    "f": "Penonton belum peduli sejarahnya."
+   },
+   {
+    "id": "c",
+    "t": "Teknisi datang ke depan rumah dengan tas alat",
+    "role": "place",
+    "sec": 5,
+    "v": 1,
+    "f": "Layanannya terlihat, tidak perlu dijelaskan."
+   },
+   {
+    "id": "d",
+    "t": "Daftar 18 jenis perbaikan dibacakan",
+    "role": "place",
+    "sec": 11,
+    "v": 0.1,
+    "f": "Terlalu panjang untuk video pendek."
+   },
+   {
+    "id": "e",
+    "t": "Sebelum dan sesudah: roda goyang jadi lurus",
+    "role": "proof",
+    "sec": 6,
+    "v": 1,
+    "f": "Bukti yang bisa dilihat sendiri."
+   },
+   {
+    "id": "f",
+    "t": "'Pokoknya kami paling jago.'",
+    "role": "proof",
+    "sec": 3,
+    "v": 0.2,
+    "f": "Klaim tanpa bukti."
+   },
+   {
+    "id": "g",
+    "t": "'Kirim lokasimu lewat pesan, kami datang hari ini.'",
+    "role": "cta",
+    "sec": 4,
+    "v": 1,
+    "f": "Satu ajakan yang jelas dan mudah."
+   },
+   {
+    "id": "h",
+    "t": "'Like, komen, bagikan, simpan, dan ikuti!'",
+    "role": "cta",
+    "sec": 4,
+    "v": 0.2,
+    "f": "Lima ajakan sekaligus berarti tidak ada ajakan."
+   }
+  ]
+ },
+ "class_layout": {
+  "type": "layout",
+  "title": "Hierarki visual",
+  "intro": "Susun poster kelas melukis untuk pemula. Orang harus paham dalam dua detik: apa, kapan, dan harus bagaimana.",
+  "hint": "Satu elemen paling besar. Sejajarkan ke satu garis. Sisakan ruang kosong di tepi, dan pilih warna yang kontras.",
+  "elements": [
+   {
+    "id": "title",
+    "label": "Melukis dari nol",
+    "kind": "title",
+    "w": 0.7,
+    "h": 0.17
+   },
+   {
+    "id": "photo",
+    "label": "Foto kuas dan cat",
+    "kind": "photo",
+    "w": 0.6,
+    "h": 0.36
+   },
+   {
+    "id": "date",
+    "label": "Minggu, 10.00",
+    "kind": "text",
+    "w": 0.42,
+    "h": 0.09
+   },
+   {
+    "id": "cta",
+    "label": "Daftar lewat pesan",
+    "kind": "cta",
+    "w": 0.56,
+    "h": 0.1
+   },
+   {
+    "id": "logo",
+    "label": "Logo",
+    "kind": "logo",
+    "w": 0.18,
+    "h": 0.09
+   }
+  ],
+  "palettes": [
+   {
+    "id": "sun",
+    "name": "Kuning muda dan ungu tua",
+    "bg": "#fff0c2",
+    "fg": "#3c2a55",
+    "accent": "#d2554a"
+   },
+   {
+    "id": "fog",
+    "name": "Abu muda dan putih",
+    "bg": "#e9e9ee",
+    "fg": "#c9c9d4",
+    "accent": "#d9d9e6"
+   },
+   {
+    "id": "sea",
+    "name": "Biru tua dan krem",
+    "bg": "#26405c",
+    "fg": "#fdf0d9",
+    "accent": "#f0924a"
+   }
+  ]
+ },
+ "class_analytics": {
+  "type": "analytics",
+  "title": "Membaca angka",
+  "intro": "Bandingkan lima unggahan sebuah studio yoga. Tujuannya: orang mendaftar kelas percobaan.",
+  "hint": "Lihat tindakan dibanding jangkauan, lalu kembali ke tujuannya.",
+  "unit": "orang",
+  "series": [
+   {
+    "name": "Tips napas",
+    "reach": 5200,
+    "action": 260
+   },
+   {
+    "name": "Foto studio",
+    "reach": 3100,
+    "action": 31
+   },
+   {
+    "name": "Cerita murid",
+    "reach": 1800,
+    "action": 126
+   },
+   {
+    "name": "Promo",
+    "reach": 2400,
+    "action": 72
+   },
+   {
+    "name": "Tren lucu",
+    "reach": 9800,
+    "action": 98
+   }
+  ],
+  "labels": {
+   "reach": "Jangkauan",
+   "action": "Klik daftar"
+  },
+  "facts": [
+   "Tujuan: 40 pendaftar kelas percobaan",
+   "Hasil: 46 pendaftar",
+   "21 orang menyebut cerita murid, 17 menyebut tips napas"
+  ],
+  "questions": [
+   {
+    "q": "Unggahan mana yang paling efisien membawa klik daftar?",
+    "options": [
+     {
+      "t": "Tren lucu, jangkauannya hampir 10 ribu",
+      "v": 0.1,
+      "f": "98 dari 9.800 hanya 1%. Ramai, tapi bukan calon murid."
+     },
+     {
+      "t": "Cerita murid, sekitar 7%",
+      "v": 1,
+      "f": "126 dari 1.800. Kepercayaan bekerja lebih kuat daripada keramaian."
+     },
+     {
+      "t": "Tips napas, karena kliknya paling banyak",
+      "v": 0.5,
+      "f": "260 dari 5.200 itu 5%. Bagus, tapi masih ada yang lebih efisien."
+     }
+    ]
+   },
+   {
+    "q": "Apa yang dikatakan data soal tren lucu?",
+    "options": [
+     {
+      "t": "Harus dibuat tiap hari karena paling ramai",
+      "v": 0.1,
+      "f": "Ramai untuk siapa? Pendaftarnya hampir tidak bertambah."
+     },
+     {
+      "t": "Bagus untuk dikenal, lemah untuk pendaftaran. Pakai secukupnya",
+      "v": 1,
+      "f": "Setiap konten punya tugas. Ukur sesuai tugasnya."
+     },
+     {
+      "t": "Gagal total, hapus",
+      "v": 0.2,
+      "f": "Tidak gagal, hanya tugasnya berbeda."
+     }
+    ]
+   },
+   {
+    "q": "Langkah berikutnya yang paling masuk akal?",
+    "options": [
+     {
+      "t": "Tambah dua cerita murid, dan akhiri tips napas dengan ajakan daftar",
+      "v": 1,
+      "f": "Memperkuat yang terbukti, dan bisa diukur lagi."
+     },
+     {
+      "t": "Ganti logo",
+      "v": 0,
+      "f": "Tidak ada data yang menunjuk ke logo."
+     },
+     {
+      "t": "Beli pengikut supaya terlihat dipercaya",
+      "v": 0,
+      "f": "Angka palsu merusak data dan kepercayaan."
+     }
+    ]
+   }
+  ]
+ },
+ "class_marketing": {
+  "type": "choice",
+  "title": "Organik, iklan, dan anggaran",
+  "intro": "Social media marketing bukan soal memilih gratis atau berbayar. Keduanya dipakai untuk pekerjaan yang berbeda.",
+  "hint": "Pastikan dulu kontennya terbukti, baru beri dorongan.",
+  "questions": [
+   {
+    "q": "Klien punya anggaran iklan kecil. Konten mana yang sebaiknya didorong?",
+    "options": [
+     {
+      "t": "Yang paling baru",
+      "v": 0.2,
+      "f": "Baru belum tentu bagus."
+     },
+     {
+      "t": "Yang secara organik sudah membawa tindakan",
+      "v": 1,
+      "f": "Iklan memperbesar yang sudah bekerja."
+     },
+     {
+      "t": "Yang paling disukai pemilik usaha",
+      "v": 0.1,
+      "f": "Selera pemilik bukan data."
+     }
+    ]
+   },
+   {
+    "q": "Iklan ramai klik, tapi tidak ada yang membeli. Periksa apa dulu?",
+    "options": [
+     {
+      "t": "Halaman tujuan dan kecocokan janjinya dengan isi iklan",
+      "v": 1,
+      "f": "Orang datang dengan harapan. Lihat di mana harapan itu putus."
+     },
+     {
+      "t": "Langsung naikkan anggaran",
+      "v": 0,
+      "f": "Memperbesar kebocoran."
+     },
+     {
+      "t": "Ganti semua foto",
+      "v": 0.3,
+      "f": "Mungkin perlu, tapi kliknya sudah ramai. Masalahnya sesudah klik."
+     }
+    ]
+   },
+   {
+    "q": "Klien minta jaminan viral. Jawabanmu?",
+    "options": [
+     {
+      "t": "\"Pasti bisa, Kak.\"",
+      "v": 0,
+      "f": "Janji yang tidak bisa kamu kendalikan."
+     },
+     {
+      "t": "\"Viral tidak bisa dijamin. Yang bisa kita sepakati: target pesan masuk, dan evaluasi tiap minggu.\"",
+      "v": 1,
+      "f": "Jujur, dan tetap memberi pegangan."
+     },
+     {
+      "t": "\"Itu bukan urusan saya.\"",
+      "v": 0.1,
+      "f": "Benar tidak bisa dijamin, tapi cara ini menutup pintu."
+     }
+    ]
+   }
+  ]
+ }
+}

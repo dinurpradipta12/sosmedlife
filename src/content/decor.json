@@ -1,0 +1,90 @@
+{
+ "walls": [
+  {
+   "id": "cream",
+   "name": "Krem",
+   "color": "#f3e2c4",
+   "price": 35000
+  },
+  {
+   "id": "sage",
+   "name": "Hijau sage",
+   "color": "#cfe0bf",
+   "price": 35000
+  },
+  {
+   "id": "sky",
+   "name": "Biru langit",
+   "color": "#c8e2ec",
+   "price": 35000
+  },
+  {
+   "id": "pink",
+   "name": "Merah muda",
+   "color": "#f6d3d3",
+   "price": 35000
+  },
+  {
+   "id": "lilac",
+   "name": "Lilac",
+   "color": "#ddd0ec",
+   "price": 35000
+  },
+  {
+   "id": "peach",
+   "name": "Persik",
+   "color": "#fbd3b0",
+   "price": 35000
+  },
+  {
+   "id": "butter",
+   "name": "Kuning mentega",
+   "color": "#fae6a4",
+   "price": 35000
+  },
+  {
+   "id": "white",
+   "name": "Putih susu",
+   "color": "#f8f3ea",
+   "price": 35000
+  }
+ ],
+ "floors": [
+  {
+   "id": "oak",
+   "name": "Kayu madu",
+   "color": "#d8a877",
+   "price": 60000
+  },
+  {
+   "id": "walnut",
+   "name": "Kayu kenari",
+   "color": "#a8744d",
+   "price": 60000
+  },
+  {
+   "id": "ash",
+   "name": "Kayu abu",
+   "color": "#cdbfae",
+   "price": 60000
+  },
+  {
+   "id": "birch",
+   "name": "Kayu birch",
+   "color": "#ecd2a6",
+   "price": 60000
+  },
+  {
+   "id": "rose",
+   "name": "Kayu merah",
+   "color": "#c98568",
+   "price": 60000
+  },
+  {
+   "id": "mint",
+   "name": "Kayu mint",
+   "color": "#b5cfb0",
+   "price": 60000
+  }
+ ]
+}

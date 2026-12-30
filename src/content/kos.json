@@ -1,0 +1,126 @@
+{
+ "houses": [
+  {
+   "id": "melati",
+   "name": "Kos Melati",
+   "tag": "Paling hemat",
+   "desc": "Bangunan lama yang adem di ujung gang. Kipas angin bunyi sedikit, tapi ibunya baik.",
+   "rent": 130000,
+   "mom": {
+    "name": "Bu Wati",
+    "look": "kos_melati",
+    "voice": 275
+   },
+   "wall": "#e6eddc",
+   "house": "house_kos",
+   "pros": [
+    "Sewa paling murah",
+    "Dekat warung"
+   ],
+   "cons": [
+    "Kasur agak keras, tidur kurang pulas"
+   ],
+   "effect": {
+    "sleep": -0.08
+   },
+   "greet": "Eh, ada yang cari kos? Sini, Nak, duduk dulu. Dari stasiun jalan kaki?",
+   "after": "Kalau malam air suka kecil. Mandinya sebelum jam enam, ya."
+  },
+  {
+   "id": "kenanga",
+   "name": "Kos Kenanga",
+   "tag": "Paling pas",
+   "desc": "Kos keluarga di tengah gang. Rapi, ramai seperlunya, dan sering ada kiriman kolak.",
+   "rent": 200000,
+   "mom": {
+    "name": "Bu Yayah",
+    "look": "kos_kenanga",
+    "voice": 262
+   },
+   "wall": "#f3e2c4",
+   "house": "player_house_bare",
+   "pros": [
+    "Kasur dan meja layak",
+    "Ibu kos suka bagi makanan"
+   ],
+   "cons": [
+    "Tidak ada yang istimewa"
+   ],
+   "effect": {
+    "mood": 2
+   },
+   "greet": "Selamat datang di Kos Kenanga! Capek, ya? Tasnya taruh saja dulu.",
+   "after": "Kalau belum makan, bilang. Jangan sungkan."
+  },
+  {
+   "id": "anggrek",
+   "name": "Kos Anggrek",
+   "tag": "Paling nyaman",
+   "desc": "Bangunan baru dengan internet kencang. Cocok kalau kamu mau langsung ngebut kerja.",
+   "rent": 310000,
+   "mom": {
+    "name": "Bu Sofie",
+    "look": "kos_anggrek",
+    "voice": 300
+   },
+   "wall": "#ece2ef",
+   "house": "content_shop_bare",
+   "pros": [
+    "Internet kencang, kerja 6% lebih cepat",
+    "Kasur empuk"
+   ],
+   "cons": [
+    "Sewa berat kalau belum ada pemasukan"
+   ],
+   "effect": {
+    "sleep": 0.08,
+    "speed": 0.06
+   },
+   "greet": "Halo. Kamu yang tadi kirim pesan, ya? Mari, saya tunjukkan kamarnya.",
+   "after": "Aturannya sederhana: jaga tenang setelah jam sepuluh."
+  }
+ ],
+ "rooms": [
+  {
+   "id": "kosongan",
+   "name": "Kamar kosongan",
+   "desc": "Kasur, meja, kursi, lemari.",
+   "mult": 0.85,
+   "items": []
+  },
+  {
+   "id": "standar",
+   "name": "Kamar standar",
+   "desc": "Isi dasar ditambah kipas angin.",
+   "mult": 1,
+   "items": [
+    "fan"
+   ]
+  },
+  {
+   "id": "lengkap",
+   "name": "Kamar lengkap",
+   "desc": "Kipas, tanaman, dan lampu berdiri.",
+   "mult": 1.3,
+   "items": [
+    "fan",
+    "plant",
+    "lamp_floor"
+   ]
+  }
+ ],
+ "terms": [
+  {
+   "id": "minggu",
+   "name": "Bayar mingguan",
+   "days": 7,
+   "mult": 1
+  },
+  {
+   "id": "bulan",
+   "name": "Bayar 4 minggu di depan",
+   "days": 28,
+   "mult": 3.6
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+[
+ {
+  "id": "gang",
+  "name": "Gang Kenanga",
+  "x": 24,
+  "y": 66,
+  "icon": "home",
+  "desc": "Rumahmu sekarang. Kos, kafe, dan tetangga yang tahu segalanya.",
+  "minutes": 15,
+  "does": [
+   "Kos dan kafe",
+   "Toko Raka",
+   "Oyen"
+  ]
+ },
+ {
+  "id": "taman",
+  "name": "Taman Danau",
+  "x": 73,
+  "y": 55,
+  "icon": "tree",
+  "desc": "Taman luas dengan tepi danau. Tempat paling enak buat cari ide.",
+  "minutes": 20,
+  "does": [
+   "Jogging",
+   "Duduk santai",
+   "Lokasi foto"
+  ],
+  "open": {
+   "type": "stat",
+   "stat": "level",
+   "gte": 2
+  },
+  "need": "Capai level 2"
+ },
+ {
+  "id": "kota",
+  "name": "Alun-Alun Kota",
+  "x": 46.5,
+  "y": 40,
+  "icon": "career",
+  "desc": "Air mancur, kios, dan kantor-kantor besar. Di sini orang penting lewat.",
+  "minutes": 25,
+  "does": [
+   "Gedung Ruang Sosmed",
+   "Papan info loker",
+   "Lokasi foto"
+  ],
+  "open": {
+   "type": "stat",
+   "stat": "level",
+   "gte": 4
+  },
+  "need": "Capai level 4"
+ },
+ {
+  "id": "mall",
+  "name": "Mal Bahari",
+  "x": 77,
+  "y": 32,
+  "icon": "shop",
+  "desc": "Baju, gadget, dan pujasera ber-AC. Dompet hati-hati.",
+  "minutes": 30,
+  "does": [
+   "Toko baju",
+   "Toko gadget",
+   "Pujasera"
+  ],
+  "open": {
+   "type": "any",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "level",
+     "gte": 7
+    },
+    {
+     "type": "income",
+     "gte": 1500000
+    }
+   ]
+  },
+  "need": "Capai level 7, atau kumpulkan penghasilan Rp1.500.000"
+ },
+ {
+  "id": "pasar",
+  "name": "Pasar Rakyat",
+  "x": 31,
+  "y": 50,
+  "icon": "wallet",
+  "desc": "Pasar tepi sungai dengan puluhan pedagang yang butuh konten.",
+  "minutes": 20,
+  "does": [],
+  "soon": true
+ },
+ {
+  "id": "kampus",
+  "name": "Kampus Bahari",
+  "x": 27,
+  "y": 19,
+  "icon": "learn",
+  "desc": "Almamatermu. Nanti ada kelas malam dan lomba konten.",
+  "minutes": 30,
+  "does": [],
+  "soon": true
+ },
+ {
+  "id": "kantor",
+  "name": "Distrik Agensi",
+  "x": 55,
+  "y": 17,
+  "icon": "gig",
+  "desc": "Gedung tinggi tempat Studio Arah berkantor.",
+  "minutes": 30,
+  "does": [],
+  "soon": true
+ }
+]
