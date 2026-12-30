@@ -4,6 +4,7 @@ import * as E from '../core/engine'
 import type { SaveFile } from '../core/save'
 import { deleteSlot, loadSlot, SLOTS } from '../db'
 import { useStore } from '../store'
+import { Chase } from './Chase'
 import { resumeSlot } from './Update'
 import { canInstall, firstVisit, Install, Tilt } from './Install'
 import { Icon } from './bits'
@@ -28,7 +29,7 @@ export function Menu() {
     {files && <Quiet fail={() => ready(false)}><Suspense><div className={`title-live ${live ? 'on' : ''}`} aria-hidden><TitleScene hero={last?.state.look ?? null} calm={calm} lite={lite} onProgress={setP} onReady={() => ready(true)} onFail={() => ready(false)} /></div></Suspense></Quiet>}
     {phase !== 'done' && <div className="splash" aria-hidden><i className="rays" /></div>}
     <img className="logo" src="./art/logo.webp" width={1000} height={807} alt="" draggable={false} />
-    {phase === 'splash' && <div className="splash-load" role="status"><span className="bar"><i style={{ width: `${Math.max(5, p * 100)}%` }} /></span><p>Menata kota</p></div>}
+    {phase === 'splash' && <div className="splash-load" role="status"><Chase line /><span className="bar"><i style={{ width: `${Math.max(5, p * 100)}%` }} /></span></div>}
     <nav className="title-menu" inert={phase === 'splash'} aria-label="Menu utama">
       {mode === 'home' ? <div className="home">
         {last ? <button className="sign gold" aria-label={`Lanjutkan, ${last.state.name}, hari ${E.day(last.state.minutes)}`} onClick={() => { play('good'); void load(last.slot) }}><b>Lanjutkan</b><span>{last.state.name}, hari {E.day(last.state.minutes)}</span></button> : <button className="sign gold" onClick={() => { play('good'); set({ slot: 1, screen: 'create' }) }}><b>Mulai bermain</b></button>}

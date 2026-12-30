@@ -1,0 +1,781 @@
+{
+ "names": {
+  "wifi": {
+   "t": "WiFi lemot",
+   "d": "Kerja di laptop 35% lebih lama",
+   "i": "globe"
+  },
+  "dangdut": {
+   "t": "Tetangga dangdutan",
+   "d": "Kerja di laptop 15% lebih lama",
+   "i": "note"
+  },
+  "ngantuk": {
+   "t": "Kurang tidur",
+   "d": "Kerja 20% lebih lama sampai kamu tidur",
+   "i": "mood"
+  }
+ },
+ "quota": {
+  "open": {
+   "lifagram": 4,
+   "reads": 2,
+   "nyetok": 7
+  },
+  "post": 4,
+  "daily": 4,
+  "wifi": [
+   "cafe",
+   "mall",
+   "kota"
+  ],
+  "packs": [
+   {
+    "id": "hemat",
+    "name": "Paket hemat",
+    "add": 35,
+    "price": 10000
+   },
+   {
+    "id": "mingguan",
+    "name": "Paket mingguan",
+    "add": 70,
+    "price": 18000
+   },
+   {
+    "id": "penuh",
+    "name": "Paket penuh",
+    "add": 100,
+    "price": 25000
+   }
+  ],
+  "gift": 12
+ },
+ "list": [
+  {
+   "id": "wifi",
+   "title": "WiFi lemot",
+   "place": "room",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "WiFi kos",
+     "text": "Mengunggah berkas... 3 persen. Masih 3 persen. Ikonnya berputar lebih rajin daripada kamu hari ini.",
+     "options": [
+      {
+       "t": "Mulai ulang routernya",
+       "next": "b",
+       "effects": [
+        {
+         "type": "time",
+         "add": 20
+        }
+       ]
+      },
+      {
+       "t": "Pakai hotspot HP",
+       "next": "c",
+       "effects": [
+        {
+         "type": "quota",
+         "add": -25
+        }
+       ],
+       "require": {
+        "type": "quota",
+        "gte": 25
+       },
+       "locked": "Kuotamu tidak cukup"
+      },
+      {
+       "t": "Sabar, kerjakan pelan-pelan",
+       "next": "d",
+       "effects": [
+        {
+         "type": "woe",
+         "id": "wifi",
+         "hours": 4
+        },
+        {
+         "type": "need",
+         "need": "mood",
+         "add": -4
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "player",
+     "text": "Cabut, tunggu sepuluh detik, colok lagi. Lampunya hijau! Ternyata cuma butuh istirahat, sama kayak aku.",
+     "end": true,
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 3
+      }
+     ],
+     "mood": "happy"
+    },
+    "c": {
+     "by": "player",
+     "text": "Hotspot nyala, berkas terkirim. Kuotaku yang menangis.",
+     "end": true
+    },
+    "d": {
+     "by": "player",
+     "text": "Oke, sambil nunggu aku rapikan dulu yang bisa dikerjakan offline.",
+     "end": true,
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 3
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dangdut",
+   "title": "Tetangga dangdutan",
+   "place": "room",
+   "from": 13,
+   "to": 21,
+   "cond": {
+    "type": "flag",
+    "flag": "kerja_dinur"
+   },
+   "weight": 3,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "dinur",
+     "text": "Oke, kita mulai meetingnya. Jadi klien minta... sebentar. Itu suara apa?",
+     "next": "b"
+    },
+    "b": {
+     "by": "Kamar sebelah",
+     "text": "DUNG TAK DUNG DUNG TAK! Satu lagu lagi, ya! Speaker barunya lagi dites!",
+     "options": [
+      {
+       "t": "Matikan mik, minta maaf, tulis poin lewat chat",
+       "next": "c",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 6
+        },
+        {
+         "type": "rel",
+         "npc": "dinur",
+         "add": 2
+        }
+       ]
+      },
+      {
+       "t": "Ketuk pintu tetangga, minta dikecilkan sampai meeting selesai",
+       "next": "d",
+       "effects": [
+        {
+         "type": "time",
+         "add": 10
+        },
+        {
+         "type": "need",
+         "need": "social",
+         "add": 6
+        }
+       ]
+      },
+      {
+       "t": "Lanjut saja sambil teriak",
+       "next": "e",
+       "effects": [
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -8
+        },
+        {
+         "type": "need",
+         "need": "mood",
+         "add": -6
+        }
+       ]
+      }
+     ]
+    },
+    "c": {
+     "by": "dinur",
+     "text": "Pintar. Chat kamu malah lebih rapi daripada notulenku. Lanjut begini saja.",
+     "end": true,
+     "effects": [
+      {
+       "type": "woe",
+       "id": "dangdut",
+       "hours": 2
+      },
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "mood": "happy"
+    },
+    "d": {
+     "by": "Kamar sebelah",
+     "text": "Eh, lagi meeting? Maaf, maaf! Dikecilkan sekarang. Nanti malam ikut karaoke, ya!",
+     "end": true,
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 5
+      },
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ]
+    },
+    "e": {
+     "by": "dinur",
+     "text": "Yang aku dengar cuma \"klien\" dan \"goyang\". Besok kita ulang, ya.",
+     "end": true,
+     "effects": [
+      {
+       "type": "rel",
+       "npc": "dinur",
+       "add": -1
+      },
+      {
+       "type": "woe",
+       "id": "dangdut",
+       "hours": 3
+      }
+     ],
+     "mood": "think"
+    }
+   }
+  },
+  {
+   "id": "malam",
+   "title": "Meeting tengah malam",
+   "place": "room",
+   "from": 21.5,
+   "to": 24,
+   "cond": {
+    "type": "flag",
+    "flag": "kerja_dinur"
+   },
+   "weight": 3,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "dinur",
+     "text": "Maaf banget ganggu jam segini. Klien tiba-tiba minta meeting sekarang. Katanya cuma lima menit.",
+     "options": [
+      {
+       "t": "Usul besok jam 9, dan kirim ringkasan malam ini",
+       "next": "b",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 8
+        },
+        {
+         "type": "time",
+         "add": 15
+        }
+       ]
+      },
+      {
+       "t": "Ikut, tapi sepakati selesai dalam 15 menit",
+       "next": "c",
+       "effects": [
+        {
+         "type": "time",
+         "add": 20
+        },
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -8
+        },
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 4
+        }
+       ]
+      },
+      {
+       "t": "Ikut sampai selesai",
+       "next": "d",
+       "effects": [
+        {
+         "type": "time",
+         "add": 110
+        },
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -22
+        },
+        {
+         "type": "need",
+         "need": "mood",
+         "add": -8
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "dinur",
+     "text": "Kliennya setuju, malah berterima kasih. Harusnya aku yang bilang begitu dari awal. Tidur, sana!",
+     "end": true,
+     "effects": [
+      {
+       "type": "rel",
+       "npc": "dinur",
+       "add": 3
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 5
+      },
+      {
+       "type": "xp",
+       "add": 12
+      }
+     ],
+     "mood": "happy"
+    },
+    "c": {
+     "by": "dinur",
+     "text": "Lima belas menit pas, langsung ditutup. Besok kamu boleh mulai agak siang. Ini uang lemburnya.",
+     "end": true,
+     "effects": [
+      {
+       "type": "money",
+       "add": 40000,
+       "label": "Lembur meeting malam"
+      },
+      {
+       "type": "rel",
+       "npc": "dinur",
+       "add": 2
+      },
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ]
+    },
+    "d": {
+     "by": "dinur",
+     "text": "Lima menitnya jadi hampir dua jam. Lemburnya kutransfer, tapi lain kali kita batasi dari awal, ya.",
+     "end": true,
+     "effects": [
+      {
+       "type": "money",
+       "add": 75000,
+       "label": "Lembur meeting malam"
+      },
+      {
+       "type": "woe",
+       "id": "ngantuk",
+       "hours": 14
+      }
+     ],
+     "mood": "think"
+    }
+   }
+  },
+  {
+   "id": "revisi",
+   "title": "Revisi bejibun",
+   "from": 9,
+   "to": 20,
+   "cond": {
+    "type": "portfolio",
+    "gte": 1
+   },
+   "weight": 3,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "Grup klien",
+     "text": "Kak, ada revisi kecil. (1) Logonya dibesarkan. (2) Eh, dikecilkan. (3) Warnanya kurang bahagia. (4) sampai (17) menyusul, ya!",
+     "options": [
+      {
+       "t": "Minta semua revisi dikumpulkan jadi satu daftar, lalu urutkan",
+       "next": "b",
+       "effects": [
+        {
+         "type": "time",
+         "add": 25
+        },
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 7
+        },
+        {
+         "type": "skill",
+         "skill": "strategi",
+         "add": 4
+        }
+       ]
+      },
+      {
+       "t": "Ingatkan jatah dua kali revisi, sisanya ada biaya",
+       "next": "c",
+       "effects": [
+        {
+         "type": "time",
+         "add": 15
+        },
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 8
+        }
+       ]
+      },
+      {
+       "t": "Kerjakan semuanya sekarang juga",
+       "next": "d",
+       "effects": [
+        {
+         "type": "time",
+         "add": 150
+        },
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -20
+        },
+        {
+         "type": "need",
+         "need": "mood",
+         "add": -12
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "Grup klien",
+     "text": "Setelah dikumpulkan ternyata cuma empat, Kak. Yang lain saling bertabrakan. Hehe.",
+     "end": true,
+     "effects": [
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -5
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 4
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ]
+    },
+    "c": {
+     "by": "Grup klien",
+     "text": "Oh iya, ada di perjanjian. Oke, kami bayar revisi tambahannya, ya.",
+     "end": true,
+     "effects": [
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -8
+      },
+      {
+       "type": "money",
+       "add": 60000,
+       "label": "Biaya revisi tambahan"
+      },
+      {
+       "type": "xp",
+       "add": 14
+      },
+      {
+       "type": "reputation",
+       "add": 1
+      }
+     ]
+    },
+    "d": {
+     "by": "Grup klien",
+     "text": "Wah, cepat! Tapi setelah dilihat lagi... versi pertama lebih bagus. Pakai yang itu saja.",
+     "end": true,
+     "effects": [
+      {
+       "type": "xp",
+       "add": 6
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "murah",
+   "title": "Dibayar kurang",
+   "from": 9,
+   "to": 20,
+   "cond": {
+    "type": "portfolio",
+    "gte": 1
+   },
+   "weight": 3,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "Calon klien",
+     "text": "Halo Kak! Butuh 10 desain, 5 video, dan admin sebulan. Anggarannya Rp50.000. Gampang kok, paling sejam.",
+     "options": [
+      {
+       "t": "Uraikan jam kerjanya, lalu tawarkan paket yang masuk anggaran",
+       "next": "b",
+       "effects": [
+        {
+         "type": "time",
+         "add": 20
+        },
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 8
+        },
+        {
+         "type": "skill",
+         "skill": "strategi",
+         "add": 4
+        }
+       ]
+      },
+      {
+       "t": "Tolak dengan sopan",
+       "next": "c",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 4
+        }
+       ]
+      },
+      {
+       "t": "Terima saja, lumayan",
+       "next": "d",
+       "effects": [
+        {
+         "type": "time",
+         "add": 200
+        },
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -26
+        },
+        {
+         "type": "need",
+         "need": "mood",
+         "add": -12
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "Calon klien",
+     "text": "Oh, ternyata satu video saja bisa seharian, ya. Kalau begitu satu desain dulu, Rp85.000. Deal?",
+     "end": true,
+     "effects": [
+      {
+       "type": "time",
+       "add": 45
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -7
+      },
+      {
+       "type": "money",
+       "add": 85000,
+       "label": "Desain satuan"
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ]
+    },
+    "c": {
+     "by": "player",
+     "text": "Rasanya lega. Waktu yang tidak kujual murah bisa dipakai buat klien yang menghargai.",
+     "end": true,
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "mood": "happy"
+    },
+    "d": {
+     "by": "player",
+     "text": "Rp50.000 dibagi lima belas konten. Uang parkirnya lebih besar.",
+     "end": true,
+     "effects": [
+      {
+       "type": "money",
+       "add": 50000,
+       "label": "Paket borongan"
+      },
+      {
+       "type": "xp",
+       "add": 6
+      }
+     ],
+     "mood": "sad"
+    }
+   }
+  },
+  {
+   "id": "exposure",
+   "title": "Dibayar exposure",
+   "from": 10,
+   "to": 20,
+   "cond": {
+    "type": "portfolio",
+    "gte": 1
+   },
+   "weight": 2,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "Calon klien",
+     "text": "Kami belum ada budget, Kak, tapi nanti akun Kakak kami tag! Followers kami 900, lho. Exposure!",
+     "options": [
+      {
+       "t": "Tawarkan harga perkenalan, dibayar di depan",
+       "next": "b",
+       "effects": [
+        {
+         "type": "time",
+         "add": 15
+        },
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 7
+        }
+       ]
+      },
+      {
+       "t": "Terima, siapa tahu ramai",
+       "next": "c",
+       "effects": [
+        {
+         "type": "time",
+         "add": 120
+        },
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -16
+        }
+       ]
+      },
+      {
+       "t": "\"Ibu kos belum menerima exposure, Kak\"",
+       "next": "d",
+       "effects": [
+        {
+         "type": "need",
+         "need": "mood",
+         "add": 6
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "Calon klien",
+     "text": "Hmm, adil juga. Oke, Rp70.000 di depan. Ternyata ada budget, cuma kami malu bilangnya.",
+     "end": true,
+     "effects": [
+      {
+       "type": "time",
+       "add": 60
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -8
+      },
+      {
+       "type": "money",
+       "add": 70000,
+       "label": "Harga perkenalan"
+      },
+      {
+       "type": "xp",
+       "add": 12
+      }
+     ]
+    },
+    "c": {
+     "by": "player",
+     "text": "Ditag, sih. Dua orang menyukainya. Satu di antaranya adminnya sendiri.",
+     "end": true,
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -8
+      },
+      {
+       "type": "xp",
+       "add": 5
+      }
+     ],
+     "mood": "sad"
+    },
+    "d": {
+     "by": "Calon klien",
+     "text": "Hahaha, kena deh. Nanti kalau budget-nya sudah ada, kami balik lagi, ya.",
+     "end": true,
+     "effects": [
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

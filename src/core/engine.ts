@@ -3,6 +3,7 @@ import { C } from './content'
 import { hashRoll, pickWeighted, roll } from './rng'
 import { grade, type Answer, type Result } from './scoring'
 import * as B from './atasan'
+import * as W from './rintangan'
 import * as K from './ruang'
 import type * as P from './kamera'
 import * as R from './room'
@@ -31,7 +32,7 @@ export interface GameState {
   owned: string[]; slots: Record<string, string | null>; room: R.Room; subs: Record<string, number>; wardrobe: { top: string[]; bottom: string[]; shoes: string[]; acc: string[]; hat: string[]; bag: string[]; neck: string[] }; bag: Record<string, number>
   npcs: Record<string, { rel: number; trust: number; met: boolean; lastChat: number; heard: string[] }>; flags: Record<string, number>; seen: string[]
   quests: Record<string, { step: number; done: boolean }>; tasks: Task[]; projects: Record<string, Project>; invoices: Invoice[]; posts: Post[]; messages: Message[]; portfolio: { task: string; stars: number; at: number; note: string }[]
-  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss
+  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number
 }
 export const VERSION = 6
 export const DAY = 1440
@@ -119,6 +120,7 @@ export const areaOf = (place: string) => (C.areas.some(a => a.id === place) ? pl
 export function check(g: GameState, c: Cond): boolean {
   switch (c.type) {
     case 'always': return true
+    case 'quota': return W.quota(g) >= c.gte
     case 'flag': return c.flag in g.flags
     case 'notFlag': return !(c.flag in g.flags)
     case 'met': return !!g.npcs[c.npc]?.met
@@ -149,6 +151,9 @@ export function apply(g: GameState, fx: Effect[] | undefined) {
     case 'task': assign(g, e.task); break
     case 'chapter': if (g.chapter < e.to && chapterReady(g, e.to - 1)) { g.chapter = e.to; reward(g, { key: 'chapter', kind: 'chapter', icon: 'flag', label: `Bab ${e.to} dimulai`, name: C.chapters[e.to - 1].title }) } break
     case 'deal': startProject(g, e.project, e.fee); break
+    case 'time': pass(g, e.add); break
+    case 'quota': g.quota = clamp(W.quota(g) + e.add); break
+    case 'woe': W.start(g, e.id, e.hours); break
     case 'boss': if (e.do === 'point') { if (g.boss) g.boss.pts += e.add ?? 0 } else B.act(g, e.do); break
     case 'weather': g.weather = e.value; break
     case 'money': ledger(g, 'fx' + g.counter++, e.label, e.add); break
@@ -181,7 +186,7 @@ export function workMinutes(g: GameState, d: TaskDef): number {
   let k = 1; const main = Object.entries(d.skills).sort((a, b) => b[1] - a[1])[0][0]
   for (const id of active(g)) { const e = itemDef(id).effect; k *= 1 - (e?.speed ?? 0); k *= 1 - (e?.speedSkill?.[main] ?? 0) }
   for (const p of perks(g)) k *= 1 - (p.speed ?? 0)
-  k *= 1 - (kosHouse(g).effect.speed ?? 0)
+  k *= (1 - (kosHouse(g).effect.speed ?? 0)) * W.slow(g)
   k *= 1 - skillLevel(g, main) * 0.02; if (g.needs.energy < 25) k *= 1.25; if (g.needs.mood < 25) k *= 1.1
   return Math.max(10, Math.round((d.durationMin * k) / 5) * 5)
 }
@@ -286,7 +291,7 @@ export function eat(g: GameState, where: Eatery, id: string): boolean {
 }
 export function sleep(g: GameState, nap = false) {
   const h = hour(g.minutes), mins = nap ? 60 : Math.round(((h < 5 ? 7 : 31) - h) * 60); const bonus = 1 + active(g).reduce((a, id) => a + (itemDef(id).effect?.sleep ?? 0), 0) + (kosHouse(g).effect.sleep ?? 0)
-  const hunger = g.needs.hunger; pass(g, mins, true); g.needs.energy = clamp(g.needs.energy + (nap ? 14 : 82) * bonus); g.needs.hunger = clamp(hunger - (nap ? 3 : 18)); g.needs.mood = clamp(g.needs.mood + (nap ? 4 : 12) + (nap ? 0 : cozy(g) + (kosHouse(g).effect.mood ?? 0))); update(g)
+  const hunger = g.needs.hunger; pass(g, mins, true); if (!nap) W.rested(g); g.needs.energy = clamp(g.needs.energy + (nap ? 14 : 82) * bonus); g.needs.hunger = clamp(hunger - (nap ? 3 : 18)); g.needs.mood = clamp(g.needs.mood + (nap ? 4 : 12) + (nap ? 0 : cozy(g) + (kosHouse(g).effect.mood ?? 0))); update(g)
 }
 export function pickMango(g: GameState): boolean { if (!once(g, 'mango:' + day(g.minutes))) return false; g.bag.mango = (g.bag.mango ?? 0) + 1; g.needs.mood = clamp(g.needs.mood + 3); toast(g, 'Dapat satu mangga matang', 'good'); return true }
 export const mangoReady = (g: GameState) => !g.claimed['mango:' + day(g.minutes)]
@@ -305,7 +310,7 @@ export function pickDialogue(g: GameState, npc: string): Talk {
   const special = fresh.filter(s => s.cond), from = special.length ? special : fresh, s = from[Math.floor(roll(g) * from.length)] ?? pool[0]; n.heard.push(s.t)
   return { id: 'small', tree: { start: 'a', npc, nodes: { a: { by: npc, text: s.t, mood: s.mood, options: [{ t: 'Ngobrol sebentar', next: 'b' }, { t: 'Sampai nanti', next: 'c' }] }, b: { by: npc, text: 'Enak juga ngobrol begini. Hati-hati di jalan, ya.', mood: 'happy', end: true, effects: [{ type: 'need', need: 'social', add: 12 }, { type: 'rel', npc, add: 2 }] }, c: { by: npc, text: 'Oke, sampai nanti.', end: true, effects: [{ type: 'need', need: 'social', add: 4 }] } } } }
 }
-export function finishDialogue(g: GameState, npc: string | undefined, id: string) { if (id !== 'small' && id !== 'agenda' && !g.seen.includes(id)) g.seen.push(id); if (npc && g.npcs[npc]) { const n = g.npcs[npc]; n.met = true; if (g.minutes - n.lastChat > 240) { addRel(g, npc, 1); n.lastChat = g.minutes } } pass(g, 10); update(g) }
+export function finishDialogue(g: GameState, npc: string | undefined, id: string) { if (id !== 'small' && id !== 'agenda' && id !== 'woe' && !g.seen.includes(id)) g.seen.push(id); if (npc && g.npcs[npc]) { const n = g.npcs[npc]; n.met = true; if (g.minutes - n.lastChat > 240) { addRel(g, npc, 1); n.lastChat = g.minutes } } pass(g, 10); update(g) }
 
 // ---------------------------------------------------------------- time
 /** Advance the clock. Large jumps are split so nothing scheduled in between is skipped. */
@@ -323,11 +328,11 @@ function newDay(g: GameState) {
   const d = day(g.minutes); g.weather = 'clear'
   if ((d - 1) % g.kos.every === 0 && d > 1) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { message(g, kosHouse(g).mom.name, 'Sewanya belum masuk, ya. Tidak apa-apa, bayar kalau pekerjaanmu sudah cair.'); g.stats.debt = (g.stats.debt ?? 0) + r.amount } } }
   for (const [id, until] of Object.entries(g.subs)) if (g.minutes >= until) { if (ledger(g, `sub:${id}:${d}`, `${itemDef(id).name} (perpanjangan)`, -itemDef(id).price)) g.subs[id] = until + C.economy.subscriptionDays * DAY; else { delete g.subs[id]; toast(g, `${itemDef(id).name} berhenti karena saldo kurang`, 'warn') } }
-  B.newDay(g)
+  B.newDay(g); W.newDay(g)
   if (g.lastEventDay < d && roll(g) < 0.6) { g.lastEventDay = d; const e = pickWeighted(g, C.events.filter(x => check(g, x.cond))); if (e) { apply(g, e.effects); message(g, e.title, e.text) } }
 }
 /** Small real-time tick from the game loop. */
-export function tick(g: GameState, mins: number) { pass(g, mins); if ((g.stats.debt ?? 0) > 0 && g.money >= g.stats.debt + 50000 && ledger(g, 'debt:' + g.counter++, 'Pelunasan sewa kos', -g.stats.debt)) g.stats.debt = 0; update(g) }
+export function tick(g: GameState, mins: number) { pass(g, mins); W.tick(g); if ((g.stats.debt ?? 0) > 0 && g.money >= g.stats.debt + 50000 && ledger(g, 'debt:' + g.counter++, 'Pelunasan sewa kos', -g.stats.debt)) g.stats.debt = 0; update(g) }
 
 const ACH: [string, string, (g: GameState) => boolean][] = [
   ['first_pay', 'Cuan pertama', g => 'first_income' in g.flags], ['five_star', 'Lima bintang', g => g.tasks.some(t => t.result?.stars === 5 && t.status === 'closed')], ['boundary', 'Batas yang sehat', g => ['price', 'swap', 'decline'].includes(g.projects.kopi?.scope ?? '')],

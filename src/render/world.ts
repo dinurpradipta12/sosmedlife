@@ -4,8 +4,8 @@ import { C, PROPS } from '../core/content'
 import type { Environment } from '../core/schema'
 import { matte, props } from './assets'
 const paint = (g: THREE.BufferGeometry, hex: string) => { const c = new THREE.Color(hex), n = g.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g }
-const box = (x: number, y: number, z: number, w: number, h: number, d: number, c: string) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c)
-function canvas(w: number, h: number, f: (c: CanvasRenderingContext2D) => void) { const e = document.createElement('canvas'); e.width = w; e.height = h; f(e.getContext('2d')!); const t = new THREE.CanvasTexture(e); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
+export const box = (x: number, y: number, z: number, w: number, h: number, d: number, c: string) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c)
+export function canvas(w: number, h: number, f: (c: CanvasRenderingContext2D) => void) { const e = document.createElement('canvas'); e.width = w; e.height = h; f(e.getContext('2d')!); const t = new THREE.CanvasTexture(e); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t }
 let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
 
 function floorTexture(env: Environment) {
@@ -55,6 +55,7 @@ export async function buildWorld(id: string, env: Environment & { chair?: { prop
   }
   const walls: BuiltWorld['walls'] = []
   for (const [k, gs] of Object.entries(buckets)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const g = mergeGeometries(gs)!; gs.forEach(x => x.dispose()); const m = new THREE.Mesh(g, matte); m.castShadow = k === 'main'; m.receiveShadow = true; group.add(m); own.push(g); tris += g.index!.count / 3; if (k !== 'main' && k !== 'far') walls.push({ side: k, obj: m }) }
+  if (env.indoor) for (const p of (await (await import('./yard')).yard(id, env.size)).parts) { group.add(p.obj); if (p.side) walls.push(p) }
   return { group, walls, chair, cat, fruit, triangles: tris, dispose: () => { own.forEach(o => o.dispose()); group.removeFromParent() } }
 }
 /** Tall solids the camera must not enter. */

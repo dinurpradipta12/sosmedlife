@@ -5,6 +5,8 @@ const { page, errors, close, url } = await open(), dir = process.env.SHOTS ?? 't
 const shot = n => page.screenshot({ path: `${dir}/${n}.png` }), log = (...a) => console.log('ok', ...a), wait = ms => page.waitForTimeout(ms), env = JSON.parse(fs.readFileSync(new URL('../../src/content/environments.json', import.meta.url)))
 // the celebration popup is closed the way a player would, wherever it appears
 const cheer = () => { window.__cheers = 0; setInterval(() => { const b = document.querySelector('.reward .main'); if (b && !b.dataset.hit) { b.dataset.hit = '1'; window.__cheers++; setTimeout(() => b.click(), 500) } }, 150) }; await page.addInitScript(cheer); await page.evaluate(cheer)
+// random trouble is tested on its own
+const calm = () => setInterval(() => { const g = window.__jp?.store.getState().g; if (g && !(g.woes?.next > 1e8)) window.__jp.store.getState().mut(x => { x.woes = { next: 1e9, count: 0, last: [], ask: null, on: [] } }) }, 200); await page.addInitScript(calm); await page.evaluate(calm)
 const need = (c, m) => { if (!c) throw new Error('GAGAL: ' + m) }, until = async (f, m, ms = 60000) => { const t = Date.now(); for (;;) { const v = await f(); if (v) return v; if (Date.now() - t > ms) { await shot('gagal'); throw new Error('Waktu habis: ' + m + ' ' + JSON.stringify(await page.evaluate(() => window.__stage?.()))) } await wait(120) } }
 const stage = () => page.evaluate(() => window.__stage()), idle = () => until(async () => (await stage()).idle, 'karakter berhenti')
 const face = async (x, z) => page.evaluate(([x, z]) => { const s = window.__stage(); s.cam.tDist = 9; void x; void z }, [x, z])

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { play } from '../audio'
-import { isField, isPhone } from '../rotate'
+import { onType } from '../rotate'
 import { Icon } from './bits'
 type Field = HTMLInputElement | HTMLTextAreaElement
 const ABC = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], NUM = ['1234567890', '-/:;()&@"', "#%+=_'*"], EMO = ['😊😂🥰😍😎🤩😭🙏👍', '🔥✨💖🎉☕🍜🍰📸🎬', '🐱🌸🌿🌧️🌙⭐💡🛵🏡']
@@ -14,14 +14,16 @@ export function Keys() {
   const write = (v: string, p: number) => { const f = cur.current.el!; if (f.maxLength > 0 && v.length > f.maxLength) { play('warn'); return } const proto = f instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(f, v); f.dispatchEvent(new Event('input', { bubbles: true })); const d = f.value.length - v.length; to(p + (d < 0 ? d : 0)); setUp(caps(f, cur.current.pos)) }
   const put = (t: string) => { const f = cur.current.el; if (!f) return; const p = cur.current.pos; write(f.value.slice(0, p) + t + f.value.slice(p), p + t.length) }
   const del = () => { const f = cur.current.el; if (!f || !cur.current.pos) return; const p = cur.current.pos, last = split(f.value.slice(0, p)).at(-1)?.length ?? 1; write(f.value.slice(0, p - last) + f.value.slice(p), p - last) }
-  const done = () => { cur.current.el?.blur() }
-  const enter = () => { const f = cur.current.el; if (!f) return; if (f instanceof HTMLTextAreaElement) { put('\n'); return } if (f.form) f.form.requestSubmit(); done() }
+  const done = () => { const f = cur.current.el; if (!f) return; cur.current.el = null; f.classList.remove('kb-on'); setEl(null); f.dispatchEvent(new FocusEvent('focusout', { bubbles: true })) }
+  const enter = () => { const f = cur.current.el; if (!f) return; if (f instanceof HTMLTextAreaElement) { put('\n'); return } done(); if (f.form) f.form.requestSubmit() }
   useEffect(() => {
-    const open = (e: FocusEvent) => { if (!isField(e.target) || !isPhone()) return; const f = e.target; cur.current = { el: f, pos: f.value.length }; setEl(f); setPos(f.value.length); setPage('abc'); setUp(caps(f, f.value.length)) }, shut = (e: FocusEvent) => { if (e.target === cur.current.el) { cur.current.el = null; setEl(null) } }
-    const out = (e: PointerEvent) => { const f = cur.current.el, t = e.target as HTMLElement; if (!f || t.closest('.keys')) return; if (t !== f) f.blur(); else setTimeout(() => { if (cur.current.el === f && f.selectionStart !== null) to(f.selectionStart) }, 60) }
+    const open = (f: Field) => { if (f === cur.current.el || f.disabled) return; if (cur.current.el) done(); cur.current = { el: f, pos: f.value.length }; f.classList.add('kb-on'); setEl(f); setPos(f.value.length); setPage('abc'); setUp(caps(f, f.value.length)); setTimeout(() => f.scrollIntoView({ block: 'center' }), 60) }
+    // a field that disappears takes its keyboard with it
+    const gone = setInterval(() => { if (cur.current.el && !cur.current.el.isConnected) { cur.current.el = null; setEl(null) } }, 250)
+    const out = (e: PointerEvent) => { const f = cur.current.el, t = e.target as HTMLElement; if (!f || t.closest('.keys')) return; if (t !== f) done(); else setTimeout(() => { if (cur.current.el === f && f.selectionStart !== null) to(f.selectionStart) }, 60) }
     // a real keyboard paired with the phone still works
     const key = (e: KeyboardEvent) => { if (!cur.current.el || !e.isTrusted || e.ctrlKey || e.metaKey) return; if (e.key === 'Backspace') del(); else if (e.key === 'Enter') enter(); else if (e.key === 'ArrowLeft') to(cur.current.pos - 1); else if (e.key === 'ArrowRight') to(cur.current.pos + 1); else if (e.key.length === 1) put(e.key); else return; e.preventDefault(); e.stopPropagation() }
-    addEventListener('focusin', open); addEventListener('focusout', shut); addEventListener('pointerdown', out); addEventListener('keydown', key, true); return () => { removeEventListener('focusin', open); removeEventListener('focusout', shut); removeEventListener('pointerdown', out); removeEventListener('keydown', key, true) }
+    onType(open); addEventListener('pointerdown', out); addEventListener('keydown', key, true); return () => { onType(() => {}); clearInterval(gone); removeEventListener('pointerdown', out); removeEventListener('keydown', key, true) }
   }, []) // eslint-disable-line
   useEffect(() => { document.documentElement.classList.toggle('typing', !!el); return () => document.documentElement.classList.remove('typing') }, [el])
   useEffect(() => { line.current?.querySelector('i')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [pos, el])

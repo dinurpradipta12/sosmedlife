@@ -15,6 +15,7 @@ import dialogues from '../content/dialogues.json'
 import smalltalk from '../content/smalltalk.json'
 import looks from '../content/looks.json'
 import social from '../content/social.json'
+import rintangan from '../content/rintangan.json'
 import atasan from '../content/atasan.json'
 import decor from '../content/decor.json'
 import edits from '../content/edits.json'
@@ -25,7 +26,7 @@ import town from '../content/props-town.json'
 import kos from '../content/kos.json'
 import meta from '../content/props-meta.json'
 
-export const RAW: Record<FileName, unknown> = { chapters, levels, skills, economy, items, npcs, environments, events, challenges, tasks, projects, quests, dialogues, smalltalk, looks, social, kos, areas, ruang, decor, briefs, edits, atasan }
+export const RAW: Record<FileName, unknown> = { chapters, levels, skills, economy, items, npcs, environments, events, challenges, tasks, projects, quests, dialogues, smalltalk, looks, social, kos, areas, ruang, decor, briefs, edits, atasan, rintangan }
 export const PROPS = { ...town, ...meta } as unknown as Record<string, [number, number, number, number, number, number]>
 
 /** Single mutable registry so the dev editor can hot-swap validated files. */

@@ -58,7 +58,7 @@ export class Stage {
     const e = this.env, s = this.pendingSpawn ? e.spots.find(x => x.id === this.pendingSpawn) : null; this.pendingSpawn = null; const p = this.player; p.path = []; p.steps = []; p.seated = null; this.chairPull = 0
     const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0)
     const c = this.cam, k = e.camera; c.tYaw = c.yaw = rad(k.yaw); c.tPitch = c.pitch = rad(k.pitch); c.tDist = c.dist = k.dist * (vw() < vh() ? 1.25 : isPhone() || vw() / vh() < 1.55 ? 1.18 : 1); this.focus(c.look, 1)
-    this.fog.near = e.indoor ? 40 : 20; this.fog.far = e.indoor ? 80 : 40
+    this.fog.near = e.indoor ? 15 : 20; this.fog.far = e.indoor ? 31 : 40
   }
   // ------------------------------------------------------------ player commands
   cancel() { const p = this.player; p.path = []; p.steps = []; this.bowl?.removeFromParent(); this.bowl = null; if (p.idle !== 'idle' && !p.seated) p.idle = 'idle' }
@@ -211,7 +211,7 @@ export class Stage {
     const sun = new THREE.Color('#fff1d6').lerp(new THREE.Color('#ffb070'), Math.min(1, dusk) * 0.8).lerp(new THREE.Color('#8fa5dc'), 1 - d); this.sun.color.copy(sun); this.sun.intensity = (0.6 + d * (inn ? 1.65 : 2.3)) * rain
     this.sky.color.set('#fff6e8').lerp(new THREE.Color('#a9b1e2'), 1 - d); this.sky.groundColor.set(inn ? '#d6a985' : '#a8c487').lerp(new THREE.Color('#6a6288'), 1 - d); this.sky.intensity = (1.55 + d * 0.35) * (inn ? 1.05 : 1)
     const a = rad(-38 + (h - 12) * 5), t = inn ? new V(0, 0, 0) : this.player.pos; this.sun.position.set(t.x + Math.sin(a) * 7 + 2, 9, t.z + 6); this.sun.target.position.set(t.x, 0, t.z); const s = this.sun.shadow.camera, r = inn ? 5 : 8.5; if (s.right !== r) { s.left = s.bottom = -r; s.right = s.top = r; s.far = 26; s.updateProjectionMatrix() }
-    this.bg.set(inn ? '#e9d8bf' : '#bfe5ee').lerp(new THREE.Color('#f7c79c'), Math.min(1, dusk) * (inn ? 0.25 : 0.55)).lerp(new THREE.Color(inn ? '#4a4560' : '#3b426b'), 1 - d).multiplyScalar(rain === 1 ? 1 : 0.9); this.fog.color.copy(this.bg)
+    this.bg.set(this.envId === 'mall' ? '#efe2d3' : inn ? '#dcebc6' : '#bfe5ee').lerp(new THREE.Color('#f7c79c'), Math.min(1, dusk) * (inn ? 0.25 : 0.55)).lerp(new THREE.Color(inn ? '#4a4560' : '#3b426b'), 1 - d).multiplyScalar(rain === 1 ? 1 : 0.9); this.fog.color.copy(this.bg)
     const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)/.test(p.prop ?? '')).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) })
   }
   dispose() { this.world?.dispose(); this.player.c.dispose(); for (const n of this.npcs.values()) n.c.dispose(); this.npcs.clear() }

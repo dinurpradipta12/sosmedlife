@@ -3,12 +3,13 @@ import { z } from 'zod'
 const num = z.number(), str = z.string(), opt = <T extends z.ZodType>(t: T) => t.optional()
 
 export type Cond =
+  | { type: 'quota'; gte: number }
   | { type: 'always' } | { type: 'flag'; flag: string } | { type: 'notFlag'; flag: string } | { type: 'met'; npc: string } | { type: 'notMet'; npc: string }
   | { type: 'questDone'; quest: string } | { type: 'task'; task: string; in: string[] } | { type: 'stat'; stat: 'reputation' | 'level' | 'money' | 'chapter'; gte: number }
   | { type: 'skill'; skill: string; gte: number } | { type: 'portfolio'; gte: number } | { type: 'needBelow'; need: string; lt: number } | { type: 'time'; from: number; to: number }
   | { type: 'income'; gte: number } | { type: 'weekday'; in: number[] } | { type: 'rel'; npc: string; gte: number } | { type: 'all'; of: Cond[] } | { type: 'any'; of: Cond[] }
 export const cond: z.ZodType<Cond> = z.lazy(() => z.discriminatedUnion('type', [
-  z.object({ type: z.literal('always') }), z.object({ type: z.literal('flag'), flag: str }), z.object({ type: z.literal('notFlag'), flag: str }), z.object({ type: z.literal('met'), npc: str }), z.object({ type: z.literal('notMet'), npc: str }),
+  z.object({ type: z.literal('quota'), gte: num }), z.object({ type: z.literal('always') }), z.object({ type: z.literal('flag'), flag: str }), z.object({ type: z.literal('notFlag'), flag: str }), z.object({ type: z.literal('met'), npc: str }), z.object({ type: z.literal('notMet'), npc: str }),
   z.object({ type: z.literal('questDone'), quest: str }), z.object({ type: z.literal('task'), task: str, in: z.array(str) }), z.object({ type: z.literal('stat'), stat: z.enum(['reputation', 'level', 'money', 'chapter']), gte: num }),
   z.object({ type: z.literal('skill'), skill: str, gte: num }), z.object({ type: z.literal('portfolio'), gte: num }), z.object({ type: z.literal('needBelow'), need: str, lt: num }), z.object({ type: z.literal('time'), from: num, to: num }),
   z.object({ type: z.literal('income'), gte: num }), z.object({ type: z.literal('weekday'), in: z.array(num) }), z.object({ type: z.literal('rel'), npc: str, gte: num }), z.object({ type: z.literal('all'), of: z.array(cond) }), z.object({ type: z.literal('any'), of: z.array(cond) })
@@ -17,7 +18,7 @@ export const cond: z.ZodType<Cond> = z.lazy(() => z.discriminatedUnion('type', [
 export const effect = z.discriminatedUnion('type', [
   z.object({ type: z.literal('flag'), flag: str }), z.object({ type: z.literal('xp'), add: num }), z.object({ type: z.literal('reputation'), add: num }), z.object({ type: z.literal('need'), need: str, add: num }),
   z.object({ type: z.literal('rel'), npc: str, add: num }), z.object({ type: z.literal('skill'), skill: str, add: num }), z.object({ type: z.literal('message'), from: str, text: str }), z.object({ type: z.literal('task'), task: str }),
-  z.object({ type: z.literal('boss'), do: z.enum(['hire', 'point', 'skip', 'done']), add: opt(num) }), z.object({ type: z.literal('chapter'), to: num }), z.object({ type: z.literal('deal'), project: str, fee: num }), z.object({ type: z.literal('weather'), value: str }), z.object({ type: z.literal('money'), add: num, label: str })
+  z.object({ type: z.literal('time'), add: num }), z.object({ type: z.literal('quota'), add: num }), z.object({ type: z.literal('woe'), id: str, hours: num.positive() }), z.object({ type: z.literal('boss'), do: z.enum(['hire', 'point', 'skip', 'done']), add: opt(num) }), z.object({ type: z.literal('chapter'), to: num }), z.object({ type: z.literal('deal'), project: str, fee: num }), z.object({ type: z.literal('weather'), value: str }), z.object({ type: z.literal('money'), add: num, label: str })
 ])
 export type Effect = z.infer<typeof effect>
 
@@ -105,9 +106,14 @@ export const agenda = z.object({
 })
 export type Agenda = z.infer<typeof agenda>
 export const atasan = z.object({ wage: num, agenda: z.array(agenda).min(8) })
+const app = z.object({ lifagram: num, reads: num, nyetok: num })
+export const rintangan = z.object({
+  names: z.record(str, z.object({ t: str, d: str, i: str })), quota: z.object({ open: app, post: num, daily: num, wifi: z.array(str), packs: z.array(z.object({ id: str, name: str, add: num.positive(), price: num.positive() })).min(1), gift: num }),
+  list: z.array(z.object({ id: str, title: str, place: opt(str), from: num, to: num, cond: opt(cond), weight: num.positive(), start: str, nodes: z.record(str, z.any()) }).refine(w => dialogue.safeParse({ start: w.start, nodes: w.nodes }).success, 'Dialog rintangan tidak utuh')).min(6)
+})
 export const files = {
   chapters: z.array(chapter), levels, skills, economy, items: z.array(item), npcs: z.array(npc), environments: z.record(str, environment), events: z.array(event),
-  challenges: z.record(str, challenge), tasks: z.array(task), projects: z.array(project), quests: z.array(quest), dialogues: z.record(str, dialogue), smalltalk, looks: z.record(str, look), social, kos, areas: z.array(area), ruang, decor, briefs, edits, atasan
+  challenges: z.record(str, challenge), tasks: z.array(task), projects: z.array(project), quests: z.array(quest), dialogues: z.record(str, dialogue), smalltalk, looks: z.record(str, look), social, kos, areas: z.array(area), ruang, decor, briefs, edits, atasan, rintangan
 }
 export type FileName = keyof typeof files
 export type ContentSet = { [K in FileName]: z.infer<(typeof files)[K]> }

@@ -9,12 +9,13 @@ import { ChallengeView } from './ui/Challenge'
 import { Desktop } from './ui/Desktop'
 import { Creator } from './ui/Creator'
 import { CityMap } from './ui/CityMap'
-import { ActionMenu, Hud, Talk, Toasts } from './ui/Hud'
+import { ActionMenu, Hud, Talk, Toasts, Trouble as Trouble2 } from './ui/Hud'
 import { Menu } from './ui/Menu'
 import { Ending, Food, MallShop, Pause, Wardrobe } from './ui/Panels'
 import { Phone } from './ui/Phone'
 import { Build } from './ui/Build'
 import { Kamera } from './ui/Kamera'
+import { Chase } from './ui/Chase'
 import { Keys } from './ui/Keys'
 import { Update } from './ui/Update'
 import { Rewards } from './ui/Rewards'
@@ -27,7 +28,7 @@ function Game() {
   const { panel, talk, challenge, fade, g } = useStore(), [ready, setReady] = useState(false), [p, setP] = useState(0)
   useEffect(() => onProgress(setP), []); useEffect(() => { const i = setInterval(() => { if (stage?.ready) { setReady(true); clearInterval(i) } }, 100); return () => clearInterval(i) }, [])
   useEffect(() => { if (g && 'slice_complete' in g.flags && !g.seen.includes('ending') && !panel && !talk && !challenge) { useStore.getState().mut(x => { x.seen.push('ending') }); useStore.getState().open('end') } }, [g, panel, talk, challenge])
-  return <><GameCanvas />{!ready && <div className="loading"><img src="./art/logo.webp" width={1000} height={807} alt="Sosmed Life!" /><p>Menata Gang Kenanga</p><span className="bar"><i style={{ width: `${Math.max(6, p * 100)}%` }} /></span></div>}{ready && <><Hud /><ActionMenu />{talk && <Talk />}{panel === 'phone' && <Phone />}{panel === 'computer' && !challenge && <Desktop />}{(panel === 'food' || panel === 'warung' || panel === 'cafe' || panel === 'pujasera') && <Food where={panel} />}{panel === 'wardrobe' && <Wardrobe />}{panel === 'kamera' && <Kamera />}{panel === 'decor' && <Build />}{panel === 'peta' && <CityMap />}{panel === 'toko' && <MallShop />}{panel === 'pause' && <Pause />}{panel === 'profil' && <Profile />}{panel === 'end' && <Ending />}{challenge && <ChallengeView key={challenge.id} />}<Toasts /><Rewards /></>}<div className={`fade ${fade ? 'on' : ''}`} aria-hidden={!fade}><p>{fade}</p></div></>
+  return <><GameCanvas />{!ready && <div className="loading"><Chase /><span className="bar"><i style={{ width: `${Math.max(6, p * 100)}%` }} /></span></div>}{ready && <><Hud /><ActionMenu />{talk && <Talk />}{panel === 'phone' && <Phone />}{panel === 'computer' && !challenge && <Desktop />}{(panel === 'food' || panel === 'warung' || panel === 'cafe' || panel === 'pujasera') && <Food where={panel} />}{panel === 'wardrobe' && <Wardrobe />}{panel === 'kamera' && <Kamera />}{panel === 'decor' && <Build />}{panel === 'peta' && <CityMap />}{panel === 'toko' && <MallShop />}{panel === 'pause' && <Pause />}{panel === 'profil' && <Profile />}{panel === 'end' && <Ending />}{challenge && <ChallengeView key={challenge.id} />}<Toasts /><Rewards /><Trouble2 /></>}<div className={`fade ${fade ? 'on' : ''}`} aria-hidden={!fade}><p>{fade}</p></div></>
 }
 export default function App() {
   const { screen, settings, error } = useStore(), [ed, setEd] = useState(location.hash === '#editor')

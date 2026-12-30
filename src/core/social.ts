@@ -1,6 +1,7 @@
 /** The three phone apps: Lifagram (photos), Reads (text), Nyetok (short video). Pure rules, no UI.
  *  Feeds are worked out from the seed and the clock, so they keep moving without filling up the save file. */
 import { C } from './content'
+import * as W from './rintangan'
 import * as E from './engine'
 import { hashRoll, shuffled } from './rng'
 export type App = 'lifagram' | 'reads' | 'nyetok'
@@ -109,7 +110,7 @@ export function publish(g: E.GameState, o: { app: App; text: string; pic?: Pic }
   const text = o.text.trim(); if (text.length < 3) return null; const today = S(g).posts.filter(p => p.acct === S(g).acct && p.app === o.app && E.day(p.at) === E.day(g.minutes)).length, j = judge(o.app, text, o.pic, g.minutes, today)
   const m: MyPost = { id: `me${g.counter++}`, app: o.app, acct: S(g).acct, text: text.slice(0, 280), pic: o.pic, at: g.minutes, score: j.score }; S(g).posts.push(m); if (S(g).posts.length > 80) S(g).posts.shift()
   if (daily(g, 'post', 2)) { E.addSkill(g, 'menulis', j.score >= 60 ? 4 : 2); need(g, 'mood', 3); need(g, 'social', 4) }
-  E.setFlag(g, 'first_post'); bump(g); E.update(g); return m
+  W.post(g); E.setFlag(g, 'first_post'); bump(g); E.update(g); return m
 }
 export function story(g: E.GameState, o: { text: string; pic?: Pic; bg: string }) { S(g).stories.push({ id: `st${g.counter++}`, acct: S(g).acct, text: o.text.trim().slice(0, 90), pic: o.pic, bg: o.bg, at: g.minutes }); if (S(g).stories.length > 20) S(g).stories.shift(); if (daily(g, 'story', 2)) need(g, 'social', 3); bump(g) }
 /** Upload approved client work yourself: your caption, your timing, and a small bonus when the numbers come in. */

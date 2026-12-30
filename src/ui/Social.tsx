@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
+import * as W from '../core/rintangan'
 import * as S from '../core/social'
 import { MOODS, PLACES, POSES } from '../render/photo'
 import { useStore } from '../store'
@@ -14,7 +15,7 @@ type Pop = { k: 'comments'; p: S.Item } | { k: 'job'; id: string } | { k: 'accou
 const NAME: Record<S.App, string> = { lifagram: 'Lifagram', reads: 'Reads', nyetok: 'Nyetok' }
 const useG = () => useStore(s => s.g)!, mut = (f: (g: E.GameState) => unknown) => useStore.getState().mut(f)
 export function SocialApp({ app, exit, first = 'home' }: { app: S.App; exit: () => void; first?: View }) {
-  const g = useG(), [view, setV] = useState<View>(first), [who, setWho] = useState('me'), [pop, setPop] = useState<Pop>(null), me = S.who(g, g.social.acct), bell = S.unseen(g, app), body = useRef<HTMLDivElement>(null)
+  const g = useG(), [view, setV] = useState<View>(first), [who, setWho] = useState('me'), [pop, setPop] = useState<Pop>(null), me = S.who(g, g.social.acct), bell = S.unseen(g, app), body = useRef<HTMLDivElement>(null); useEffect(() => { mut(x => W.openApp(x, app)) }, [app])
   const go = (v: View) => { play('tap'); setV(v); body.current?.scrollTo(0, 0); if (v === 'bell') mut(S.openNotifs) }, user = (id: string) => { if (id === g.social.acct) return go('me'); setWho(id); go('user') }, ctx: Ctx = { app, user, pop: p => { play('open'); setPop(p) }, go }
   const nav: [View, string, string][] = [['home', 'home', 'Beranda'], ['find', app === 'reads' ? 'gig' : 'search', app === 'reads' ? 'Loker' : 'Jelajah'], ['new', 'plus', 'Buat'], ['bell', 'bell', 'Kabar'], ['me', 'user', 'Profil']]
   return <div className={`soc ${app} v-${view}`}>
