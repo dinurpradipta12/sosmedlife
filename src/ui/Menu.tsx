@@ -44,7 +44,7 @@ export function Menu() {
           : <button key={s} className={`save ${x ? '' : 'empty'}`} disabled={mode === 'load' && !x} onClick={() => pick(s)}><i style={x ? { background: x.state.look.topColor } : undefined}>{x ? x.state.name.slice(0, 1).toUpperCase() : s}</i><b>{x ? x.state.name : `Slot ${s}`}</b><span>{x ? `Bab ${x.state.chapter}, hari ${E.day(x.state.minutes)}` : f[s]?.error ?? 'Masih kosong'}</span>{x && <em>{E.rupiah(x.state.money)}</em>}</button> })}
         {err && <p className="fix">{err}</p>}</div>}
     </nav>
-    {phase === 'done' && !live && <small className="why">Animasi menyusul. Kode {__BUILD__.slice(4, 12)}-{files ? 1 : 0}{go2 ? 1 : 0}{fails.current}-{Math.round(p * 100)}</small>}
+    {phase === 'done' && !live && <small className="t3d-why">Animasi menyusul. Kode {__BUILD__.slice(4, 12)}-{files ? 1 : 0}{go2 ? 1 : 0}{fails.current}-{Math.round(p * 100)}</small>}
     {phase === 'done' && (guide ? <Install close={shut} /> : <Tilt />)}
   </div>
 }
