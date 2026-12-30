@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { blip, play } from '../audio'
+import { blip, express, feeling, play, playing, songName } from '../audio'
 import { C } from '../core/content'
 import * as B from '../core/atasan'
 import * as W from '../core/rintangan'
@@ -22,7 +22,7 @@ export function Hud() {
   return <div className={`hud ${isTouch() ? 'touch' : ''}`}><button className="me-card" onClick={() => { play('open'); open('profil') }} aria-label={`Profil ${g!.name}, level ${g!.level}. ${NEEDS.map(([k, n]) => `${n} ${Math.round(g!.needs[k])}`).join(', ')}`}>
       <span className="me-face"><Avatar w={S.who(g!, 'me')} s={64} /><em>{g!.level}</em></span><span className="me-id"><b>{g!.name}</b><small>{E.title(g!)}</small><span className="xp" title={cap ? 'Batas level bab ini' : `${Math.round(g!.xp)} dari ${E.xpFor(g!.level)} XP`}><i style={{ width: `${Math.max(4, xp)}%` }} /></span></span>
       <span className="me-needs">{NEEDS.map(([k, n]) => { const v = Math.round(g!.needs[k]); return <span key={k} className={`nd ${k} ${v < 25 ? 'low' : ''}`} title={`${n} ${v}`}><Icon n={k} size={20} /><span className="nb"><i style={{ width: `${Math.max(5, v)}%` }} /></span><b>{v}</b></span> })}</span></button>
-    <div className={`clock ${night ? 'night' : ''}`}><div><b>{E.clock(g!.minutes)}</b><span>{E.DAYS[E.weekday(g!.minutes)]}, hari {E.day(g!.minutes)}</span></div><div className="speed" role="group" aria-label="Kecepatan waktu">{([[0, 'pause', 'Jeda waktu'], [1, 'play', 'Kecepatan normal'], [3, 'fast', 'Percepat']] as const).map(([v, i, n]) => <button key={v} aria-pressed={speed === v} aria-label={n} title={n} onClick={() => { play('tap'); set({ speed: v }) }}><Icon n={i} size={16} /></button>)}</div><button className="tune" aria-pressed={music} aria-label={music ? 'Matikan musik' : 'Nyalakan musik'} title="Musik" onClick={() => { setSettings({ music: music ? 0 : 0.35 }); play('tap') }}><Icon n={music ? 'note' : 'mute'} size={20} /></button></div>
+    <div className={`clock ${night ? 'night' : ''}`}><div><b>{E.clock(g!.minutes)}</b><span>{E.DAYS[E.weekday(g!.minutes)]}, hari {E.day(g!.minutes)}</span></div><div className="speed" role="group" aria-label="Kecepatan waktu">{([[0, 'pause', 'Jeda waktu'], [1, 'play', 'Kecepatan normal'], [3, 'fast', 'Percepat']] as const).map(([v, i, n]) => <button key={v} aria-pressed={speed === v} aria-label={n} title={n} onClick={() => { play('tap'); set({ speed: v }) }}><Icon n={i} size={16} /></button>)}</div><button className="tune" aria-pressed={music} aria-label="Musik" title="Musik" onClick={e => { const r = e.currentTarget.getBoundingClientRect(); play('tap'); set({ menu: { x: r.left + r.width / 2, y: r.top, title: music ? songName(playing()) : 'Musik mati', items: [{ label: music ? 'Matikan musik' : 'Nyalakan musik', run: () => setSettings({ music: music ? 0 : 0.35 }) }, { label: 'Ganti lagu', note: `Pilihan: ${songName(settings.song ?? 'suasana')}`, run: () => open('pause', 'suara') }] } }) }}><Icon n={music ? 'note' : 'mute'} size={20} /></button></div>
     {panel !== 'phone' && <><button className="wallet" onClick={() => { play('open'); open('phone', 'dompet') }} aria-label="Buka dompet"><Icon n="wallet" size={20} />{E.rupiah(g!.money)}</button>
     <button className="gear round" onClick={() => { play('open'); open('pause') }} aria-label="Jeda dan pengaturan"><Icon n="gear" /></button><MiniMap /></>}
     {panel !== 'phone' && <button className="cam-btn round" onClick={() => { play('open'); open('kamera') }} aria-label="Buka kamera HP"><Icon n="camera" size={26} /></button>}
@@ -51,11 +51,13 @@ export function Trouble() {
   useEffect(() => { if (idle) { play('open'); set({ challenge: { kind: 'kasus', id: game!.id } }) } }, [idle, game?.id]) // eslint-disable-line
   return null
 }
+/** Passers-by without a set voice: from their body and name. */
+const VOICE = (id: string) => { const l = C.looks[id] as { base?: string } | undefined, h = [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 60; return (l?.base === 'masc' ? 155 : 295) + h }
 const Portraits = lazy(() => import('../render/Portraits'))
 export function Talk() {
   const { talk, g, mut, set } = useStore(), node = talk!.tree.nodes[talk!.node], proj = talk!.scope ? C.projects.find(p => p.id === talk!.scope)! : null, [result, setResult] = useState('')
   const raw = proj ? result || proj.scopeChange!.ask : node.text, text = raw.replaceAll('{name}', g!.name), [n, setN] = useState(0), by = node.by, npc = C.npcs.find(x => x.id === by), mom = C.kos.houses.find(h => h.mom.look === by)?.mom, who = by === 'player' ? g!.name : npc?.name ?? mom?.name ?? by, full = n >= text.length, slow = useStore(s => s.settings.reduceMotion)
-  useEffect(() => { setN(slow ? text.length : 0) }, [text, slow]); useEffect(() => { speaking.on = !full; if (full) return; const t = setTimeout(() => { setN(n + 1); if (n % 2 === 0) blip(text[n] ?? '', npc?.voice ?? mom?.voice ?? (by === 'player' ? 360 : 290)) }, /[.,?!]/.test(text[n - 1] ?? '') ? 110 : 24); return () => { clearTimeout(t); speaking.on = false } }, [n, full, text]) // eslint-disable-line
+  const pitch = npc?.voice ?? mom?.voice ?? (by === 'player' ? (g!.look.base === 'masc' ? 215 : 345) : VOICE(by)); useEffect(() => { setN(slow ? text.length : 0); const f = feeling(text, node.mood); if (f) express(f, pitch) }, [text, slow]); useEffect(() => { speaking.on = !full; if (full) return; const t = setTimeout(() => { setN(n + 1); blip(text, n, pitch, node.mood) }, /[.,?!]/.test(text[n - 1] ?? '') ? 110 : 24); return () => { clearTimeout(t); speaking.on = false } }, [n, full, text]) // eslint-disable-line
   const end = () => { const t = talk!; mut(x => { E.finishDialogue(x, t.npc, t.id); if (t.id === 'woe') W.done(x) }); set({ talk: null }); play('close') }
   const to = (id?: string) => { if (!id) return end(); mut(x => E.apply(x, talk!.tree.nodes[id].effects)); set({ talk: { ...talk!, node: id } }) }
   const next = () => { if (!full) return setN(text.length); if (proj) { if (result) end(); return } if (node.options) return; play('tap'); node.next ? to(node.next) : end() }

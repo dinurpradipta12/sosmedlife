@@ -1,6 +1,6 @@
 /** Dreams that play between falling asleep and seven in the morning. */
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type PointerEvent as PE } from 'react'
-import { hush, play } from '../audio'
+import { hush, pet as petVoice, play } from '../audio'
 import { C } from '../core/content'
 import * as M from '../core/mimpi'
 import * as A from '../core/pet'
@@ -36,7 +36,7 @@ function Night({ done }: { done: (o: { win: boolean; score: number; caught?: str
   const onStep = () => {
     const now = performance.now(), dt = Math.min(0.05, (now - (last.current || now)) / 1000), k = keys.current; last.current = now; const h = (k.has('ArrowRight') ? 1 : 0) - (k.has('ArrowLeft') ? 1 : 0), v = (k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0); if (h || v) n.aim = [Math.max(-0.8, Math.min(0.8, n.aim[0] + h * dt * 1.3)), Math.max(-0.4, Math.min(0.4, n.aim[1] + v * dt))]
     for (const e of n.events.splice(0)) { const r = ctl.current.room, who = e.who === undefined ? null : e.who < 0 ? chief : cast[e.who % cast.length]
-      if (e.e === 'muncul') play('bisik'); else if (e.e === 'usir') { play('hilang'); r?.puff(e.yaw ?? 0, 0.5, 0) } else if (e.e === 'tangkap') { play('coin'); tell(who?.task ? `Dapat: ${who.task}` : 'Tugasnya dapat') } else if (e.e === 'takut') tell('Yang bawa tugas malah kabur', true); else if (e.e === 'gelap') { play('gelap'); tell('Senternya mati...', true) } else if (e.e === 'nyala') play('kejut'); else if (e.e === 'pindah') { play('kejut'); tell('Dia pindah!', true) } else if (e.e === 'bos') { play('gelap'); tell(`${chief.name} datang`, true) } else if (e.e === 'bela') { play('good'); r?.defend(); tell(`${hero?.name} mengusir hantunya`) } else if (e.e === 'kaget') { play('kaget'); buzz(220); r?.startle(e.who ?? 0); yell.current = { t: n.t + 0.85, s: YELL[Math.abs((n.n * 7) % YELL.length)] } } }
+      if (e.e === 'muncul') play('bisik'); else if (e.e === 'usir') { play('hilang'); r?.puff(e.yaw ?? 0, 0.5, 0) } else if (e.e === 'tangkap') { play('coin'); tell(who?.task ? `Dapat: ${who.task}` : 'Tugasnya dapat') } else if (e.e === 'takut') tell('Yang bawa tugas malah kabur', true); else if (e.e === 'gelap') { play('gelap'); tell('Senternya mati...', true) } else if (e.e === 'nyala') play('kejut'); else if (e.e === 'pindah') { play('kejut'); tell('Dia pindah!', true) } else if (e.e === 'bos') { play('gelap'); tell(`${chief.name} datang`, true) } else if (e.e === 'bela') { petVoice(hero?.kind ?? 'kucing'); r?.defend(); tell(`${hero?.name} mengusir hantunya`) } else if (e.e === 'kaget') { play('kaget'); buzz(220); r?.startle(e.who ?? 0); yell.current = { t: n.t + 0.85, s: YELL[Math.abs((n.n * 7) % YELL.length)] } } }
     const near = Math.min(1, ...n.ghosts.filter(x => !x.why).map(x => x.d)); if (n.t > beat.current) { play('dug'); beat.current = n.t + 0.45 + near * 0.95 }
     if (n.over && !end.current) { end.current = true; setTimeout(() => done({ win: n.over === 'menang', score: n.score, caught: n.won.map(i => cast[i]?.uid).filter((u): u is string => !!u) }), n.over === 'menang' ? 1300 : 1000) } draw()
   }

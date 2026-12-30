@@ -8,7 +8,7 @@ import * as E from '../core/engine'
 import { Pets } from './pets'
 import { buildGrid, findPath, isFree, nearestFree, type Grid, type P2 } from '../core/nav'
 import type { Environment, Spot } from '../core/schema'
-import { play } from '../audio'
+import { play, step as footstep } from '../audio'
 import { busy, useStore } from '../store'
 import { props } from './assets'
 import { Character, HOLD_CLIP } from './character'
@@ -30,7 +30,7 @@ const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, ma
 export class Stage {
   scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>(); /** Where the touch stick points, -1 to 1 each way. Pushed to the edge it runs. */ pad = { x: 0, z: 0 }
   cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
-  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); pets = new Pets(this.scene); private again = false
+  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); pets = new Pets(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
   onReady: (() => void) | null = null
   constructor() {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -0.0012; this.sun.shadow.normalBias = 0.03; this.scene.add(this.sun, this.sun.target, this.sky, ...this.lamps, this.player.c.group)
@@ -90,16 +90,18 @@ export class Stage {
   spot(id: string) { return this.env.spots.find(s => s.id === id)! }
   emote(anim: string, secs: number, mood: Mood = 'neutral', then?: () => void) { const p = this.player; p.steps.push(() => { p.c.play(anim); p.mood = mood; return true }, this.wait(secs), () => { p.mood = 'neutral'; p.c.play(p.idle); then?.(); return true }) }
   eatAt(done: () => void) { const go = () => { const p = this.player; void props().then(P => { this.bowl = new THREE.Mesh(P.get('bowl')!, (this.world!.group.children.find(o => o === this.world!.chair) as THREE.Mesh)?.material ?? new THREE.MeshLambertMaterial({ vertexColors: true })); const d = this.g.room.at.desk, a = rad(d.r); this.bowl.position.set(d.x + Math.sin(a) * 0.25, 0.565, d.z + Math.cos(a) * 0.25); this.scene.add(this.bowl) }); this.emote('eat', 4.8, 'happy', () => { this.bowl?.removeFromParent(); this.bowl = null; done() }); void p }; this.useSpot(this.spot('desk'), go) }
-  lie(done: () => void) { const p = this.player, l = this.spot('bed').lie!; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.c.play('sleep', 0); p.mood = 'closed'; return true }, this.wait(1), () => { done(); return true }) }
+  lie(done: () => void) { const p = this.player, l = this.spot('bed').lie!; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.idle = 'sleep'; p.c.play('sleep', 0); p.mood = 'closed'; return true }, this.wait(1), () => { done(); return true }) }
   /** On the bed, phone held up over the face. */
   lounge() { const p = this.player, l = this.spot('bed').lie!; p.path = []; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.idle = 'scroll'; p.c.play('scroll', 0); p.mood = 'neutral'; void p.c.equip('phoneLie'); return true }) }
   /** The phone panel is open or closed: hold the phone while it is, put it away and stand up after. */
   phone(on: boolean) { const p = this.player; if (on) { if (p.idle !== 'scroll' && !p.seated) { this.cancel(); void p.c.equip('phone') } return } void p.c.equip(undefined); if (p.idle === 'scroll') { p.idle = 'idle'; this.rise() } }
-  rise() { const p = this.player, s = this.spot('bed'); p.steps = []; const f = nearestFree(this.grid, ...s.at); p.pos.set(f[0], 0, f[1]); p.rot = rad(90); p.mood = 'neutral'; p.c.play('idle', 0) }
+  /** Morning: open the eyes first, look about, then climb out and stretch. */
+  wakeUp(nap: boolean, done: () => void) { const p = this.player; p.steps = [this.wait(0.7), () => { p.mood = 'sleepy'; return true }, this.wait(0.35), () => { p.mood = 'neutral'; return true }, this.wait(0.3), () => { p.mood = 'sleepy'; return true }, this.wait(0.45), () => { play('kain2'); useStore.setState({ silau: true }); return true }, this.wait(0.42), () => { const keep: Step[] = p.steps; this.rise(); p.steps = keep; p.mood = 'neutral'; useStore.setState({ silau: false }); return true }, this.wait(0.35), () => { p.c.play('cheer', 0.3); p.mood = nap ? 'neutral' : 'happy'; done(); return true }, this.wait(1.5), () => { p.mood = 'neutral'; p.c.play('idle', 0.3); return true }] }
+  rise() { const p = this.player, s = this.spot('bed'); p.idle = 'idle'; p.steps = []; const f = nearestFree(this.grid, ...s.at); p.pos.set(f[0], 0, f[1]); p.rot = rad(90); p.mood = 'neutral'; p.c.play('idle', 0) }
   /** After furnishing: stand somewhere that is still floor. */
   stepOut() { const p = this.player, f = nearestFree(this.grid, p.pos.x, p.pos.z); p.steps = []; p.path = []; this.chairPull = 0; p.pos.set(f[0], 0, f[1]) }
   type(on: boolean) { const p = this.player; if (!p.seated) return; p.idle = on ? 'typing' : 'seatedIdle'; p.c.play(p.idle) }
-  leave(s: Spot) { const st = useStore.getState(); play('open'); st.set({ fade: C.environments[s.exit!.to].name }); setTimeout(() => { this.pendingSpawn = s.exit!.spot; st.mut(g => { g.place = s.exit!.to; E.pass(g, 5); E.update(g) }); this.arrive(s.exit!.to) }, 380) }
+  leave(s: Spot) { const st = useStore.getState(); play('pintu'); setTimeout(() => play('tutup'), 620); st.set({ fade: C.environments[s.exit!.to].name }); setTimeout(() => { this.pendingSpawn = s.exit!.spot; st.mut(g => { g.place = s.exit!.to; E.pass(g, 5); E.update(g) }); this.arrive(s.exit!.to) }, 380) }
   /** Ride to another part of town. */
   travel(to: string) { const st = useStore.getState(), a = C.areas.find(x => x.id === to)!; play('open'); st.set({ fade: a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, a.minutes); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
   /** Lift the curtain only when the new place is really standing. */
@@ -177,10 +179,11 @@ export class Stage {
       if (p.seated) { if (!p.steps.length) p.steps.push(...this.standSteps(p)) }
       else if (!p.steps.length || p.path.length) { this.cancel(); if (st.menu) st.set({ menu: null }); const y = this.cam.yaw, dx = kx * Math.cos(y) + kz * Math.sin(y), dz = -kx * Math.sin(y) + kz * Math.cos(y), l = Math.hypot(dx, dz), run = this.keys.has('shift') || Math.hypot(this.pad.x, this.pad.z) > 0.88, sp = (run ? RUN : 1.7) * dt; p.rot += wrap(Math.atan2(dx, dz) - p.rot) * Math.min(1, dt * 12); const nx = p.pos.x + (dx / l) * sp, nz = p.pos.z + (dz / l) * sp; if (isFree(this.grid, nx, nz)) { p.pos.x = nx; p.pos.z = nz } else if (isFree(this.grid, nx, p.pos.z)) p.pos.x = nx; else if (isFree(this.grid, p.pos.x, nz)) p.pos.z = nz; p.c.play(run ? 'run' : 'walk', 0.15, run ? 1.25 : 1.6); this.stepT = 0.12 }
     } else if (this.stepT > 0) { this.stepT -= dt; if (this.stepT <= 0 && !p.path.length && !p.steps.length) p.c.play(p.idle) }
-    if (!p.steps.length && !p.path.length && !p.seated && !st.talk && this.stepT <= 0 && p.idle !== 'scroll') { p.idle = st.panel === 'phone' ? 'phone' : g.needs.energy < 18 ? 'exhausted' : 'idle'; if (p.c.current !== p.idle) p.c.play(p.idle, 0.3); p.mood = g.needs.energy < 22 ? 'sleepy' : g.needs.mood < 22 ? 'sad' : 'neutral' }
+    if (!p.steps.length && !p.path.length && !p.seated && !st.talk && this.stepT <= 0 && p.idle !== 'scroll' && p.idle !== 'sleep') { p.idle = st.panel === 'phone' ? 'phone' : g.needs.energy < 18 ? 'exhausted' : 'idle'; if (p.c.current !== p.idle) p.c.play(p.idle, 0.3); p.mood = g.needs.energy < 22 ? 'sleepy' : g.needs.mood < 22 ? 'sad' : 'neutral' }
     // hands stay on the keyboard whatever the desk or body
     if (p.idle === 'typing' && p.seated && p.c.current === 'typing' && !p.steps.length) { const w = Math.sin(this.t * 13) * 0.006, v = Math.sin(this.t * 13 + 2.2) * 0.006, s = p.seated, r = rad(s.r), fx = Math.sin(r) * 0.29, fz = Math.cos(r) * 0.29, sx = Math.cos(r) * 0.095, sz = -Math.sin(r) * 0.095; p.c.handTargets = [new V(s.x + fx + sx, 0.63 + w, s.z + fz + sz), new V(s.x + fx - sx, 0.63 + v, s.z + fz - sz)] } else p.c.handTargets = null
-    this.drive(p, dt); this.pets.update(dt, g, this.envId, this.grid, this.env, p.pos, p.rot); this.placeNpcs(false)
+    this.drive(p, dt); if ((p.c.current === 'walk' || p.c.current === 'run') && (this.tread -= dt) <= 0) { const run = p.c.current === 'run', path = (this.env.paths ?? []).some(([a, b, c, d, w]) => { const l = Math.hypot(c - a, d - b) || 1, k = Math.max(0, Math.min(1, ((p.pos.x - a) * (c - a) + (p.pos.z - b) * (d - b)) / (l * l))); return Math.hypot(p.pos.x - a - (c - a) * k, p.pos.z - b - (d - b) * k) < w / 2 }); this.tread = run ? 0.27 : 0.4; footstep(this.env.indoor ? 'lantai' : this.env.ground || path ? 'tanah' : 'rumput', run) }
+    this.pets.update(dt, g, this.envId, this.grid, this.env, p.pos, p.rot); this.placeNpcs(false)
     for (const [id, n] of this.npcs) {
       if (n.place !== this.envId) continue; const near = Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z) < 2.2, on = st.talk?.npc === id
       n.c.lookAt = near || on ? new V(p.pos.x, 1.2, p.pos.z) : null
@@ -205,6 +208,7 @@ export class Stage {
     if (n && this.talkYaw === null) { this.talkYaw = c.tYaw; const p = this.player.pos, a = Math.atan2(p.x - n.pos.x, p.z - n.pos.z), f = n.seated || n.spot?.startsWith('counter') ? n.rot : a, best = [a + 1.05, a - 1.05].sort((x, y) => Math.cos(y - f) - Math.cos(x - f) || Math.cos(y) - Math.cos(x))[0]; c.tYaw = c.yaw + wrap(best - c.yaw) }
     if (!talk && this.talkYaw !== null) { c.tYaw = c.yaw + wrap(this.talkYaw - c.yaw); this.talkYaw = null }
     c.tPitch = Math.max(rad(16), Math.min(rad(68), c.tPitch)); c.tDist = Math.max(e.min, Math.min(e.max * (this.builder.on ? 1.25 : isPhone() || vw() / vh() < 1.55 ? 1.2 : 1), c.tDist))
+    if (st.tidur && !this.bedCam) { this.bedCam = c.tDist; c.tDist = Math.max(e.min, c.tDist * 0.72) } else if (!st.tidur && this.bedCam) { c.tDist = this.bedCam; this.bedCam = 0 }
     c.yaw += (c.tYaw - c.yaw) * k; c.pitch += ((talk ? rad(20) : c.tPitch) - c.pitch) * k; c.dist += ((talk ? 4.4 : c.tDist) - c.dist) * (1 - Math.exp(-dt * 5)); this.focus(c.look, 1 - Math.exp(-dt * 6))
     const dir = new V(Math.sin(c.yaw) * Math.cos(c.pitch), Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch)); let d = c.dist
     // collision: pull in before entering a building
@@ -212,6 +216,7 @@ export class Stage {
     // with the phone open the view slides aside, so the character stays visible next to it
     this.lift += ((this.builder.on ? 1 : 0) - this.lift) * (1 - Math.exp(-dt * 6)); this.aside += ((st.panel === 'phone' && vw() > vh() ? 1 : 0) - this.aside) * (1 - Math.exp(-dt * 6)); if (this.aside > 0.002 || this.lift > 0.002) camera.setViewOffset(vw(), vh(), Math.round(this.aside * Math.min(vw() * 0.2, 230)), Math.round(this.lift * vh() * 0.07), vw(), vh()); else if (camera.view?.enabled) camera.clearViewOffset()
     camera.position.copy(c.look).addScaledVector(dir, d); const up = talk ? 0.0 : 0; camera.lookAt(c.look.x, c.look.y + up + (talk ? 0.15 : 0), c.look.z)
+    if (st.tidur) { camera.updateMatrixWorld(); const q = new V(this.player.pos.x, this.player.pos.y + 0.75, this.player.pos.z).project(camera); this.dozing = [(q.x + 1) / 2, (1 - q.y) / 2] }
     for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : c.pitch > rad(58); w.obj.visible = !hide }
   }
   private markers(g: E.GameState) {
@@ -220,12 +225,14 @@ export class Stage {
     if (at) { m.visible = true; m.position.copy(at); m.position.y += 0.06 + Math.sin(this.t * 3) * 0.05; m.userData.spin(this.t) }
   }
   private light(g: E.GameState) {
-    const h = this.envId === 'mall' ? 12 : E.hour(g.minutes), d = Math.max(0, Math.min(1, h < 12 ? (h - 5.2) / 1.8 : (18.8 - h) / 1.8)), dusk = Math.max(0, 1 - Math.abs(h - 17.7) / 1.6) + Math.max(0, 1 - Math.abs(h - 6.1) / 1.1), inn = this.env.indoor, rain = g.weather === 'rain' ? 0.72 : 1
+    const st = useStore.getState()
+    const h = this.envId === 'mall' ? 12 : E.hour(this.clock ?? g.minutes), d = Math.max(0, Math.min(1, h < 12 ? (h - 5.2) / 1.8 : (18.8 - h) / 1.8)), dusk = Math.max(0, 1 - Math.abs(h - 17.7) / 1.6) + Math.max(0, 1 - Math.abs(h - 6.1) / 1.1), inn = this.env.indoor, rain = g.weather === 'rain' ? 0.72 : 1
     const sun = new THREE.Color('#fff1d6').lerp(new THREE.Color('#ffb070'), Math.min(1, dusk) * 0.8).lerp(new THREE.Color('#8fa5dc'), 1 - d); this.sun.color.copy(sun); this.sun.intensity = (0.6 + d * (inn ? 1.65 : 2.3)) * rain
     this.sky.color.set('#fff6e8').lerp(new THREE.Color('#a9b1e2'), 1 - d); this.sky.groundColor.set(inn ? '#d6a985' : '#a8c487').lerp(new THREE.Color('#6a6288'), 1 - d); this.sky.intensity = (1.55 + d * 0.35) * (inn ? 1.05 : 1)
+    if (st.tidur) { const n = 1 - (1 - d) * 0.42; this.sun.intensity *= n; this.sky.intensity *= n }
     const a = rad(-38 + (h - 12) * 5), t = inn ? new V(0, 0, 0) : this.player.pos; this.sun.position.set(t.x + Math.sin(a) * 7 + 2, 9, t.z + 6); this.sun.target.position.set(t.x, 0, t.z); const s = this.sun.shadow.camera, r = inn ? 5 : 8.5; if (s.right !== r) { s.left = s.bottom = -r; s.right = s.top = r; s.far = 26; s.updateProjectionMatrix() }
     this.bg.set(this.envId === 'mall' ? '#efe2d3' : inn ? '#dcebc6' : '#bfe5ee').lerp(new THREE.Color('#f7c79c'), Math.min(1, dusk) * (inn ? 0.25 : 0.55)).lerp(new THREE.Color(inn ? '#4a4560' : '#3b426b'), 1 - d).multiplyScalar(rain === 1 ? 1 : 0.9); this.fog.color.copy(this.bg)
-    const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)/.test(p.prop ?? '')).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) })
+    const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)/.test(p.prop ?? '')).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) * (st.tidur ? 0.06 : 1) })
   }
   dispose() { this.world?.dispose(); this.player.c.dispose(); for (const n of this.npcs.values()) n.c.dispose(); this.npcs.clear() }
 }

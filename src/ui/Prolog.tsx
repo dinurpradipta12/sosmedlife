@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { blip, play } from '../audio'
+import { blip, express, feeling, play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
 import type { Look } from '../core/schema'
@@ -25,14 +25,15 @@ export function Prolog() {
     {(step === 'wisuda' || step === 'kereta' || step === 'bus') && <button className="skip" onClick={() => { play('tap'); go('pilih') }}>Lewati ke pilih kos</button>}
     {line && ready && <Say key={step + i} line={line} next={next} go={go} name={first} mom={house.mom} look={step === 'wisuda' ? 'gown' : 'pack'} me={draft.look} />}
     {step === 'pilih' && ready && <div className="kos-pick"><div className="kos-list"><header><h1>Pilih tempat kos</h1><p>Tabunganmu {E.rupiah(C.economy.startMoney)}</p></header><div className="kos-cards">{C.kos.houses.map((h, k) => <button key={h.id} className={k === kos ? 'on' : ''} aria-pressed={k === kos} onClick={() => { play('tap'); setKos(k) }}><small>{h.tag}</small><b>{h.name}</b></button>)}</div></div>
-      {kos !== null && <section key={house.id} className="kos-info" aria-label={`Detail ${house.name}`}><small>{house.tag}</small><h2>{house.name}</h2><strong>mulai {E.rupiah(E.kosPrice(house.id, 'kosongan', 'minggu').week)}<i> per minggu</i></strong><p>{house.desc}</p><ul>{house.pros.map(p => <li key={p} className="pro"><Icon n="check" size={16} />{p}</li>)}{house.cons.map(p => <li key={p}><Icon n="close" size={16} />{p}</li>)}</ul><button className="btn main big" onClick={() => { play('open'); go('sambut') }}>Ketuk pintu</button></section>}</div>}
+      {kos !== null && <section key={house.id} className="kos-info" aria-label={`Detail ${house.name}`}><small>{house.tag}</small><h2>{house.name}</h2><strong>mulai {E.rupiah(E.kosPrice(house.id, 'kosongan', 'minggu').week)}<i> per minggu</i></strong><p>{house.desc}</p><ul>{house.pros.map(p => <li key={p} className="pro"><Icon n="check" size={16} />{p}</li>)}{house.cons.map(p => <li key={p}><Icon n="close" size={16} />{p}</li>)}</ul><button className="btn main big" onClick={() => { play('ketuk'); go('sambut') }}>Ketuk pintu</button></section>}</div>}
     {step === 'daftar' && <Form house={house.id} name={draft.name} back={() => { play('close'); go('pilih') }} ok={(room, term) => { deal.current = { id: house.id, room, term }; play('stamp'); go('pamit') }} />}
     <div className={`fade ${fade || !ready ? 'on' : ''}`} aria-hidden="true"><p>{!ready && !fade ? 'Sebentar...' : ''}</p></div></div>
 }
 function Say({ line, next, go, name, mom, look, me }: { line: Line; next: () => void; go: (s: Step) => void; name: string; mom: { name: string; look: string; voice: number }; look: 'gown' | 'pack'; me: Look }) {
   const [n, setN] = useState(0), slow = useStore(s => s.settings.reduceMotion), full = slow || n >= line.t.length, who = line.by === 'me' ? name : line.by === 'ibu' ? 'Ibu' : line.by === 'mom' ? mom.name : '', nx = useRef(next)
   const adv = () => { if (!full) setN(line.t.length); else next() }; nx.current = adv
-  useEffect(() => { speaking.on = !full && line.by !== 'narasi'; if (full) return; const t = setTimeout(() => { setN(n + 1); if (line.by !== 'narasi' && n % 2 === 0) blip(line.t[n], line.by === 'me' ? 360 : line.by === 'mom' ? mom.voice : 290) }, /[.,?!]/.test(line.t[n - 1] ?? '') ? 110 : 24); return () => { clearTimeout(t); speaking.on = false } }, [n, full]) // eslint-disable-line
+  const pitch = line.by === 'me' ? (me.base === 'masc' ? 215 : 345) : line.by === 'mom' ? mom.voice : 285; useEffect(() => { const f = line.by === 'narasi' ? null : feeling(line.t); if (f) express(f, pitch) }, []) // eslint-disable-line
+  useEffect(() => { speaking.on = !full && line.by !== 'narasi'; if (full) return; const t = setTimeout(() => { setN(n + 1); if (line.by !== 'narasi') blip(line.t, n, pitch) }, /[.,?!]/.test(line.t[n - 1] ?? '') ? 110 : 24); return () => { clearTimeout(t); speaking.on = false } }, [n, full]) // eslint-disable-line
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !(e.target as HTMLElement).closest('button')) { e.preventDefault(); nx.current() } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
   const mine: Look = look === 'gown' ? { ...me, hat: 'toga', hatColor: '#35344d', over: 'toga', overColor: '#35344d', top: 'tee', bottom: 'slacks', bag: 'none', neck: 'none' } : { ...me, bag: 'backpack', bagColor: me.bagColor ?? '#c98a5a' }, left = line.by === 'narasi' ? null : { look: (look === 'gown' ? { ...C.looks.Ibu, hand: undefined } : C.looks[mom.look]) as Look, anim: line.by === 'me' ? undefined : line.anim }
   return <div className="talk" onClick={e => { if (!(e.target as HTMLElement).closest('.replies')) adv() }}>{full && line.opts && <div className="replies">{line.opts.map(o => <button key={o.go} onClick={() => go(o.go)}>{o.t}</button>)}</div>}
