@@ -29,7 +29,7 @@ Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
 
 - **Laptop:** terbuka ke layar utama dengan ringkasan hari ini. Email (`src/core/surel.ts`), Papan Kerja dan Rencana Konten (`src/core/rencana.ts`), layarnya di `src/ui/Kerja.tsx`
 - **Game aksi:** balap sepeda 3D lawan Kevin, Sinta, dan Arga (sewa sepeda di Taman Danau), mancing di jembatan danau, dan tangkap camilan bareng hewan peliharaan. Hadiah balap sekali sehari, hasil ikan paling banyak Rp60.000 sehari. Bisa juga dilatih gratis di Arkade. Aturannya di `src/core/balap.ts`, `pancing.ts`, `tangkap.ts`, `hiburan.ts`
-- **Pet Shop dan peliharaan:** toko Kak Rani di Taman Danau, terbuka mulai level 7. Enam hewan (hamster, parkit, kura-kura, kelinci, kucing, anjing), maksimal empat ekor, bisa diberi nama, dielus, diberi makan, dan diajak jalan. Hewan lapar cuma murung, tidak bisa mati. Aturannya di `src/core/pet.ts`, isinya di `src/content/pets.json`
+- **Pet Shop dan peliharaan:** toko Kak Deya di Taman Danau, terbuka mulai level 7. Enam hewan (hamster, parkit, kura-kura, kelinci, kucing, anjing), maksimal empat ekor, bisa diberi nama, dielus, diberi makan, dan diajak jalan. Hewan lapar cuma murung, tidak bisa mati. Aturannya di `src/core/pet.ts`, isinya di `src/content/pets.json`
 - **Naik level lebih berat:** level 7 butuh sekitar dua kali XP dari sebelumnya, dan XP yang didapat setelah jatah harian (100 + 12 per level) hanya dihitung sepertiga
 - **Layar tetap menyala:** layar HP tidak mati selama game terbuka, bisa dimatikan di menu Jeda
 - **Popup uang masuk:** setiap pemasukan (invoice, gaji, bonus, misi, jualan) menampilkan struk berisi jumlah, asal, dan saldo. Beberapa pembayaran sekaligus digabung dalam satu popup

@@ -34,4 +34,4 @@ export function newDay(g: E.GameState) {
   if (sad) E.toast(g, `${sad} lapar. Isi mangkuknya, ya`, 'warn')
 }
 /** The day the shop starts letting you in. */
-export function update(g: E.GameState) { if (g.level < LEVEL || 'petshop' in g.flags) return; E.setFlag(g, 'petshop'); E.reward(g, { key: 'area:petshop', kind: 'area', icon: 'paw', label: 'Tempat baru', name: 'Pet Shop Kak Rani', note: 'Di Taman Danau, buka jam 8 sampai 20', id: 'taman' }); E.message(g, 'Kak Rani', 'Halo, tetangga! Pet Shop di Taman Danau sudah bisa kamu masuki. Ada hamster, kelinci, burung, kucing, anjing, dan kura-kura yang menunggu rumah.') }
+export function update(g: E.GameState) { if (g.level < LEVEL || 'petshop' in g.flags) return; E.setFlag(g, 'petshop'); E.reward(g, { key: 'area:petshop', kind: 'area', icon: 'paw', label: 'Tempat baru', name: 'Pet Shop Kak Deya', note: 'Di Taman Danau, buka jam 8 sampai 20', id: 'taman' }); E.message(g, 'Kak Deya', 'Halo, tetangga! Pet Shop di Taman Danau sudah bisa kamu masuki. Ada hamster, kelinci, burung, kucing, anjing, dan kura-kura yang menunggu rumah.') }

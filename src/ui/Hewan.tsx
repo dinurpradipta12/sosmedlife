@@ -12,7 +12,7 @@ import { closePanel } from './interactions'
 const NEED: Record<string, string> = { mood: 'suasana hati', energy: 'energi', social: 'sosial', hunger: 'kenyang' }
 export function Hewan() {
   const { g, mut, set } = useStore(), l = A.list(g!), [pick, setPick] = useState(''), [cheer, setCheer] = useState(0), [name, setName] = useState<string | null>(null), p = l.find(x => x.id === pick) ?? A.walking(g!) ?? l[0]
-  if (!p) return <div className="hw-none"><Icon n="paw" size={64} /><p>{A.canVisit(g!) ? 'Belum ada hewan di rumah. Kunjungi Pet Shop Kak Rani di Taman Danau untuk mengadopsi.' : `Pet Shop Kak Rani di Taman Danau menerimamu mulai level ${A.LEVEL}. Sekarang kamu level ${g!.level}.`}</p></div>
+  if (!p) return <div className="hw-none"><Icon n="paw" size={64} /><p>{A.canVisit(g!) ? 'Belum ada hewan di rumah. Kunjungi Pet Shop Kak Deya di Taman Danau untuk mengadopsi.' : `Pet Shop Kak Deya di Taman Danau menerimamu mulai level ${A.LEVEL}. Sekarang kamu level ${g!.level}.`}</p></div>
   const k = A.kind(p.kind), out = g!.pets?.out === p.id, food = A.stock(g!)
   return <div className="stack hw">{l.length > 1 && <div className="chips">{l.map(x => <button key={x.id} className={`chip ${x.id === p.id ? 'on' : ''}`} aria-pressed={x.id === p.id} onClick={() => { play('tap'); setPick(x.id); setName(null) }}>{x.name}</button>)}</div>}
     <div className="hw-view"><PetView hero={p} cheer={cheer} /></div>
