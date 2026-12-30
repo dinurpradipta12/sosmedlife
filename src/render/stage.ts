@@ -192,7 +192,7 @@ export class Stage {
     if (!st.talk) { p.c.talking = false; p.c.lookAt = null; if (['listen', 'talk'].includes(p.c.current) && !p.steps.length) p.c.play(p.idle) }
     if (this.world.chair) { const c = (this.env as ReturnType<typeof R.env>).chair, a = rad(g.room.at.desk.r), fx = Math.sin(a), fz = Math.cos(a), k = p.seated?.pull ? 0.02 : this.chairPull * 0.28; if (c) this.world.chair.position.set((p.seated?.pull ? p.pos.x : c.x) + fx * k, 0, (p.seated?.pull ? p.pos.z : c.z) + fz * k) }
     this.builder.update(dt)
-    if (this.world.cat) { this.world.cat.scale.set(1 + Math.sin(this.t * 2) * 0.015, 1 + Math.sin(this.t * 2) * 0.03, 1) } if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
+    this.world.cat?.update(dt, 0); if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
     this.markers(g); this.light(g); const rm = this.ring.material as THREE.MeshBasicMaterial; if (rm.opacity > 0) { rm.opacity = Math.max(0, rm.opacity - dt * 2); this.ring.scale.addScalar(dt * 1.4) }
     this.rain.visible = g.weather === 'rain' && !this.env.indoor; if (this.rain.visible) { const a = this.rain.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i += 2) { let y = a.getY(i) - dt * 9; if (y < 0.3) y += 8; a.setY(i, y); a.setY(i + 1, y - 0.34) } a.needsUpdate = true; this.rain.position.set(p.pos.x, 0, p.pos.z) }
     this.camera(dt, camera)

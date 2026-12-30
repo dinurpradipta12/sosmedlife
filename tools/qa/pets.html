@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c"></canvas><script type="module">
+// Contact sheet of every pet: npx vite, then open /tools/qa/pets.html?kind=kucing
+import * as THREE from 'three'
+import { PetModel } from '/src/render/pet.ts'
+import { C } from '/src/core/content.ts'
+const q = new URLSearchParams(location.search), only = q.get('kind'), r = new THREE.WebGLRenderer({ canvas: c, antialias: true }), W = 1500, H = 900; r.setSize(W, H); r.setScissorTest(true); r.setClearColor('#dff0f4')
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight('#fffaf4', '#e9c6ac', 2.1)); const d = new THREE.DirectionalLight('#fff5e6', 1.7); d.position.set(1.5, 4, 4); s.add(d)
+const kinds = C.pets.kinds.filter(k => !only || k.id === only), cells = only ? [[25, 0], [90, 0], [160, 0], [0, 1], [45, 1], [-30, 2]] : null, out = []
+const all = kinds.flatMap(k => (cells ?? [[25, 0], [130, 1]]).map(([a, v]) => ({ k, a, m: new PetModel(k.id, k.colors[v].id) }))); await new Promise(f => setTimeout(f, 1500))
+const n = all.length, cols = only ? 3 : 4, rows = Math.ceil(n / cols), w = W / cols, h = H / rows, F = { hamster: [.17, 1.15], burung: [.27, 1.3], kura: [.16, 1.5], kelinci: [.4, 2.1], kucing: [.38, 2.1], anjing: [.42, 2.3] }
+for (const [i, x] of all.entries()) { for (let j = 0; j < 20; j++) x.m.update(.016, q.has('walk') ? 1.2 : 0); x.m.group.rotation.y = x.a * Math.PI / 180; x.m.group.position.y = -x.m.group.children[0].position.y; s.add(x.m.group); const [y, z] = F[x.k.id], cam = new THREE.PerspectiveCamera(30, w / h, .05, 20); cam.position.set(0, y + .25, z * .95); cam.lookAt(0, y, 0); const X = (i % cols) * w, Y = H - (Math.floor(i / cols) + 1) * h; r.setViewport(X, Y, w, h); r.setScissor(X, Y, w, h); r.render(s, cam); x.m.group.removeFromParent() }
+document.title = 'ok'
+</script>

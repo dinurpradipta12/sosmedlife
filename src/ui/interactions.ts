@@ -36,7 +36,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   foodcourt: s => ({ label: 'Pesan makanan', run: () => stage!.useSpot(s, () => S().open('pujasera')) }),
   cafe: s => ({ label: 'Pesan di kasir', run: () => stage!.useSpot(s, () => S().open('cafe')) }),
   pick: (s, g) => ({ label: 'Petik mangga', note: E.mangoReady(g) ? 'Satu buah per hari' : 'Besok lagi, ya', disabled: !E.mangoReady(g), run: () => stage!.useSpot(s, () => { S().mut(E.pickMango); play('good'); stage!.emote('happy', 1.9, 'happy') }) }),
-  pet: s => ({ label: 'Elus Oyen', run: () => stage!.useSpot(s, () => { stage!.emote('listen', 2, 'happy', () => S().mut(E.pet)) }) }),
+  pet: s => ({ label: 'Elus Oyen', run: () => stage!.useSpot(s, () => { stage!.world?.cat?.play('happy', 2); stage!.emote('listen', 2, 'happy', () => S().mut(E.pet)) }) }),
   petdoor: (s, g) => ({ label: 'Masuk ke Pet Shop', note: A.canVisit(g) ? undefined : `Buka untukmu mulai level ${A.LEVEL}`, disabled: !A.canVisit(g), run: () => stage!.useSpot(s, () => stage!.leave(s)) }),
   adopsi: s => ({ label: 'Lihat hewan', run: () => stage!.useSpot(s, () => S().open('petshop')) }),
   pakan: s => ({ label: 'Beli makanan hewan', run: () => stage!.useSpot(s, () => S().open('pakan')) }),
