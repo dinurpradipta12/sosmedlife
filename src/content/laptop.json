@@ -1,0 +1,828 @@
+{
+ "mails": [
+  {
+   "id": "harga",
+   "from": "Klinik Senyum",
+   "addr": "halo@kliniksenyum.id",
+   "subject": "Minta daftar harga",
+   "body": "Selamat siang,\n\nKami tertarik memakai jasa kelola media sosial. Berapa ya biayanya? Mohon dibalas cepat karena mau rapat.\n\nSalam,\nKlinik Senyum",
+   "replies": [
+    {
+     "t": "Tanya dulu tujuan dan kebutuhannya, lalu beri tiga pilihan paket",
+     "r": "Terima kasih, jelas sekali. Kami ambil paket tengah untuk percobaan minggu ini.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 40
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -6
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 8
+      },
+      {
+       "type": "money",
+       "add": 140000,
+       "label": "Paket percobaan Klinik Senyum"
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ]
+    },
+    {
+     "t": "Kirim satu angka saja",
+     "r": "Oh, begitu. Kami bandingkan dulu dengan yang lain, ya.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 2
+      },
+      {
+       "type": "xp",
+       "add": 4
+      }
+     ]
+    },
+    {
+     "t": "Balas \"tergantung\"",
+     "r": "Tergantung apa, ya? Rapatnya sudah selesai, Kak.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "komplain",
+   "from": "Glow Selly",
+   "addr": "selly@glowselly.co",
+   "subject": "Kok captionnya beda??",
+   "body": "Kak, caption yang tayang beda sama yang aku setujui. Aku malu banget sama pelanggan. Tolong dijelaskan.",
+   "replies": [
+    {
+     "t": "Minta maaf, cek riwayat, perbaiki, lalu kirim bukti versi yang disetujui",
+     "r": "Makasih sudah cepat ditangani. Ternyata aku yang salah lihat versinya. Maaf, ya!",
+     "effects": [
+      {
+       "type": "time",
+       "add": 25
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -4
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 9
+      },
+      {
+       "type": "reputation",
+       "add": 1
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ]
+    },
+    {
+     "t": "Jelaskan bahwa kamu tidak salah",
+     "r": "Aku kan cuma tanya... ya sudah.",
+     "effects": [
+      {
+       "type": "reputation",
+       "add": -1
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 2
+      }
+     ]
+    },
+    {
+     "t": "Balas dengan stiker jempol",
+     "r": "Ini serius, lho, Kak.",
+     "effects": [
+      {
+       "type": "reputation",
+       "add": -2
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rapat",
+   "from": "Sekolah Pelangi",
+   "addr": "tu@sekolahpelangi.sch.id",
+   "subject": "Undangan rapat Senin jam 7 pagi",
+   "body": "Yth. Kakak Admin,\n\nMohon hadir rapat konten hari Senin jam 07.00. Perkiraan selesai jam 12.00. Pembahasan: warna latar.",
+   "replies": [
+    {
+     "t": "Usulkan rapat 30 menit, sertakan tiga pilihan warna",
+     "r": "Ternyata cukup sepuluh menit. Kami pilih warna kedua. Terima kasih sudah menghemat pagi kami.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 20
+      },
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 6
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 6
+      },
+      {
+       "type": "money",
+       "add": 60000,
+       "label": "Konsultasi warna Sekolah Pelangi"
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ]
+    },
+    {
+     "t": "Setuju hadir lima jam",
+     "r": "Rapatnya seru. Besok kita lanjut membahas ukuran huruf.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 150
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -14
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -6
+      },
+      {
+       "type": "xp",
+       "add": 6
+      }
+     ]
+    },
+    {
+     "t": "Tolak, jadwal penuh",
+     "r": "Baik, kami kabari hasilnya lewat email.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "palsu",
+   "from": "Tim Keamanan Lifagrarn",
+   "addr": "bantuan@lifagrarn-aman.xyz",
+   "subject": "AKUN ANDA AKAN DIHAPUS DALAM 1 JAM",
+   "body": "Pengguna yang terhormat,\n\nKami menemukan pelanggaran pada akun Anda. Klik tautan ini dan masukkan kata sandi untuk membatalkan penghapusan.\n\nSalam hangat,\nLifagrarn Resmi",
+   "replies": [
+    {
+     "t": "Laporkan sebagai penipuan, lalu ingatkan klien",
+     "r": "Laporanmu diterima. Tiga klien membalas terima kasih karena mereka juga mendapat email yang sama.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "riset",
+       "add": 9
+      },
+      {
+       "type": "reputation",
+       "add": 1
+      },
+      {
+       "type": "xp",
+       "add": 16
+      }
+     ]
+    },
+    {
+     "t": "Klik tautannya, siapa tahu benar",
+     "r": "Halamannya aneh, dan kamu buru-buru mengganti semua kata sandi sampai sore.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 90
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -10
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -10
+      },
+      {
+       "type": "skill",
+       "skill": "riset",
+       "add": 5
+      }
+     ]
+    },
+    {
+     "t": "Hapus emailnya",
+     "r": "Email dihapus. Aman, tapi klienmu tidak ikut waspada.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "riset",
+       "add": 3
+      },
+      {
+       "type": "xp",
+       "add": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nego",
+   "from": "Bengkel Maju",
+   "addr": "bengkelmaju@surel.id",
+   "subject": "Bisa kurang?",
+   "body": "Mas/Mbak, poster 3 biji berapa? Kalau ambil 3 bisa harga 1 kan?",
+   "replies": [
+    {
+     "t": "Jelaskan isi pekerjaannya, tawarkan potongan 10% untuk tiga",
+     "r": "Oke deal, yang penting mobilnya kelihatan gagah.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 60
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -9
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 6
+      },
+      {
+       "type": "skill",
+       "skill": "desain",
+       "add": 5
+      },
+      {
+       "type": "money",
+       "add": 135000,
+       "label": "Tiga poster Bengkel Maju"
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ]
+    },
+    {
+     "t": "Setuju harga satu",
+     "r": "Mantap! Teman-teman saya juga mau harga segitu.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 60
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -9
+      },
+      {
+       "type": "money",
+       "add": 50000,
+       "label": "Tiga poster harga satu"
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -5
+      },
+      {
+       "type": "xp",
+       "add": 6
+      }
+     ]
+    },
+    {
+     "t": "Tolak dengan sopan",
+     "r": "Siap, nanti saya kabari lagi.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "akses",
+   "from": "Laundry Wangi",
+   "addr": "admin@laundrywangi.id",
+   "subject": "Kata sandi akun",
+   "body": "Kak, ini kata sandi Lifagram, email, sama rekening toko ya biar gampang. Tolong disimpan.",
+   "replies": [
+    {
+     "t": "Sarankan akses admin saja, minta rekeningnya diganti kata sandinya",
+     "r": "Wah, saya baru tahu bisa begitu. Untung Kakak jujur!",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 6
+      },
+      {
+       "type": "skill",
+       "skill": "riset",
+       "add": 5
+      },
+      {
+       "type": "reputation",
+       "add": 2
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ]
+    },
+    {
+     "t": "Simpan saja di catatan HP",
+     "r": "Sip. Semoga aman, ya.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -2
+      },
+      {
+       "type": "xp",
+       "add": 2
+      }
+     ]
+    },
+    {
+     "t": "Balas: jangan kirim kata sandi lagi",
+     "r": "Eh, iya. Maaf, Kak.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "riset",
+       "add": 3
+      },
+      {
+       "type": "xp",
+       "add": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "laporan",
+   "from": "Toko Tani Jaya",
+   "addr": "pakdarmo@tanijaya.id",
+   "subject": "Ini angkanya bagus atau tidak?",
+   "body": "Nak, saya terima laporan tapi tidak paham. Jangkauan 4.200, simpan 310. Itu bagus atau tidak? Saya cuma mau pupuknya laku.",
+   "replies": [
+    {
+     "t": "Terjemahkan: 310 orang menyimpan, artinya mereka niat beli. Sarankan langkahnya",
+     "r": "Nah, kalau begini saya paham. Ini ada titipan beras, sama bayaran untuk bulan depan.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 30
+      },
+      {
+       "type": "skill",
+       "skill": "analitik",
+       "add": 10
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 5
+      },
+      {
+       "type": "money",
+       "add": 100000,
+       "label": "Konsultasi laporan Toko Tani Jaya"
+      },
+      {
+       "type": "xp",
+       "add": 16
+      }
+     ]
+    },
+    {
+     "t": "Kirim ulang laporannya, lebih tebal",
+     "r": "Terima kasih, Nak. Lumayan buat alas gelas.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 30
+      },
+      {
+       "type": "skill",
+       "skill": "analitik",
+       "add": 3
+      },
+      {
+       "type": "xp",
+       "add": 4
+      }
+     ]
+    },
+    {
+     "t": "Jawab \"bagus, Pak\"",
+     "r": "Bagusnya di mana, Nak?",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kolab",
+   "from": "Studio Yoga Damai",
+   "addr": "salam@yogadamai.com",
+   "subject": "Ajakan kolaborasi",
+   "body": "Halo jiwa yang tenang,\n\nMaukah berkolaborasi? Kami memberi kelas gratis, Kakak memberi tiga video. Energi bertukar energi.",
+   "replies": [
+    {
+     "t": "Terima satu video untuk dua kelas, tulis kesepakatannya",
+     "r": "Seimbang sekali. Sampai jumpa di matras!",
+     "effects": [
+      {
+       "type": "time",
+       "add": 60
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": 12
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 14
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ]
+    },
+    {
+     "t": "Minta dibayar uang saja",
+     "r": "Kami hormati. Ini untuk satu video.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 60
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -8
+      },
+      {
+       "type": "money",
+       "add": 80000,
+       "label": "Video Studio Yoga Damai"
+      },
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ]
+    },
+    {
+     "t": "Tarik napas, lalu abaikan",
+     "r": "Email itu pun melepasmu dengan ikhlas.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "testi",
+   "from": "Roti Koh Hendra",
+   "addr": "hendra@rotihendra.id",
+   "subject": "Terima kasih",
+   "body": "Halo,\n\nKemarin ada ibu-ibu beli dua puluh roti karena lihat kontenmu. Boleh saya tulis testimoni? Mau ditaruh di mana?",
+   "replies": [
+    {
+     "t": "Minta testimoni yang menyebut angka, pasang di portofolio",
+     "r": "Sudah saya tulis, lengkap dengan jumlah rotinya.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 5
+      },
+      {
+       "type": "reputation",
+       "add": 2
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 12
+      }
+     ]
+    },
+    {
+     "t": "Bilang terima kasih saja",
+     "r": "Sama-sama. Rotinya saya kirim, ya.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 8
+      },
+      {
+       "type": "need",
+       "need": "social",
+       "add": 4
+      },
+      {
+       "type": "xp",
+       "add": 6
+      }
+     ]
+    },
+    {
+     "t": "Minta naik harga sekarang juga",
+     "r": "Lho, kok langsung ke situ... Nanti kita bicarakan, ya.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "urgent",
+   "from": "Kedai Gaspol",
+   "addr": "toni@kedaigaspol.id",
+   "subject": "URGENT!!! URGENT!!! (3)",
+   "body": "KAK TOLONG SEKARANG. Menu di Lifagram masih harga lama. Pelanggan ngotot bayar harga lama.",
+   "replies": [
+    {
+     "t": "Ganti dulu dalam lima menit, baru rapikan desainnya",
+     "r": "MAKASIH KAK. Saya sudah tidak berkeringat lagi.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 15
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -3
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 5
+      },
+      {
+       "type": "money",
+       "add": 50000,
+       "label": "Perbaikan kilat Kedai Gaspol"
+      },
+      {
+       "type": "xp",
+       "add": 12
+      }
+     ]
+    },
+    {
+     "t": "Jadwalkan untuk minggu depan",
+     "r": "Kak... saya sudah rugi tujuh belas ayam geprek.",
+     "effects": [
+      {
+       "type": "reputation",
+       "add": -2
+      }
+     ]
+    },
+    {
+     "t": "Bikin desain baru yang sempurna dulu",
+     "r": "Bagus sekali. Sayang jam makan siangnya sudah lewat.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 120
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -14
+      },
+      {
+       "type": "skill",
+       "skill": "desain",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gig_balas",
+   "from": "Rajut Senja",
+   "addr": "halo@rajutsenja.id",
+   "subject": "Butuh bantuan balas komentar",
+   "body": "Halo Kak! Komentar di akun kami menumpuk dan sebagian agak sensitif. Bisa bantu? Bayarannya Rp90.000.",
+   "replies": [
+    {
+     "t": "Bisa! Kirim detailnya ke papan tugas",
+     "r": "Asyik! Detailnya sudah masuk ke aplikasi Tugas, ya.",
+     "effects": [
+      {
+       "type": "task",
+       "task": "gig_reply"
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 3
+      }
+     ]
+    },
+    {
+     "t": "Maaf, minggu ini penuh",
+     "r": "Tidak apa-apa, lain kali ya.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 2
+      }
+     ]
+    }
+   ],
+   "task": "gig_reply"
+  },
+  {
+   "id": "gig_ide",
+   "from": "Daun Kecil",
+   "addr": "hai@daunkecil.id",
+   "subject": "Bank ide kami berantakan",
+   "body": "Hai! Ide konten kami ada 60, tapi tidak tahu mana yang harus duluan. Mau bantu rapikan? Ada Rp100.000 untukmu.",
+   "replies": [
+    {
+     "t": "Dengan senang hati",
+     "r": "Yeay! Daftarnya sudah masuk ke aplikasi Tugas.",
+     "effects": [
+      {
+       "type": "task",
+       "task": "gig_pillars"
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 3
+      }
+     ]
+    },
+    {
+     "t": "Belum bisa kali ini",
+     "r": "Oke Kak, semangat!",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 2
+      }
+     ]
+    }
+   ],
+   "task": "gig_pillars"
+  },
+  {
+   "id": "gig_bazar",
+   "from": "Karang Taruna",
+   "addr": "kartar@kenanga.id",
+   "subject": "Poster bazar warga",
+   "body": "Kak, bazar tinggal seminggu lagi dan posternya belum ada. Dananya Rp175.000 dari iuran. Tolong, ya!",
+   "replies": [
+    {
+     "t": "Siap, kukerjakan",
+     "r": "Terima kasih, Kak! Bahannya sudah masuk ke aplikasi Tugas.",
+     "effects": [
+      {
+       "type": "task",
+       "task": "gig_poster"
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 3
+      }
+     ]
+    },
+    {
+     "t": "Maaf, jadwalku penuh",
+     "r": "Baik Kak, kami coba gambar tangan dulu.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 2
+      }
+     ]
+    }
+   ],
+   "task": "gig_poster"
+  }
+ ],
+ "ideas": {
+  "Edukasi": [
+   "3 kesalahan caption yang sering aku lakukan dulu. Kamu pernah yang mana?",
+   "Cara membaca insight dalam 2 menit. Simpan dulu, pasti kepakai.",
+   "Bedanya jangkauan dan tayangan, pakai contoh warung. Mana yang lebih penting menurutmu?",
+   "Lima ide hook untuk jualan makanan. Coba satu hari ini, yuk."
+  ],
+  "Hiburan": [
+   "Klien bilang \"terserah\". Ceritakan akhirnya di komentar.",
+   "Ekspektasi kerja di sosmed: ngopi. Kenyataan: revisi ke-17. Tim siapa di sini?",
+   "Kucingku ikut meeting dan idenya diterima. Pernah begini juga?",
+   "Tebak ini suara kipas laptop atau helikopter?"
+  ],
+  "Promosi": [
+   "Minggu ini ada dua slot untuk bikin konten bareng. Mau bahas kebutuhanmu?",
+   "Poster yang rapi bikin pembeli berhenti. Yuk, lihat contoh karyaku.",
+   "Paket tiga konten untuk usaha kecil. Tim makanan atau tim fashion?",
+   "Butuh teman mikir ide? Kirim pesan, ngobrol dulu gratis."
+  ],
+  "Komunitas": [
+   "Ceritakan satu hal kecil yang bikin kamu bangga minggu ini. Aku baca semua, kok.",
+   "Siapa pemilik usaha favoritmu di sekitar rumah? Tag di komentar, yuk.",
+   "Pilih topik minggu depan: caption, video, atau desain?",
+   "Kasih tahu aku satu akun kecil yang pantas lebih ramai."
+  ]
+ }
+}

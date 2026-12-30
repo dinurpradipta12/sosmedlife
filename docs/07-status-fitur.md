@@ -27,6 +27,8 @@ Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
 - **Agensi** (`src/core/agensi.ts`, `src/ui/Agensi.tsx`): terbuka di Bab 3, modal Rp500.000. Rekrut, bagi proyek, briefing, gaji, sewa kantor, pembukuan, dan empat cerita tim
 - **Tanpa tamat** (`src/core/target.ts`): tiga target per minggu, Bab 3 sampai 10 terbuka lewat syarat pencapaian
 
+- **Laptop:** terbuka ke layar utama dengan ringkasan hari ini. Email (`src/core/surel.ts`), Papan Kerja dan Rencana Konten (`src/core/rencana.ts`), layarnya di `src/ui/Kerja.tsx`
+
 ## Pemeran cerita
 
 | Tokoh | Peran |

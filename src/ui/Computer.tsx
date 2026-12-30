@@ -6,6 +6,7 @@ import { useStore } from '../store'
 import { Bar, Icon, Stars } from './bits'
 export const left = (g: E.GameState, m: number) => { const d = m - g.minutes; return d < 0 ? 'Lewat tenggat' : d < 60 ? `${Math.round(d)} menit lagi` : d < 2880 ? `${Math.round(d / 60)} jam lagi` : `${Math.round(d / 1440)} hari lagi` }
 const FLOW = ['Dikerjakan', 'Cek mandiri', 'Diperiksa klien', 'Terkirim', 'Hasil']
+export const canStart = (g: E.GameState, t: E.Task) => ['assigned', 'in_progress', 'revision'].includes(t.status) && !E.startBlock(g, t)
 const stepOf: Record<E.TaskStatus, number> = { assigned: -1, in_progress: 0, revision: 0, internal_review: 1, client_review: 2, approved: 3, delivered: 3, evaluation: 4, closed: 5 }
 export function Tasks() {
   const { g, mut, set } = useStore(), open = g!.tasks.filter(t => t.status !== 'closed').sort((a, b) => Number(E.startBlock(g!, a) === 'deps') - Number(E.startBlock(g!, b) === 'deps') || stepOf[a.status] - stepOf[b.status] || a.deadline - b.deadline), done = g!.tasks.filter(t => t.status === 'closed')

@@ -123,9 +123,10 @@ export const agensi = z.object({
   open: num.positive(), offices: z.array(z.object({ name: str, cap: num.positive(), cost: num.min(0), rent: num.min(0) })).min(1), people: z.array(z.object({ name: str, skill: SKILL, trait: str })).min(4),
   clients: z.array(str).min(3), works: z.array(z.object({ t: str, skill: SKILL, units: num.positive() })).min(4)
 })
+export const laptop = z.object({ mails: z.array(z.object({ id: str, from: str, addr: str, subject: str, body: str, task: opt(str), replies: z.array(z.object({ t: str, r: str, effects: z.array(effect) })).min(2) })).min(8), ideas: z.record(z.enum(['Edukasi', 'Hiburan', 'Promosi', 'Komunitas']), z.array(str).min(2)) })
 export const files = {
   chapters: z.array(chapter), levels, skills, economy, items: z.array(item), npcs: z.array(npc), environments: z.record(str, environment), events: z.array(event),
-  challenges: z.record(str, challenge), tasks: z.array(task), projects: z.array(project), quests: z.array(quest), dialogues: z.record(str, dialogue), smalltalk, looks: z.record(str, look), social, kos, areas: z.array(area), ruang, decor, briefs, edits, atasan, rintangan, adu, agensi
+  challenges: z.record(str, challenge), tasks: z.array(task), projects: z.array(project), quests: z.array(quest), dialogues: z.record(str, dialogue), smalltalk, looks: z.record(str, look), social, kos, areas: z.array(area), ruang, decor, briefs, edits, atasan, rintangan, adu, agensi, laptop
 }
 export type FileName = keyof typeof files
 export type ContentSet = { [K in FileName]: z.infer<(typeof files)[K]> }
