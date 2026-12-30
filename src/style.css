@@ -256,7 +256,7 @@ input[type=range]{width:100%;accent-color:var(--sage-d);height:28px}input[type=c
 .rows li>span{flex:1 1 0;min-width:0}.rows li>b{flex:none;white-space:nowrap;text-align:right}.rings>button{grid-template-columns:66px;flex:0 0 66px;width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Built-in keyboard */
-html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}canvas{touch-action:none}.kb-on{outline:3px solid var(--plum,#75587f);outline-offset:1px}@media(pointer:coarse){input:not([type=range],[type=checkbox],[type=radio]),textarea{font-size:max(1rem,16px)!important;-webkit-user-select:none;user-select:none}}
+html,body{width:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}canvas{touch-action:none}.kb-on{outline:3px solid var(--plum,#75587f);outline-offset:1px}@media(pointer:coarse){input:not([type=range],[type=checkbox],[type=radio]),textarea{font-size:max(1rem,16px)!important;-webkit-user-select:none;user-select:none}}
 .phone-size input:not([type=range],[type=checkbox],[type=radio]),.phone-size textarea,.phone-size .ed textarea{min-height:40px;padding:7px 11px}
 .keys{position:fixed;left:0;right:0;bottom:0;z-index:95;display:grid;gap:5px;padding:7px max(10px,var(--sr)) max(7px,var(--sb)) max(10px,var(--sl));background:#eadcc2;border-radius:22px 22px 0 0;box-shadow:0 -6px 26px rgba(60,40,30,.32);user-select:none;-webkit-user-select:none;touch-action:none;animation:kbup .18s}@keyframes kbup{from{transform:translateY(40%);opacity:0}}
 .kb-top{display:flex;gap:10px;align-items:center}.kb-top small{max-width:120px;font-weight:800;color:var(--ink2);line-height:1.1}.kb-top>div{flex:1;min-height:38px;max-height:62px;overflow:auto;background:#fffdf5;border:2px solid var(--orange);border-radius:13px;padding:6px 12px;font-weight:600;font-size:1.06rem;line-height:1.35;white-space:pre}.kb-top>.many{white-space:pre-wrap;word-break:break-word}.kb-top em{font-style:normal;color:#a8978a}.kb-top i{display:inline-block;width:2px;height:1.15em;background:var(--orange-d);margin:0 -1px;vertical-align:text-bottom;animation:blink 1.1s steps(2) infinite}
@@ -290,3 +290,6 @@ html,body{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-
 .chase .h{transform-box:fill-box;transform-origin:50% 50%}
 @container app (max-height:620px){.title.splash .logo{height:27cqh}.splash-load{bottom:max(3cqh,var(--sb))}.splash-load .chase{width:86cqh}}
 @container app (min-height:541px){.fit .preview{height:min(52cqh,560px);position:sticky;top:0}}
+
+/* Installed iPhone app: the page is really taller than reported, so nothing may be clipped at the reported edge */
+html.tall,html.tall body{overflow:visible}html.tall #root{position:absolute;inset:0 auto auto 0}

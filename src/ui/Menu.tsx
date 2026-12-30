@@ -18,7 +18,10 @@ export function Menu() {
   const calm = settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches, lite = settings.quality === 'low' || matchMedia('(pointer: coarse)').matches
   useEffect(() => { void Promise.all(SLOTS.map(async s => [s, await loadSlot(s)] as const)).then(x => setFiles(Object.fromEntries(x)), () => setFiles({})) }, [])
   useEffect(() => { const s = resumeSlot(); if (s) void load(s) }, []) // eslint-disable-line
-  const ready = useCallback((ok: boolean) => { setLive(ok); if (greeted) return; greeted = true; const wait = Math.max(0, 1900 - (performance.now() - born.current)); setTimeout(() => { setPhase('open'); setTimeout(() => setPhase('done'), 1000) }, wait) }, [])
+  const [go3d, setGo3d] = useState(0), fails = useRef(0)
+  /** The 3D scene can fail for passing reasons: a dropped connection, or the phone taking the graphics back while the app was away. The picture fills in and the scene is started afresh. */
+  const again = useCallback(() => { setLive(false); if (fails.current++ > 5) return ready(false); const start = () => { if (document.hidden) { document.addEventListener('visibilitychange', start, { once: true }); return } setGo3d(n => n + 1) }; setTimeout(start, 500 * fails.current) }, []) // eslint-disable-line
+  const ready = useCallback((ok: boolean) => { setLive(ok); if (ok) fails.current = 0; if (greeted) return; greeted = true; const wait = Math.max(0, 1900 - (performance.now() - born.current)); setTimeout(() => { setPhase('open'); setTimeout(() => setPhase('done'), 1000) }, wait) }, [])
   // never hold anyone at the door: after 25 seconds the still picture takes over and the scene joins when it can
   useEffect(() => { const t = setTimeout(() => { if (!greeted) ready(false) }, 25000); return () => clearTimeout(t) }, [ready])
   const f = files ?? {}, last = SLOTS.map(s => f[s]?.file).filter((x): x is SaveFile => !!x).sort((a, b) => b.savedAt - a.savedAt)[0]
@@ -26,7 +29,7 @@ export function Menu() {
   const go = (m: typeof mode) => { play('tap'); setSure(null); setErr(''); setMode(m) }
   return <div className={`title ${phase}`} onPointerDown={unlock}>
     <h1 className="sr">Sosmed Life! Social Media Career Simulator</h1>
-    {files && <Quiet fail={() => ready(false)}><Suspense><div className={`title-live ${live ? 'on' : ''}`} aria-hidden><TitleScene hero={last?.state.look ?? null} calm={calm} lite={lite} onProgress={setP} onReady={() => ready(true)} onFail={() => ready(false)} /></div></Suspense></Quiet>}
+    {files && <Quiet key={go3d} fail={again}><Suspense><div className={`title-live ${live ? 'on' : ''}`} aria-hidden><TitleScene hero={last?.state.look ?? null} calm={calm} lite={lite} onProgress={setP} onReady={() => ready(true)} onFail={again} /></div></Suspense></Quiet>}
     {phase !== 'done' && <div className="splash" aria-hidden><i className="rays" /></div>}
     <img className="logo" src="./art/logo.webp" width={1000} height={807} alt="" draggable={false} />
     {phase === 'splash' && <div className="splash-load" role="status"><Chase line /><span className="bar"><i style={{ width: `${Math.max(5, p * 100)}%` }} /></span></div>}

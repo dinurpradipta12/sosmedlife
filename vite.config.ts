@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
+import { createHash } from 'node:crypto'
 import { defineConfig, type Plugin } from 'vite'
 /** Dev only: lets the content editor write validated JSON back to src/content. Never part of a build. */
 const contentWriter: Plugin = { name: 'content-writer', apply: 'serve', configureServer(s) {
@@ -12,4 +13,5 @@ const contentWriter: Plugin = { name: 'content-writer', apply: 'serve', configur
 /** Every build carries an id. Open games compare it with version.json on the server to notice a new release. */
 const BUILD = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
 const release: Plugin = { name: 'release', apply: 'build', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ id: BUILD, notes: JSON.parse(fs.readFileSync('news.json', 'utf8')) }) }) } }
-export default defineConfig({ base: './', define: { __BUILD__: JSON.stringify(BUILD) }, plugins: [react(), contentWriter, release], build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { output: { manualChunks: (id: string) => (/node_modules\/three\//.test(id) ? 'three' : undefined) } } } })
+const MODELS = fs.readdirSync('public/models').sort().reduce((h, f) => h.update(fs.readFileSync('public/models/' + f)), createHash('sha1')).digest('hex').slice(0, 10)
+export default defineConfig({ base: './', define: { __BUILD__: JSON.stringify(BUILD), __MODELS__: JSON.stringify(MODELS) }, plugins: [react(), contentWriter, release], build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { output: { manualChunks: (id: string) => (/node_modules\/three\//.test(id) ? 'three' : undefined) } } } })

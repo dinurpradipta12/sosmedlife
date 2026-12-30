@@ -6,6 +6,11 @@ declare const __BUILD__: string
 const EVERY = 120000, WAIT = 15, keep = { get: (k: string) => { try { return sessionStorage.getItem(k) } catch { return null } }, set: (k: string, v: string) => { try { sessionStorage.setItem(k, v) } catch { /* private window */ } }, drop: (k: string) => { try { sessionStorage.removeItem(k) } catch { /* same */ } } }
 /** After an update the game goes straight back to where the player was. */
 export const resumeSlot = () => { const s = keep.get('resume'); keep.drop('resume'); return s ? +s : null }
+/** The phone took the graphics back, usually while the app was in the background: save, reload, and carry on in the same place. */
+export async function comeBack(): Promise<boolean> {
+  if (Date.now() - +(keep.get('back') ?? 0) < 30000) return false; const s = useStore.getState(); if (s.g) await s.save(); keep.set('resume', String(s.slot)); if (!keep.get('resume')) return false; keep.set('back', String(Date.now()))
+  if (document.hidden) document.addEventListener('visibilitychange', () => location.reload(), { once: true }); else location.reload(); return true
+}
 /** Just tried this release? If the server still hands out the old files, wait ten minutes instead of reloading in a loop. */
 const fresh = (id: string) => { const [was, at] = (keep.get('tried') ?? '').split(' '); return was === id && Date.now() - +at < 600000 }
 /** Looks for a newer release while the game is open. Saves first, then reloads by itself unless the player is in the middle of something. */

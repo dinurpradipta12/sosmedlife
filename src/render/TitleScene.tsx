@@ -86,7 +86,7 @@ export default function TitleScene({ hero, calm, lite, onProgress, onReady, onFa
   const world = useMemo(() => new TitleWorld(), []), built = useMemo(() => ({ current: false }), [])
   useEffect(() => { world.build(hero, lite, onProgress).then(() => { built.current = true }, () => { if (!world.dead) onFail() }); return () => world.dispose() }, [world]) // eslint-disable-line
   return <Canvas className="title-3d" shadows={{ type: THREE.PCFShadowMap }} dpr={Math.min(devicePixelRatio, lite ? 1 : 1.75)} camera={{ fov: 30, near: 0.5, far: 90 }} gl={{ alpha: true, antialias: true }} fallback={null} onCreated={s => { s.gl.toneMapping = THREE.NoToneMapping; s.scene.fog = new THREE.Fog(HORIZON, 17, 62); s.gl.domElement.addEventListener('webglcontextlost', onFail) }}>
-    <hemisphereLight args={['#fffaf4', '#eccdb0', 2.25]} /><directionalLight position={[-5, 9, 11]} intensity={1.5} color="#fff0d8" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0006} shadow-normalBias={0.03} shadow-radius={4}><orthographicCamera attach="shadow-camera" args={[-8, 8, 7, -7, 0.5, 34]} /></directionalLight>
+    <hemisphereLight args={['#fffaf4', '#eccdb0', 2.25]} /><directionalLight position={[-5, 9, 11]} intensity={1.5} color="#fff0d8" castShadow shadow-mapSize={lite ? [1024, 1024] : [2048, 2048]} shadow-bias={-0.0006} shadow-normalBias={0.03} shadow-radius={4}><orthographicCamera attach="shadow-camera" args={[-8, 8, 7, -7, 0.5, 34]} /></directionalLight>
     <Run world={world} calm={calm} onReady={onReady} built={built} />
   </Canvas>
 }
