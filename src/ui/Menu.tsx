@@ -5,6 +5,8 @@ import type { SaveFile } from '../core/save'
 import { deleteSlot, loadSlot, onLate, SLOTS } from '../db'
 import { useStore } from '../store'
 import { Chase } from './Chase'
+import { onCloud } from '../cloud'
+import { Account, Clashes } from './Account'
 import { resumeSlot } from './Update'
 import { canInstall, firstVisit, Install, Tilt } from './Install'
 import { Icon } from './bits'
@@ -17,7 +19,7 @@ export function Menu() {
   const { set, load, settings } = useStore(), [files, setFiles] = useState<Record<number, { file: SaveFile | null; error?: string }> | null>(null), [mode, setMode] = useState<'home' | 'new' | 'load'>('home'), [sure, setSure] = useState<number | null>(null), [err, setErr] = useState(''), [guide, setGuide] = useState(firstVisit), shut = useCallback(() => setGuide(false), [])
   const [phase, setPhase] = useState<'splash' | 'open' | 'done'>(greeted ? 'done' : 'splash'), [p, setP] = useState(0), [go2, setGo] = useState(false), [live, setLive] = useState(false), born = useRef(performance.now())
   const calm = settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches, lite = settings.quality === 'low' || matchMedia('(pointer: coarse)').matches
-  useEffect(() => { const look = () => void Promise.all(SLOTS.map(async s => [s, await loadSlot(s)] as const)).then(x => setFiles(Object.fromEntries(x)), () => setFiles({})); look(); const t = setTimeout(() => setGo(true), 900), off = onLate(look); return () => { clearTimeout(t); off() } }, [])
+  useEffect(() => { const look = () => void Promise.all(SLOTS.map(async s => [s, await loadSlot(s)] as const)).then(x => setFiles(Object.fromEntries(x)), () => setFiles({})); look(); const t = setTimeout(() => setGo(true), 900), off = onLate(look), off2 = onCloud(look); return () => { clearTimeout(t); off(); off2() } }, [])
   useEffect(() => { const s = resumeSlot(); if (s) void load(s) }, []) // eslint-disable-line
   const [go3d, setGo3d] = useState(0), fails = useRef(0)
   /** The 3D scene can fail for passing reasons: a dropped connection, or the phone taking the graphics back while the app was away. The picture fills in and the scene is started afresh. */
@@ -45,6 +47,7 @@ export function Menu() {
         {err && <p className="fix">{err}</p>}</div>}
     </nav>
     {phase === 'done' && !live && <small className="t3d-why">Animasi menyusul. Kode {__BUILD__.slice(4, 12)}-{files ? 1 : 0}{go2 ? 1 : 0}{fails.current}-{Math.round(p * 100)}</small>}
+    {phase === 'done' && <Account />}<Clashes />
     {phase === 'done' && (guide ? <Install close={shut} /> : <Tilt />)}
   </div>
 }

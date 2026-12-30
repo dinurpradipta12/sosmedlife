@@ -1,6 +1,6 @@
 # Rilis
 
-`npm run build` menghasilkan situs statis di `dist/`. Tidak perlu server khusus atau kunci API.
+`npm run build` menghasilkan situs statis di `dist/`. Game bisa jalan sebagai situs statis di mana saja. Login Google dan simpanan online hanya ada di Cloudflare Workers.
 
 - **Cloudflare Workers:** `wrangler.jsonc` sudah siap. Hubungkan repo GitHub di dasbor, build `npm run build`, deploy `npx wrangler deploy`. Setiap `git push` ke `main` merilis versi baru. Dari komputer sendiri: `npm run build && npx wrangler deploy`.
 - **Cloudflare Pages, Netlify, Vercel:** perintah build `npm run build`, folder `dist`.
@@ -16,3 +16,14 @@ Setiap `npm run build` menulis `version.json` berisi id rilis dan catatan dari `
 Sebelum push rilis baru, ubah isi `news.json` (paling banyak 3 kalimat pendek yang tampil).
 
 Uji layar HP, keyboard bawaan, dan pembaruan: `npm run build && node tests/e2e/phone.mjs`.
+
+## Login Google dan simpanan online
+
+Kodenya ada di `worker/index.js` (server) dan `src/cloud.ts` (game). Data tiap pemain disimpan di Durable Object sendiri. Tidak ada kunci rahasia, hanya Client ID.
+
+1. Di Google Cloud Console, buka Google Auth Platform, isi nama aplikasi dan email, pilih audiens External.
+2. Buat client bertipe Web application. Isi Authorized redirect URIs dengan `https://ALAMAT-GAME/api/auth/callback`.
+3. Isi Client ID ke `GOOGLE_CLIENT_ID` di `wrangler.jsonc`, lalu push. Selama kosong, tombol login tidak tampil.
+4. Di halaman Audience, terbitkan aplikasi supaya semua orang bisa masuk, bukan hanya penguji.
+
+Uji: `npm run build && node tests/e2e/cloud.mjs` (menjalankan server lokal dan Google tiruan).

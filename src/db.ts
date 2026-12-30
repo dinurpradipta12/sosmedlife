@@ -18,7 +18,11 @@ async function get<T>(k: string): Promise<T | undefined> { const m = kept(k); if
 async function set(k: string, v: unknown) { mem.set(k, v); if (MIRROR.test(k)) try { localStorage.setItem('jp:' + k, JSON.stringify(v)) } catch { /* full or blocked: the database still has it */ } const d = await db(); try { await (d && slow(d.put('kv', v, k), 4000)) } catch { persistent = false; base = null; opening = null } }
 async function del(k: string) { mem.delete(k); try { localStorage.removeItem('jp:' + k) } catch { /* same */ } const d = await db(); try { await d?.delete('kv', k) } catch { /* keep playing */ } }
 export const SLOTS = [1, 2, 3]
-export const saveSlot = (slot: number, state: GameState) => set('save' + slot, { slot, savedAt: Date.now(), state: { ...structuredClone(state), toasts: [] } } satisfies SaveFile)
+const saved = new Set<(f: SaveFile) => void>(), gone = new Set<(slot: number) => void>()
+/** Lets the cloud copy follow along without the save code knowing about it. */
+export const onSave = (f: (s: SaveFile) => void) => { saved.add(f) }, onDelete = (f: (slot: number) => void) => { gone.add(f) }
+export const writeSlot = (f: SaveFile) => set('save' + f.slot, f)
+export const saveSlot = async (slot: number, state: GameState) => { const f = { slot, savedAt: Date.now(), state: { ...structuredClone(state), toasts: [] } } satisfies SaveFile; await writeSlot(f); saved.forEach(x => x(f)) }
 export async function loadSlot(slot: number): Promise<{ file: SaveFile | null; error?: string }> { const f = await get<SaveFile>('save' + slot); if (!f) return { file: null }; try { return { file: { ...f, state: migrate(f.state) } } } catch (e) { return { file: null, error: (e as Error).message } } }
-export const deleteSlot = (slot: number) => del('save' + slot)
+export const deleteSlot = async (slot: number, quiet = false) => { await del('save' + slot); if (!quiet) gone.forEach(f => f(slot)) }
 export const getKV = get, setKV = set, delKV = del

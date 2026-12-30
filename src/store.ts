@@ -23,7 +23,7 @@ export const useStore = create<Store>((set, get) => ({
   setSettings: p => { const s = { ...get().settings, ...p }; set({ settings: s }); void setKV('settings', s) }
 }))
 /** Autosave whenever something meaningful changes, not on every clock tick. */
-const sig = (g: E.GameState) => [g.money, g.level, g.chapter, g.place, g.owned.length, Object.values(g.slots).join(), JSON.stringify(g.room), g.tasks.map(t => t.status + t.clarified).join(), Object.values(g.quests).map(q => q.step).join(), Object.keys(g.flags).length, g.perks.length, g.seen.length, JSON.stringify(g.look), g.portfolio.map(p => p.note).join(), g.social.rev, g.rewards?.length, g.album?.length, g.album?.[0]?.id].join('|')
+export const sig = (g: E.GameState) => [g.money, g.level, g.chapter, g.place, g.owned.length, Object.values(g.slots).join(), JSON.stringify(g.room), g.tasks.map(t => t.status + t.clarified).join(), Object.values(g.quests).map(q => q.step).join(), Object.keys(g.flags).length, g.perks.length, g.seen.length, JSON.stringify(g.look), g.portfolio.map(p => p.note).join(), g.social.rev, g.rewards?.length, g.album?.length, g.album?.[0]?.id].join('|')
 let timer: ReturnType<typeof setTimeout> | undefined
 function queueSave() { clearTimeout(timer); timer = setTimeout(() => void useStore.getState().save(), 400) }
 void getKV<Settings>('settings').then(s => s && useStore.setState({ settings: { ...useStore.getState().settings, ...s } }))

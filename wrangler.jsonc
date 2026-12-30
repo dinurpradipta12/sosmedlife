@@ -1,6 +1,11 @@
 {
-  // Situs statis: hanya isi dist, tanpa kode server dan tanpa kunci API
+  // Situs game dari dist, ditambah server kecil di /api untuk login Google dan simpanan online. Tanpa kunci rahasia.
   "name": "sosmed-life",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "PLAYER", "class_name": "Player" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Player"] }],
+  // Client ID bukan rahasia. Selama kosong, tombol login tidak tampil.
+  "vars": { "GOOGLE_CLIENT_ID": "" }
 }

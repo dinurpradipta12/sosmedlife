@@ -7,7 +7,8 @@ import * as E from '../core/engine'
 import type { Mood } from '../render/face'
 import { speaking } from '../render/speaking'
 import { busy, useStore } from '../store'
-import { vh, vw } from '../rotate'
+import { isTouch, vh, vw } from '../rotate'
+import { Pad } from './Pad'
 import * as S from '../core/social'
 import { Icon } from './bits'
 import { Avatar } from './Shot'
@@ -17,7 +18,7 @@ export function Hud() {
   const { g, speed, set, open, panel, talk, challenge, settings, setSettings } = useStore(), q = E.activeQuest(g!)[0], job = B.waiting(g!), unread = g!.messages.filter(m => !m.read).length, night = E.hour(g!.minutes) >= 18.5 || E.hour(g!.minutes) < 5.5
   if (talk || challenge || panel === 'computer' || panel === 'peta' || panel === 'decor' || panel === 'kamera') return null
   const cap = g!.level >= E.levelCap(g!), xp = cap ? 100 : (g!.xp / E.xpFor(g!.level)) * 100, music = settings.music > 0
-  return <div className="hud"><button className="me-card" onClick={() => { play('open'); open('profil') }} aria-label={`Profil ${g!.name}, level ${g!.level}. ${NEEDS.map(([k, n]) => `${n} ${Math.round(g!.needs[k])}`).join(', ')}`}>
+  return <div className={`hud ${isTouch() ? 'touch' : ''}`}><button className="me-card" onClick={() => { play('open'); open('profil') }} aria-label={`Profil ${g!.name}, level ${g!.level}. ${NEEDS.map(([k, n]) => `${n} ${Math.round(g!.needs[k])}`).join(', ')}`}>
       <span className="me-face"><Avatar w={S.who(g!, 'me')} s={64} /><em>{g!.level}</em></span><span className="me-id"><b>{g!.name}</b><small>{E.title(g!)}</small><span className="xp" title={cap ? 'Batas level bab ini' : `${Math.round(g!.xp)} dari ${E.xpFor(g!.level)} XP`}><i style={{ width: `${Math.max(4, xp)}%` }} /></span></span>
       <span className="me-needs">{NEEDS.map(([k, n]) => { const v = Math.round(g!.needs[k]); return <span key={k} className={`nd ${k} ${v < 25 ? 'low' : ''}`} title={`${n} ${v}`}><Icon n={k} size={20} /><span className="nb"><i style={{ width: `${Math.max(5, v)}%` }} /></span><b>{v}</b></span> })}</span></button>
     <div className={`clock ${night ? 'night' : ''}`}><div><b>{E.clock(g!.minutes)}</b><span>{E.DAYS[E.weekday(g!.minutes)]}, hari {E.day(g!.minutes)}</span></div><div className="speed" role="group" aria-label="Kecepatan waktu">{([[0, 'pause', 'Jeda waktu'], [1, 'play', 'Kecepatan normal'], [3, 'fast', 'Percepat']] as const).map(([v, i, n]) => <button key={v} aria-pressed={speed === v} aria-label={n} title={n} onClick={() => { play('tap'); set({ speed: v }) }}><Icon n={i} size={16} /></button>)}</div><button className="tune" aria-pressed={music} aria-label={music ? 'Matikan musik' : 'Nyalakan musik'} title="Musik" onClick={() => { setSettings({ music: music ? 0 : 0.35 }); play('tap') }}><Icon n={music ? 'note' : 'mute'} size={20} /></button></div>
@@ -27,6 +28,7 @@ export function Hud() {
     {panel !== 'phone' && g!.place === 'room' && <button className="tata" onClick={() => { play('open'); open('decor') }}><Icon n="sofa" size={24} />Tata kamar</button>}
     {q?.step && <button className="sticky" onClick={() => { play('open'); open('phone', 'misi') }}><b>{q.q.title}</b><span>{q.step.text}</span></button>}
     {panel !== 'phone' && W.active(g!).length > 0 && <div className="woes">{W.active(g!).map(o => { const n = C.rintangan.names[o.id], h = Math.ceil((o.until - g!.minutes) / 60); return <span key={o.id} title={n.d}><Icon n={n.i} size={18} /><b>{n.t}</b>{o.id === 'ngantuk' ? 'tidur dulu, ya' : `${h} jam lagi`}</span> })}</div>}
+    {!panel && isTouch() && <Pad />}
     {job && <button className={`sticky boss ${q?.step ? '' : 'solo'}`} onClick={() => { play('open'); open('phone', 'pesan') }}><b>{B.KIND[job.kind]} bareng Dinur</b><span>{job.title}, di kafe jam 9 sampai 5</span></button>}
     {panel !== 'phone' && <button className="phone-btn" onClick={() => { play('open'); open('phone', '') }} aria-label={`Buka ponsel${unread ? `, ${unread} pesan baru` : ''}`}><Icon n="phone" size={30} />{unread > 0 && <em>{unread}</em>}</button>}</div>
 }

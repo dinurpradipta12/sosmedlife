@@ -27,7 +27,7 @@ const actor = (): Actor => ({ c: new Character(), pos: new V(), rot: 0, path: []
 const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, malu: 0.8 }, HABIT: Record<string, [string, number][]> = { ceria: [['cheer', 1.9], ['wave', 1.5], ['thumbsUp', 1.9]], tenang: [['listen', 2.4]], sibuk: [['interact', 1.4], ['phone', 3]], malu: [['listen', 2]] }
 
 export class Stage {
-  scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>()
+  scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>(); /** Direction held on the touch pad, -1 to 1 each way. */ pad = { x: 0, z: 0, held: 0 }
   cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
   private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); private again = false
   onReady: (() => void) | null = null
@@ -107,6 +107,13 @@ export class Stage {
   private wayIn() { return this.env.spots.find(x => x.exit) ?? this.env.spots.find(x => x.id === 'halte') ?? this.env.spots[0] }
   /** What the minimap needs, straight from the live scene. */
   dots() { return { place: this.envId, me: [this.player.pos.x, this.player.pos.z, this.player.rot] as const, people: [...this.npcs].filter(([, a]) => a.place === this.envId && a.c.group.visible).map(([id, a]) => [id, a.pos.x, a.pos.z] as const), goal: this.marker.visible ? ([this.marker.position.x, this.marker.position.z] as const) : null } }
+  /** The person or thing within reach, nearest first. */
+  near(): { kind: 'npc'; id: string } | { kind: 'spot'; spot: Spot } | null {
+    if (!this.ready || !this.env || this.builder.on || this.lens.on) return null; const p = this.player.pos; let best: { d: number; r: NonNullable<ReturnType<Stage['near']>> } | null = null
+    for (const [id, n] of this.npcs) { if (n.place !== this.envId || !n.c.group.visible || n.spot === 'leaving') continue; const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z) - (n.spot?.startsWith('counter') ? 0.7 : 0); if (d < 1.45 && (!best || d < best.d)) best = { d, r: { kind: 'npc', id } } }
+    for (const s of this.env.spots) { const d = Math.hypot(s.at[0] - p.x, s.at[1] - p.z) + 0.1; if (d < 1.05 && (!best || d < best.d)) best = { d, r: { kind: 'spot', spot: s } } }
+    return best?.r ?? null
+  }
   talkTo(id: string, open: () => void) {
     const n = this.npcs.get(id); if (!n) return; const p = this.player
     let at: P2; if (n.spot?.startsWith('counter')) at = [n.spot === 'counter' ? 1.0 : 1.55, -0.78]; else { const r = n.rot, d = 0.85, c: P2[] = [[n.pos.x + Math.sin(r) * d, n.pos.z + Math.cos(r) * d], [n.pos.x + Math.sin(r + 1.1) * d, n.pos.z + Math.cos(r + 1.1) * d], [n.pos.x + Math.sin(r - 1.1) * d, n.pos.z + Math.cos(r - 1.1) * d], [n.pos.x + Math.sin(r + 2.2) * d, n.pos.z + Math.cos(r + 2.2) * d], [n.pos.x + Math.sin(r - 2.2) * d, n.pos.z + Math.cos(r - 2.2) * d]]; at = c.find(q => isFree(this.grid, ...q)) ?? nearestFree(this.grid, n.pos.x, n.pos.z) }
@@ -159,10 +166,10 @@ export class Stage {
   update(dt: number, camera: THREE.PerspectiveCamera) {
     if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; const p = this.player
     // keyboard: camera-relative
-    const kx = (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0), kz = (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0)
+    const kx = this.pad.x + (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0), kz = this.pad.z + (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0)
     if ((kx || kz) && !busy(st)) {
       if (p.seated) { if (!p.steps.length) p.steps.push(...this.standSteps(p)) }
-      else if (!p.steps.length || p.path.length) { this.cancel(); if (st.menu) st.set({ menu: null }); const y = this.cam.yaw, dx = kx * Math.cos(y) + kz * Math.sin(y), dz = -kx * Math.sin(y) + kz * Math.cos(y), l = Math.hypot(dx, dz), run = this.keys.has('shift'), sp = (run ? RUN : 1.7) * dt; p.rot += wrap(Math.atan2(dx, dz) - p.rot) * Math.min(1, dt * 12); const nx = p.pos.x + (dx / l) * sp, nz = p.pos.z + (dz / l) * sp; if (isFree(this.grid, nx, nz)) { p.pos.x = nx; p.pos.z = nz } else if (isFree(this.grid, nx, p.pos.z)) p.pos.x = nx; else if (isFree(this.grid, p.pos.x, nz)) p.pos.z = nz; p.c.play(run ? 'run' : 'walk', 0.15, run ? 1.25 : 1.6); this.stepT = 0.12 }
+      else if (!p.steps.length || p.path.length) { this.cancel(); if (st.menu) st.set({ menu: null }); const y = this.cam.yaw, dx = kx * Math.cos(y) + kz * Math.sin(y), dz = -kx * Math.sin(y) + kz * Math.cos(y), l = Math.hypot(dx, dz), run = this.keys.has('shift') || ((this.pad.x || this.pad.z) !== 0 && (this.pad.held += dt) > 0.7), sp = (run ? RUN : 1.7) * dt; p.rot += wrap(Math.atan2(dx, dz) - p.rot) * Math.min(1, dt * 12); const nx = p.pos.x + (dx / l) * sp, nz = p.pos.z + (dz / l) * sp; if (isFree(this.grid, nx, nz)) { p.pos.x = nx; p.pos.z = nz } else if (isFree(this.grid, nx, p.pos.z)) p.pos.x = nx; else if (isFree(this.grid, p.pos.x, nz)) p.pos.z = nz; p.c.play(run ? 'run' : 'walk', 0.15, run ? 1.25 : 1.6); this.stepT = 0.12 }
     } else if (this.stepT > 0) { this.stepT -= dt; if (this.stepT <= 0 && !p.path.length && !p.steps.length) p.c.play(p.idle) }
     if (!p.steps.length && !p.path.length && !p.seated && !st.talk && this.stepT <= 0 && p.idle !== 'scroll') { p.idle = st.panel === 'phone' ? 'phone' : g.needs.energy < 18 ? 'exhausted' : 'idle'; if (p.c.current !== p.idle) p.c.play(p.idle, 0.3); p.mood = g.needs.energy < 22 ? 'sleepy' : g.needs.mood < 22 ? 'sad' : 'neutral' }
     // hands stay on the keyboard whatever the desk or body
