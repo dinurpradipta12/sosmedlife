@@ -5,11 +5,12 @@ import * as E from '../core/engine'
 import { stage } from '../render/stage'
 import { useStore } from '../store'
 import { Icon } from './bits'
-import { interact, talkNpc } from './interactions'
+import { interact, petMenu, talkNpc } from './interactions'
 type Near = { key: string; label: string; icon: string; go: (x: number, y: number) => void }
 const reach = (): Near | null => {
   const n = stage?.near(); if (!n) return null
   if (n.kind === 'npc') return { key: 'n' + n.id, label: C.npcs.find(x => x.id === n.id)!.name, icon: 'chat', go: () => talkNpc(n.id) }
+  if (n.kind === 'pet') return { key: 'p' + n.id, label: n.name, icon: 'paw', go: (x, y) => petMenu(n.id, x, y) }
   const g = useStore.getState().g!, s = n.spot; return { key: 's' + s.id, label: s.id === 'kosdoor' ? E.kosHouse(g).name : s.label, icon: s.exit ? 'home' : 'search', go: (x, y) => interact(s, x, y) }
 }
 /** Touch screens walk with this stick, so a finger anywhere else is free to turn the camera. A light push walks, a full push runs. */

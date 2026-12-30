@@ -1123,5 +1123,25 @@
   "shoesColor": "#5a3f34",
   "accColor": "#c4645a",
   "bagColor": "#6d4a3a"
+ },
+ "rani": {
+  "base": "femme",
+  "skin": 1,
+  "hair": "ponytail",
+  "hairColor": "#6b3f32",
+  "top": "tee",
+  "topColor": "#f4c6c0",
+  "over": "cafe",
+  "overColor": "#8fc3b4",
+  "bottom": "slacks",
+  "bottomColor": "#5d6b7a",
+  "shoes": "kicks",
+  "shoesColor": "#fffaf0",
+  "acc": "none",
+  "eyes": "round",
+  "brows": "soft",
+  "mouth": "smile",
+  "eyeColor": "#54392f",
+  "body": 0.1
  }
 }

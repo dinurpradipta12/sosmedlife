@@ -2,6 +2,7 @@ import { clearDesk } from './Desktop'
 import { play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
+import * as A from '../core/pet'
 import type { Spot } from '../core/schema'
 import { stage } from '../render/stage'
 import { useStore } from '../store'
@@ -36,8 +37,18 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   cafe: s => ({ label: 'Pesan di kasir', run: () => stage!.useSpot(s, () => S().open('cafe')) }),
   pick: (s, g) => ({ label: 'Petik mangga', note: E.mangoReady(g) ? 'Satu buah per hari' : 'Besok lagi, ya', disabled: !E.mangoReady(g), run: () => stage!.useSpot(s, () => { S().mut(E.pickMango); play('good'); stage!.emote('happy', 1.9, 'happy') }) }),
   pet: s => ({ label: 'Elus Oyen', run: () => stage!.useSpot(s, () => { stage!.emote('listen', 2, 'happy', () => S().mut(E.pet)) }) }),
+  petdoor: (s, g) => ({ label: 'Masuk ke Pet Shop', note: A.canVisit(g) ? undefined : `Buka untukmu mulai level ${A.LEVEL}`, disabled: !A.canVisit(g), run: () => stage!.useSpot(s, () => stage!.leave(s)) }),
+  adopsi: s => ({ label: 'Lihat hewan', run: () => stage!.useSpot(s, () => S().open('petshop')) }),
+  pakan: s => ({ label: 'Beli makanan hewan', run: () => stage!.useSpot(s, () => S().open('pakan')) }),
+  balap: s => ({ label: 'Balap sepeda', note: '30 menit, juara dapat hadiah', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_balap' }, menu: null })) }),
+  mancing: s => ({ label: 'Mancing', note: '45 menit, ikannya bisa dijual', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_mancing' }, menu: null })) }),
   hangout: s => ({ label: 'Nongkrong 1 jam', note: 'Sosial dan suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Satu jam kemudian' }); setTimeout(() => { S().mut(E.hangout); S().set({ fade: null }) }, 800) }) }),
   exit: s => ({ label: s.label === 'Pintu keluar' ? 'Keluar ke gang' : s.label.startsWith('Keluar') ? s.label : `Masuk ke ${s.label}`, run: () => stage!.useSpot(s, () => stage!.leave(s)) })
+}
+/** Tapping your pet. */
+export function petMenu(id: string, x: number, y: number) {
+  const g = S().g!, p = A.list(g).find(q => q.id === id); if (!p) return; play('tap'); const n = A.stock(g)
+  S().set({ menu: { x, y, title: p.name, items: [{ label: 'Elus', run: () => stage!.toPet(id, () => { let fresh = false; S().mut(q => { fresh = A.stroke(q, id) }); play(fresh ? 'good' : 'pick'); stage!.petCheer(id); stage!.emote('interact', 1.3, 'happy') }) }, { label: 'Beri makan', note: p.food > 92 ? 'Masih kenyang' : n ? `Sisa ${n} porsi` : 'Makanan habis, beli di Pet Shop', disabled: !n || p.food > 92, run: () => stage!.toPet(id, () => { S().mut(q => { A.feed(q, id) }); play('pick'); stage!.petCheer(id, 'eat') }) }, { label: 'Main lempar camilan', note: '20 menit', run: () => S().set({ challenge: { kind: 'main', id: 'aksi_tangkap' }, menu: null }) }, { label: 'Lihat kabarnya', run: () => S().open('phone', 'hewan') }] } })
 }
 export function interact(s0: Spot, x: number, y: number) {
   const s = s0.id === 'kosdoor' ? { ...s0, label: E.kosHouse(S().g!).name } : s0

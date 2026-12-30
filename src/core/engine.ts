@@ -9,6 +9,7 @@ import * as T from './target'
 import * as G from './agensi'
 import * as M from './surel'
 import * as N from './rencana'
+import * as A from './pet'
 import * as K from './ruang'
 import type * as P from './kamera'
 import * as R from './room'
@@ -37,7 +38,7 @@ export interface GameState {
   owned: string[]; slots: Record<string, string | null>; room: R.Room; subs: Record<string, number>; wardrobe: { top: string[]; bottom: string[]; shoes: string[]; acc: string[]; hat: string[]; bag: string[]; neck: string[] }; bag: Record<string, number>
   npcs: Record<string, { rel: number; trust: number; met: boolean; lastChat: number; heard: string[] }>; flags: Record<string, number>; seen: string[]
   quests: Record<string, { step: number; done: boolean }>; tasks: Task[]; projects: Record<string, Project>; invoices: Invoice[]; posts: Post[]; messages: Message[]; portfolio: { task: string; stars: number; at: number; note: string }[]
-  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]
+  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; pets?: { list: A.Pet[]; food: number; out?: string }
 }
 export const VERSION = 6
 export const DAY = 1440
@@ -101,8 +102,12 @@ export function payInvoice(g: GameState, id: string): boolean {
 export const xpFor = (lv: number) => Math.round(C.levels.base * Math.pow(C.levels.growth, lv - 1) + C.levels.linear * (lv - 1))
 export const title = (g: GameState) => [...C.levels.titles].reverse().find(t => g.level >= t.from)!.title
 export const levelCap = (g: GameState) => C.chapters.find(c => c.id === g.chapter)!.levelCap
+/** A day has room for so much learning: past this, extra work still counts, but only a third as much. */
+export const xpRoom = (g: GameState) => 100 + g.level * 12
+export const xpToday = (g: GameState) => (g.stats['xp:' + day(g.minutes)] ?? 0)
 export function addXp(g: GameState, n: number) {
-  g.xp += n
+  const k = 'xp:' + day(g.minutes), had = xpToday(g), full = Math.max(0, Math.min(n, xpRoom(g) - had)); if (!(k in g.stats)) for (const o of Object.keys(g.stats)) if (o.startsWith('xp:')) delete g.stats[o]
+  g.stats[k] = had + n; g.xp += Math.round(full + (n - full) / 3)
   while (g.level < Math.min(C.levels.max, levelCap(g)) && g.xp >= xpFor(g.level)) { g.xp -= xpFor(g.level); g.level++; const t = C.levels.titles.find(x => x.from === g.level); reward(g, { key: 'level', kind: 'level', icon: 'up', label: 'Naik level', name: `Level ${g.level}`, note: title(g) }); if (t) reward(g, { key: 'title', kind: 'perk', icon: 'career', label: 'Gelar baru', name: t.title }); const pts = perkPoints(g); if (pts > 0) reward(g, { key: 'point', kind: 'point', icon: 'star', label: 'Poin keahlian', name: `${pts} poin siap dipakai` }) }
   if (g.level >= levelCap(g)) g.xp = Math.min(g.xp, xpFor(g.level)) // grinding stops at the chapter gate
 }
@@ -121,7 +126,7 @@ export const chapterReady = (g: GameState, id = g.chapter) => C.chapters.find(c 
 export const income = (g: GameState) => g.ledger.reduce((a, l) => a + (l.key.startsWith('inv:') && l.amount > 0 ? l.amount : 0), 0)
 export const areaOpen = (g: GameState, id: string) => { const a = C.areas.find(x => x.id === id)!; return !a.soon && (!a.open || `area_${id}` in g.flags || check(g, a.open)) }
 /** Which part of town a room belongs to. */
-export const areaOf = (place: string) => (C.areas.some(a => a.id === place) ? place : 'gang')
+export const areaOf = (place: string) => (place === 'petshop' ? 'taman' : C.areas.some(a => a.id === place) ? place : 'gang')
 export function check(g: GameState, c: Cond): boolean {
   switch (c.type) {
     case 'always': return true
@@ -339,7 +344,7 @@ function newDay(g: GameState) {
   const d = day(g.minutes); g.weather = 'clear'
   if ((d - 1) % g.kos.every === 0 && d > 1 && !g.claimed['$rent:' + d]) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { g.stats.debt = (g.stats.debt ?? 0) + r.amount; X.late(g); message(g, kosHouse(g).mom.name, `Sewanya belum masuk, ya. Ibu tunggu paling lama ${X.daysLeft(g)} hari lagi.`) } } }
   for (const [id, until] of Object.entries(g.subs)) if (g.minutes >= until) { if (ledger(g, `sub:${id}:${d}`, `${itemDef(id).name} (perpanjangan)`, -itemDef(id).price)) g.subs[id] = until + C.economy.subscriptionDays * DAY; else { delete g.subs[id]; toast(g, `${itemDef(id).name} berhenti karena saldo kurang`, 'warn') } }
-  B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); W.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
+  B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); A.newDay(g); W.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
   if (X.nextRent(g) - d === 2 && !g.stats.debt && 'class_done' in g.flags && hashRoll(g.seed, 'awal' + d) < 0.5) X.plan(g, 'sewa_awal', 8)
   if (g.lastEventDay < d && roll(g) < 0.6) { g.lastEventDay = d; const e = pickWeighted(g, C.events.filter(x => check(g, x.cond))); if (e) { apply(g, e.effects); message(g, e.title, e.text) } }
 }
@@ -362,7 +367,7 @@ export function update(g: GameState) {
       if (s.step >= q.steps.length) { s.done = true; changed = true; if (once(g, 'quest:' + q.id)) { reward(g, { key: 'quest:' + q.id, kind: 'quest', icon: 'check', label: 'Misi selesai', name: q.title, note: gains(q.effects) || undefined }); apply(g, q.effects) } }
     }
   }
-  T.advance(g); T.update(g)
+  T.advance(g); T.update(g); A.update(g)
   for (const a of C.areas) if (a.open && !a.soon && !(`area_${a.id}` in g.flags) && check(g, a.open)) { setFlag(g, 'area_' + a.id); reward(g, { key: 'area:' + a.id, kind: 'area', icon: a.icon, label: 'Kawasan terbuka', name: a.name, note: a.does.slice(0, 2).join(', '), id: a.id }); message(g, 'Raka', `${a.name} sekarang bisa kamu datangi! Buka peta dari pojok layar, atau lewat halte.`) }
   for (const [id, name, ok] of ACH) if (!g.achievements.includes(id) && ok(g)) { g.achievements.push(id); reward(g, { key: 'badge:' + id, kind: 'badge', icon: 'trophy', label: 'Pencapaian', name }) }
 }

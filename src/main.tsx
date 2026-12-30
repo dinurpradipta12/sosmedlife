@@ -9,6 +9,7 @@ import { useStore } from './store'
 import { listenInstall } from './ui/Install'
 import { startCloud } from './cloud'
 import { startStat } from './stat'
+import { startWake } from './wake'
 import { startRotation } from './rotate'
 // a release can replace files while the game is open: fetch the new page once instead of failing
 addEventListener('vite:preloadError', () => { try { const t = +(sessionStorage.getItem('chunk') ?? 0); if (Date.now() - t < 60000) return; sessionStorage.setItem('chunk', String(Date.now())) } catch { return } location.reload() })
@@ -16,6 +17,7 @@ startRotation()
 listenInstall()
 void startCloud()
 startStat()
+startWake()
 createRoot(document.getElementById('root')!).render(<App />)
 if ('serviceWorker' in navigator && import.meta.env.PROD && self === top) navigator.serviceWorker.register('./sw.js').catch(() => { /* offline play is a bonus */ })
 ;(window as unknown as { __jp: unknown }).__jp = { store: useStore, laptop: () => import('./ui/interactions').then(m => m.openComputer()), stage: () => stage, fresh: () => import('./core/engine').then(E => E.newGame({ name: 'Tes', handle: 'tes', look: E.DEFAULT_LOOK })) }

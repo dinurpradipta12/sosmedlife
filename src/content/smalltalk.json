@@ -486,5 +486,24 @@
   {
    "t": "Yang penting klien paham kenapa, bukan cuma lihat hasilnya."
   }
+ ],
+ "rani": [
+  {
+   "t": "Yang di pojok itu belum punya nama. Dia menunggu orang yang tepat."
+  },
+  {
+   "t": "Hewan tidak butuh kamar besar. Mereka butuh kamu pulang.",
+   "mood": "happy"
+  },
+  {
+   "t": "Jangan lupa isi mangkuknya, ya. Mereka tidak bisa kirim pesan pengingat."
+  },
+  {
+   "t": "Hamster itu lari di roda tiap jam dua pagi. Mirip kamu waktu dikejar tenggat.",
+   "mood": "happy"
+  },
+  {
+   "t": "Kalau dielus sebentar tapi sering, mereka cepat akrab."
+  }
  ]
 }

@@ -1,0 +1,249 @@
+{
+ "food": [
+  {
+   "id": "kecil",
+   "name": "Makanan hewan 5 porsi",
+   "n": 5,
+   "price": 25000
+  },
+  {
+   "id": "besar",
+   "name": "Makanan hewan 14 porsi",
+   "n": 14,
+   "price": 60000
+  }
+ ],
+ "kinds": [
+  {
+   "id": "hamster",
+   "name": "Hamster",
+   "price": 90000,
+   "desc": "Kecil, bulat, dan sibuk sendiri. Cocok buat kamar sempit.",
+   "appetite": 22,
+   "gift": {
+    "mood": 2
+   },
+   "names": [
+    "Mochi",
+    "Kwaci",
+    "Bakpao"
+   ],
+   "colors": [
+    {
+     "id": "krem",
+     "name": "Krem",
+     "a": "#f0c48a",
+     "b": "#fff6e6",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "abu",
+     "name": "Abu-abu",
+     "a": "#b9b2b4",
+     "b": "#fffaf0",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "cokelat",
+     "name": "Cokelat",
+     "a": "#b07a52",
+     "b": "#fbe9cf",
+     "e": "#4b3a35"
+    }
+   ]
+  },
+  {
+   "id": "burung",
+   "name": "Parkit",
+   "price": 110000,
+   "desc": "Terbang di dekat bahumu dan ikut bernyanyi.",
+   "appetite": 24,
+   "gift": {
+    "mood": 2,
+    "energy": 1
+   },
+   "names": [
+    "Kiko",
+    "Pipit",
+    "Sora"
+   ],
+   "colors": [
+    {
+     "id": "hijau",
+     "name": "Hijau",
+     "a": "#9bcc60",
+     "b": "#ffe08a",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "biru",
+     "name": "Biru",
+     "a": "#8fbfe6",
+     "b": "#fffaf0",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "kuning",
+     "name": "Kuning",
+     "a": "#ffd766",
+     "b": "#fff6d8",
+     "e": "#4b3a35"
+    }
+   ]
+  },
+  {
+   "id": "kura",
+   "name": "Kura-kura",
+   "price": 130000,
+   "desc": "Pelan, tenang, tidak pernah protes revisi.",
+   "appetite": 14,
+   "gift": {
+    "mood": 2,
+    "energy": 2
+   },
+   "names": [
+    "Santuy",
+    "Koko",
+    "Batu"
+   ],
+   "colors": [
+    {
+     "id": "zaitun",
+     "name": "Zaitun",
+     "a": "#8fb56a",
+     "b": "#7a8f4f",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "cokelat",
+     "name": "Cokelat",
+     "a": "#a8c07a",
+     "b": "#9a6b45",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "biru",
+     "name": "Toska",
+     "a": "#9ad0b8",
+     "b": "#5f9f9a",
+     "e": "#4b3a35"
+    }
+   ]
+  },
+  {
+   "id": "kelinci",
+   "name": "Kelinci",
+   "price": 160000,
+   "desc": "Lompat ke mana-mana. Telinganya jujur soal suasana hati.",
+   "appetite": 28,
+   "gift": {
+    "mood": 3
+   },
+   "names": [
+    "Salju",
+    "Kapas",
+    "Popi"
+   ],
+   "colors": [
+    {
+     "id": "putih",
+     "name": "Putih",
+     "a": "#fffaf4",
+     "b": "#f7c9d3",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "abu",
+     "name": "Abu-abu",
+     "a": "#c3bcc4",
+     "b": "#f3d3da",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "karamel",
+     "name": "Karamel",
+     "a": "#e0ac74",
+     "b": "#fbe3c8",
+     "e": "#4b3a35"
+    }
+   ]
+  },
+  {
+   "id": "kucing",
+   "name": "Kucing",
+   "price": 250000,
+   "desc": "Tidur di atas laptop tepat saat tenggat.",
+   "appetite": 32,
+   "gift": {
+    "mood": 4
+   },
+   "names": [
+    "Miko",
+    "Cimol",
+    "Tofu"
+   ],
+   "colors": [
+    {
+     "id": "oranye",
+     "name": "Oranye",
+     "a": "#f0a55a",
+     "b": "#fff3df",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "abu",
+     "name": "Abu-abu",
+     "a": "#aaa3ac",
+     "b": "#f4eef0",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "hitam",
+     "name": "Hitam putih",
+     "a": "#5a5058",
+     "b": "#fffaf4",
+     "e": "#f0c04a"
+    }
+   ]
+  },
+  {
+   "id": "anjing",
+   "name": "Anjing",
+   "price": 320000,
+   "desc": "Selalu senang kamu pulang, walau cuma pergi lima menit.",
+   "appetite": 38,
+   "gift": {
+    "mood": 3,
+    "social": 4
+   },
+   "names": [
+    "Bobi",
+    "Kopi",
+    "Hugo"
+   ],
+   "colors": [
+    {
+     "id": "emas",
+     "name": "Emas",
+     "a": "#e8b46a",
+     "b": "#fff0d6",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "cokelat",
+     "name": "Cokelat",
+     "a": "#9a6b4a",
+     "b": "#f3dcc0",
+     "e": "#4b3a35"
+    },
+    {
+     "id": "putih",
+     "name": "Putih",
+     "a": "#fff6ea",
+     "b": "#f0dcc0",
+     "e": "#4b3a35"
+    }
+   ]
+  }
+ ]
+}

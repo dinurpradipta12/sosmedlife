@@ -16,6 +16,9 @@ const SCENE: Record<string, Put[]> = {
     ['content_shop_bare', 9.8, 2.4, -90, 'e'], ['tree_orange', 8, -2.6, 0, 'e', 0.9], ['picnic_table', 5.6, -0.6, 90], ['picnic_table', 5.6, 2.2, 80], ['aboard_cup', 4.6, 3.8, -30], ['lamp_lantern', 7, 1, 0, 'e'],
     ['player_house_bare', -10, 1.4, 90, 'w'], ['tree_green', -7.6, -2.6, 0, 'w', 0.85], ['bicycle_mint', -4.9, 2.3, 90], ['bush_white', -5, -1.8, 0], ['vending', -5.4, 0.2, 90, 'w'],
     ['content_shop_bare', -4.6, 11.2, 180, 's'], ['player_house_bare', 3.6, 11, 180, 's'], ['tree_pink', 8, 9.6, 0, 's', 0.9], ['bench', -2, 4.2, 180], ['tulips', 1.4, 4.2, 0], ['flower_purple', 2.4, 4.4, 0], ['signpost', -5.4, 4.4, 20]],
+  petshop: [
+    ['tree_pink', -5, -6.4, 0, 'n', 0.9], ['tree_green', 0.6, -7, 40, 'n', 0.95], ['tree_pine', 5.4, -6.6, 0, 'n', 0.9], ['hedge_planter', -2.4, -3.7, 0], ['hedge_planter', 1.6, -3.7, 0], ['tree_green', 8, -2.6, 0, 'e', 0.9], ['tree_pink', 9.4, 3, 30, 'e', 0.9], ['picnic_table', 5.8, 0.2, 90], ['lamp_globe', 5.4, 2.6, 0], ['bike_stand', 6, 4.6, -20],
+    ['tree_apple', -8, -2.6, 0, 'w', 0.9], ['tree_green', -9.4, 2.4, 0, 'w', 0.95], ['bush_white', -5, -1.4, 0], ['bush_pink', -5.2, 0.4, 0], ['hydrangea', -4.6, 3.2, 0], ['tree_pink', 8, 9.6, 0, 's', 0.9], ['tree_green', -6, 9.4, 0, 's', 0.9], ['bench_wood', -1.6, 4.2, 180], ['tulips', 1.4, 4.1, 0], ['flower_purple', 2.6, 4.3, 0]],
   mall: [['hedge_planter', -3, -6, 0], ['hedge_planter', 3, -6, 0], ['monstera', 8, -4, 0], ['monstera', -8, -4, 0], ['monstera', -8, 4, 0], ['monstera', 8, 4, 0], ['bench', 0, 7, 180], ['cart_icecream', 9, 1, -90], ['vending', -9, 1, 90, 'w']]
 }
 const made = new Map<string, Promise<Yard>>()

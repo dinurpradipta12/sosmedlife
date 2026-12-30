@@ -31,7 +31,7 @@ export interface BuiltWorld { group: THREE.Group; walls: { side: string; obj: TH
 /** Loads the models that are baked at runtime, only when something in the list needs them. */
 export async function need(ids: string[]) {
   const P = await props(), miss = ids.filter(p => !P.has(p)); if (!miss.length) return P
-  const [{ TOWN }, { MALL }, { bake, reseed }] = await Promise.all([import('./town/town'), import('./town/mall'), import('./town/kit')]); for (const p of miss) if (!P.has(p)) { const f = TOWN[p] ?? MALL[p]; if (f) { reseed(77); P.set(p, bake(f)); await new Promise(r => setTimeout(r)) } } return P
+  const [{ TOWN }, { MALL }, { PETSHOP }, { bake, reseed }] = await Promise.all([import('./town/town'), import('./town/mall'), import('./town/petshop'), import('./town/kit')]); for (const p of miss) if (!P.has(p)) { const f = TOWN[p] ?? MALL[p] ?? PETSHOP[p]; if (f) { reseed(77); P.set(p, bake(f)); await new Promise(r => setTimeout(r)) } } return P
 }
 export async function buildWorld(id: string, env: Environment & { chair?: { prop: string; x: number; z: number; r: number } }, slots: Record<string, string | null>, flags: Record<string, number>, wall?: string): Promise<BuiltWorld> {
   const P = await need(env.placements.map(p => p.prop).filter((p): p is string => !!p)), group = new THREE.Group(), own: { dispose(): void }[] = [], buckets: Record<string, THREE.BufferGeometry[]> = { main: [], n: [], s: [], e: [], w: [], hang: [], far: [] }; let tris = 0
@@ -59,4 +59,4 @@ export async function buildWorld(id: string, env: Environment & { chair?: { prop
   return { group, walls, chair, cat, fruit, triangles: tris, dispose: () => { own.forEach(o => o.dispose()); group.removeFromParent() } }
 }
 /** Tall solids the camera must not enter. */
-export function occluders(env: Environment) { return env.indoor ? [] : env.placements.filter(p => ['house_kos', 'cafe_building', 'warung', 'player_house_bare', 'content_shop_bare', 'cafe_house_bare', 'mall_front', 'agency_office', 'creative_hub', 'waterfall'].includes(p.prop ?? '')).map(p => { const m = PROPS[p.prop!]; return { x0: p.x + m[0], x1: p.x + m[3], z0: p.z + m[2], z1: p.z + m[5], h: m[4] } }) }
+export function occluders(env: Environment) { return env.indoor ? [] : env.placements.filter(p => ['house_kos', 'cafe_building', 'warung', 'player_house_bare', 'content_shop_bare', 'cafe_house_bare', 'mall_front', 'agency_office', 'creative_hub', 'waterfall', 'petshop_front'].includes(p.prop ?? '')).map(p => { const m = PROPS[p.prop!]; return { x0: p.x + m[0], x1: p.x + m[3], z0: p.z + m[2], z1: p.z + m[5], h: m[4] } }) }

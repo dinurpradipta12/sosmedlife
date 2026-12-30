@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { play } from '../audio'
 import * as A from '../core/adu'
 import * as E from '../core/engine'
+import * as H from '../core/hiburan'
 import type { Result } from '../core/scoring'
 import * as X from '../core/kasus'
 import { useStore } from '../store'
@@ -91,5 +92,5 @@ function Tim({ seed, secs, slow, end, time }: P) {
 /** Every quick game, playable any time from the phone. */
 export function Arkade(): ReactNode {
   const { g, set } = useStore(), today = E.day(g!.minutes)
-  return <div className="stack arkade"><p className="soft">Latihan bebas, tidak memakai energi atau waktu. Nilai 60 pertama tiap hari memberi 6 XP.</p>{A.GAMES.map(k => { const d = A.def(k), b = g!.stats['adu:' + k]; return <button key={k} onClick={() => { play('open'); set({ panel: null, tab: '', challenge: { kind: 'latihan', id: 'adu_' + k } }) }}><i><Icon n={d.icon} size={28} /></i><span><b>{d.title}</b><small>{b === undefined ? 'Belum dicoba' : `Terbaik ${b}`}{g!.claimed[`adu:${k}:${today}`] ? ', XP hari ini sudah diambil' : ''}</small></span></button> })}</div>
+  return <div className="stack arkade"><h3>Aksi</h3>{H.FUNS.map(k => { const f = H.FUN[k], b = g!.stats['aksi:' + k]; return <button key={k} onClick={() => { play('open'); set({ panel: null, tab: '', challenge: { kind: 'latihan', id: 'aksi_' + k } }) }}><i><Icon n={f.icon} size={28} /></i><span><b>{f.title}</b><small>{b === undefined ? 'Belum dicoba' : `Rekor ${b} ${f.unit}`}</small></span></button> })}<h3>Kerja cepat</h3><p className="soft">Latihan bebas, tidak memakai energi atau waktu. Nilai 60 pertama tiap hari memberi 6 XP.</p>{A.GAMES.map(k => { const d = A.def(k), b = g!.stats['adu:' + k]; return <button key={k} onClick={() => { play('open'); set({ panel: null, tab: '', challenge: { kind: 'latihan', id: 'adu_' + k } }) }}><i><Icon n={d.icon} size={28} /></i><span><b>{d.title}</b><small>{b === undefined ? 'Belum dicoba' : `Terbaik ${b}`}{g!.claimed[`adu:${k}:${today}`] ? ', XP hari ini sudah diambil' : ''}</small></span></button> })}</div>
 }

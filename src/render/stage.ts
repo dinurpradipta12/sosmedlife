@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { C } from '../core/content'
 import * as B from '../core/atasan'
 import * as E from '../core/engine'
+import { Pets } from './pets'
 import { buildGrid, findPath, isFree, nearestFree, type Grid, type P2 } from '../core/nav'
 import type { Environment, Spot } from '../core/schema'
 import { play } from '../audio'
@@ -29,7 +30,7 @@ const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, ma
 export class Stage {
   scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>(); /** Where the touch stick points, -1 to 1 each way. Pushed to the edge it runs. */ pad = { x: 0, z: 0 }
   cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
-  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); private again = false
+  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); pets = new Pets(this.scene); private again = false
   onReady: (() => void) | null = null
   constructor() {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -0.0012; this.sun.shadow.normalBias = 0.03; this.scene.add(this.sun, this.sun.target, this.sky, ...this.lamps, this.player.c.group)
@@ -108,12 +109,16 @@ export class Stage {
   /** What the minimap needs, straight from the live scene. */
   dots() { return { place: this.envId, me: [this.player.pos.x, this.player.pos.z, this.player.rot] as const, people: [...this.npcs].filter(([, a]) => a.place === this.envId && a.c.group.visible).map(([id, a]) => [id, a.pos.x, a.pos.z] as const), goal: this.marker.visible ? ([this.marker.position.x, this.marker.position.z] as const) : null } }
   /** The person or thing within reach, nearest first. */
-  near(): { kind: 'npc'; id: string } | { kind: 'spot'; spot: Spot } | null {
+  near(): { kind: 'npc'; id: string } | { kind: 'pet'; id: string; name: string } | { kind: 'spot'; spot: Spot } | null {
     if (!this.ready || !this.env || this.builder.on || this.lens.on) return null; const p = this.player.pos; let best: { d: number; r: NonNullable<ReturnType<Stage['near']>> } | null = null
     for (const [id, n] of this.npcs) { if (n.place !== this.envId || !n.c.group.visible || n.spot === 'leaving') continue; const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z) - (n.spot?.startsWith('counter') ? 0.7 : 0); if (d < 1.45 && (!best || d < best.d)) best = { d, r: { kind: 'npc', id } } }
     for (const s of this.env.spots) { const d = Math.hypot(s.at[0] - p.x, s.at[1] - p.z) + 0.1; if (d < 1.05 && (!best || d < best.d)) best = { d, r: { kind: 'spot', spot: s } } }
+    if (!best) { const q = this.pets.at(p.x, p.z, 1.15); if (q) return { kind: 'pet', id: q.id, name: q.name } }
     return best?.r ?? null
   }
+  /** Walk up to a pet and turn to it. */
+  toPet(id: string, then: () => void) { const q = this.pets.where(id), p = this.player; if (!q) { then(); return } this.pets.stay(id, 6); const d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z); if (d > 0.95) { const f = nearestFree(this.grid, q.x + ((p.pos.x - q.x) / d) * 0.65, q.z + ((p.pos.z - q.z) / d) * 0.65); this.walkTo(f[0], f[1]) } else this.cancel(); p.steps.push(dt => this.face(p, Math.atan2(q.x - p.pos.x, q.z - p.pos.z))(dt), () => { then(); return true }) }
+  petCheer(id: string, a: 'happy' | 'eat' = 'happy') { this.pets.cheer(id, a) }
   talkTo(id: string, open: () => void) {
     const n = this.npcs.get(id); if (!n) return; const p = this.player
     let at: P2; if (n.spot?.startsWith('counter')) at = [n.spot === 'counter' ? 1.0 : 1.55, -0.78]; else { const r = n.rot, d = 0.85, c: P2[] = [[n.pos.x + Math.sin(r) * d, n.pos.z + Math.cos(r) * d], [n.pos.x + Math.sin(r + 1.1) * d, n.pos.z + Math.cos(r + 1.1) * d], [n.pos.x + Math.sin(r - 1.1) * d, n.pos.z + Math.cos(r - 1.1) * d], [n.pos.x + Math.sin(r + 2.2) * d, n.pos.z + Math.cos(r + 2.2) * d], [n.pos.x + Math.sin(r - 2.2) * d, n.pos.z + Math.cos(r - 2.2) * d]]; at = c.find(q => isFree(this.grid, ...q)) ?? nearestFree(this.grid, n.pos.x, n.pos.z) }
@@ -138,10 +143,11 @@ export class Stage {
     }
   }
   // ------------------------------------------------------------ picking
-  pick(ray: THREE.Ray): { kind: 'npc'; id: string } | { kind: 'spot'; spot: Spot } | { kind: 'ground'; x: number; z: number } | null {
+  pick(ray: THREE.Ray): { kind: 'npc'; id: string } | { kind: 'pet'; id: string } | { kind: 'spot'; spot: Spot } | { kind: 'ground'; x: number; z: number } | null {
     let best: { d: number; r: NonNullable<ReturnType<Stage['pick']>> } | null = null; const hit = new V(), b = new THREE.Box3()
     const test = (d: number, r: NonNullable<ReturnType<Stage['pick']>>) => { if (!best || d < best.d) best = { d, r } }
     for (const [id, a] of this.npcs) { if (a.place !== this.envId) continue; const h = a.seated ? 1.35 : 1.62; b.min.set(a.pos.x - 0.3, 0, a.pos.z - 0.3); b.max.set(a.pos.x + 0.3, h, a.pos.z + 0.3); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.35, { kind: 'npc', id }) }
+    for (const q of this.pets.mine()) { b.min.set(q.x - 0.26, q.y, q.z - 0.26); b.max.set(q.x + 0.26, q.y + 0.7, q.z + 0.26); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.4, { kind: 'pet', id: q.id }) }
     for (const s of this.env.spots) { const [x, y, z, w, h, d] = s.hit; b.min.set(x - w / 2, y - h / 2, z - d / 2); b.max.set(x + w / 2, y + h / 2, z + d / 2); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin), { kind: 'spot', spot: s }) }
     if (best) return (best as { r: NonNullable<ReturnType<Stage['pick']>> }).r
     if (ray.direction.y < -0.01) { const t = -ray.origin.y / ray.direction.y, x = ray.origin.x + ray.direction.x * t, z = ray.origin.z + ray.direction.z * t, [W, D] = this.env.size; if (Math.abs(x) < W / 2 + 1 && Math.abs(z) < D / 2 + 1) return { kind: 'ground', x, z } }
@@ -174,7 +180,7 @@ export class Stage {
     if (!p.steps.length && !p.path.length && !p.seated && !st.talk && this.stepT <= 0 && p.idle !== 'scroll') { p.idle = st.panel === 'phone' ? 'phone' : g.needs.energy < 18 ? 'exhausted' : 'idle'; if (p.c.current !== p.idle) p.c.play(p.idle, 0.3); p.mood = g.needs.energy < 22 ? 'sleepy' : g.needs.mood < 22 ? 'sad' : 'neutral' }
     // hands stay on the keyboard whatever the desk or body
     if (p.idle === 'typing' && p.seated && p.c.current === 'typing' && !p.steps.length) { const w = Math.sin(this.t * 13) * 0.006, v = Math.sin(this.t * 13 + 2.2) * 0.006, s = p.seated, r = rad(s.r), fx = Math.sin(r) * 0.29, fz = Math.cos(r) * 0.29, sx = Math.cos(r) * 0.095, sz = -Math.sin(r) * 0.095; p.c.handTargets = [new V(s.x + fx + sx, 0.63 + w, s.z + fz + sz), new V(s.x + fx - sx, 0.63 + v, s.z + fz - sz)] } else p.c.handTargets = null
-    this.drive(p, dt); this.placeNpcs(false)
+    this.drive(p, dt); this.pets.update(dt, g, this.envId, this.grid, this.env, p.pos, p.rot); this.placeNpcs(false)
     for (const [id, n] of this.npcs) {
       if (n.place !== this.envId) continue; const near = Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z) < 2.2, on = st.talk?.npc === id
       n.c.lookAt = near || on ? new V(p.pos.x, 1.2, p.pos.z) : null
