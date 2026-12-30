@@ -26,6 +26,6 @@ export function startRotation() {
   addEventListener('pointerdown', quiet, true); addEventListener('touchstart', quiet, { capture: true, passive: true }); addEventListener('focusin', quiet, true)
   addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 120)); layout()
   // where the browser allows it, go full screen and lock to landscape for real
-  const real = () => { removeEventListener('pointerup', real); if (!isPhone() || !document.fullscreenEnabled || document.fullscreenElement) return; void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}) }
+  const real = () => { removeEventListener('pointerup', real); if (!isPhone() || matchMedia('(display-mode:fullscreen)').matches || !document.fullscreenEnabled || document.fullscreenElement) return; void document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape')).catch(() => {}) }
   addEventListener('pointerup', real)
 }
