@@ -27,6 +27,57 @@ export class Player extends DurableObject {
   async erase() { await this.ctx.storage.deleteAll() }
 }
 
+const WITA = 8 * 3600e3, today = (t = Date.now()) => Math.floor((t + WITA) / 864e5)
+/** Anonymous play statistics for the owner's dashboard. A player here is a random number made up on their own device: no name, email or address is ever stored. */
+export class Stats extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); this.fresh = []; ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS player (id TEXT PRIMARY KEY, first INTEGER, last INTEGER, at INTEGER, secs INTEGER, sessions INTEGER, land TEXT, region TEXT, dev TEXT, app INTEGER, level INTEGER, gday INTEGER, kos TEXT, base TEXT);
+      CREATE TABLE IF NOT EXISTS active (day INTEGER, id TEXT, secs INTEGER, sessions INTEGER, PRIMARY KEY (day, id)); CREATE TABLE IF NOT EXISTS hour (day INTEGER, hour INTEGER, id TEXT, PRIMARY KEY (day, hour, id)); CREATE TABLE IF NOT EXISTS step (id TEXT, name TEXT, day INTEGER, PRIMARY KEY (id, name));
+      CREATE TABLE IF NOT EXISTS used (day INTEGER, name TEXT, id TEXT, n INTEGER, PRIMARY KEY (day, name, id)); CREATE TABLE IF NOT EXISTS fault (msg TEXT PRIMARY KEY, n INTEGER, at INTEGER, dev TEXT, build TEXT); CREATE TABLE IF NOT EXISTS session (hash TEXT PRIMARY KEY, until INTEGER)`)
+  }
+  rows(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray() }
+  hit(d, geo) {
+    const now = Date.now(), day = today(now), had = this.rows('SELECT at FROM player WHERE id = ?', d.id)[0]
+    if (!had) { this.fresh = this.fresh.filter(t => t > now - 60e3); if (this.fresh.length >= 200) return; this.fresh.push(now); this.rows('INSERT INTO player VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?, 0, 1, 1, NULL, NULL)', d.id, day, day, now, geo.land, geo.region, d.dev) }
+    // playing time can never run faster than the clock
+    const secs = had ? Math.min(d.secs, Math.max(0, Math.round((now - had.at) / 1000) + 5), 180) : Math.min(d.secs, 90), s = d.start ? 1 : 0
+    this.rows('UPDATE player SET last = ?, at = ?, secs = secs + ?, sessions = sessions + ?, dev = ?, app = MAX(app, ?), level = MAX(level, ?), gday = MAX(gday, ?), kos = COALESCE(?, kos), base = COALESCE(?, base) WHERE id = ?', day, now, secs, s, d.dev, d.app, d.level, d.gday, d.kos, d.base, d.id)
+    this.rows('INSERT INTO active VALUES (?, ?, ?, ?) ON CONFLICT (day, id) DO UPDATE SET secs = secs + excluded.secs, sessions = sessions + excluded.sessions', day, d.id, secs, s); this.rows('INSERT OR IGNORE INTO hour VALUES (?, ?, ?)', day, Math.floor(((now + WITA) % 864e5) / 36e5), d.id)
+    for (const n of d.steps) this.rows('INSERT OR IGNORE INTO step VALUES (?, ?, ?)', d.id, n, day); for (const [n, k] of d.uses) this.rows('INSERT INTO used VALUES (?, ?, ?, ?) ON CONFLICT (day, name, id) DO UPDATE SET n = n + excluded.n', day, n, d.id, k)
+    for (const m of d.faults) if (this.rows('SELECT COUNT(*) c FROM fault')[0].c < 200 || this.rows('SELECT 1 FROM fault WHERE msg = ?', m).length) this.rows('INSERT INTO fault VALUES (?, 1, ?, ?, ?) ON CONFLICT (msg) DO UPDATE SET n = n + 1, at = excluded.at, dev = excluded.dev, build = excluded.build', m, now, d.dev, d.build)
+  }
+  forget(id) { for (const t of ['player', 'active', 'hour', 'step', 'used']) this.rows(`DELETE FROM ${t} WHERE id = ?`, id) }
+  open(h) { this.rows('DELETE FROM session WHERE until < ?', Date.now()); this.rows('INSERT INTO session VALUES (?, ?)', h, Date.now() + SESSION * 1000) }
+  close(h) { this.rows('DELETE FROM session WHERE hash = ?', h) }
+  allowed(h) { return this.rows('SELECT 1 FROM session WHERE hash = ? AND until > ?', h, Date.now()).length > 0 }
+  report(span) {
+    const now = Date.now(), t = today(now), start = this.rows('SELECT MIN(first) d FROM player')[0].d ?? t, from = span ? t - span + 1 : start, one = (q, ...a) => Object.values(this.rows(q, ...a)[0])[0] ?? 0, group = (c, extra = '') => this.rows(`SELECT ${c} k, COUNT(*) n FROM player WHERE last >= ? ${extra} GROUP BY k ORDER BY n DESC LIMIT 12`, from)
+    const daily = this.rows('SELECT a.day, COUNT(*) players, SUM(CASE WHEN p.first = a.day THEN 1 ELSE 0 END) fresh, SUM(a.secs) secs, SUM(a.sessions) sessions FROM active a JOIN player p ON p.id = a.id WHERE a.day >= ? GROUP BY a.day ORDER BY a.day', from)
+    const keep = n => { const able = one('SELECT COUNT(*) FROM player WHERE first BETWEEN ? AND ?', from, t - n); return { n, able, back: able ? one('SELECT COUNT(*) FROM player p WHERE first BETWEEN ? AND ? AND EXISTS (SELECT 1 FROM active a WHERE a.id = p.id AND a.day = p.first + ?)', from, t - n, n) : 0 } }
+    return { now, today: t, from, start, total: one('SELECT COUNT(*) FROM player'), online: one('SELECT COUNT(*) FROM player WHERE at > ?', now - 150e3), players: one('SELECT COUNT(DISTINCT id) FROM active WHERE day >= ?', from), before: span && start < from ? one('SELECT COUNT(DISTINCT id) FROM active WHERE day BETWEEN ? AND ?', from - span, from - 1) : null,
+      app: one('SELECT COUNT(*) FROM player WHERE last >= ? AND app = 1', from), daily, hours: this.rows('SELECT (day + 3) % 7 wd, hour, COUNT(*) n FROM hour WHERE day >= ? GROUP BY wd, hour', from), cohort: one('SELECT COUNT(*) FROM player WHERE first >= ?', from),
+      steps: this.rows('SELECT s.name, COUNT(*) n FROM step s JOIN player p ON p.id = s.id WHERE p.first >= ? GROUP BY s.name', from), keep: [1, 3, 7].map(keep), used: this.rows('SELECT name, COUNT(DISTINCT id) players, SUM(n) n FROM used WHERE day >= ? GROUP BY name ORDER BY players DESC, n DESC LIMIT 60', from),
+      land: group('land'), region: group('region', "AND region <> ''"), dev: group('dev'), kos: group('kos', 'AND kos IS NOT NULL'), base: group('base', 'AND base IS NOT NULL'), level: this.rows('SELECT level k, COUNT(*) n FROM player WHERE last >= ? GROUP BY level ORDER BY level', from), faults: this.rows('SELECT msg, n, at, dev, build FROM fault WHERE at > ? ORDER BY at DESC LIMIT 12', now - 14 * 864e5) }
+  }
+}
+const word = (v, n = 32) => (typeof v === 'string' && v.length <= n && /^[a-z0-9_:]+$/.test(v) ? v : null), whole = (v, max) => (Number.isInteger(v) && v >= 0 ? Math.min(v, max) : 0)
+/** Keeps only the fields the game is known to send, in the shapes it sends them. */
+function clean(d) {
+  if (!d || typeof d !== 'object' || !/^[a-f0-9]{24}$/.test(d.id)) return null; const list = (v, n) => (Array.isArray(v) ? v.slice(0, n) : [])
+  return { id: d.id, secs: whole(d.secs, 180), start: d.start === true, dev: ['iPhone', 'iPad', 'Android', 'Komputer'].includes(d.dev) ? d.dev : 'Lainnya', app: d.app === true ? 1 : 0, level: Math.max(1, whole(d.level, 100)), gday: Math.max(1, whole(d.gday, 9999)), kos: word(d.kos), base: ['masc', 'femme'].includes(d.base) ? d.base : null, build: word(d.build, 20) ?? '',
+    steps: list(d.steps, 20).map(x => word(x)).filter(Boolean), uses: Object.entries(d.uses && typeof d.uses === 'object' ? d.uses : {}).slice(0, 40).filter(([k]) => word(k)).map(([k, n]) => [k, Math.max(1, whole(n, 200))]), faults: list(d.faults, 3).filter(x => typeof x === 'string').map(x => x.slice(0, 160)) }
+}
+async function statistics(r, env, u, path) {
+  const box = env.STATS.get(env.STATS.idFromName('all')), own = r.headers.get('origin') === u.origin
+  if (path === '/api/t') { if (!own || !['POST', 'DELETE'].includes(r.method)) return json({}, 403); const text = await r.text(); if (text.length > 6000) return json({}, 413); let d; try { d = clean(JSON.parse(text)) } catch { d = null } if (!d) return json({}, 400); if (r.method === 'DELETE') await box.forget(d.id); else await box.hit(d, { land: String(r.cf?.country ?? '').slice(0, 2), region: String(r.cf?.region ?? '').slice(0, 40) }); return new Response(null, { status: 204 }) }
+  const key = /^[\w-]{43}$/.exec(cookies(r).sl_stats ?? '')?.[0], h = key ? await hash(key) : null
+  if (path === '/api/stats/login' && r.method === 'POST') { if (!own) return json({}, 403); const code = String((await r.json().catch(() => ({}))).code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!env.STATS_HASH || await hash(code) !== env.STATS_HASH) return json({ error: 'salah' }, 401); const t = random(); await box.open(await hash(t)); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_stats', t, SESSION, 'Strict') }) }
+  if (!h || !(await box.allowed(h))) return json({ error: 'masuk dulu' }, 401)
+  if (path === '/api/stats/logout' && r.method === 'POST') { await box.close(h); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_stats', '', 0, 'Strict') }) }
+  if (path === '/api/stats' && r.method === 'GET') { const n = +(u.searchParams.get('hari') ?? 30); return json(await box.report([7, 30, 90].includes(n) ? n : 0)) }
+  return json({ error: 'tidak ada' }, 404)
+}
+
 let keys = null, keysUntil = 0
 async function googleKeys(env, fresh) { if (!keys || fresh || Date.now() > keysUntil) { const r = await fetch(env.GOOGLE_KEYS ?? 'https://www.googleapis.com/oauth2/v3/certs'); if (!r.ok) throw new Error('keys'); keys = (await r.json()).keys; keysUntil = Date.now() + 3600e3 } return keys }
 /** Returns who signed in, or null when anything about the token is off. */
@@ -46,6 +97,7 @@ export default {
   async fetch(r, env) {
     const u = new URL(r.url), path = u.pathname, on = !!env.GOOGLE_CLIENT_ID; if (!path.startsWith('/api/')) return env.ASSETS.fetch(r)
     try {
+      if (path === '/api/t' || path.startsWith('/api/stats')) return await statistics(r, env, u, path)
       if (path === '/api/me' && r.method === 'GET') { if (!on) return json({ enabled: false }); const s = await session(r, env); return json({ enabled: true, me: s?.me ?? null }) }
       if (!on) return json({ error: 'off' }, 404)
       if (path === '/api/auth/google' && r.method === 'GET') {

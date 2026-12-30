@@ -4,8 +4,10 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "durable_objects": { "bindings": [{ "name": "PLAYER", "class_name": "Player" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Player"] }],
+  "durable_objects": { "bindings": [{ "name": "PLAYER", "class_name": "Player" }, { "name": "STATS", "class_name": "Stats" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Player"] }, { "tag": "v2", "new_sqlite_classes": ["Stats"] }],
   // Client ID bukan rahasia. Selama kosong, tombol login tidak tampil.
-  "vars": { "GOOGLE_CLIENT_ID": "" }
+  "vars": { "GOOGLE_CLIENT_ID": "",
+    // Sidik kode akses halaman /statistik. Kodenya sendiri tidak ditulis di sini.
+    "STATS_HASH": "bC73B39Kf-LFZkA6-3Go7v0XBcoUkhxSJDkWtxwdKXA" }
 }

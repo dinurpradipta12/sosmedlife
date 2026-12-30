@@ -27,3 +27,13 @@ Kodenya ada di `worker/index.js` (server) dan `src/cloud.ts` (game). Data tiap p
 4. Di halaman Audience, terbitkan aplikasi supaya semua orang bisa masuk, bukan hanya penguji.
 
 Uji: `npm run build && node tests/e2e/cloud.mjs` (menjalankan server lokal dan Google tiruan).
+
+## Statistik pemain
+
+Halaman `/statistik` terpisah dari game (`statistik/index.html`, `src/statistik/`). Datanya anonim: game mengirim lewat `src/stat.ts`, server menyimpannya di Durable Object `Stats` (`worker/index.js`).
+
+Halaman dibuka dengan kode akses. Yang tersimpan di `wrangler.jsonc` hanya sidiknya (`STATS_HASH`). Untuk mengganti kode: buat kode acak dari huruf besar dan angka, minimal 16 karakter, lalu isi hasil perintah ini.
+
+`node -e "console.log(require('crypto').createHash('sha256').update('KODEBARU').digest('base64url'))"`
+
+Uji: `npm run build && node tests/e2e/stat.mjs`.

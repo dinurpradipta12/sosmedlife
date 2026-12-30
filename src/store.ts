@@ -6,7 +6,7 @@ export type Screen = 'menu' | 'create' | 'prolog' | 'game'
 export type Panel = null | 'phone' | 'computer' | 'food' | 'warung' | 'cafe' | 'pujasera' | 'peta' | 'toko' | 'wardrobe' | 'decor' | 'kamera' | 'profil' | 'quests' | 'pause' | 'end'
 export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean }
 export interface ActiveTalk { id: string; tree: Dialogue; node: string; npc?: string; scope?: string }
-interface Store {
+export interface Store {
   screen: Screen; g: E.GameState | null; slot: number; panel: Panel; tab: string; talk: ActiveTalk | null; menu: { x: number; y: number; title: string; items: { label: string; note?: string; disabled?: boolean; run: () => void }[] } | null
   draft: { name: string; handle: string; look: Look; slot: number } | null; speed: 0 | 1 | 3; fade: string | null; settings: Settings; error: string | null; challenge: { kind: 'task' | 'lesson'; id: string } | null
   reward: E.Reward[] | null; build: { key: string | null; why: string | null; moving: boolean }

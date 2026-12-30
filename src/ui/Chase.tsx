@@ -1,3 +1,4 @@
+import './chase.css'
 import { useEffect, useState } from 'react'
 const LINES = ['Ngejar postingan yang kabur', 'Ngejar tren sebelum basi', 'Ngejar deadline, sambil ngopi', 'Ngejar klien yang bilang sebentar lagi', 'Ngejar sinyal sampai ke gang sebelah']
 const Heart = ({ c }: { c: string }) => <path className={`h ${c}`} d="M392 96c-7-12-24-6-20 8 3 9 14 15 20 21 6-6 17-12 20-21 4-14-13-20-20-8z" fill="#ef6f63" stroke="#7b2f2a" strokeWidth="3" />
