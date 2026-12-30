@@ -40,7 +40,7 @@ Yang diambil dari genre ini hanya rasanya: tempo tenang, tetangga berjadwal, dun
 | Cari kerja | Rebahan main HP, lihat info loker, kirim lamaran |
 | Kelas pertama di Ruang Sosmed | Dua pelajaran: tujuan dan pilar konten |
 | Lewat lensa HP | Potret, rekam, dan selesaikan satu misi konten |
-| Sertifikat Ruang Sosmed | Lulus sepuluh kelas, boleh kapan saja |
+| Sertifikat Ruang Sosmed | Lulus sepuluh kelas dasar, boleh kapan saja. Sertifikat Specialist setelah semua kelas lanjutan |
 | Cuan pertama | Caption bolu pandan Bu Tari, Rp150.000 |
 | Orang-orang gang | Bertemu Raka dan Pak Bimo |
 | Kopi Tepi Gang | Negosiasi biaya, strategi, naskah, poster, kalender, permintaan tambahan, hari pembukaan, laporan |

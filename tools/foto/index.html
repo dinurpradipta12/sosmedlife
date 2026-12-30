@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><script type="module">
+// Renders the practice pictures. node tools/foto/render.mjs [id ...]
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { bake } from '/src/render/town/kit.ts'
+import { need } from '/src/render/world.ts'
+import { Character } from '/src/render/character.ts'
+import { lookOf } from '/src/render/photo.ts'
+import { SCENES } from './scenes.js'
+const W = 640, H = 480, K = 2, gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gl.setSize(W * K, H * K, false); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap; gl.toneMapping = THREE.NoToneMapping
+const env = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), .04).texture, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .52, envMapIntensity: .42 }), soft = new THREE.MeshLambertMaterial({ vertexColors: true }), glass = new THREE.MeshPhysicalMaterial({ color: '#eef8fc', transparent: true, opacity: .26, roughness: .06, envMapIntensity: 1.5, depthWrite: false })
+const add = async (list, g, m) => { const G = await need(list.map(p => p[0])); for (const [id, x, z, r = 0, s = 1, y = 0] of list) { const o = new THREE.Mesh(G.get(id), m); if (!o.geometry) { console.error('no prop ' + id); continue } o.position.set(x, y, z); o.rotation.y = r * Math.PI / 180; o.scale.setScalar(s); o.castShadow = o.receiveShadow = true; g.add(o) } }
+window.ids = Object.keys(SCENES)
+window.shoot = async id => {
+  const d = SCENES[id], sc = new THREE.Scene(), bg = new THREE.Group(), fg = new THREE.Group(); sc.add(bg, fg); sc.environment = env; sc.environmentIntensity = .34; sc.add(new THREE.HemisphereLight('#fff8ee', d.floor === '#b3d98a' ? '#b7cf98' : '#d3a684', 1.0)); const sun = new THREE.DirectionalLight(d.warm ? '#ffd9a0' : '#fff0d8', d.warm ? 2.9 : 2.05); sun.position.set(...(d.sun ?? [-2.6, 4.6, 3.2])); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const R = d.people || d.props ? 3.4 : .9; Object.assign(sun.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: .1, far: 14 }); sun.shadow.normalBias = R * .008; sun.shadow.radius = 4; sc.add(sun)
+  const flat = c => new THREE.MeshLambertMaterial({ color: c }), still = !(d.people || d.props), drop = still ? -.95 : 0
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), flat(d.floor)); back.position.y = drop - .002; bg.add(back); if (d.wall) { const w = new THREE.Mesh(new THREE.PlaneGeometry(30, 12), flat(d.sky)); w.position.set(0, 4, -3); bg.add(w); const l = new THREE.Mesh(new THREE.PlaneGeometry(30, .95), flat('#c4d0a6')); l.position.set(0, .47 + drop, -2.99); bg.add(l) }
+  const bk = new THREE.Group(); bk.position.y = drop; bg.add(bk); await add(d.back ?? [], bk, soft)
+  if (!still) { const f = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .2 })); f.receiveShadow = true; fg.add(f) }
+  if (d.kit) { const m = new THREE.Mesh(bake(d.kit), mat); m.scale.setScalar(.1); m.castShadow = m.receiveShadow = true; fg.add(m) } if (d.glass) { const m = new THREE.Mesh(bake(d.glass), glass); m.scale.setScalar(.1); fg.add(m) } await add(d.props ?? [], fg, mat)
+  for (const p of d.people ?? []) { const c = new Character(); await c.setLook({ ...lookOf(p.who), hand: undefined, cane: undefined }); c.play(p.clip, 0); c.mood = p.mood; for (let i = 0; i < (p.t ?? 26); i++) c.update(1 / 30); c.group.position.set(p.x, 0, p.z); c.group.rotation.y = p.ry; c.group.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true }); fg.add(c.group) }
+  const cam = new THREE.PerspectiveCamera(d.fov ?? 28, W / H, .05, 80); cam.position.set(...d.cam); cam.lookAt(...d.look); const out = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = out.getContext('2d'); x.imageSmoothingQuality = 'high'
+  fg.visible = false; sc.background = new THREE.Color(d.sky); gl.render(sc, cam); x.filter = `blur(${still ? 7 : 2.2}px)`; x.drawImage(gl.domElement, -14, -10, W + 28, H + 20); x.filter = 'saturate(1.08) contrast(1.05)'
+  fg.visible = true; bg.visible = false; sc.background = null; gl.setClearColor(0, 0); gl.render(sc, cam); x.drawImage(gl.domElement, 0, 0, W, H); x.filter = 'none'
+  const v = x.createRadialGradient(W * .42, H * .35, H * .3, W / 2, H / 2, H * .95); v.addColorStop(0, 'rgba(255,240,205,.03)'); v.addColorStop(1, 'rgba(88,48,40,.20)'); x.fillStyle = v; x.fillRect(0, 0, W, H); return out.toDataURL('image/webp', .84)
+}
+document.title = 'ok'
+</script>

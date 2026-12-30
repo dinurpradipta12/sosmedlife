@@ -452,7 +452,7 @@
   "steps": [
    {
     "id": "all",
-    "text": "Lulus sepuluh kelas di Ruang Sosmed",
+    "text": "Lulus sepuluh kelas dasar di Ruang Sosmed",
     "tip": "Buka dari laptop, HP, atau datang ke gedungnya di Alun-Alun Kota.",
     "goal": {
      "type": "flag",

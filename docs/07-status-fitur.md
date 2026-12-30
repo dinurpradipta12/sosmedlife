@@ -7,7 +7,8 @@ Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
 - Splash screen dengan logo resmi, layar judul 3D yang bergerak, tiga slot simpanan, simpan otomatis, pembuat karakter
 - **Pembuka cerita:** wisuda, naik kereta atau bus, memilih satu dari tiga kos, mengobrol dengan ibu kos, mendaftar dan memilih harga, lalu masuk kamar tanpa pekerjaan
 - **HP di samping layar:** Lifagram, Reads, dan Nyetok. Suka, komentar, cerita, unggah, multiakun, unggahan klien, info loker dan lamaran. Isinya bertambah mengikuti waktu game
-- **Ruang Sosmed:** sepuluh kelas bertahap (baca lalu praktik), mentor 1:1, pertanyaan harian, obrolan anggota, sertifikat di dalam game. Dibuka dari laptop, HP, atau gedungnya di Alun-Alun Kota
+- **Ruang Sosmed:** 26 kelas (10 dasar, 16 lanjutan di lima bidang: riset dan ide, foto dan video, komunitas, klien, iklan dan karier), tiap kelas dibaca lalu dipraktikkan. Mentor 1:1, 20 pertanyaan harian, obrolan anggota, sertifikat dasar dan sertifikat Specialist. Dibuka dari laptop, HP, atau gedungnya di Alun-Alun Kota
+- **Foto latihan:** 37 foto adegan dirender dari model game sendiri (`tools/foto/scenes.js`, jalankan `node tools/foto/render.mjs`), dipakai di semua latihan, bacaan kelas, pratinjau unggahan, poster, papan cerita, laporan, dan jadwal
 - **Popup hadiah:** naik level, kawasan, misi, pencapaian, dan keahlian yang didapat bersamaan tampil dalam satu popup, satu ikon untuk tiap hal
 - **Tampilan utama:** kartu profil di kiri atas (foto, level, gelar, XP, empat kondisi) yang membuka halaman Profilmu; jam, kecepatan waktu, dan musik di kiri bawah
 - **Ikon:** satu set ikon asli bergaya imut untuk seluruh game, HP, laptop, dan peta

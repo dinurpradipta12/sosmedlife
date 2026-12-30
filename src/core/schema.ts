@@ -26,16 +26,16 @@ export type Effect = z.infer<typeof effect>
 
 const optionRow = z.object({ t: str, v: num.min(0).max(1), f: str }), tagged = optionRow.extend({ tag: str })
 const questions = z.array(z.object({ q: str, options: z.array(optionRow).min(2) }).refine(q => q.options.some(o => o.v === 1), 'Tiap pertanyaan butuh satu jawaban bernilai 1'))
-const base = { title: str, intro: str, hint: str }
+const base = { title: str, intro: str, hint: str, pic: opt(str), brand: opt(str) }
 export const challenge = z.discriminatedUnion('type', [
   z.object({ type: z.literal('choice'), ...base, questions }),
   z.object({ type: z.literal('sort'), ...base, buckets: z.array(str).min(2), cards: z.array(z.object({ t: str, b: str })).min(3) }),
   z.object({ type: z.literal('write'), ...base, min: num, max: num, placeholder: str, templates: z.array(str), criteria: z.array(z.object({ id: str, label: str, kind: z.enum(['hook', 'any', 'avoid']), words: opt(z.array(str)), need: opt(num), weight: num, good: str, bad: str })) }),
   z.object({ type: z.literal('strategy'), ...base, slots: z.array(z.object({ id: str, label: str, options: z.array(tagged).min(2) })) }),
-  z.object({ type: z.literal('script'), ...base, min: num, max: num, order: z.array(str), cards: z.array(z.object({ id: str, t: str, role: str, sec: num, v: num, f: str })) }),
-  z.object({ type: z.literal('layout'), ...base, elements: z.array(z.object({ id: str, label: str, kind: z.enum(['title', 'photo', 'text', 'cta', 'logo']), w: num, h: num })), palettes: z.array(z.object({ id: str, name: str, bg: str, fg: str, accent: str })) }),
-  z.object({ type: z.literal('schedule'), ...base, days: z.array(str), slots: z.array(str), heat: z.array(z.array(num)), posts: z.array(z.object({ id: str, t: str, window: z.tuple([num, num]), after: opt(str), f: str })) }),
-  z.object({ type: z.literal('analytics'), ...base, unit: str, series: z.array(z.object({ name: str, reach: num, action: num })), labels: z.object({ reach: str, action: str }), facts: z.array(str), questions })
+  z.object({ type: z.literal('script'), ...base, min: num, max: num, order: z.array(str), cards: z.array(z.object({ id: str, t: str, role: str, sec: num, v: num, f: str, pic: opt(str) })) }),
+  z.object({ type: z.literal('layout'), ...base, elements: z.array(z.object({ id: str, label: str, kind: z.enum(['title', 'photo', 'text', 'cta', 'logo']), w: num, h: num, pic: opt(str) })), palettes: z.array(z.object({ id: str, name: str, bg: str, fg: str, accent: str })) }),
+  z.object({ type: z.literal('schedule'), ...base, days: z.array(str), slots: z.array(str), heat: z.array(z.array(num)), posts: z.array(z.object({ id: str, t: str, window: z.tuple([num, num]), after: opt(str), f: str, pic: opt(str) })) }),
+  z.object({ type: z.literal('analytics'), ...base, unit: str, series: z.array(z.object({ name: str, reach: num, action: num, pic: opt(str) })), labels: z.object({ reach: str, action: str }), facts: z.array(str), questions })
 ])
 export type Challenge = z.infer<typeof challenge>
 export type ChallengeOf<T extends Challenge['type']> = Extract<Challenge, { type: T }>
@@ -90,7 +90,7 @@ export const kos = z.object({
   rooms: z.array(z.object({ id: str, name: str, desc: str, mult: num, items: z.array(str) })), terms: z.array(z.object({ id: str, name: str, days: num, mult: num }))
 })
 export const ruang = z.object({
-  levels: z.array(z.object({ id: str, name: str, desc: str, lessons: z.array(z.object({ id: str, skill: str, read: z.array(z.object({ h: str, t: str })).min(1) })).min(1) })),
+  levels: z.array(z.object({ id: str, name: str, desc: str, pro: opt(z.boolean()), lessons: z.array(z.object({ id: str, skill: str, read: z.array(z.object({ h: str, t: str, pic: opt(str) })).min(1) })).min(1) })),
   mentor: z.object({ npc: str, price: num, tips: z.record(str, z.array(str).min(1)) }), daily: z.array(z.object({ q: str, options: z.array(str).min(2), right: num, why: str }).refine(d => d.right < d.options.length, 'Jawaban benar di luar pilihan')).min(3)
 })
 const lightZ = z.enum(['pagi', 'siang', 'sore', 'malam'])
