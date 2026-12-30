@@ -1,0 +1,139 @@
+{
+ "open": 500000,
+ "offices": [
+  {
+   "name": "Meja pojok kafe",
+   "cap": 2,
+   "cost": 0,
+   "rent": 60000
+  },
+  {
+   "name": "Ruko kecil",
+   "cap": 4,
+   "cost": 1000000,
+   "rent": 150000
+  },
+  {
+   "name": "Kantor dua lantai",
+   "cap": 7,
+   "cost": 3000000,
+   "rent": 300000
+  }
+ ],
+ "people": [
+  {
+   "name": "Ayu",
+   "skill": "Desain",
+   "trait": "Rapi sampai ke nama layer"
+  },
+  {
+   "name": "Bayu",
+   "skill": "Video",
+   "trait": "Bisa mengedit sambil makan"
+  },
+  {
+   "name": "Citra",
+   "skill": "Data",
+   "trait": "Percaya angka, curiga perasaan"
+  },
+  {
+   "name": "Fajar",
+   "skill": "Menulis",
+   "trait": "Judulnya selalu bikin penasaran"
+  },
+  {
+   "name": "Gita",
+   "skill": "Menulis",
+   "trait": "Tidak pernah salah ketik"
+  },
+  {
+   "name": "Hasan",
+   "skill": "Video",
+   "trait": "Kameranya punya nama"
+  },
+  {
+   "name": "Intan",
+   "skill": "Desain",
+   "trait": "Warna kesukaannya semua warna"
+  },
+  {
+   "name": "Joni",
+   "skill": "Data",
+   "trait": "Suka grafik, takut rapat"
+  }
+ ],
+ "clients": [
+  "Batik Mekar",
+  "Kedai Gaspol",
+  "Glow Selly",
+  "Roti Koh Hendra",
+  "Klinik Senyum",
+  "Toko Tani Jaya",
+  "Sekolah Pelangi",
+  "Bengkel Maju",
+  "Laundry Wangi",
+  "Studio Yoga Damai"
+ ],
+ "works": [
+  {
+   "t": "Poster promo bulanan",
+   "skill": "Desain",
+   "units": 2
+  },
+  {
+   "t": "Kemasan produk baru",
+   "skill": "Desain",
+   "units": 4
+  },
+  {
+   "t": "Identitas merek",
+   "skill": "Desain",
+   "units": 6
+  },
+  {
+   "t": "Caption dua minggu",
+   "skill": "Menulis",
+   "units": 2
+  },
+  {
+   "t": "Naskah kampanye",
+   "skill": "Menulis",
+   "units": 4
+  },
+  {
+   "t": "Isi situs lengkap",
+   "skill": "Menulis",
+   "units": 5
+  },
+  {
+   "t": "Video pendek tiga seri",
+   "skill": "Video",
+   "units": 3
+  },
+  {
+   "t": "Iklan 30 detik",
+   "skill": "Video",
+   "units": 5
+  },
+  {
+   "t": "Liputan acara",
+   "skill": "Video",
+   "units": 4
+  },
+  {
+   "t": "Laporan performa",
+   "skill": "Data",
+   "units": 2
+  },
+  {
+   "t": "Riset pelanggan",
+   "skill": "Data",
+   "units": 4
+  },
+  {
+   "t": "Rencana iklan berbayar",
+   "skill": "Data",
+   "units": 5
+  }
+ ]
+}

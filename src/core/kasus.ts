@@ -5,6 +5,7 @@ import { hashRoll } from './rng'
 import type { Cond, Dialogue, Effect } from './schema'
 import type { Item } from './social'
 import * as W from './rintangan'
+import * as A from './agensi'
 export interface Plan { id: string; at: number; now?: boolean }
 /** One run of a story: who it is about, how big the sums are, what is still owed, and when it may come back. */
 export interface Arc { n: number; k: number; owe: number; on: boolean; at: number }
@@ -13,12 +14,13 @@ export interface Over { at: number; days: number; earned: number; jobs: number }
 const def = (id: string) => W.def(id)!, SEWA = 'sewa'
 // ---------------------------------------------------------------- casting and sums
 const arcOf = (g: E.GameState, arc?: string): Arc => (arc && W.state(g).arcs?.[arc]) || { n: 0, k: 1, owe: 0, on: false, at: 0 }
+const crew = (g: E.GameState, n: number) => { const l = g.agency?.staff ?? []; return l.length ? l[n % l.length].name : 'Tim' }
 const name = (list: string[], g: E.GameState, arc: string, n: number) => list[(n + Math.floor(hashRoll(g.seed, 'cast' + arc) * list.length)) % list.length]
 /** Fills in names and sums, so the same story comes back with other people and other amounts. */
 export function fill(g: E.GameState, d: Dialogue, arc?: string): Dialogue {
   const a = arcOf(g, arc), key = arc ?? '', cash = (n: number) => Math.round((n * a.k) / 5000) * 5000, mom = E.kosHouse(g).mom.look
-  const text = (s: string) => s.replace(/\{rp:(\d+)\}/g, (_, n) => E.rupiah(cash(+n))).replaceAll('{teman}', name(C.rintangan.cast.teman, g, key, a.n)).replaceAll('{klien}', name(C.rintangan.cast.klien, g, key, a.n)).replaceAll('{ibukos}', mom).replaceAll('{sisa}', E.rupiah(a.owe)).replaceAll('{sewa}', E.rupiah(rentDue(g))).replaceAll('{sisahari}', String(Math.max(1, daysLeft(g))))
-  const walk = (v: unknown): unknown => { if (typeof v === 'string') return text(v); if (Array.isArray(v)) return v.map(walk); if (!v || typeof v !== 'object') return v; const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) as Record<string, unknown>; if (o.type === 'money') o.add = cash(o.add as number); if (o.type === 'owe' && o.set) o.set = cash(o.set as number); if (o.type === 'owe') o.arc = key; if ((o as Cond).type === 'stat' && o.stat === 'money') o.gte = cash(o.gte as number); return o }
+  const text = (s: string) => s.replace(/\{rp:(\d+)\}/g, (_, n) => E.rupiah(cash(+n))).replaceAll('{teman}', name(C.rintangan.cast.teman, g, key, a.n)).replaceAll('{klien}', name(C.rintangan.cast.klien, g, key, a.n)).replaceAll('{ibukos}', mom).replaceAll('{staf}', arc === 'kantor' ? crew(g, a.n) : '').replaceAll('{staf2}', arc === 'kantor' ? crew(g, a.n + 1) : '').replaceAll('{sisa}', E.rupiah(a.owe)).replaceAll('{sewa}', E.rupiah(rentDue(g))).replaceAll('{sisahari}', String(Math.max(1, daysLeft(g))))
+  const walk = (v: unknown): unknown => { if (typeof v === 'string') return text(v); if (Array.isArray(v)) return v.map(walk); if (!v || typeof v !== 'object') return v; const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) as Record<string, unknown>; if (o.type === 'money') o.add = cash(o.add as number); if (o.type === 'owe' && o.set) o.set = cash(o.set as number); if (o.type === 'tim' && 'do' in o) o.who = crew(g, a.n); if ((o as Cond).type === 'stat' && o.stat === 'money') o.gte = cash(o.gte as number); return o }
   return arc ? (walk(d) as Dialogue) : d
 }
 // ---------------------------------------------------------------- the story queue
@@ -77,12 +79,13 @@ export function comeback(g: E.GameState) {
   const from = g.minutes, d = E.day(g.minutes), days = 14 + ((8 - (((d - 1) % 7) + 1)) % 7); g.minutes = (d - 1 + days) * E.DAY + 8 * 60; const gap = g.minutes - from
   for (const t of g.tasks) { t.deadline += gap; if (t.readyAt > from) t.readyAt += gap } for (const k of Object.keys(g.subs)) delete g.subs[k]
   g.stats.debt = 0; g.stats.rantau = (g.stats.rantau ?? 1) + 1; g.over = undefined; g.viral = []; g.reputation = Math.round(g.reputation * 0.7); delete g.flags.kirim_ibu; if (g.boss) { g.boss.id = null; g.boss.done = false }
+  if (g.agency) { g.agency = undefined; E.message(g, 'Dinur', 'Agensimu tutup dulu, ya. Timmu sudah kutitipkan ke tempat baik. Nanti kita bangun lagi.') }
   const w = W.state(g); Object.assign(w, { plan: [], on: [], ask: null, game: null, next: g.minutes + 20 * 60 }); for (const a of Object.values(w.arcs ?? {})) a.on = false
   const deal = E.kosPrice('melati', 'kosongan', 'minggu'); g.kos = { id: 'melati', room: 'kosongan', rent: deal.pay, every: deal.days }; E.ledger(g, 'modal:' + g.counter++, 'Modal merantau lagi dari Ibu', FRESH); E.ledger(g, 'rent:' + E.day(g.minutes), `Bayar kos di depan, ${E.kosHouse(g).name}`, -deal.pay)
   Object.assign(g.needs, { energy: 85, hunger: 75, mood: 60, social: 65 }); g.place = 'room'; E.message(g, 'Ibu', 'Hati-hati di jalan, ya. Kali ini sewanya dicatat di kalender. Rumah selalu ada buat kamu.'); g.goals = undefined; E.update(g)
 }
 // ---------------------------------------------------------------- effects from dialogue
-export function apply(g: E.GameState, e: Extract<Effect, { type: 'plan' | 'game' | 'viral' | 'reda' | 'owe' | 'sewa' | 'lepas' }>) {
+export function apply(g: E.GameState, e: Extract<Effect, { type: 'plan' | 'game' | 'viral' | 'reda' | 'owe' | 'sewa' | 'lepas' | 'tim' }>) {
   const w = W.state(g); switch (e.type) {
     case 'plan': plan(g, e.or && hashRoll(g.seed, `odds${e.id}:${w.count}`) < (e.odds ?? 0.5) ? e.or : e.id, e.hours); break
     case 'game': w.game = { id: e.id, ok: e.ok, no: e.no }; break
@@ -90,6 +93,7 @@ export function apply(g: E.GameState, e: Extract<Effect, { type: 'plan' | 'game'
     case 'reda': calm(g); break
     case 'lepas': w.on = w.on.filter(o => o.id !== e.id); break
     case 'sewa': pay(g, e.do); break
+    case 'tim': A.scene(g, e.do, (e as { who?: string }).who ?? '', e.add); break
     case 'owe': { const a = w.arcs?.nunggak; if (!a) break; if (e.pay && a.owe) E.ledger(g, 'owe:' + g.counter++, `Tagihan ${name(C.rintangan.cast.klien, g, 'nunggak', a.n)}`, Math.round(a.owe * e.pay)); if (e.set !== undefined) a.owe = e.set; else if (e.pay) a.owe = Math.round(a.owe * (1 - e.pay)); break }
   }
 }

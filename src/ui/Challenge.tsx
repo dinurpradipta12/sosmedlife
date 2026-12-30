@@ -28,7 +28,7 @@ export function ChallengeView() {
         : <>{kasus ? <button className="btn main" onClick={exit}>{res.quality >= 60 ? 'Lanjutkan cerita' : 'Hadapi akibatnya'}</button> : res.quality < 60 ? <button className="btn main" onClick={() => { setRes(null); setRound(round + 1) }}>Coba lagi</button> : <button className="btn main" onClick={exit}>Lanjut</button>}</>}</footer>
   </div>
 }
-function Verdict({ r, lesson, kasus }: { r: Result; lesson: boolean; kasus?: boolean }) {
+export function Verdict({ r, lesson, kasus }: { r: Result; lesson: boolean; kasus?: boolean }) {
   const word = r.stars >= 5 ? 'Istimewa' : r.stars === 4 ? 'Mantap' : r.stars === 3 ? 'Layak kirim' : r.stars === 2 ? 'Perlu dirapikan' : 'Ulangi, yuk'
   return <div className="verdict"><div className={`stamp s${r.stars}`}><span>{word}</span><Stars n={r.stars} /><b>{r.quality}</b></div><div><h3>{kasus ? (r.quality >= 60 ? 'Berhasil!' : 'Belum berhasil') : lesson ? 'Hasil latihan' : 'Cek mandiri sebelum dikirim'}</h3>{!lesson && <p className="soft">Ini penilaian kualitas. Selera klien bisa berbeda, tapi hasil rapi memperbesar peluang disetujui.</p>}<ul className="rubric">{r.criteria.map((c, i) => <li key={i}><div><b>{c.label}</b><Bar v={(c.score / c.max) * 100} tone={c.score / c.max >= 0.8 ? 'good' : c.score / c.max >= 0.5 ? 'mid' : 'low'} /></div><p>{c.note}</p></li>)}</ul></div></div>
 }

@@ -24,6 +24,16 @@
    "t": "Diawasi terus",
    "d": "Kerja 20% lebih lama karena laporan tiap 30 menit",
    "i": "bell"
+  },
+  "algo": {
+   "t": "Algoritma berubah",
+   "d": "Unggahanmu menjangkau lebih sedikit orang",
+   "i": "career"
+  },
+  "laptop": {
+   "t": "Laptop sekarat",
+   "d": "Kerja di laptop 30% lebih lama",
+   "i": "gear"
   }
  },
  "quota": {
@@ -3271,6 +3281,1649 @@
      "mood": "think"
     }
    }
+  },
+  {
+   "id": "retas",
+   "title": "Akun klien diretas",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "portfolio",
+    "gte": 2
+   },
+   "weight": 3,
+   "arc": "retas",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "raka",
+     "text": "{name}! Akun {klien} tiba-tiba jualan koin digital. Fotonya ganti jadi mobil sport. Itu kamu yang unggah?",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -6
+      }
+     ],
+     "options": [
+      {
+       "t": "Rebut kembali sekarang juga",
+       "next": "b",
+       "effects": [
+        {
+         "type": "game",
+         "id": "adu_retas",
+         "ok": "retas_aman",
+         "no": "retas_hilang"
+        }
+       ]
+      },
+      {
+       "t": "Lapor ke tim bantuan, lalu tunggu",
+       "next": "c",
+       "effects": [
+        {
+         "type": "time",
+         "add": 40
+        },
+        {
+         "type": "plan",
+         "id": "retas_aman",
+         "hours": 6.0,
+         "or": "retas_hilang",
+         "odds": 0.5
+        }
+       ]
+      },
+      {
+       "t": "Kabari klien dulu, baru bertindak",
+       "next": "d",
+       "effects": [
+        {
+         "type": "time",
+         "add": 15
+        },
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 6
+        },
+        {
+         "type": "game",
+         "id": "adu_retas",
+         "ok": "retas_aman",
+         "no": "retas_hilang"
+        }
+       ]
+      }
+     ],
+     "mood": "think"
+    },
+    "b": {
+     "by": "player",
+     "text": "Keluarkan semua perangkat asing. Cepat, sebelum pengikutnya habis.",
+     "end": true
+    },
+    "c": {
+     "by": "player",
+     "text": "\"Laporan Anda ada di antrean ke-48.213.\" Oke. Santai. Sangat santai.",
+     "end": true,
+     "mood": "think"
+    },
+    "d": {
+     "by": "{klien}",
+     "text": "Syukurlah kamu langsung bilang. Tolong diselamatkan, ya!",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 6
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "retas_aman",
+   "title": "Akun selamat",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "retas",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{klien}",
+     "text": "Akunnya kembali! Pengikut cuma berkurang sedikit. Mulai sekarang verifikasi dua langkah wajib nyala. Ini ucapan terima kasih saya.",
+     "effects": [
+      {
+       "type": "money",
+       "add": 130000,
+       "label": "Bonus penyelamatan akun"
+      },
+      {
+       "type": "reputation",
+       "add": 3
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 10
+      },
+      {
+       "type": "skill",
+       "skill": "riset",
+       "add": 8
+      },
+      {
+       "type": "xp",
+       "add": 24
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "retas_hilang",
+   "title": "Pengikut kabur",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "retas",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{klien}",
+     "text": "Akunnya baru kembali setelah separuh pengikut pergi. Kata sandinya ternyata tanggal lahir saya. Kita sama-sama belajar, ya.",
+     "effects": [
+      {
+       "type": "reputation",
+       "add": -2
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -10
+      },
+      {
+       "type": "skill",
+       "skill": "riset",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ],
+     "end": true,
+     "mood": "sad"
+    }
+   }
+  },
+  {
+   "id": "salah",
+   "title": "Salah akun",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "portfolio",
+    "gte": 1
+   },
+   "weight": 3,
+   "arc": "salah",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "player",
+     "text": "Lho. \"Mager banget hari ini, kerja nanti aja deh\" barusan terunggah... di akun {klien}. Dan masih ada antrean lain yang tertukar!",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -8
+      }
+     ],
+     "options": [
+      {
+       "t": "Bereskan antreannya secepat mungkin",
+       "next": "b",
+       "effects": [
+        {
+         "type": "game",
+         "id": "adu_antre",
+         "ok": "salah_beres",
+         "no": "salah_ketahuan"
+        }
+       ]
+      },
+      {
+       "t": "Hapus, lalu akui ke klien",
+       "next": "c",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 8
+        },
+        {
+         "type": "plan",
+         "id": "salah_beres",
+         "hours": 2.0,
+         "or": "salah_ketahuan",
+         "odds": 0.25
+        }
+       ]
+      },
+      {
+       "t": "Biarkan, siapa tahu dikira strategi",
+       "next": "d",
+       "effects": [
+        {
+         "type": "plan",
+         "id": "salah_untung",
+         "hours": 5.0,
+         "or": "salah_ketahuan",
+         "odds": 0.65
+        }
+       ]
+      }
+     ],
+     "mood": "think"
+    },
+    "b": {
+     "by": "player",
+     "text": "Punyaku ke akunku, punya klien ke akun klien. Jangan panik. Jangan panik!",
+     "end": true
+    },
+    "c": {
+     "by": "{klien}",
+     "text": "Pantas saya baca kok relate. Terima kasih sudah jujur.",
+     "end": true
+    },
+    "d": {
+     "by": "player",
+     "text": "Orang sekarang suka yang jujur, kan? ...kan?",
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "salah_beres",
+   "title": "Tidak ada yang sadar",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "salah",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "player",
+     "text": "Antrean rapi, unggahan nyasar hilang dalam dua menit. Yang sempat lihat cuma Raka, dan dia minta dibayar pakai gorengan.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 10
+      },
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 20
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "salah_ketahuan",
+   "title": "Sudah di-screenshot",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "salah",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{klien}",
+     "text": "Ada pelanggan yang kirim tangkapan layar ke saya. \"Adminnya mager, Bu?\" Tolong lebih teliti, ya.",
+     "effects": [
+      {
+       "type": "reputation",
+       "add": -2
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -8
+      },
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "end": true,
+     "mood": "think"
+    }
+   }
+  },
+  {
+   "id": "salah_untung",
+   "title": "Malah disukai",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "salah",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{klien}",
+     "text": "Komentarnya ramai! Kata mereka adminnya manusia banget. Besok bikin lagi, tapi kali ini disengaja, ya.",
+     "effects": [
+      {
+       "type": "reputation",
+       "add": 3
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 12
+      },
+      {
+       "type": "xp",
+       "add": 22
+      },
+      {
+       "type": "money",
+       "add": 60000,
+       "label": "Bonus unggahan tak sengaja"
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "jiplak",
+   "title": "Konten dijiplak",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "portfolio",
+    "gte": 2
+   },
+   "weight": 3,
+   "arc": "jiplak",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "raka",
+     "text": "Coba lihat akun sebelah. Poster {klien} dipakai mereka, cuma diganti sedikit-sedikit. Katanya \"terinspirasi\".",
+     "options": [
+      {
+       "t": "Cari semua bagian yang diubah sebagai bukti",
+       "next": "b",
+       "effects": [
+        {
+         "type": "game",
+         "id": "adu_beda",
+         "ok": "jiplak_menang",
+         "no": "jiplak_kalah"
+        }
+       ]
+      },
+      {
+       "t": "Kirim pesan sopan, minta dicantumkan",
+       "next": "c",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 6
+        },
+        {
+         "type": "plan",
+         "id": "jiplak_menang",
+         "hours": 10.0,
+         "or": "jiplak_kalah",
+         "odds": 0.5
+        }
+       ]
+      },
+      {
+       "t": "Biarkan, bikin yang lebih bagus",
+       "next": "d",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "strategi",
+         "add": 8
+        },
+        {
+         "type": "need",
+         "need": "mood",
+         "add": -3
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "player",
+     "text": "Mirip, tapi ada yang digeser. Mataku jangan sampai kalah sama tukang tempel.",
+     "end": true
+    },
+    "c": {
+     "by": "player",
+     "text": "\"Halo Kak, desainnya mirip sekali dengan karya saya.\" Terkirim.",
+     "end": true
+    },
+    "d": {
+     "by": "player",
+     "text": "Yang menjiplak selalu telat selangkah.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 12
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "jiplak_menang",
+   "title": "Penjiplak mengaku",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "jiplak",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{klien}",
+     "text": "Akun sebelah menghapus posternya dan minta maaf. Katanya buktimu detail sekali sampai mereka tidak bisa mengelak.",
+     "effects": [
+      {
+       "type": "reputation",
+       "add": 3
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 10
+      },
+      {
+       "type": "skill",
+       "skill": "riset",
+       "add": 8
+      },
+      {
+       "type": "xp",
+       "add": 24
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "jiplak_kalah",
+   "title": "Buktinya kurang",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "jiplak",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "raka",
+     "text": "Mereka bilang \"kebetulan mirip\". Sekarang malah mereka yang dapat banyak suka. Lain kali simpan file mentahnya, ya.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -9
+      },
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ],
+     "end": true,
+     "mood": "think"
+    }
+   }
+  },
+  {
+   "id": "algo",
+   "title": "Algoritma berubah",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "flag",
+    "flag": "first_post"
+   },
+   "weight": 3,
+   "arc": "algo",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "bimo",
+     "text": "Pagi! Lifagram mengubah algoritmanya semalam. Jangkauan semua orang turun, termasuk punyamu. Jangan panik, cari polanya.",
+     "effects": [
+      {
+       "type": "woe",
+       "id": "algo",
+       "hours": 48
+      }
+     ],
+     "options": [
+      {
+       "t": "Baca grafiknya sampai ketemu pola",
+       "next": "b",
+       "effects": [
+        {
+         "type": "game",
+         "id": "adu_pola",
+         "ok": "algo_paham",
+         "no": "algo_bingung"
+        }
+       ]
+      },
+      {
+       "t": "Unggah lima kali sehari",
+       "next": "c",
+       "effects": [
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -16
+        },
+        {
+         "type": "need",
+         "need": "mood",
+         "add": -6
+        },
+        {
+         "type": "plan",
+         "id": "algo_bingung",
+         "hours": 10.0
+        }
+       ]
+      },
+      {
+       "t": "Tunggu, sambil tetap unggah seperti biasa",
+       "next": "d",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "strategi",
+         "add": 5
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "bimo",
+     "text": "Bagus. Angka itu bukan ramalan, tapi biasanya berirama.",
+     "end": true
+    },
+    "c": {
+     "by": "player",
+     "text": "Kelima unggahanku saling rebutan penonton yang sama.",
+     "end": true
+    },
+    "d": {
+     "by": "bimo",
+     "text": "Sabar juga strategi. Dua hari lagi biasanya mulai stabil.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "algo_paham",
+   "title": "Pola ditemukan",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "algo",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "bimo",
+     "text": "Tepat! Setelah dua hari sepi selalu naik. Kamu menyesuaikan jadwal sebelum yang lain sadar. Kontenmu sudah normal lagi.",
+     "effects": [
+      {
+       "type": "lepas",
+       "id": "algo"
+      },
+      {
+       "type": "skill",
+       "skill": "analitik",
+       "add": 14
+      },
+      {
+       "type": "reputation",
+       "add": 2
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 10
+      },
+      {
+       "type": "xp",
+       "add": 26
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "algo_bingung",
+   "title": "Masih menebak",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "algo",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "bimo",
+     "text": "Belum ketemu, ya? Tidak apa-apa. Lihat datanya per minggu, jangan per jam. Nanti juga kelihatan.",
+     "effects": [
+      {
+       "type": "skill",
+       "skill": "analitik",
+       "add": 6
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -5
+      },
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "laptop",
+   "title": "Laptop sekarat",
+   "place": "room",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "portfolio",
+    "gte": 1
+   },
+   "weight": 3,
+   "arc": "laptop",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "player",
+     "text": "Layarnya kedip. Kipasnya bunyi seperti helikopter. Tenggat besok, dan semua file ada di sini.",
+     "effects": [
+      {
+       "type": "woe",
+       "id": "laptop",
+       "hours": 30
+      }
+     ],
+     "options": [
+      {
+       "t": "Selamatkan file penting ke flashdisk",
+       "next": "b",
+       "effects": [
+        {
+         "type": "game",
+         "id": "adu_file",
+         "ok": "laptop_aman",
+         "no": "laptop_hilang"
+        }
+       ]
+      },
+      {
+       "t": "Bawa ke tukang servis, {rp:120000}",
+       "next": "c",
+       "effects": [
+        {
+         "type": "money",
+         "add": -120000,
+         "label": "Servis laptop"
+        },
+        {
+         "type": "time",
+         "add": 60
+        },
+        {
+         "type": "lepas",
+         "id": "laptop"
+        }
+       ],
+       "require": {
+        "type": "stat",
+        "stat": "money",
+        "gte": 120000
+       },
+       "locked": "Uangmu tidak cukup"
+      },
+      {
+       "t": "Tiup-tiup, lalu berdoa",
+       "next": "d",
+       "effects": [
+        {
+         "type": "plan",
+         "id": "laptop_aman",
+         "hours": 3.0,
+         "or": "laptop_hilang",
+         "odds": 0.7
+        }
+       ]
+      }
+     ],
+     "mood": "think"
+    },
+    "b": {
+     "by": "player",
+     "text": "Baterainya tinggal sedikit. Yang penting dulu, meme belakangan!",
+     "end": true
+    },
+    "c": {
+     "by": "Teknisi",
+     "text": "Kipasnya penuh bulu kucing, Kak. Sudah saya bersihkan. Sekarang adem.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ],
+     "end": true
+    },
+    "d": {
+     "by": "player",
+     "text": "Fuuuh. Fuuuuh. Tolong, ya. Kita sudah lewat banyak hal bersama.",
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "laptop_aman",
+   "title": "File selamat",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "laptop",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "player",
+     "text": "Semua yang penting sudah di flashdisk. Laptopnya dinyalakan ulang... dan hidup! Mulai hari ini aku punya cadangan di dua tempat.",
+     "effects": [
+      {
+       "type": "lepas",
+       "id": "laptop"
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 10
+      },
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 8
+      },
+      {
+       "type": "xp",
+       "add": 22
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "laptop_hilang",
+   "title": "File hilang",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "laptop",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "player",
+     "text": "Yang selamat malah folder meme. Naskah dan desainnya harus dikerjakan ulang dari nol.",
+     "effects": [
+      {
+       "type": "time",
+       "add": 120
+      },
+      {
+       "type": "need",
+       "need": "energy",
+       "add": -16
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -12
+      },
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ],
+     "end": true,
+     "mood": "sad"
+    }
+   }
+  },
+  {
+   "id": "tante",
+   "title": "Tante minta gratisan",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "portfolio",
+    "gte": 1
+   },
+   "weight": 3,
+   "arc": "tante",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "Tante Lis",
+     "text": "Halo, sayang! Tante buka warung, nih. Logonya kamu bikinin, ya. Sama kontennya sebulan. Kan keluarga, masa bayar?",
+     "options": [
+      {
+       "t": "Jelaskan baik-baik, sekarang juga",
+       "next": "b",
+       "effects": [
+        {
+         "type": "game",
+         "id": "adu_tante",
+         "ok": "tante_paham",
+         "no": "tante_marah"
+        }
+       ]
+      },
+      {
+       "t": "Tawarkan harga keluarga",
+       "next": "c",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 6
+        },
+        {
+         "type": "plan",
+         "id": "tante_paham",
+         "hours": 4.0,
+         "or": "tante_marah",
+         "odds": 0.35
+        }
+       ]
+      },
+      {
+       "t": "Ya sudah, kerjakan gratis",
+       "next": "d",
+       "effects": [
+        {
+         "type": "time",
+         "add": 170
+        },
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -22
+        },
+        {
+         "type": "need",
+         "need": "mood",
+         "add": -8
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "Tante Lis",
+     "text": "Jelaskan apa? Tante dengar, kok. Ayo, cepat, wajannya panas.",
+     "end": true
+    },
+    "c": {
+     "by": "Tante Lis",
+     "text": "Harga keluarga itu nol rupiah, kan? Tante pikir-pikir dulu.",
+     "end": true
+    },
+    "d": {
+     "by": "Tante Lis",
+     "text": "Makasih, sayang! Oh iya, sepupumu juga mau. Sama tetangga Tante. Sama bosnya.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "social",
+       "add": 8
+      },
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "tante_paham",
+   "title": "Tante mengerti",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "tante",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "Tante Lis",
+     "text": "Oh, jadi ini kerjaanmu beneran, ya? Maaf, Tante kira main HP. Ini Tante bayar, plus rantang isi rendang.",
+     "effects": [
+      {
+       "type": "money",
+       "add": 90000,
+       "label": "Logo warung Tante Lis"
+      },
+      {
+       "type": "need",
+       "need": "hunger",
+       "add": 30
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 12
+      },
+      {
+       "type": "need",
+       "need": "social",
+       "add": 10
+      },
+      {
+       "type": "xp",
+       "add": 22
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "tante_marah",
+   "title": "Ramai di grup keluarga",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "tante",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "Ibu",
+     "text": "Nak, Tante Lis curhat di grup keluarga. Katanya kamu berubah sejak di kota. Sudah Ibu jelaskan, tapi stikernya terlanjur keluar semua.",
+     "effects": [
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -10
+      },
+      {
+       "type": "need",
+       "need": "social",
+       "add": -6
+      },
+      {
+       "type": "skill",
+       "skill": "komunikasi",
+       "add": 6
+      },
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "kantor_gaji",
+   "title": "Minta naik gaji",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "tim",
+    "gte": 1
+   },
+   "weight": 4,
+   "arc": "kantor",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{staf}",
+     "text": "Kak, boleh bicara sebentar? Aku sudah kerja keras belakangan ini. Boleh minta naik gaji?",
+     "options": [
+      {
+       "t": "Naikkan Rp40.000 per minggu",
+       "next": "b",
+       "effects": [
+        {
+         "type": "tim",
+         "do": "gaji",
+         "add": 40000
+        },
+        {
+         "type": "tim",
+         "do": "mood",
+         "add": 25
+        }
+       ]
+      },
+      {
+       "t": "Beri bonus sekali, {rp:100000}",
+       "next": "c",
+       "effects": [
+        {
+         "type": "money",
+         "add": -100000,
+         "label": "Bonus {staf}"
+        },
+        {
+         "type": "tim",
+         "do": "mood",
+         "add": 15
+        }
+       ],
+       "require": {
+        "type": "stat",
+        "stat": "money",
+        "gte": 100000
+       },
+       "locked": "Uangmu tidak cukup"
+      },
+      {
+       "t": "Belum bisa, jelaskan kondisi keuangan",
+       "next": "d",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 8
+        },
+        {
+         "type": "tim",
+         "do": "mood",
+         "add": -8
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "{staf}",
+     "text": "Serius? Makasih, Kak! Aku kerjakan yang tadi sekarang juga.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    },
+    "c": {
+     "by": "{staf}",
+     "text": "Wah, lumayan buat ganti ban. Makasih, Kak!",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    },
+    "d": {
+     "by": "{staf}",
+     "text": "Oke, Kak. Makasih sudah terbuka. Semoga bulan depan bisa, ya.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "kantor_ribut",
+   "title": "Tim berselisih",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "tim",
+    "gte": 2
+   },
+   "weight": 4,
+   "arc": "kantor",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{staf}",
+     "text": "Kak, aku nggak bisa kerja bareng {staf2}. Tugasnya numpuk di aku semua!",
+     "next": "b"
+    },
+    "b": {
+     "by": "{staf2}",
+     "text": "Lho, aku juga lembur! Pembagiannya saja yang nggak jelas.",
+     "options": [
+      {
+       "t": "Atur ulang pembagian tugas bersama",
+       "next": "c",
+       "effects": [
+        {
+         "type": "game",
+         "id": "adu_tim",
+         "ok": "kantor_rapi",
+         "no": "kantor_kacau"
+        }
+       ]
+      },
+      {
+       "t": "Ajak keduanya bicara sambil makan, {rp:50000}",
+       "next": "d",
+       "effects": [
+        {
+         "type": "money",
+         "add": -50000,
+         "label": "Makan bareng tim"
+        },
+        {
+         "type": "time",
+         "add": 60
+        },
+        {
+         "type": "tim",
+         "do": "semua",
+         "add": 10
+        },
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 8
+        }
+       ],
+       "require": {
+        "type": "stat",
+        "stat": "money",
+        "gte": 50000
+       },
+       "locked": "Uangmu tidak cukup"
+      },
+      {
+       "t": "Selesaikan sendiri, ya",
+       "next": "e",
+       "effects": [
+        {
+         "type": "tim",
+         "do": "semua",
+         "add": -14
+        }
+       ]
+      }
+     ]
+    },
+    "c": {
+     "by": "player",
+     "text": "Oke, kita pasang papannya. Tiap tugas ke orang yang paling pas.",
+     "end": true
+    },
+    "d": {
+     "by": "{staf}",
+     "text": "Ternyata kami cuma sama-sama lapar.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 12
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    },
+    "e": {
+     "by": "{staf2}",
+     "text": "...",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 4
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "kantor_rapi",
+   "title": "Tim kompak lagi",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "kantor",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{staf}",
+     "text": "Nah, begini kan jelas. Maaf ya tadi, kami cuma capek.",
+     "effects": [
+      {
+       "type": "tim",
+       "do": "semua",
+       "add": 18
+      },
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 8
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 8
+      },
+      {
+       "type": "xp",
+       "add": 22
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "kantor_kacau",
+   "title": "Pembagian berantakan",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "kantor",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{staf2}",
+     "text": "Kak... aku penulis, kenapa dapat tugas mengedit video tiga kali?",
+     "effects": [
+      {
+       "type": "tim",
+       "do": "semua",
+       "add": -10
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -6
+      },
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "end": true,
+     "mood": "think"
+    }
+   }
+  },
+  {
+   "id": "kantor_tender",
+   "title": "Tender klien besar",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "tim",
+    "gte": 2
+   },
+   "weight": 3,
+   "arc": "kantor",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "vina",
+     "text": "Halo! Saya dengar agensimu mulai dikenal. Klien kami membuka tender {rp:900000}. Berani ikut?",
+     "options": [
+      {
+       "t": "Ikut, siapkan materi terbaik ({rp:80000})",
+       "next": "b",
+       "effects": [
+        {
+         "type": "money",
+         "add": -80000,
+         "label": "Biaya materi tender"
+        },
+        {
+         "type": "time",
+         "add": 60
+        },
+        {
+         "type": "need",
+         "need": "energy",
+         "add": -10
+        },
+        {
+         "type": "plan",
+         "id": "kantor_menang",
+         "hours": 26.0,
+         "or": "kantor_kalah",
+         "odds": 0.45
+        }
+       ],
+       "require": {
+        "type": "stat",
+        "stat": "money",
+        "gte": 80000
+       },
+       "locked": "Uangmu tidak cukup"
+      },
+      {
+       "t": "Ikut seadanya",
+       "next": "c",
+       "effects": [
+        {
+         "type": "time",
+         "add": 20
+        },
+        {
+         "type": "plan",
+         "id": "kantor_kalah",
+         "hours": 26.0,
+         "or": "kantor_menang",
+         "odds": 0.2
+        }
+       ]
+      },
+      {
+       "t": "Lewat dulu, tim sedang penuh",
+       "next": "d",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "strategi",
+         "add": 4
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "vina",
+     "text": "Materimu rapi. Hasilnya saya kabari besok, ya.",
+     "end": true
+    },
+    "c": {
+     "by": "vina",
+     "text": "Oke... hanya satu halaman, ya? Baik, saya teruskan.",
+     "end": true
+    },
+    "d": {
+     "by": "vina",
+     "text": "Bijak. Menolak saat penuh itu tanda agensi sehat.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 10
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "kantor_menang",
+   "title": "Menang tender",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "kantor",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "vina",
+     "text": "Selamat, tendernya jatuh ke kalian! Yang bikin menang justru bagian \"apa yang tidak kami kerjakan\". Jarang ada yang berani jujur.",
+     "effects": [
+      {
+       "type": "money",
+       "add": 900000,
+       "label": "Tender klien besar"
+      },
+      {
+       "type": "reputation",
+       "add": 5
+      },
+      {
+       "type": "tim",
+       "do": "semua",
+       "add": 15
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": 15
+      },
+      {
+       "type": "xp",
+       "add": 40
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    }
+   }
+  },
+  {
+   "id": "kantor_kalah",
+   "title": "Kalah tender",
+   "from": 9,
+   "to": 21,
+   "weight": 3,
+   "arc": "kantor",
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "vina",
+     "text": "Belum rezekinya. Klien memilih agensi yang lebih besar. Tapi mereka menyimpan namamu, lho.",
+     "effects": [
+      {
+       "type": "reputation",
+       "add": 1
+      },
+      {
+       "type": "need",
+       "need": "mood",
+       "add": -6
+      },
+      {
+       "type": "skill",
+       "skill": "strategi",
+       "add": 8
+      },
+      {
+       "type": "xp",
+       "add": 14
+      }
+     ],
+     "end": true
+    }
+   }
+  },
+  {
+   "id": "kantor_bajak",
+   "title": "Anggota tim dibajak",
+   "from": 9,
+   "to": 21,
+   "cond": {
+    "type": "tim",
+    "gte": 2
+   },
+   "weight": 2,
+   "arc": "kantor",
+   "first": true,
+   "start": "a",
+   "nodes": {
+    "a": {
+     "by": "{staf}",
+     "text": "Kak, aku ditawari agensi lain. Gajinya lebih besar. Aku bingung, jadi aku cerita ke Kakak dulu.",
+     "options": [
+      {
+       "t": "Tawarkan kenaikan Rp60.000 per minggu",
+       "next": "b",
+       "effects": [
+        {
+         "type": "tim",
+         "do": "gaji",
+         "add": 60000
+        },
+        {
+         "type": "tim",
+         "do": "mood",
+         "add": 20
+        }
+       ]
+      },
+      {
+       "t": "Bicarakan masa depannya di sini",
+       "next": "c",
+       "effects": [
+        {
+         "type": "skill",
+         "skill": "komunikasi",
+         "add": 8
+        },
+        {
+         "type": "tim",
+         "do": "mood",
+         "add": 12
+        }
+       ],
+       "require": {
+        "type": "skill",
+        "skill": "komunikasi",
+        "gte": 2
+       },
+       "locked": "Butuh Komunikasi level 2"
+      },
+      {
+       "t": "Relakan, doakan yang terbaik",
+       "next": "d",
+       "effects": [
+        {
+         "type": "tim",
+         "do": "keluar"
+        },
+        {
+         "type": "reputation",
+         "add": 1
+        }
+       ]
+      }
+     ]
+    },
+    "b": {
+     "by": "{staf}",
+     "text": "Kalau begitu aku tetap di sini. Kopinya juga lebih enak.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 12
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    },
+    "c": {
+     "by": "{staf}",
+     "text": "Baru di sini ada yang tanya aku mau jadi apa. Aku tinggal, Kak.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 16
+      }
+     ],
+     "end": true,
+     "mood": "happy"
+    },
+    "d": {
+     "by": "{staf}",
+     "text": "Makasih buat semuanya, Kak. Aku belajar banyak di sini.",
+     "effects": [
+      {
+       "type": "xp",
+       "add": 8
+      }
+     ],
+     "end": true
+    }
+   }
   }
  ],
  "cast": {
@@ -3289,7 +4942,14 @@
   "pinjam": 9,
   "kecewa": 9,
   "nunggak": 7,
-  "mikro": 12
+  "mikro": 12,
+  "retas": 12,
+  "salah": 10,
+  "jiplak": 12,
+  "algo": 11,
+  "laptop": 12,
+  "tante": 13,
+  "kantor": 3
  },
  "viral": {
   "pinjam": {

@@ -6,6 +6,7 @@ import * as B from './atasan'
 import * as W from './rintangan'
 import * as X from './kasus'
 import * as T from './target'
+import * as G from './agensi'
 import * as K from './ruang'
 import type * as P from './kamera'
 import * as R from './room'
@@ -34,7 +35,7 @@ export interface GameState {
   owned: string[]; slots: Record<string, string | null>; room: R.Room; subs: Record<string, number>; wardrobe: { top: string[]; bottom: string[]; shoes: string[]; acc: string[]; hat: string[]; bag: string[]; neck: string[] }; bag: Record<string, number>
   npcs: Record<string, { rel: number; trust: number; met: boolean; lastChat: number; heard: string[] }>; flags: Record<string, number>; seen: string[]
   quests: Record<string, { step: number; done: boolean }>; tasks: Task[]; projects: Record<string, Project>; invoices: Invoice[]; posts: Post[]; messages: Message[]; portfolio: { task: string; stars: number; at: number; note: string }[]
-  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals
+  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; agency?: G.Agency
 }
 export const VERSION = 6
 export const DAY = 1440
@@ -125,6 +126,7 @@ export function check(g: GameState, c: Cond): boolean {
     case 'quota': return W.quota(g) >= c.gte
     case 'count': return (g.stats[c.stat] ?? 0) >= c.gte
     case 'sewa': return X.canPay(g, c.part)
+    case 'tim': return (g.agency?.staff.length ?? 0) >= c.gte
     case 'flag': return c.flag in g.flags
     case 'notFlag': return !(c.flag in g.flags)
     case 'met': return !!g.npcs[c.npc]?.met
@@ -160,7 +162,7 @@ export function apply(g: GameState, fx: Effect[] | undefined) {
     case 'woe': W.start(g, e.id, e.hours); break
     case 'boss': if (e.do === 'point') { if (g.boss) g.boss.pts += e.add ?? 0 } else B.act(g, e.do); break
     case 'weather': g.weather = e.value; break
-    case 'plan': case 'game': case 'viral': case 'reda': case 'owe': case 'sewa': case 'lepas': X.apply(g, e); break
+    case 'plan': case 'game': case 'viral': case 'reda': case 'owe': case 'sewa': case 'lepas': case 'tim': X.apply(g, e); break
     case 'money': ledger(g, 'fx' + g.counter++, e.label, e.add); break
   }
 }
@@ -335,7 +337,7 @@ function newDay(g: GameState) {
   const d = day(g.minutes); g.weather = 'clear'
   if ((d - 1) % g.kos.every === 0 && d > 1 && !g.claimed['$rent:' + d]) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { g.stats.debt = (g.stats.debt ?? 0) + r.amount; X.late(g); message(g, kosHouse(g).mom.name, `Sewanya belum masuk, ya. Ibu tunggu paling lama ${X.daysLeft(g)} hari lagi.`) } } }
   for (const [id, until] of Object.entries(g.subs)) if (g.minutes >= until) { if (ledger(g, `sub:${id}:${d}`, `${itemDef(id).name} (perpanjangan)`, -itemDef(id).price)) g.subs[id] = until + C.economy.subscriptionDays * DAY; else { delete g.subs[id]; toast(g, `${itemDef(id).name} berhenti karena saldo kurang`, 'warn') } }
-  B.newDay(g); W.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
+  B.newDay(g); G.newDay(g); W.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
   if (X.nextRent(g) - d === 2 && !g.stats.debt && 'class_done' in g.flags && hashRoll(g.seed, 'awal' + d) < 0.5) X.plan(g, 'sewa_awal', 8)
   if (g.lastEventDay < d && roll(g) < 0.6) { g.lastEventDay = d; const e = pickWeighted(g, C.events.filter(x => check(g, x.cond))); if (e) { apply(g, e.effects); message(g, e.title, e.text) } }
 }

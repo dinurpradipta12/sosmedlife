@@ -110,7 +110,7 @@ const need = (g: E.GameState, k: string, n: number) => { g.needs[k] = Math.max(0
 export function comment(g: E.GameState, on: string, text: string): boolean { const t = text.trim().slice(0, 160); if (!t) return false; S(g).comments.push({ on, acct: S(g).acct, text: t, at: g.minutes }); if (S(g).comments.length > 120) S(g).comments.shift(); if (daily(g, 'com', 4)) need(g, 'social', 2); const p = find(g, on), a = p && who(g, p.by); if (a?.npc && daily(g, 'rel' + a.npc, 1)) E.addRel(g, a.npc, 1); bump(g); return true }
 export function publish(g: E.GameState, o: { app: App; text: string; pic?: Pic }): MyPost | null {
   const text = o.text.trim(); if (text.length < 3) return null; const today = S(g).posts.filter(p => p.acct === S(g).acct && p.app === o.app && E.day(p.at) === E.day(g.minutes)).length, j = judge(o.app, text, o.pic, g.minutes, today)
-  const m: MyPost = { id: `me${g.counter++}`, app: o.app, acct: S(g).acct, text: text.slice(0, 280), pic: o.pic, at: g.minutes, score: j.score }; S(g).posts.push(m); if (S(g).posts.length > 80) S(g).posts.shift()
+  const m: MyPost = { id: `me${g.counter++}`, app: o.app, acct: S(g).acct, text: text.slice(0, 280), pic: o.pic, at: g.minutes, score: W.active(g).some(w => w.id === 'algo') ? Math.round(j.score * 0.6) : j.score }; S(g).posts.push(m); if (S(g).posts.length > 80) S(g).posts.shift()
   if (daily(g, 'post', 2)) { E.addSkill(g, 'menulis', j.score >= 60 ? 4 : 2); need(g, 'mood', 3); need(g, 'social', 4) }
   g.stats.unggah = (g.stats.unggah ?? 0) + 1; W.post(g); E.setFlag(g, 'first_post'); bump(g); E.update(g); return m
 }

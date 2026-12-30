@@ -1,0 +1,376 @@
+{
+ "games": {
+  "retas": {
+   "title": "Usir peretas",
+   "icon": "lock",
+   "secs": 22,
+   "intro": "Perangkat asing masuk satu per satu ke akun klien. Ketuk untuk mengeluarkannya sebelum mereka mengusir pengikut.",
+   "how": "Ketuk perangkat asing. Jangan ketuk perangkatmu sendiri atau milik klien.",
+   "rows": [
+    "Peretas dikeluarkan",
+    "Tidak salah usir",
+    "Kecepatan"
+   ]
+  },
+  "antre": {
+   "title": "Antrean tertukar",
+   "icon": "turn",
+   "secs": 30,
+   "intro": "Jadwal unggahan pribadimu tercampur dengan jadwal klien, toko Batik Mekar. Lempar tiap unggahan ke akun yang benar.",
+   "how": "Ketuk tombol akun yang cocok. Di komputer bisa pakai panah kiri dan kanan.",
+   "rows": [
+    "Masuk akun yang benar",
+    "Tidak salah kirim",
+    "Kecepatan"
+   ]
+  },
+  "beda": {
+   "title": "Tangkap penjiplak",
+   "icon": "search",
+   "secs": 45,
+   "intro": "Kiri karyamu, kanan versi penjiplak. Ada lima bagian yang diubah.",
+   "how": "Ketuk lima bagian yang berbeda, di gambar kiri atau kanan.",
+   "rows": [
+    "Perbedaan ditemukan",
+    "Tidak asal tunjuk",
+    "Kecepatan"
+   ]
+  },
+  "pola": {
+   "title": "Baca pola",
+   "icon": "career",
+   "secs": 55,
+   "intro": "Algoritma baru punya irama. Lihat grafiknya, lalu tebak langkah berikutnya.",
+   "how": "Cari urutan yang berulang, lalu pilih naik, datar, atau turun.",
+   "rows": [
+    "Tebakan tepat",
+    "Tidak asal tebak",
+    "Kecepatan"
+   ]
+  },
+  "file": {
+   "title": "Selamatkan file",
+   "icon": "save",
+   "secs": 24,
+   "intro": "Baterai laptop hampir habis. Flashdisk menyalin satu file setiap kali, dan file besar butuh waktu lebih lama.",
+   "how": "Ketuk file untuk masuk antrean salin. Dahulukan yang bintangnya banyak tapi ukurannya kecil.",
+   "rows": [
+    "File penting selamat",
+    "Tidak menyalin sampah",
+    "Pemakaian waktu"
+   ]
+  },
+  "tante": {
+   "title": "Hati Tante Lis",
+   "icon": "heart",
+   "secs": 40,
+   "intro": "Jawab Tante Lis sebelum sabarnya habis. Tegas boleh, galak jangan.",
+   "how": "Pilih jawaban yang jelas dan hangat. Sabar Tante terus berkurang selama kamu berpikir.",
+   "rows": [
+    "Jawaban yang pas",
+    "Tidak menyinggung",
+    "Sisa sabar Tante"
+   ]
+  },
+  "tim": {
+   "title": "Bagi tugas",
+   "icon": "social",
+   "secs": 40,
+   "intro": "Tugas berdatangan ke papan. Serahkan ke orang yang keahliannya cocok sebelum waktunya habis.",
+   "how": "Ketuk tugas, lalu ketuk orangnya. Orang yang sibuk harus ditunggu sebentar.",
+   "rows": [
+    "Tugas ke orang yang tepat",
+    "Tidak salah orang",
+    "Kecepatan"
+   ]
+  }
+ },
+ "own": [
+  "HP kamu",
+  "Laptop kamu",
+  "HP klien",
+  "Tablet klien"
+ ],
+ "foe": [
+  "Perangkat asing",
+  "HP tak dikenal",
+  "Bot pengikut",
+  "Masuk jam 03.12",
+  "Lokasi tersembunyi",
+  "Penyusup"
+ ],
+ "posts": [
+  {
+   "t": "Curhat: kopi ketiga hari ini",
+   "b": "aku"
+  },
+  {
+   "t": "Selfie rambut baru",
+   "b": "aku"
+  },
+  {
+   "t": "Kucingku tidur di atas laptop",
+   "b": "aku"
+  },
+  {
+   "t": "Rekap film yang kutonton",
+   "b": "aku"
+  },
+  {
+   "t": "Mager. Butuh libur",
+   "b": "aku"
+  },
+  {
+   "t": "Foto kamar kosku",
+   "b": "aku"
+  },
+  {
+   "t": "Mi kuah buatanku gosong",
+   "b": "aku"
+  },
+  {
+   "t": "Batik parang diskon 15%",
+   "b": "klien"
+  },
+  {
+   "t": "Cara mencuci kain batik",
+   "b": "klien"
+  },
+  {
+   "t": "Jam buka toko saat libur",
+   "b": "klien"
+  },
+  {
+   "t": "Testimoni pembeli batik",
+   "b": "klien"
+  },
+  {
+   "t": "Kemeja batik ukuran baru",
+   "b": "klien"
+  },
+  {
+   "t": "Di balik proses canting",
+   "b": "klien"
+  },
+  {
+   "t": "Kuis berhadiah kain batik",
+   "b": "klien"
+  }
+ ],
+ "files": [
+  {
+   "n": "Naskah klien.doc",
+   "s": 2,
+   "v": 5
+  },
+  {
+   "n": "Desain poster final.psd",
+   "s": 5,
+   "v": 5
+  },
+  {
+   "n": "Video pembukaan.mp4",
+   "s": 8,
+   "v": 5
+  },
+  {
+   "n": "Faktur.pdf",
+   "s": 1,
+   "v": 4
+  },
+  {
+   "n": "Kalender konten.xls",
+   "s": 2,
+   "v": 4
+  },
+  {
+   "n": "Foto produk.zip",
+   "s": 5,
+   "v": 4
+  },
+  {
+   "n": "Portofolio.pdf",
+   "s": 3,
+   "v": 4
+  },
+  {
+   "n": "Desain poster v1 lama.psd",
+   "s": 5,
+   "v": 1
+  },
+  {
+   "n": "Meme 2019.zip",
+   "s": 4,
+   "v": 0
+  },
+  {
+   "n": "Serial drama episode 1.mp4",
+   "s": 7,
+   "v": 0
+  },
+  {
+   "n": "Instalasi game.exe",
+   "s": 6,
+   "v": 0
+  },
+  {
+   "n": "Catatan rapat.txt",
+   "s": 1,
+   "v": 2
+  }
+ ],
+ "aunt": [
+  {
+   "q": "Logo itu kan cuma gambar kecil. Lima menit jadi, kan?",
+   "o": [
+    {
+     "t": "Kecil gambarnya, Tante, tapi risetnya dua hari.",
+     "v": 1
+    },
+    {
+     "t": "Bisa, tapi hasilnya ya lima menit juga.",
+     "v": 0.5
+    },
+    {
+     "t": "Tante nggak ngerti desain, sih.",
+     "v": 0
+    }
+   ]
+  },
+  {
+   "q": "Masa sama keluarga hitung-hitungan?",
+   "o": [
+    {
+     "t": "Justru karena keluarga, aku mau hasilnya serius.",
+     "v": 1
+    },
+    {
+     "t": "Hmm, gimana ya, Tante...",
+     "v": 0.5
+    },
+    {
+     "t": "Ya iyalah, emang aku yayasan?",
+     "v": 0
+    }
+   ]
+  },
+  {
+   "q": "Sepupumu Doni bikin logo gratis, lho.",
+   "o": [
+    {
+     "t": "Bagus, Tante. Aku bantu cek hasilnya kalau mau.",
+     "v": 1
+    },
+    {
+     "t": "Ya sudah, sama Doni saja.",
+     "v": 0.5
+    },
+    {
+     "t": "Pantas jelek.",
+     "v": 0
+    }
+   ]
+  },
+  {
+   "q": "Jadi Tante harus bayar berapa?",
+   "o": [
+    {
+     "t": "Ada harga keluarga: logo saja dulu, setengah harga.",
+     "v": 1
+    },
+    {
+     "t": "Terserah Tante saja.",
+     "v": 0.5
+    },
+    {
+     "t": "Mahal, Tante nggak bakal sanggup.",
+     "v": 0
+    }
+   ]
+  },
+  {
+   "q": "Kontennya sebulan sekalian, ya?",
+   "o": [
+    {
+     "t": "Kita mulai dari tiga konten, aku ajari Tante lanjutannya.",
+     "v": 1
+    },
+    {
+     "t": "Nanti kupikirkan, ya.",
+     "v": 0.5
+    },
+    {
+     "t": "Banyak maunya, deh.",
+     "v": 0
+    }
+   ]
+  },
+  {
+   "q": "Tante bilang ibumu, ya?",
+   "o": [
+    {
+     "t": "Boleh, Tante. Ibu tahu ini pekerjaanku.",
+     "v": 1
+    },
+    {
+     "t": "Jangan dong, Tante.",
+     "v": 0.5
+    },
+    {
+     "t": "Bilang saja, aku nggak takut.",
+     "v": 0
+    }
+   ]
+  }
+ ],
+ "works": [
+  {
+   "t": "Poster promo",
+   "b": "Desain"
+  },
+  {
+   "t": "Logo acara",
+   "b": "Desain"
+  },
+  {
+   "t": "Kemasan baru",
+   "b": "Desain"
+  },
+  {
+   "t": "Caption seminggu",
+   "b": "Menulis"
+  },
+  {
+   "t": "Naskah iklan",
+   "b": "Menulis"
+  },
+  {
+   "t": "Artikel toko",
+   "b": "Menulis"
+  },
+  {
+   "t": "Video 15 detik",
+   "b": "Video"
+  },
+  {
+   "t": "Potong rekaman",
+   "b": "Video"
+  },
+  {
+   "t": "Tambah subtitle",
+   "b": "Video"
+  },
+  {
+   "t": "Laporan bulanan",
+   "b": "Data"
+  },
+  {
+   "t": "Baca angka iklan",
+   "b": "Data"
+  },
+  {
+   "t": "Survei pembeli",
+   "b": "Data"
+  }
+ ]
+}

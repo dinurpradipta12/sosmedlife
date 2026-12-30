@@ -1,0 +1,95 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { play } from '../audio'
+import * as A from '../core/adu'
+import * as E from '../core/engine'
+import type { Result } from '../core/scoring'
+import * as X from '../core/kasus'
+import { useStore } from '../store'
+import { Bar, Icon, Stars } from './bits'
+import { Verdict } from './Challenge'
+import { Avatar } from './Shot'
+type End = (o: { hit: number; total: number; slip: number; left: number }) => void
+type P = { seed: number; secs: number; slow: number; end: End; time: (left: number) => void }
+const face = (n: string, s: number) => <Avatar w={{ id: n, npc: n, handle: n, name: n, bio: '', followers: 0 }} s={s} />
+/** Counts real seconds, ten times a second. The clock stands still while the page is hidden. */
+function useTicks(f: (dt: number) => void) { const r = useRef(f); r.current = f; useEffect(() => { let t = performance.now(); const i = setInterval(() => { const n = performance.now(), dt = Math.min(0.3, (n - t) / 1000); t = n; if (!document.hidden) r.current(dt) }, 100); return () => clearInterval(i) }, []) }
+/** One shell for the quick games: the rules, a start button, the clock, then the score. */
+export function Adu() {
+  const { g, challenge, mut, set } = useStore(), calm = useStore(s => s.settings.reduceMotion), ch = challenge!, k = A.gameOf(ch.id), d = A.def(k), story = ch.kind === 'kasus', slow = calm ? 1.5 : 1, secs = d.secs * slow
+  const [round, setRound] = useState(0), [at, setAt] = useState<'siap' | 'main' | 'hasil'>('siap'), [left, setLeft] = useState(1), [res, setRes] = useState<Result | null>(null), closed = useRef(false), seed = useMemo(() => (Math.random() * 1e9) | 0, [round]) // eslint-disable-line
+  const exit = () => { play('close'); if (story) mut(x => X.played(x, 0)); set({ challenge: null }) }
+  const end: End = o => { if (closed.current) return; closed.current = true; const r = A.tally(k, o); mut(x => A.finish(x, ch.id, ch.kind as 'kasus' | 'latihan' | 'agensi', r)); setRes(r); setAt('hasil'); play('stamp'); setTimeout(() => play(r.quality >= 60 ? 'good' : 'warn'), 260) }
+  const go = () => { closed.current = false; play('open'); setLeft(1); setAt('main') }, Body = { retas: Retas, antre: Antre, beda: Beda, pola: Pola, file: Berkas, tante: Tante, tim: Tim }[k], best = g!.stats['adu:' + k]
+  return <div className="work adu" role="dialog" aria-modal="true" aria-label={d.title}><header className="work-head"><button className="round" onClick={exit} aria-label={story ? 'Menyerah' : 'Kembali'}><Icon n="back" /></button><div><h2>{d.title}</h2><p>{story ? 'Hasilnya menentukan kelanjutan cerita' : ch.kind === 'agensi' ? 'Briefing pagi tim' : 'Latihan bebas'}</p></div>{at === 'main' && <span className={`adu-clock ${left < 0.25 ? 'hot' : ''}`} role="timer" aria-label={`Sisa ${Math.ceil(left * 100)} persen`}><i style={{ width: `${Math.max(0, left * 100)}%` }} /></span>}</header>
+    <div className={`work-body adu-${at}`}>{at === 'siap' ? <section className="adu-start"><i><Icon n={d.icon} size={58} /></i><div><p>{d.intro}</p><p><b>Cara main.</b> {d.how}</p>{best !== undefined && <p className="soft">Nilai terbaikmu {best}</p>}<button className="btn main big" autoFocus onClick={go}>Mulai</button></div></section> : at === 'main' ? <Body key={round} seed={seed} secs={secs} slow={slow} end={end} time={setLeft} /> : <Verdict r={res!} lesson kasus />}</div>
+    <footer className="work-foot">{at === 'hasil' ? <><span className="soft">{story ? '' : ch.kind === 'agensi' ? `Tim bekerja ${Math.round(res!.quality / 2)}% lebih cepat hari ini` : 'Nilai terbaik tersimpan di Arkade'}</span>{ch.kind === 'latihan' && <button className="btn" onClick={() => { setRound(round + 1); setAt('siap') }}>Main lagi</button>}<button className="btn main" onClick={() => { play('close'); set({ challenge: null }) }}>{story ? (res!.quality >= 60 ? 'Lanjutkan cerita' : 'Hadapi akibatnya') : 'Selesai'}</button></> : <span className="soft">{at === 'siap' ? `${Math.round(secs)} detik. ${story ? 'Butuh nilai 60 untuk berhasil.' : 'Nilai 60 berarti berhasil.'}` : d.how}</span>}</footer></div>
+}
+/** 1. Strangers sign in to the account; throw them out, leave your own devices alone. */
+function Retas({ seed, secs, slow, end, time }: P) {
+  const all = useMemo(() => A.visits(seed), [seed]), foes = all.filter(v => v.foe).length, gap = secs / all.length, stay = 1.9 * slow, t = useRef(0), [now, setNow] = useState(0), [hit, setHit] = useState<Record<number, 'ok' | 'no'>>({}), fans = useRef(4820)
+  const n = Object.entries(hit).filter(([, v]) => v === 'ok').length, slip = Object.values(hit).filter(v => v === 'no').length
+  useTicks(dt => { t.current += dt; const at = t.current; for (let i = 0; i < all.length; i++) if (all[i].foe && !hit[i] && at > i * gap && at < i * gap + stay) fans.current -= Math.round(130 * dt); setNow(at); time(1 - at / (secs + stay)); if (at > secs + stay) end({ hit: n, total: foes, slip, left: Math.max(0, (fans.current - 2600) / 4000) }) })
+  return <div className="retas"><p className="adu-stat"><Icon n="user" size={22} /><b>{fans.current.toLocaleString('id-ID')}</b> pengikut<span>{n} dari {foes} peretas keluar</span></p><div className="retas-grid">{[...Array(9)].map((_, s) => { const i = all.findIndex((v, j) => v.slot === s && now >= j * gap && now < j * gap + stay), v = all[i]; return v ? <button key={i} className={hit[i] ?? ''} disabled={!!hit[i]} onPointerDown={() => { if (hit[i]) return; play(v.foe ? 'pick' : 'warn'); setHit({ ...hit, [i]: v.foe ? 'ok' : 'no' }) }} onKeyDown={e => { if (e.key === 'Enter' && !hit[i]) setHit({ ...hit, [i]: v.foe ? 'ok' : 'no' }) }}><Icon n={i % 2 ? 'phone' : 'folio'} size={26} /><b>{hit[i] === 'ok' ? 'Dikeluarkan' : hit[i] === 'no' ? 'Aduh, itu aman!' : v.t}</b></button> : <i key={'k' + s} /> })}</div></div>
+}
+/** 2. Two mixed-up queues: throw each post at the right account. */
+function Antre({ seed, secs, end, time }: P) {
+  const list = useMemo(() => A.queue(seed), [seed]), t = useRef(0), [i, setI] = useState(0), sc = useRef([0, 0]), [fly, setFly] = useState<{ d: string; ok: boolean } | null>(null), p = list[i]
+  const fin = () => end({ hit: sc.current[0], total: list.length, slip: sc.current[1], left: Math.max(0, 1 - t.current / secs) })
+  useTicks(dt => { t.current += dt; time(1 - t.current / secs); if (t.current > secs) fin() })
+  const send = (b: string) => { if (!p) return; const ok = p.b === b; sc.current[ok ? 0 : 1]++; play(ok ? 'pick' : 'warn'); setFly({ d: b, ok }); if (i + 1 >= list.length) fin(); else setI(i + 1) }
+  const key = useRef(send); key.current = send; useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === 'ArrowLeft') key.current('aku'); if (e.key === 'ArrowRight') key.current('klien') }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
+  return <div className="antre"><button className="to me" onClick={() => send('aku')}><Icon n="user" size={34} /><b>Akunmu</b></button><div className="antre-mid"><small>{i + 1} dari {list.length}</small><article key={i} className={fly ? `from-${fly.d}` : ''}><p>{p?.t}</p></article><em role="status" className={fly ? (fly.ok ? 'ok' : 'no') : ''}>{fly ? (fly.ok ? 'Tepat' : 'Salah akun!') : 'Milik siapa?'}</em></div><button className="to kl" onClick={() => send('klien')}><Icon n="shop" size={34} /><b>Batik Mekar</b></button></div>
+}
+/** 3. The poster and its copy, five things changed. */
+const SPOT: Record<A.Part, [number, number, number]> = { matahari: [32, 30, 17], cangkir: [100, 98, 24], judul: [112, 24, 34], harga: [170, 104, 20], daun: [28, 118, 19], bingkai: [100, 5, 0], hati: [172, 62, 14], uap: [100, 62, 14], tombol: [100, 139, 24] }
+const NAME: Record<A.Part, string> = { matahari: 'Matahari', cangkir: 'Cangkir', judul: 'Judul', harga: 'Harga', daun: 'Daun', bingkai: 'Bingkai', hati: 'Hati', uap: 'Uap', tombol: 'Tombol' }
+function Beda({ seed, secs, end, time }: P) {
+  const diff = useMemo(() => A.changes(seed), [seed]), t = useRef(0), [got, setGot] = useState<A.Part[]>([]), [bad, setBad] = useState<A.Part[]>([]), last = useRef({ got, bad }); last.current = { got, bad }
+  const fin = (h = last.current.got.length) => end({ hit: h, total: 5, slip: last.current.bad.length, left: Math.max(0, 1 - t.current / secs) }); useTicks(dt => { t.current += dt; time(1 - t.current / secs); if (t.current > secs) fin() })
+  const tap = (p: A.Part) => { if (got.includes(p) || bad.includes(p)) return; if (diff.includes(p)) { play('pick'); setGot([...got, p]); if (got.length + 1 === 5) setTimeout(() => fin(5), 500) } else { play('warn'); setBad([...bad, p]) } }
+  const Poster = ({ x }: { x: boolean }) => { const c = (p: A.Part) => x && diff.includes(p); return <svg viewBox="0 0 200 156" role="group" aria-label={x ? 'Versi penjiplak' : 'Karyamu'}>
+    <rect x="3" y="3" width="194" height="150" rx="12" fill="#fff3d8" stroke={c('bingkai') ? '#c46a5a' : '#7ea07a'} strokeWidth="6" /><g><circle cx="32" cy="30" r={c('matahari') ? 8 : 12} fill="#f6b94a" />{[0, 45, 90, 135].map(a => <path key={a} d="M14 30h-5M50 30h5" stroke="#f6b94a" strokeWidth="3" strokeLinecap="round" transform={`rotate(${a} 32 30)`} />)}</g>
+    <text x="112" y="31" textAnchor="middle" fontSize="19" fontWeight="700" fill="#75587f" fontFamily="Fredoka">{c('judul') ? 'Teh Soer' : 'Teh Sore'}</text>
+    {(c('uap') ? [94, 106] : [88, 100, 112]).map(v => <path key={v} d={`M${v} 72q-5-6 0-11t0-11`} stroke="#c9b8a8" strokeWidth="3.500" fill="none" strokeLinecap="round" />)}
+    <path d="M76 80h48v18a22 22 0 0 1-22 22h-4a22 22 0 0 1-22-22z" fill={c('cangkir') ? '#8fb7d6' : '#e98f7a'} /><path d="M124 86h7a9 9 0 0 1 0 18h-9" fill="none" stroke={c('cangkir') ? '#8fb7d6' : '#e98f7a'} strokeWidth="5" /><ellipse cx="100" cy="123" rx="32" ry="4" fill="#ead2ac" />
+    {(c('daun') ? [-32, 32] : [-45, 0, 45]).map(a => <ellipse key={a} cx="28" cy="108" rx="6" ry="15" fill="#7ea07a" transform={`rotate(${a} 28 124)`} />)}
+    <path d="M172 72c-14-9-10-19-4-19 3 0 4 3 4 3s1-3 4-3c6 0 10 10-4 19z" fill={c('hati') ? '#f0c75e' : '#d9688a'} />
+    <g><circle cx="170" cy="104" r="18" fill="#75587f" /><text x="170" y="110" textAnchor="middle" fontSize="15" fontWeight="800" fill="#fff" fontFamily="Nunito Variable">{c('harga') ? '9rb' : '8rb'}</text></g>
+    <rect x="70" y="131" width="60" height="16" rx={c('tombol') ? 2 : 8} fill="#f0924a" /><text x="100" y="143" textAnchor="middle" fontSize="11" fontWeight="800" fill="#3b1d08" fontFamily="Nunito Variable">Pesan</text>
+    <g fill="transparent" stroke="none">{A.PARTS.map(p => { const [cx, cy, r] = SPOT[p], m = got.includes(p) ? 'got' : bad.includes(p) ? 'bad' : ''; return p === 'bingkai' ? <rect key={p} className={m} x="5" y="5" width="190" height="146" rx="10" pointerEvents="stroke" fill="none" strokeWidth="13" stroke={m ? undefined : 'transparent'} onClick={() => tap(p)} role="button" aria-label={NAME[p]} /> : <ellipse key={p} className={m} cx={cx} cy={cy} rx={r} ry={p === 'judul' ? 15 : p === 'tombol' ? 11 : r} onClick={() => tap(p)} role="button" aria-label={NAME[p]} /> })}</g></svg> }
+  return <div className="beda"><figure><Poster x={false} /><figcaption>Karyamu</figcaption></figure><p className="adu-stat"><b>{got.length}</b> dari 5</p><figure><Poster x /><figcaption>Versi penjiplak</figcaption></figure></div>
+}
+/** 4. A chart with a rhythm: what comes next? */
+function Pola({ seed, secs, end, time }: P) {
+  const t = useRef(0), [i, setI] = useState(0), sc = useRef([0, 0]), [say, setSay] = useState(''), r = useMemo(() => A.rhythm(seed, i), [seed, i]), fin = () => end({ hit: sc.current[0], total: A.ROUNDS, slip: sc.current[1], left: Math.max(0, 1 - t.current / secs) })
+  useTicks(dt => { t.current += dt; time(1 - t.current / secs); if (t.current > secs) fin() }); const ys = [0]; for (const d of r.shown) ys.push(ys.at(-1)! + (d === 'naik' ? 1 : d === 'turun' ? -1 : 0)); const lo = Math.min(...ys) - 1, hi = Math.max(...ys) + 1, n = ys.length, px = (k: number) => 16 + (k * 300) / n, py = (v: number) => 104 - ((v - lo) / (hi - lo)) * 92
+  const pick = (d: A.Dir) => { const ok = d === r.next; sc.current[ok ? 0 : 1]++; play(ok ? 'pick' : 'warn'); setSay(ok ? 'Tepat!' : `Harusnya ${r.next}`); if (i + 1 >= A.ROUNDS) fin(); else setI(i + 1) }
+  return <div className="pola"><p className="adu-stat">Grafik <b>{i + 1}</b> dari {A.ROUNDS}<span role="status">{say}</span></p><svg viewBox="0 0 340 116" role="img" aria-label={`Urutan: ${r.shown.join(', ')}`}><rect width="340" height="116" rx="14" fill="#fffdf5" />{[30, 58, 86].map(y => <path key={y} d={`M12 ${y}h316`} stroke="#eadcc2" strokeWidth="1.500" />)}<polyline points={ys.map((v, k) => `${px(k)},${py(v)}`).join(' ')} fill="none" stroke="#75587f" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />{ys.map((v, k) => <circle key={k} cx={px(k)} cy={py(v)} r="4.500" fill="#fff" stroke="#75587f" strokeWidth="3" />)}<text x={px(n) - 2} y={67} textAnchor="middle" fontSize="26" fontWeight="800" fill="#a8501a">?</text></svg><div className="pola-pick">{(['naik', 'datar', 'turun'] as A.Dir[]).map(d => <button key={d} className="btn big" onClick={() => pick(d)}><i className={d}><Icon n="up" size={22} /></i>{d[0].toUpperCase() + d.slice(1)}</button>)}</div></div>
+}
+/** 5. The battery is dying and the stick copies one file at a time. */
+function Berkas({ seed, secs, slow, end, time }: P) {
+  const list = useMemo(() => A.files(seed), [seed]), t = useRef(0), q = useRef<string[]>([]), got = useRef(0), [done, setDone] = useState<string[]>([]), [, redraw] = useState(0), full = useMemo(() => A.bestLoad(A.def('file').secs), []), get = (n: string) => list.find(f => f.n === n)!, dn = useRef<string[]>([])
+  useTicks(dt => { t.current += dt; time(1 - t.current / secs); const c = q.current[0]; if (c) { got.current += dt / slow; if (got.current >= get(c).s) { got.current = 0; q.current.shift(); dn.current = [...dn.current, c]; setDone(dn.current); play('place') } } redraw(n => n + 1); if (t.current > secs) { const v = dn.current.reduce((a, n) => a + get(n).v, 0), r = v / full; end({ hit: v, total: full, slip: dn.current.filter(n => !get(n).v).length, left: r * 0.35 }) } })
+  const tap = (n: string) => { const i = q.current.indexOf(n); if (i > 0) { q.current.splice(i, 1); play('close') } else if (i < 0 && !done.includes(n)) { q.current.push(n); play('tap') } redraw(k => k + 1) }
+  return <div className="berkas"><p className="adu-stat"><Icon n="save" size={22} /><b>{done.length}</b> file selamat<span>Ketuk lagi untuk batal</span></p><div>{list.map(f => { const i = q.current.indexOf(f.n), ok = done.includes(f.n); return <button key={f.n} className={ok ? 'ok' : i === 0 ? 'now' : i > 0 ? 'wait' : ''} disabled={ok} onClick={() => tap(f.n)}>{i === 0 && <s style={{ width: `${(got.current / f.s) * 100}%` }} />}<b>{f.n}</b><small>{f.s} GB<Stars n={f.v} /></small>{ok ? <em><Icon n="check" size={15} /></em> : i >= 0 && <em>{i + 1}</em>}</button> })}</div></div>
+}
+/** 6. Aunt Lis runs out of patience while you think. */
+function Tante({ seed, secs, end, time }: P) {
+  const list = useMemo(() => A.talks(seed), [seed]), mood = useRef(100), sc = useRef([0, 0]), [i, setI] = useState(0), [last, setLast] = useState(''), fin = () => end({ hit: sc.current[0], total: list.length, slip: sc.current[1], left: mood.current / 200 }), q = list[i]
+  useTicks(dt => { mood.current -= (dt * 260) / secs; time(mood.current / 100); if (mood.current <= 0) fin() })
+  const say = (o: { t: string; v: number }) => { sc.current[0] += o.v; if (!o.v) sc.current[1]++; mood.current = Math.min(100, mood.current + (o.v === 1 ? 26 : o.v ? 4 : -22)); play(o.v === 1 ? 'pick' : o.v ? 'tap' : 'warn'); setLast(o.v === 1 ? 'Tante mengangguk.' : o.v ? 'Tante mengernyit.' : 'Tante mengetik lama sekali...'); if (i + 1 >= list.length) fin(); else setI(i + 1) }
+  return <div className="tante"><div className="tante-who">{face('Tante Lis', 92)}<Bar v={mood.current} tone={mood.current > 55 ? 'good' : mood.current > 25 ? 'mid' : 'low'} /><small role="status">{last || 'Sabar Tante'}</small></div><div className="tante-say"><blockquote key={i}>{q.q}</blockquote>{q.o.map(o => <button key={o.t} className="card" onClick={() => say(o)}>{o.t}</button>)}</div></div>
+}
+/** 7. Work arrives on the board; give it to whoever is good at it and free. */
+function Tim({ seed, secs, slow, end, time }: P) {
+  const list = useMemo(() => A.works(seed), [seed]), gap = (secs - 6 * slow) / list.length, stay = 8 * slow, t = useRef(0), sc = useRef([0, 0]), [gone, setGone] = useState<number[]>([]), [sel, setSel] = useState<number | null>(null), busy = useRef<Record<string, number>>({}), [say, setSay] = useState(''), [, redraw] = useState(0)
+  const live = list.map((w, i) => ({ ...w, i, left: 1 - (t.current - i * gap) / stay })).filter(w => w.left <= 1 && w.left > 0 && !gone.includes(w.i)).slice(0, 4), cur = live.find(w => w.i === sel) ?? live[0]
+  useTicks(dt => { t.current += dt; time(1 - t.current / (secs + 2)); redraw(n => n + 1); if (t.current > secs + 2 || (t.current > (list.length - 1) * gap && !live.length)) end({ hit: sc.current[0], total: list.length, slip: sc.current[1], left: (sc.current[0] / list.length) * 0.35 }) })
+  const give = (n: string, s: string) => { if (!cur || (busy.current[n] ?? 0) > t.current) return; const ok = s === cur.b; sc.current[ok ? 0 : 1]++; busy.current[n] = t.current + (ok ? 2.2 : 3.4) * slow; play(ok ? 'place' : 'warn'); setSay(ok ? `${n} mengerjakan ${cur.t.toLowerCase()}` : `${n} bingung. Itu bukan keahliannya`); setGone([...gone, cur.i]); setSel(null) }
+  return <div className="timg"><p className="adu-stat"><b>{sc.current[0]}</b> tugas beres<span role="status">{say}</span></p><div className="timg-jobs">{[0, 1, 2, 3].map(k => { const w = live[k]; return w ? <button key={w.i} className={`card ${w === cur ? 'sel' : ''}`} aria-pressed={w === cur} onClick={() => { play('tap'); setSel(w.i) }}><b>{w.t}</b><Bar v={w.left * 100} tone={w.left > 0.5 ? 'good' : w.left > 0.25 ? 'mid' : 'low'} /></button> : <i key={'x' + k} /> })}</div><div className="timg-crew">{A.CREW.map(c => { const b = (busy.current[c.n] ?? 0) > t.current; return <button key={c.n} disabled={b} onClick={() => give(c.n, c.s)}>{face(c.n, 58)}<b>{c.n}</b><small>{b ? 'Sibuk' : c.s}</small></button> })}</div></div>
+}
+/** Every quick game, playable any time from the phone. */
+export function Arkade(): ReactNode {
+  const { g, set } = useStore(), today = E.day(g!.minutes)
+  return <div className="stack arkade"><p className="soft">Latihan bebas, tidak memakai energi atau waktu. Nilai 60 pertama tiap hari memberi 6 XP.</p>{A.GAMES.map(k => { const d = A.def(k), b = g!.stats['adu:' + k]; return <button key={k} onClick={() => { play('open'); set({ panel: null, tab: '', challenge: { kind: 'latihan', id: 'adu_' + k } }) }}><i><Icon n={d.icon} size={28} /></i><span><b>{d.title}</b><small>{b === undefined ? 'Belum dicoba' : `Terbaik ${b}`}{g!.claimed[`adu:${k}:${today}`] ? ', XP hari ini sudah diambil' : ''}</small></span></button> })}</div>
+}

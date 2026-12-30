@@ -16,6 +16,8 @@ import smalltalk from '../content/smalltalk.json'
 import looks from '../content/looks.json'
 import social from '../content/social.json'
 import rintangan from '../content/rintangan.json'
+import adu from '../content/adu.json'
+import agensi from '../content/agensi.json'
 import atasan from '../content/atasan.json'
 import decor from '../content/decor.json'
 import edits from '../content/edits.json'
@@ -26,7 +28,7 @@ import town from '../content/props-town.json'
 import kos from '../content/kos.json'
 import meta from '../content/props-meta.json'
 
-export const RAW: Record<FileName, unknown> = { chapters, levels, skills, economy, items, npcs, environments, events, challenges, tasks, projects, quests, dialogues, smalltalk, looks, social, kos, areas, ruang, decor, briefs, edits, atasan, rintangan }
+export const RAW: Record<FileName, unknown> = { chapters, levels, skills, economy, items, npcs, environments, events, challenges, tasks, projects, quests, dialogues, smalltalk, looks, social, kos, areas, ruang, decor, briefs, edits, atasan, rintangan, adu, agensi }
 export const PROPS = { ...town, ...meta } as unknown as Record<string, [number, number, number, number, number, number]>
 
 /** Single mutable registry so the dev editor can hot-swap validated files. */
@@ -70,8 +72,9 @@ export function crossCheck(c: ContentSet = C): string[] {
   for (const a of c.atasan.agenda) { if (a.task && !T.has(a.task)) e.push(`Agenda ${a.id}: tugas ${a.task} tidak ada`); for (const w of [a.with, ...a.q.map(q => q.by)]) if (w && !N.has(w)) e.push(`Agenda ${a.id}: NPC ${w} tidak ada`); for (const s of Object.keys(a.skill)) if (!S.has(s)) e.push(`Agenda ${a.id}: keahlian ${s} tidak ada`) }
   const woe = new Set(c.rintangan.list.map(w => w.id)); for (const w of c.rintangan.list) for (const n of Object.values(w.nodes) as { by: string; effects?: { type: string; id: string }[]; options?: { effects?: { type: string; id: string }[] }[] }[]) for (const x of [...(n.effects ?? []), ...(n.options ?? []).flatMap(o => o.effects ?? [])] as unknown as { type: string; id: string; or?: string; ok: string; no: string }[]) {
     for (const t of x.type === 'plan' ? [x.id, x.or] : x.type === 'game' ? [x.ok, x.no] : []) if (t && !woe.has(t)) e.push(`Rintangan ${w.id}: lanjutan ${t} tidak ada`)
-    if (x.type === 'game' && !c.challenges[x.id]) e.push(`Rintangan ${w.id}: mini-game ${x.id} tidak ada`); if (x.type === 'viral' && !c.rintangan.viral[x.id]) e.push(`Rintangan ${w.id}: unggahan ${x.id} tidak ada`); if (x.type === 'woe' && !c.rintangan.names[x.id]) e.push(`Rintangan ${w.id}: keadaan ${x.id} tidak ada`)
+    if (x.type === 'game' && !c.challenges[x.id] && !(x.id.replace('adu_', '') in c.adu.games && x.id.startsWith('adu_'))) e.push(`Rintangan ${w.id}: mini-game ${x.id} tidak ada`); if (x.type === 'viral' && !c.rintangan.viral[x.id]) e.push(`Rintangan ${w.id}: unggahan ${x.id} tidak ada`); if (x.type === 'woe' && !c.rintangan.names[x.id]) e.push(`Rintangan ${w.id}: keadaan ${x.id} tidak ada`)
   }
+  for (const p of c.agensi.people) if (!c.looks[p.name]) e.push(`Tim ${p.name}: tampilannya tidak ada`)
   for (const n of [...c.rintangan.cast.teman, ...c.rintangan.cast.klien]) if (!c.looks[n] || !c.social.authors.some(a => a.name === n)) e.push(`Pemeran ${n}: tampilan atau akunnya tidak ada`)
   for (const a of c.areas) if (!a.soon && !c.environments[a.id]) e.push(`Kawasan ${a.id}: tempatnya belum ada`)
   return e

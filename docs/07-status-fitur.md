@@ -22,6 +22,11 @@ Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
 - 23 NPC berjadwal, 8 jenis mini-game, negosiasi, revisi, perubahan lingkup, 4 pekerjaan lepas berulang
 - Kebutuhan, kalender, sewa, toko, lemari, penataan kamar, keahlian, reputasi, portofolio
 
+- **Masalah berkelanjutan** (`src/core/kasus.ts`): pinjaman teman, klien kecewa, tagihan macet, atasan micromanage, akun diretas, salah unggah, dijiplak, algoritma berubah, laptop sekarat, Tante minta gratisan. Sewa menunggak lima hari berujung diusir dan game over
+- **Tujuh mini game adu cepat** (`src/core/adu.ts`, `src/ui/Adu.tsx`), juga di aplikasi Arkade
+- **Agensi** (`src/core/agensi.ts`, `src/ui/Agensi.tsx`): terbuka di Bab 3, modal Rp500.000. Rekrut, bagi proyek, briefing, gaji, sewa kantor, pembukuan, dan empat cerita tim
+- **Tanpa tamat** (`src/core/target.ts`): tiga target per minggu, Bab 3 sampai 10 terbuka lewat syarat pencapaian
+
 ## Pemeran cerita
 
 | Tokoh | Peran |
