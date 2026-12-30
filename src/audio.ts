@@ -113,7 +113,7 @@ function fit(): 'marimba' | Song {
 const ROLL: ('marimba' | Song)[] = ['marimba', 'kopi', 'taman', 'semangat', 'kotak', 'malam', 'hujan']
 export function tuneIn(force = false) {
   if (!ctx) return; const p = (cfg().song ?? 'suasana') as Pick, t = ctx.currentTime; let want: 'marimba' | Song = now
-  if (p === 'suasana') { const f = fit(); if (f !== now && (force || t - since > 35)) want = f } else if (p === 'acak') { if (force || t - since > 170) want = ROLL[(ROLL.indexOf(now) + 1 + Math.floor(Math.random() * (ROLL.length - 1))) % ROLL.length] } else want = p
+  if (p === 'suasana') { const f = fit(); if (f !== now && (force || t - since > (now === 'kotak' ? 4 : 35))) want = f } else if (p === 'acak') { if (force || t - since > 170) want = ROLL[(ROLL.indexOf(now) + 1 + Math.floor(Math.random() * (ROLL.length - 1))) % ROLL.length] } else want = p
   if (want === now && (want === 'marimba' || deck)) return; now = want; since = t; const id = ++wish
   if (deck) { const o = deck; deck = null; o.g.gain.setTargetAtTime(0, t, 0.8); o.s.stop(t + 4) } marim?.gain.setTargetAtTime(want === 'marimba' ? 1 : 0, t, 0.8); if (want === 'marimba') { next = Math.max(next, t + 0.6); return }
   void file('lagu_' + want).then(b => { if (id !== wish) return; const s = spin(b, S.lagu[want as Song]), g = ctx!.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(0.62, ctx!.currentTime, 1.1); s.connect(g).connect(music); s.start(0, 0.15); deck = { s, g }; for (const k of [...files.keys()]) if (k.startsWith('lagu_') && k !== 'lagu_' + want) files.delete(k) }).catch(() => { if (id === wish) { now = 'marimba'; marim?.gain.setTargetAtTime(1, ctx!.currentTime, 0.5) } })
