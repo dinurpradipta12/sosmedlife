@@ -32,3 +32,9 @@ describe('level', () => {
   it('needs about twice the old effort for level 7', () => { let n = 0; for (let l = 1; l < 7; l++) n += E.xpFor(l); expect(n).toBeGreaterThan(1400); expect(n).toBeLessThan(1800) })
   it('slows down after a full day of learning', () => { const g = fresh(); g.level = 30; const room = E.xpRoom(g), x = g.xp; E.addXp(g, room); expect(g.xp - x).toBe(room); E.addXp(g, 30); expect(g.xp - x).toBe(room + 10) })
 })
+describe('uang masuk', () => {
+  it('announces every payment once with its sender, never expenses or the starting money', () => {
+    const g = fresh(), cash = () => (g.rewards ?? []).filter(r => r.kind === 'uang'); expect(cash()).toEqual([]); E.issueInvoice(g, 'x', 'Poster', 'Bu Tari', 90000); E.payInvoice(g, 'x'); E.payInvoice(g, 'x'); E.ledger(g, 'jajan', 'Teh', -5000)
+    expect(cash()).toHaveLength(1); expect(cash()[0]).toMatchObject({ amount: 90000, label: 'Dari Bu Tari', note: 'Poster' }); expect(E.takeRewards(g).some(r => r.kind === 'uang')).toBe(true); expect(g.rewards).toEqual([])
+  })
+})

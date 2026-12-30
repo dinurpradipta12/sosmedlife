@@ -75,28 +75,29 @@ export function newGame(o: { name: string; handle: string; look: Look; seed?: nu
   R.fresh(g); update(g); return g
 }
 /** Something worth celebrating. Everything earned in one moment is shown together in a single popup, one icon each. `big` opens the popup; the rest ride along, or fall back to a small note. */
-export interface Reward { key: string; kind: 'level' | 'chapter' | 'area' | 'cert' | 'quest' | 'badge' | 'perk' | 'skill' | 'point' | 'new'; icon: string; label: string; name: string; note?: string; id?: string }
-export const BIG = ['level', 'chapter', 'area', 'cert', 'quest', 'badge']
+export interface Reward { key: string; kind: 'level' | 'chapter' | 'area' | 'cert' | 'quest' | 'badge' | 'perk' | 'skill' | 'point' | 'new' | 'uang'; icon: string; label: string; name: string; note?: string; id?: string; amount?: number }
+export const BIG = ['level', 'chapter', 'area', 'cert', 'quest', 'badge', 'uang']
 export function reward(g: GameState, r: Reward) { const list = (g.rewards ??= []), i = list.findIndex(x => x.key === r.key); if (i < 0) list.push(r); else list[i] = r; if (list.length > 24) list.shift() }
 /** Hands over what is waiting. Without anything big it becomes ordinary notes instead of interrupting. */
 export function takeRewards(g: GameState): Reward[] { const list = g.rewards ?? []; g.rewards = []; if (list.some(r => BIG.includes(r.kind))) return list.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)); for (const r of list) toast(g, `${r.label}: ${r.name}`, r.kind === 'new' ? 'info' : 'good'); return [] }
-const ORDER = ['level', 'chapter', 'cert', 'area', 'quest', 'badge', 'perk', 'skill', 'point', 'new']
+const ORDER = ['level', 'chapter', 'cert', 'area', 'quest', 'badge', 'uang', 'perk', 'skill', 'point', 'new']
 const gains = (fx: Effect[]) => fx.map(e => e.type === 'xp' ? `+${e.add} XP` : e.type === 'reputation' ? `+${e.add} reputasi` : e.type === 'money' ? rupiah(e.add) : '').filter(Boolean).join(', ')
 export function toast(g: GameState, text: string, kind: 'good' | 'info' | 'warn' = 'info') { g.toasts.push({ id: g.counter++, kind, text }); if (g.toasts.length > 6) g.toasts.shift() }
 export function message(g: GameState, from: string, text: string) { g.messages.push({ id: g.counter++, from, text, at: g.minutes, read: false }) }
 
 // ---------------------------------------------------------------- money: every movement has a unique key
-export function ledger(g: GameState, key: string, label: string, amount: number): boolean {
+export function ledger(g: GameState, key: string, label: string, amount: number, from?: string): boolean {
   if (g.claimed['$' + key]) return false
   if (amount < 0 && g.money + amount < 0) return false
-  g.claimed['$' + key] = true; g.money += amount; g.ledger.push({ key, label, amount, at: g.minutes }); return true
+  g.claimed['$' + key] = true; g.money += amount; g.ledger.push({ key, label, amount, at: g.minutes })
+  if (amount > 0 && key !== 'start') reward(g, { key: 'uang:' + key, kind: 'uang', icon: 'wallet', label: from ? `Dari ${from}` : 'Uang masuk', name: `+${rupiah(amount)}`, note: label, amount }); return true
 }
 function once(g: GameState, key: string): boolean { if (g.claimed[key]) return false; g.claimed[key] = true; return true }
 export function issueInvoice(g: GameState, id: string, label: string, client: string, amount: number) { if (amount <= 0 || g.invoices.some(i => i.id === id)) return; g.invoices.push({ id, label, client, amount: Math.round(amount), issued: g.minutes, paid: null }) }
 export function payInvoice(g: GameState, id: string): boolean {
   const i = g.invoices.find(x => x.id === id); if (!i || i.paid !== null) return false
-  if (!ledger(g, 'inv:' + id, i.label, i.amount)) return false
-  i.paid = g.minutes; toast(g, `${i.label}: ${rupiah(i.amount)} masuk`, 'good'); return true
+  if (!ledger(g, 'inv:' + id, i.label, i.amount, i.client)) return false
+  i.paid = g.minutes; return true
 }
 // ---------------------------------------------------------------- progression
 export const xpFor = (lv: number) => Math.round(C.levels.base * Math.pow(C.levels.growth, lv - 1) + C.levels.linear * (lv - 1))
