@@ -3,6 +3,7 @@ import { play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
 import * as A from '../core/pet'
+import * as M from '../core/mimpi'
 import type { Spot } from '../core/schema'
 import { stage } from '../render/stage'
 import { useStore } from '../store'
@@ -10,7 +11,12 @@ type Item = { label: string; note?: string; disabled?: boolean; run: () => void 
 const S = () => useStore.getState()
 export function openTalk(npc: string) { const g = S().g!, t = E.pickDialogue(g, npc); const scope = t.tree.special === 'scope' ? C.projects.find(p => p.client === npc && p.scopeChange)?.id : undefined; play('open'); S().set({ talk: { id: t.id, tree: t.tree, node: t.tree.start, npc, scope }, menu: null }) }
 export function talkNpc(id: string) { play('tap'); stage?.talkTo(id, () => openTalk(id)) }
-function sleep(nap: boolean) { const st = stage!; st.useSpot(st.spot('bed'), () => st.lie(() => { S().set({ fade: nap ? 'Tidur sebentar' : 'Selamat tidur' }); setTimeout(() => { S().mut(g => E.sleep(g, nap)); st.rise(); setTimeout(() => S().set({ fade: null }), 500) }, 900) })) }
+function sleep(nap: boolean) {
+  const st = stage!; st.useSpot(st.spot('bed'), () => st.lie(() => {
+    S().set({ fade: nap ? 'Tidur sebentar' : 'Selamat tidur' })
+    setTimeout(() => { const g = S().g!, dream = nap ? null : M.tonight(g), why = M.worry(g) ?? '', d = E.day(g.minutes); S().mut(x => { E.sleep(x, nap); if (dream && !x.over) M.mark(x, dream, d) }); st.rise(); if (dream && !S().g!.over) S().set({ challenge: { kind: 'main', id: 'mimpi_' + dream }, tab: why, menu: null }); setTimeout(() => S().set({ fade: null }), 500) }, 900)
+  }))
+}
 export function openComputer(tab = '') { const st = stage!; st.useSpot(st.spot('desk'), () => { st.type(true); S().mut(g => { E.setFlag(g, 'opened_laptop'); E.update(g) }); play('open'); if (!tab) clearDesk(); S().open('computer', tab) }) }
 export function closePanel() { play('close'); S().open(null); stage?.type(false) }
 const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {

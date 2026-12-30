@@ -34,6 +34,7 @@ Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
 - **Naik level lebih berat:** level 7 butuh sekitar dua kali XP dari sebelumnya, dan XP yang didapat setelah jatah harian (100 + 12 per level) hanya dihitung sepertiga
 - **Layar tetap menyala:** layar HP tidak mati selama game terbuka, bisa dimatikan di menu Jeda
 - **Popup uang masuk:** setiap pemasukan (invoice, gaji, bonus, misi, jualan) menampilkan struk berisi jumlah, asal, dan saldo. Beberapa pembayaran sekaligus digabung dalam satu popup
+- **Mimpi:** saat tidur malam. Mimpi buruk muncul kalau ada tugas lewat atau dekat tenggat, atasan micromanage, atau suasana hati di bawah 30, paling sering tiap tiga malam: usir bayangan klien dengan senter 40 detik, ambil hantu berpesan emas untuk petunjuk tugas. Mimpi indah muncul kalau tidak ada beban, paling sering tiap empat malam. Bisa dilewati, tidak pernah mengurangi uang atau tugas, dan bisa diulang di Arkade. Aturannya di `src/core/mimpi.ts`
 
 ## Pemeran cerita
 

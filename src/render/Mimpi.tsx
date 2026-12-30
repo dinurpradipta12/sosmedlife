@@ -1,0 +1,111 @@
+/** The two dreams. The nightmare is seen from the pillow: a dark room, one torch, and clients who float. The sweet one is a bed on a cloud. */
+import { Canvas, useFrame } from '@react-three/fiber'
+import { useEffect, useMemo } from 'react'
+import * as THREE from 'three'
+import { C } from '../core/content'
+import * as M from '../core/mimpi'
+import type { Look } from '../core/schema'
+import { matte } from './assets'
+import { Character } from './character'
+import { PetModel } from './pet'
+import { lookOf } from './photo'
+import { bake, ball, box, put, slab, T } from './town/kit'
+import { need } from './world'
+export type Hero = { kind: string; color: string; name: string }
+const FOV = (a: number) => 2 * Math.atan(Math.max(Math.tan(0.45), 0.86 / a))
+/** Screen position (-1..1, up positive) to view angles, and the other way round for placing things. */
+export const angle = (x: number, y: number, aspect: number): [number, number] => { const t = Math.tan(FOV(aspect) / 2); return [Math.atan(x * t * aspect), Math.atan(y * t)] }
+const lens = (cam: THREE.PerspectiveCamera) => { const f = (FOV(cam.aspect) * 180) / Math.PI; if (Math.abs(cam.fov - f) > 0.01) { cam.fov = f; cam.updateProjectionMatrix() } }
+const tag = (text: string, gold: boolean, big = false) => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 176; const x = c.getContext('2d')!; x.font = `600 ${big ? 46 : 40}px Fredoka, sans-serif`; const words = text.split(' '), rows: string[] = ['']; for (const w of words) { const t = (rows[rows.length - 1] + ' ' + w).trim(); if (x.measureText(t).width > 430 && rows[rows.length - 1]) rows.push(w); else rows[rows.length - 1] = t } if (rows.length > 2) { rows.length = 2; rows[1] = rows[1].slice(0, 20) + '...' }
+  const w = Math.min(500, Math.max(...rows.map(r => x.measureText(r).width)) + 56), h = rows.length * 52 + 30, l = 256 - w / 2; x.fillStyle = gold ? '#ffd766' : 'rgba(236,228,255,.94)'; x.beginPath(); x.roundRect(l, 4, w, h, 26); x.fill(); x.beginPath(); x.moveTo(240, h); x.lineTo(272, h); x.lineTo(256, h + 24); x.fill(); x.fillStyle = gold ? '#4a2c1c' : '#3a2f55'; x.textAlign = 'center'; rows.forEach((r, i) => x.fillText(r, 256, 50 + i * 52)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); s.scale.set(1.0, 0.344, 1); s.renderOrder = 9; return s
+}
+/** A client as a ghost: their own silhouette, see-through, fading out below the waist, with lamps for eyes. */
+class Spook {
+  group = new THREE.Group(); private c = new Character(); private u = { a: { value: 0 }, hot: { value: 0 } }; private eyes: THREE.Mesh[] = []; private glow: THREE.MeshBasicMaterial; busy = false; note: THREE.Sprite | null = null; ready = false; private mouth: THREE.Mesh
+  constructor(readonly look: Look, private boss: boolean) {
+    this.group.visible = false; this.group.add(this.c.group); this.glow = new THREE.MeshBasicMaterial({ color: boss ? '#ff8a6b' : '#fff3b0', transparent: true }); const e = new THREE.SphereGeometry(1, 20, 14)
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(e, this.glow); m.position.set(s * 0.115, 0.13, 0.285); m.scale.set(0.036, 0.062, 0.02); this.eyes.push(m) } this.mouth = new THREE.Mesh(e, this.glow); this.mouth.position.set(0, 0.015, 0.305); this.mouth.scale.set(0.03, 0.012, 0.015)
+  }
+  async load() {
+    await this.c.setLook({ ...this.look, hand: undefined, cane: undefined, bag: 'none' }); this.c.play('idle', 0); const u = this.u, col = this.boss ? '#8a4a86' : '#6a69bd', rim = this.boss ? 'vec3(1.0,.42,.36)' : 'vec3(.62,.72,1.0)'
+    const mat = new THREE.MeshLambertMaterial({ color: col, transparent: true, emissive: col, emissiveIntensity: 0.4 }); mat.onBeforeCompile = s => { s.uniforms.uA = u.a; s.uniforms.uHot = u.hot; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vGy;').replace('#include <project_vertex>', '#include <project_vertex>\nvGy = transformed.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGy; uniform float uA; uniform float uHot;').replace('#include <opaque_fragment>', `float rimK = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.2); outgoingLight = mix(outgoingLight, outgoingLight * 1.5 + vec3(.5,.42,.25), uHot) + ${rim} * rimK * .75; diffuseColor.a = uA * smoothstep(.22, .8, vGy) * (.86 + .14 * rimK);\n#include <opaque_fragment>`) }
+    const skip = new Set(this.eyes); this.c.group.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || skip.has(m)) return; if ((m.material as THREE.MeshLambertMaterial).map) { m.visible = false; return } m.material = mat; m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false }); const h = this.c.bones.get('head')!; h.add(...this.eyes, this.mouth); this.ready = true
+  }
+  say(text: string, gold: boolean, big = false) { this.hush(); this.note = tag(text, gold, big); this.group.add(this.note); this.note.position.set(0, 1.78, 0) }
+  hush() { if (this.note) { this.note.removeFromParent(); this.note.material.map?.dispose(); this.note.material.dispose(); this.note = null } }
+  update(dt: number, alpha: number, hot: number, yell = 0) { this.u.a.value = alpha; this.u.hot.value = hot; this.glow.opacity = Math.min(1, alpha * 1.6); const sq = 1 - hot * 0.6; for (const e of this.eyes) e.scale.set(0.036 * (1 + yell * 0.35), 0.062 * sq * (1 + yell * 0.45), 0.02); this.mouth.scale.set(0.03 + yell * 0.03, 0.012 + yell * 0.06 + hot * 0.02, 0.015); if (this.note) this.note.material.opacity = Math.min(1, alpha * 1.4); this.c.update(dt) }
+  dispose() { this.hush(); this.c.dispose() }
+}
+const clear = (o: THREE.Object3D) => o.traverse(x => { const m = x as THREE.Mesh; if (m.isMesh && m.userData.own) { m.geometry.dispose(); if (m.material !== matte) (m.material as THREE.Material).dispose() } })
+const E0 = 1.02, depth = (d: number) => 0.95 + d * 3.75
+class Room {
+  root = new THREE.Group(); private pool = new Map<number, Spook[]>(); private on = new Map<number, Spook>(); private torch = new THREE.SpotLight('#fff0c8', 19, 9, 0.2, 0.55, 0.5); private amb = new THREE.HemisphereLight('#6a76c8', '#2c2450', 0.62); private screen = new THREE.PointLight('#7fd6e0', 1.1, 2.6, 1.6); private pet: PetModel | null = null; private jump = 0; private aim = new THREE.Vector2(); private scare: { who: number; t: number; s: Spook | null } | null = null; private t = 0; private dust: THREE.Points; private puffs: { at: THREE.Vector3; t: number }[] = []; dead = false; ready = false; private lit = 1
+  constructor(private cast: M.Cast[], private chief: M.Cast, hero: Hero | null) {
+    this.torch.castShadow = true; this.torch.shadow.mapSize.set(512, 512); this.torch.shadow.bias = -0.002; this.torch.shadow.normalBias = 0.03; const moon = new THREE.DirectionalLight('#8fa6ff', 0.55); moon.position.set(-1.5, 3, -2); this.root.add(this.torch, this.torch.target, this.amb, this.screen, moon); this.screen.position.set(1.3, 0.95, -2.7)
+    const flat = (c: string) => new THREE.MeshLambertMaterial({ color: c }), add = (w: number, h: number, c: string, x: number, y: number, z: number, rx: number, ry: number) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), flat(c)); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.receiveShadow = true; m.userData.own = true; this.root.add(m) }
+    add(8, 4, '#d9b8a0', 0, 2, -3.4, 0, 0); add(8, 0.9, '#8b9a78', 0, 0.45, -3.39, 0, 0); add(8, 4, '#cfae98', -3.5, 2, 0.4, 0, Math.PI / 2); add(8, 4, '#cfae98', 3.5, 2, 0.4, 0, -Math.PI / 2); add(8, 8, '#a87350', 0, 0, 0.5, -Math.PI / 2, 0); add(8, 8, '#b59a90', 0, 3.4, 0.5, Math.PI / 2, 0)
+    const bed = new THREE.Mesh(bake(() => { box(0, 0.12, -0.2, 1.9, 0.34, 3.3, '#8a5a3f', 0.1); box(0, 0.4, -0.2, 1.8, 0.2, 3.2, '#e9e2f2', 0.1); put('sel', () => { const g = new THREE.BoxGeometry(1.94, 0.16, 2.7, 30, 1, 40), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (p.getY(i) > 0) p.setY(i, 0.05 + 0.11 * (Math.exp(-(((x - 0.24) / 0.2) ** 2)) + Math.exp(-(((x + 0.24) / 0.2) ** 2))) * Math.exp(-((Math.max(0, -z - 0.75) / 0.34) ** 2)) + 0.018 * Math.sin(x * 9 + z * 4) * Math.sin(z * 7)) } g.computeVertexNormals(); return g }, '#7ba09a', T(0, 0.64, -0.45)); for (let i = 0; i < 5; i++) slab(-0.8 + i * 0.4, 0.55, -1.81, 0.2, 0.14, 0.015, i % 2 ? '#f3d38c' : '#e58a7e') }), matte); bed.receiveShadow = true; bed.userData.own = true; this.root.add(bed)
+    if (hero) { this.pet = new PetModel(hero.kind, hero.color); this.pet.group.position.set(-0.55, 0.72, -1.25); this.pet.group.rotation.y = Math.PI - 0.5; this.pet.group.scale.setScalar(0.72); this.root.add(this.pet.group) }
+    const n = 90, p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = (Math.random() - 0.5) * (i % 3 === 1 ? 3 : 6); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); this.dust = new THREE.Points(g, new THREE.PointsMaterial({ color: '#cfd6ff', size: 0.014, transparent: true, opacity: 0.35 })); this.dust.position.set(0, 1.5, -1); this.root.add(this.dust)
+  }
+  async build() {
+    const list: [string, number, number, number, number, number?][] = [['wardrobe', -2.62, -2.85, 14, 1.35], ['window', -0.78, -3.34, 0, 1.05, 1.72], ['door', 2.72, -3.32, -4, 1.18], ['desk', 1.28, -2.98, 0, 1.1], ['laptop_old', 1.28, -2.98, 0, 1.1, 0.62], ['shelf', 0.18, -3.2, 0, 1.05], ['poster', 1.75, -3.38, 0, 1, 1.75], ['plant', -1.75, -2.9, 0, 0.8], ['chair', 1.2, -2.4, 160, 1.1], ['rug', 0.4, -2.2, 0, 1.1]], P = await need(list.map(l => l[0])); if (this.dead) return
+    for (const [id, x, z, r, s, y = 0] of list) { const m = new THREE.Mesh(P.get(id)!, matte); m.position.set(x, y, z); m.rotation.y = (r * Math.PI) / 180; m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; this.root.add(m) }
+    const orb = new THREE.Mesh(new THREE.CircleGeometry(0.15, 30), new THREE.MeshBasicMaterial({ color: '#fff2c4' })); orb.position.set(-0.5, 1.92, -3.26); orb.userData.own = true; this.root.add(orb);
+    await Promise.all([...this.cast.map((_, i) => this.make(i)), this.make(-1)]); if (!this.dead) this.ready = true
+  }
+  private async make(who: number) { const c = who < 0 ? this.chief : this.cast[who % this.cast.length], s = new Spook(lookOf(c.look, C.npcs[0].look), who < 0); const l = this.pool.get(who) ?? []; l.push(s); this.pool.set(who, l); this.root.add(s.group); await s.load(); return s }
+  private take(who: number): Spook | null { const l = this.pool.get(who) ?? [], s = l.find(x => !x.busy && x.ready); if (s) { s.busy = true; return s } if (l.length < 3) void this.make(who); return null }
+  private free(s: Spook) { s.busy = false; s.group.visible = false; s.hush() }
+  startle(who: number) { if (this.scare?.s) this.free(this.scare.s); this.scare = { who, t: 0.95, s: this.take(who) } }
+  defend() { this.jump = 1.1; this.pet?.play('happy', 1.4) }
+  puff(yaw: number, d: number, pitch: number) { const z = depth(d); this.puffs.push({ at: new THREE.Vector3(Math.tan(yaw) * z, E0 + Math.tan(pitch) * z, 1.6 - z), t: 0.6 }) }
+  update(n: M.Night, dt: number, cam: THREE.PerspectiveCamera, soft: boolean) {
+    this.t += dt; lens(cam); const T0 = this.t, live = new Set<number>(); this.lit += ((n.dark > 0 ? 0 : 1) - this.lit) * Math.min(1, dt * (n.dark > 0 ? 22 : 9)); const hum = 1 - 0.05 * Math.sin(T0 * 9); this.torch.intensity = 17 * this.lit * hum; this.amb.intensity = 0.16 + 0.46 * this.lit; this.screen.intensity = 0.5 + 0.6 * this.lit
+    this.aim.lerp(new THREE.Vector2(...n.aim), Math.min(1, dt * 26)); this.torch.position.set(0.16, E0 - 0.14, 1.65); this.torch.target.position.set(Math.tan(this.aim.x) * 4.6, E0 + Math.tan(this.aim.y) * 4.6, 1.6 - 4.6)
+    for (const g of n.ghosts) { if (g.why === 'peluk') continue; live.add(g.id); let s = this.on.get(g.id); if (!s) { const x = this.take(g.kind === 'bos' ? -1 : g.who); if (!x) continue; s = x; this.on.set(g.id, s); const c = g.kind === 'bos' ? this.chief : this.cast[g.who % this.cast.length]; s.say(g.kind === 'bos' ? (this.chief.look === 'Pak Gunawan' ? 'Kamera harus menyala!' : `${c.name}: mana hasilnya?!`) : g.kind === 'tugas' ? c.task ?? 'Tugas asli' : g.say, g.kind === 'tugas', g.kind === 'bos') }
+      const z = depth(g.d), k = g.why ? 1 - g.gone / 0.7 : 0, grow = (g.kind === 'bos' ? 1.18 : 0.95) * (g.why === 'usir' ? 1 - k * 0.7 : 1), born = Math.min(1, (1 - g.d) * 7 + 0.15); s.group.visible = true; s.group.scale.setScalar(grow); s.group.position.set(Math.tan(g.yaw) * z + (g.lit > 0.3 && !g.why ? Math.sin(T0 * 55) * 0.018 : 0), E0 + Math.tan(g.pitch) * z - 1.12 * grow + (g.why === 'usir' ? k * 0.7 : g.why === 'tangkap' ? k * 0.25 : 0), 1.6 - z - (g.why === 'takut' ? k * 1.6 : 0)); s.group.rotation.set(0.06 + (1 - g.d) * 0.12, -g.yaw * 0.8 + Math.sin(T0 * 1.3 + g.sway) * 0.12 + (g.why === 'usir' ? k * 5 : 0), Math.sin(T0 * 1.9 + g.sway) * 0.07); s.update(dt, 0.92 * born * (1 - k), Math.max(g.lit * 0.8, g.why === 'tangkap' ? 1 : 0), g.d < 0.35 ? (0.35 - g.d) * 1.6 : 0) }
+    for (const [id, s] of this.on) if (!live.has(id)) { this.free(s); this.on.delete(id) }
+    let shake = 0; if (this.scare) { const q = this.scare; q.t -= dt; const a = 1 - q.t / 0.95; if (!q.s) q.s = this.take(q.who); if (q.s && !soft) { const z = 1.9 - Math.min(1, a * 5) * 0.68; q.s.group.visible = true; q.s.group.scale.setScalar(1.05); q.s.group.position.set(Math.sin(T0 * 60) * 0.02 * (1 - a), E0 - 1.13, 1.6 - z); q.s.group.rotation.set(0.12, 0, Math.sin(T0 * 40) * 0.05); q.s.update(dt, Math.min(1, q.t * 3.2), 0.15, 1) } shake = soft ? 0 : Math.max(0, 1 - a * 1.7) * 0.05; if (q.t <= 0) { if (q.s) this.free(q.s); this.scare = null } }
+    if (this.pet) { this.jump = Math.max(0, this.jump - dt); const j = this.jump > 0 ? Math.sin((1 - this.jump / 1.1) * Math.PI) : 0; this.pet.group.position.set(-0.55 + j * 0.45, 0.72 + j * 0.55, -1.25 - j * 0.5); this.pet.update(dt, j > 0.05 ? 1.4 : 0) }
+    this.puffs = this.puffs.filter(p => (p.t -= dt) > 0); const v = this.dust.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < v.count; i++) { const p = this.puffs[i % Math.max(1, this.puffs.length)]; if (p && p.t > 0.52 && i < 60) v.setXYZ(i, p.at.x + (Math.random() - 0.5) * 0.5, p.at.y - 1.5 + (Math.random() - 0.5) * 0.7, p.at.z + 1 + (Math.random() - 0.5) * 0.4); else v.setY(i, v.getY(i) + dt * (0.05 + (i % 5) * 0.03) > 1.6 ? -1.4 : v.getY(i) + dt * (0.05 + (i % 5) * 0.03)) } v.needsUpdate = true
+    const br = soft ? 0 : Math.sin(T0 * 1.6) * 0.008; cam.position.set((Math.random() - 0.5) * shake, E0 + br + (Math.random() - 0.5) * shake, 1.6); cam.rotation.set(0, 0, (Math.random() - 0.5) * shake * 0.6)
+  }
+  dispose() { this.dead = true; this.pool.forEach(l => l.forEach(s => s.dispose())); this.pet?.dispose(); clear(this.root); this.torch.dispose() }
+}
+export interface NightCtl { room: { startle: (w: number) => void; defend: () => void; puff: (y: number, d: number, p: number) => void } | null }
+interface NP { night: M.Night; cast: M.Cast[]; chief: M.Cast; hero: Hero | null; run: boolean; soft: boolean; ctl: NightCtl; onReady: () => void; onStep: () => void }
+function RunNight({ night, cast, chief, hero, run, soft, ctl, onReady, onStep }: NP) {
+  const w = useMemo(() => new Room(cast, chief, hero), []); useEffect(() => { ctl.room = w; void w.build().then(() => w.ready && onReady()); return () => { ctl.room = null; w.dispose() } }, [w]) // eslint-disable-line
+  useFrame(({ camera }, raw) => { const dt = Math.min(raw, 0.05); if (run && w.ready) { M.step(night, dt / 2); M.step(night, dt / 2); onStep() } w.update(night, dt, camera as THREE.PerspectiveCamera, soft) }); return <primitive object={w.root} />
+}
+export function MimpiBuruk(p: NP) { return <Canvas shadows={{ type: THREE.PCFShadowMap }} dpr={[1, 1.5]} camera={{ fov: 52, near: 0.05, far: 20 }} gl={{ antialias: true }} onCreated={s => { s.gl.toneMapping = THREE.NoToneMapping }}><color attach="background" args={['#0f0d22']} /><RunNight {...p} /></Canvas> }
+// ---------------------------------------------------------------- sweet dream
+const star = (r: number, c: string, z = 0) => put('bintang', () => { const s = new THREE.Shape(); for (let k = 0; k <= 10; k++) { const a = (k * Math.PI) / 5, q = k % 2 ? 0.52 : 1; if (k) s.lineTo(Math.sin(a) * q, Math.cos(a) * q); else s.moveTo(0, 1) } const g = new THREE.ExtrudeGeometry(s, { depth: 0.16, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.16, bevelSegments: 6 }); g.translate(0, 0, -0.08); return g }, c, T(0, 0, z, 0, r, r, r))
+const SHAPE = [() => { star(0.13, '#ffd766'); for (const s of [-1, 1]) ball(s * 0.036, 0.012, 0.034, 0.012, '#5a3a2c', 1.4) }, () => { for (const s of [-1, 1]) ball(s * 0.06, 0.04, 0, 0.082, '#f58f9c', 1, 1, 0.6); put('hrt', () => new THREE.ConeGeometry(1, 1.25, 26).rotateX(Math.PI), '#f58f9c', T(0, -0.05, 0, 0, 0.128, 0.13, 0.066)) }, () => { star(0.17, '#fff2b8'); for (const s of [-1, 1]) ball(s * 0.046, 0.015, 0.045, 0.015, '#5a3a2c', 1.4); for (let k = 0; k < 6; k++) { const a = k * 1.047; box(Math.sin(a) * 0.28, Math.cos(a) * 0.28 - 0.02, 0, 0.05, 0.05, 0.05, '#ffd766', 0.01) } }]
+class Heaven {
+  root = new THREE.Group(); private me = new Character(); private pets: PetModel[] = []; private raft = new THREE.Group(); private clouds: THREE.Mesh[] = []; private pool = new Map<number, THREE.Mesh>(); private geos = SHAPE.map(f => bake(f)); private t = 0; dead = false
+  constructor(private heroes: Hero[]) {
+    this.root.add(new THREE.HemisphereLight('#fff6ff', '#f3c6d8', 2.1)); const s = new THREE.DirectionalLight('#ffe9c4', 1.7); s.position.set(-3, 5, 4); this.root.add(s)
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }', fragmentShader: 'varying vec3 p; void main(){ float h = clamp(p.y/30.*1.6+.42,0.,1.); vec3 a=vec3(1.,.82,.76), b=vec3(.86,.78,.98), c=vec3(.66,.8,.98); gl_FragColor = vec4(h<.5?mix(a,b,h*2.):mix(b,c,h*2.-1.),1.); }' })); sky.userData.own = true; this.root.add(sky)
+    const puffy = bake(() => { for (const [x, y, z, r] of [[0, 0, 0, 1], [1, -0.1, 0.2, 0.75], [-1, -0.1, 0.1, 0.8], [0.45, 0.4, -0.2, 0.7], [-0.5, 0.35, 0.1, 0.65], [1.7, -0.25, 0, 0.45], [-1.7, -0.25, 0, 0.5]]) ball(x, y, z, r, '#fffafd', 0.72) }); const soft = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#ffe6f0', emissiveIntensity: 0.18 })
+    for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(puffy, soft); m.position.set(((i * 3.7) % 13) - 6.5, -1.6 + ((i * 2.3) % 5) * 0.9, -5 - ((i * 1.9) % 6)); m.scale.setScalar(0.7 + (i % 3) * 0.35); this.clouds.push(m); this.root.add(m) } for (const [x, y, z, k] of [[0, -0.42, 0, 1.15], [-1.1, -0.5, 0.4, 0.8], [1.15, -0.52, 0.35, 0.85]] as const) { const m = new THREE.Mesh(puffy, soft); m.position.set(x, y, z); m.scale.setScalar(k); this.raft.add(m) }
+    this.root.add(this.raft); this.raft.position.set(0, -1.2, -4.1); this.raft.add(this.me.group)
+  }
+  async build(look: Look) {
+    const P = await need(['bed_nice']); if (this.dead) return; const b = new THREE.Mesh(P.get('bed_nice')!, matte); b.position.set(0, 0.2, 0); b.rotation.y = 0; b.scale.setScalar(1.15); this.raft.add(b); this.me.group.visible = false; await this.me.setLook({ ...look, hand: undefined, bag: 'none', cane: undefined }); if (this.dead) return; this.me.play('seatedIdle', 0); this.me.mood = 'happy'; this.me.group.position.set(0, 0.52, 0.72); this.me.group.visible = true
+    this.heroes.slice(0, 4).forEach((h, i) => { const p = new PetModel(h.kind, h.color); p.group.position.set([0.95, -0.95, 1.5, -1.5][i], 0.3, [0.75, 0.7, 0.2, 0.25][i]); p.group.rotation.y = [-0.4, 0.4, -0.7, 0.7][i]; this.pets.push(p); this.raft.add(p.group) })
+  }
+  update(s: M.Sweet, dt: number, cam: THREE.PerspectiveCamera, soft: boolean) {
+    this.t += dt; lens(cam); const T0 = this.t; cam.position.set(0, 0, 0); cam.rotation.set(0, 0, 0); this.raft.position.y = -1.18 + Math.sin(T0 * 0.8) * (soft ? 0 : 0.05); this.raft.rotation.z = soft ? 0 : Math.sin(T0 * 0.6) * 0.025; this.me.update(dt); this.clouds.forEach((c, i) => { c.position.x += dt * (0.1 + (i % 3) * 0.06); if (c.position.x > 8) c.position.x = -8 })
+    this.pets.forEach((p, i) => { p.group.position.y = 0.3 + Math.abs(Math.sin(T0 * 2.2 + i * 1.4)) * 0.16; p.update(dt, 0) }); const live = new Set(s.stars.map(a => a.id)); for (const [id, m] of this.pool) if (!live.has(id)) { m.removeFromParent(); this.pool.delete(id) }
+    for (const a of s.stars) { let m = this.pool.get(a.id); if (!m) { m = new THREE.Mesh(this.geos[a.kind], matte); this.root.add(m); this.pool.set(a.id, m) } const z = 2 + a.d * 1.1, k = a.got ? 1 + (0.5 - a.got) * 2.4 : 1; m.position.set(Math.tan(a.yaw) * z, Math.tan(a.pitch) * z + (a.got ? (0.5 - a.got) * 0.5 : 0), -z); m.scale.setScalar((a.got ? Math.max(0.01, a.got * 2) : 1) * k * (0.62 + a.d * 0.3)); m.rotation.set(0, Math.sin(T0 * 2 + a.sway) * 0.7 + (a.got ? (0.5 - a.got) * 12 : 0), Math.sin(T0 + a.sway) * 0.3) }
+  }
+  cheer() { this.pets[Math.floor(Math.random() * this.pets.length)]?.play('happy', 0.8) }
+  dispose() { this.dead = true; this.me.dispose(); this.pets.forEach(p => p.dispose()); this.geos.forEach(g => g.dispose()); clear(this.root) }
+}
+interface SP { dream: M.Sweet; look: Look; heroes: Hero[]; soft: boolean; onStep: () => void }
+function RunSweet({ dream, look, heroes, soft, onStep }: SP) { const w = useMemo(() => new Heaven(heroes), []), seen = useMemo(() => ({ n: 0 }), []); useEffect(() => { void w.build(look); return () => w.dispose() }, [w]); useFrame(({ camera }, raw) => { const dt = Math.min(raw, 0.05); M.drift(dream, dt); if (dream.score !== seen.n) { seen.n = dream.score; w.cheer() } onStep(); w.update(dream, dt, camera as THREE.PerspectiveCamera, soft) }); return <primitive object={w.root} /> } // eslint-disable-line
+export function MimpiIndah(p: SP) { return <Canvas dpr={[1, 1.5]} camera={{ fov: 52, near: 0.05, far: 60 }} gl={{ antialias: true }} onCreated={s => { s.gl.toneMapping = THREE.NoToneMapping }}><RunSweet {...p} /></Canvas> }

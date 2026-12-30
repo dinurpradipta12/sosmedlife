@@ -1,0 +1,13 @@
+import { describe, expect, it } from 'vitest'
+import * as E from '../src/core/engine'
+import * as M from '../src/core/mimpi'
+const G = () => { const g = E.newGame({ name: 'Tes', handle: 'tes', look: E.DEFAULT_LOOK }); g.flags.class_done = 1; g.minutes = 5 * 1440 + 22 * 60; g.needs.mood = 70; return g }
+const work = (g: E.GameState, h: number) => { g.tasks.push({ uid: 'x', def: 'caption_tari', status: 'assigned', deadline: g.minutes + h * 60 } as E.Task) }
+/** react: how long before the light finds the next ghost. */
+const play = (seed: number, react: number | null) => { const s = M.start(seed, 4, 2, false); let on = -1, wait = 0; for (let i = 0; i < 60 * 60 && !s.over; i++) { if (react !== null) { for (const g of s.ghosts) if (g.kind === 'tugas' && !g.why && g.d < 0.7) M.grab(s, g.yaw, g.pitch); const t = s.ghosts.filter(g => !g.why && g.kind !== 'tugas').sort((a, b) => a.d / a.v - b.d / b.v)[0]; if (t) { if (t.id * 10 + t.from !== on) { on = t.id * 10 + t.from; wait = react } wait -= 1 / 60; if (wait <= 0) { const dx = t.yaw - s.aim[0], dy = t.pitch - s.aim[1], l = Math.hypot(dx, dy), k = Math.min(1, (1.6 / 60) / Math.max(l, 1e-6)); s.aim = [s.aim[0] + dx * k, s.aim[1] + dy * k] } } } M.step(s, 1 / 60) } return s }
+describe('mimpi', () => {
+  it('unfinished work haunts, a tidy desk does not', () => { const a = G(); work(a, 10); expect(M.tonight(a)).toBe('buruk'); const b = G(); expect(M.tonight(b)).toBe('indah'); b.needs.mood = 20; expect(M.tonight(b)).toBe('buruk'); delete b.flags.class_done; expect(M.tonight(b)).toBeNull() })
+  it('leaves quiet nights in between', () => { const g = G(); work(g, 10); M.mark(g, 'buruk', E.day(g.minutes)); for (let i = 0; i < 2; i++) { g.minutes += 1440; expect(M.tonight(g)).toBeNull() } })
+  it('a quick hand wins, a sleepy one loses, and it always ends', () => { const s = [...Array(30)].map((_, i) => i * 91 + 5), win = (r: number | null) => s.filter(x => play(x, r).over === 'menang').length; expect(win(0.3)).toBeGreaterThan(24); expect(win(null)).toBeLessThan(4); for (const x of s) expect(play(x, 0.6).over).not.toBe('') })
+  it('catching real work gives a hint, losing never costs money or tasks', () => { const g = G(); work(g, 10); const m = g.money, n = g.tasks.length; const w = M.wake(g, 'buruk', { win: false, score: 0 }, true); expect(w.energy).toBeLessThan(0); expect(g.money).toBe(m); expect(g.tasks.length).toBe(n); expect(M.wake(g, 'buruk', { win: true, score: 9, caught: ['x'] }, true).hint?.text).toBeTruthy(); const e = g.needs.energy; M.wake(g, 'buruk', { win: false, score: 0 }, false); expect(g.needs.energy).toBe(e) })
+})
