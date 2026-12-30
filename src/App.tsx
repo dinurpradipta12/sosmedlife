@@ -21,6 +21,7 @@ import { Update } from './ui/Update'
 import { Rewards } from './ui/Rewards'
 import { Profile } from './ui/Profile'
 import { Prolog } from './ui/Prolog'
+import { Pulang } from './ui/Pulang'
 const Editor = import.meta.env.DEV ? lazy(() => import('./dev/Editor')) : null
 class Boundary extends Component<{ children: ReactNode }, { e: Error | null }> { state = { e: null as Error | null }; static getDerivedStateFromError(e: Error) { return { e } } render() { return this.state.e ? <Trouble text={`Ada yang macet: ${this.state.e.message}`} /> : this.props.children } }
 const Trouble = ({ text }: { text: string }) => <div className="trouble"><h2>Sebentar, ada kendala</h2><p>{text}</p><button className="btn main" onClick={() => location.reload()}>Muat ulang</button></div>
@@ -28,6 +29,7 @@ function Game() {
   const { panel, talk, challenge, fade, g } = useStore(), [ready, setReady] = useState(false), [p, setP] = useState(0)
   useEffect(() => onProgress(setP), []); useEffect(() => { const i = setInterval(() => { if (stage?.ready) { setReady(true); clearInterval(i) } }, 100); return () => clearInterval(i) }, [])
   useEffect(() => { if (g && 'slice_complete' in g.flags && !g.seen.includes('ending') && !panel && !talk && !challenge) { useStore.getState().mut(x => { x.seen.push('ending') }); useStore.getState().open('end') } }, [g, panel, talk, challenge])
+  useEffect(() => { if (g?.over && !talk && !challenge) { void useStore.getState().save(); useStore.setState({ screen: 'pulang', panel: null, menu: null, reward: null }) } }, [g, talk, challenge])
   return <><GameCanvas />{!ready && <div className="loading"><Chase /><span className="bar"><i style={{ width: `${Math.max(6, p * 100)}%` }} /></span></div>}{ready && <><Hud /><ActionMenu />{talk && <Talk />}{panel === 'phone' && <Phone />}{panel === 'computer' && !challenge && <Desktop />}{(panel === 'food' || panel === 'warung' || panel === 'cafe' || panel === 'pujasera') && <Food where={panel} />}{panel === 'wardrobe' && <Wardrobe />}{panel === 'kamera' && <Kamera />}{panel === 'decor' && <Build />}{panel === 'peta' && <CityMap />}{panel === 'toko' && <MallShop />}{panel === 'pause' && <Pause />}{panel === 'profil' && <Profile />}{panel === 'end' && <Ending />}{challenge && <ChallengeView key={challenge.id} />}<Toasts /><Rewards /><Trouble2 /></>}<div className={`fade ${fade ? 'on' : ''}`} aria-hidden={!fade}><p>{fade}</p></div></>
 }
 export default function App() {
@@ -35,5 +37,5 @@ export default function App() {
   useEffect(() => { const h = () => setEd(location.hash === '#editor'); addEventListener('hashchange', h); addEventListener('pointerdown', unlock); return () => { removeEventListener('hashchange', h); removeEventListener('pointerdown', unlock) } }, [])
   useEffect(() => { const r = document.documentElement; const size = () => { const h = vh(); r.style.fontSize = `${16 * settings.textScale * (h < 400 ? 0.82 : h < 540 ? 0.9 : h < 600 ? 0.94 : 1)}px` }; size(); r.dataset.motion = settings.reduceMotion ? 'less' : ''; r.dataset.contrast = settings.contrast ? 'high' : ''; return onScreen(size) }, [settings])
   if (ed && Editor) return <Suspense><Editor /></Suspense>
-  return <Boundary>{error && <Trouble text={error} />}{screen === 'menu' ? <Menu /> : screen === 'create' ? <Creator /> : screen === 'prolog' ? <Prolog /> : <Game />}<Keys /><Update /></Boundary>
+  return <Boundary>{error && <Trouble text={error} />}{screen === 'menu' ? <Menu /> : screen === 'create' ? <Creator /> : screen === 'prolog' ? <Prolog />  : screen === 'pulang' ? <Pulang /> : <Game />}<Keys /><Update /></Boundary>
 }

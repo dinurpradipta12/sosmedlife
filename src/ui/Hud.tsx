@@ -3,6 +3,7 @@ import { blip, play } from '../audio'
 import { C } from '../core/content'
 import * as B from '../core/atasan'
 import * as W from '../core/rintangan'
+import * as X from '../core/kasus'
 import * as E from '../core/engine'
 import type { Mood } from '../render/face'
 import { speaking } from '../render/speaking'
@@ -27,7 +28,7 @@ export function Hud() {
     {panel !== 'phone' && <button className="cam-btn round" onClick={() => { play('open'); open('kamera') }} aria-label="Buka kamera HP"><Icon n="camera" size={26} /></button>}
     {panel !== 'phone' && g!.place === 'room' && <button className="tata" onClick={() => { play('open'); open('decor') }}><Icon n="sofa" size={24} />Tata kamar</button>}
     {q?.step && <button className="sticky" onClick={() => { play('open'); open('phone', 'misi') }}><b>{q.q.title}</b><span>{q.step.text}</span></button>}
-    {panel !== 'phone' && W.active(g!).length > 0 && <div className="woes">{W.active(g!).map(o => { const n = C.rintangan.names[o.id], h = Math.ceil((o.until - g!.minutes) / 60); return <span key={o.id} title={n.d}><Icon n={n.i} size={18} /><b>{n.t}</b>{o.id === 'ngantuk' ? 'tidur dulu, ya' : `${h} jam lagi`}</span> })}</div>}
+    {panel !== 'phone' && (W.active(g!).length > 0 || (g!.stats.debt ?? 0) > 0) && <div className="woes">{(g!.stats.debt ?? 0) > 0 && <button className="sewa-chip" onClick={() => { play('open'); open('phone', 'dompet') }}><Icon n="wallet" size={18} /><b>Sewa nunggak</b>{X.daysLeft(g!) > 1 ? `${X.daysLeft(g!)} hari lagi` : 'hari terakhir'}</button>}{W.active(g!).map(o => { const n = C.rintangan.names[o.id], h = Math.ceil((o.until - g!.minutes) / 60); return <span key={o.id} title={n.d}><Icon n={n.i} size={18} /><b>{n.t}</b>{o.id === 'ngantuk' ? 'tidur dulu, ya' : `${h} jam lagi`}</span> })}</div>}
     {!panel && isTouch() && <Pad />}
     {job && <button className={`sticky boss ${q?.step ? '' : 'solo'}`} onClick={() => { play('open'); open('phone', 'pesan') }}><b>{B.KIND[job.kind]} bareng Dinur</b><span>{job.title}, di kafe jam 9 sampai 5</span></button>}
     {panel !== 'phone' && <button className="phone-btn" onClick={() => { play('open'); open('phone', '') }} aria-label={`Buka ponsel${unread ? `, ${unread} pesan baru` : ''}`}><Icon n="phone" size={30} />{unread > 0 && <em>{unread}</em>}</button>}</div>
@@ -45,21 +46,22 @@ export function ActionMenu() {
 }
 /** Opens waiting trouble as a conversation, once the player has a free moment. */
 export function Trouble() {
-  const { g, mut, set, ...s } = useStore(), id = g?.woes?.ask, free = !!id && !busy({ g, mut, set, ...s } as never) && !s.menu && !g?.rewards?.length
-  useEffect(() => { if (!free) return; const t = setTimeout(() => { if (!W.def(id!)) { mut(W.done); return } play('warn'); const tree = W.talk(id!); set({ talk: { id: 'woe', tree, node: tree.start } }) }, 900); return () => clearTimeout(t) }, [free, id]) // eslint-disable-line
+  const { g, mut, set, ...s } = useStore(), id = g?.woes?.ask, game = g?.woes?.game, idle = !!game && !id && !busy({ g, mut, set, ...s } as never), free = !!id && !busy({ g, mut, set, ...s } as never) && !s.menu && !g?.rewards?.length
+  useEffect(() => { if (!free) return; const t = setTimeout(() => { if (!W.def(id!)) { mut(W.done); return } play('warn'); const tree = W.talk(useStore.getState().g!, id!); mut(x => E.apply(x, tree.nodes[tree.start].effects)); set({ talk: { id: 'woe', tree, node: tree.start } }) }, 900); return () => clearTimeout(t) }, [free, id]) // eslint-disable-line
+  useEffect(() => { if (idle) { play('open'); set({ challenge: { kind: 'kasus', id: game!.id } }) } }, [idle, game?.id]) // eslint-disable-line
   return null
 }
 const Portraits = lazy(() => import('../render/Portraits'))
 export function Talk() {
   const { talk, g, mut, set } = useStore(), node = talk!.tree.nodes[talk!.node], proj = talk!.scope ? C.projects.find(p => p.id === talk!.scope)! : null, [result, setResult] = useState('')
-  const raw = proj ? result || proj.scopeChange!.ask : node.text, text = raw.replaceAll('{name}', g!.name), [n, setN] = useState(0), by = node.by, npc = C.npcs.find(x => x.id === by), who = by === 'player' ? g!.name : npc?.name ?? by, full = n >= text.length, slow = useStore(s => s.settings.reduceMotion)
-  useEffect(() => { setN(slow ? text.length : 0) }, [text, slow]); useEffect(() => { speaking.on = !full; if (full) return; const t = setTimeout(() => { setN(n + 1); if (n % 2 === 0) blip(text[n] ?? '', npc?.voice ?? (by === 'player' ? 360 : 290)) }, /[.,?!]/.test(text[n - 1] ?? '') ? 110 : 24); return () => { clearTimeout(t); speaking.on = false } }, [n, full, text]) // eslint-disable-line
+  const raw = proj ? result || proj.scopeChange!.ask : node.text, text = raw.replaceAll('{name}', g!.name), [n, setN] = useState(0), by = node.by, npc = C.npcs.find(x => x.id === by), mom = C.kos.houses.find(h => h.mom.look === by)?.mom, who = by === 'player' ? g!.name : npc?.name ?? mom?.name ?? by, full = n >= text.length, slow = useStore(s => s.settings.reduceMotion)
+  useEffect(() => { setN(slow ? text.length : 0) }, [text, slow]); useEffect(() => { speaking.on = !full; if (full) return; const t = setTimeout(() => { setN(n + 1); if (n % 2 === 0) blip(text[n] ?? '', npc?.voice ?? mom?.voice ?? (by === 'player' ? 360 : 290)) }, /[.,?!]/.test(text[n - 1] ?? '') ? 110 : 24); return () => { clearTimeout(t); speaking.on = false } }, [n, full, text]) // eslint-disable-line
   const end = () => { const t = talk!; mut(x => { E.finishDialogue(x, t.npc, t.id); if (t.id === 'woe') W.done(x) }); set({ talk: null }); play('close') }
   const to = (id?: string) => { if (!id) return end(); mut(x => E.apply(x, talk!.tree.nodes[id].effects)); set({ talk: { ...talk!, node: id } }) }
   const next = () => { if (!full) return setN(text.length); if (proj) { if (result) end(); return } if (node.options) return; play('tap'); node.next ? to(node.next) : end() }
   const nx = useRef(next); nx.current = next; useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !(e.target as HTMLElement).closest('.replies button')) { e.preventDefault(); nx.current() } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
   const opts = proj ? (result ? null : proj.scopeChange!.options.map(o => ({ t: o.label, ok: true, why: '', run: () => { let r = ''; mut(x => { r = E.resolveScope(x, proj.id, o.id) }); setResult(r); play('tap') } }))) : node.options?.map(o => { const ok = !o.require || E.check(g!, o.require); return { t: o.t, ok, why: o.locked ?? '', run: () => { play('tap'); mut(x => E.apply(x, o.effects)); to(o.next) } } })
-  const spoke = useRef<string | undefined>(undefined); if (npc) spoke.current = by; const other = spoke.current ?? talk!.npc ?? Object.values(talk!.tree.nodes).find(x => x.by !== 'player')?.by, look = other ? C.looks[other] : undefined, mine = by === 'player', extra = { anim: node.anim, mood: node.mood as Mood | undefined }
+  const spoke = useRef<string | undefined>(undefined); if (npc || C.looks[by]) spoke.current = by; const other = spoke.current ?? talk!.npc ?? Object.values(talk!.tree.nodes).find(x => x.by !== 'player')?.by, look = other ? C.looks[other] : undefined, mine = by === 'player', extra = { anim: node.anim, mood: node.mood as Mood | undefined }
   return <div className={`talk ${talk!.tree.kind ?? ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('.replies')) next() }}>{full && opts && <div className="replies">{opts.map((o, i) => <button key={i} disabled={!o.ok} onClick={o.run}>{o.t}{!o.ok && <small>{o.why}</small>}</button>)}</div>}<Suspense fallback={null}><Portraits left={look ? { look, ...(mine ? {} : extra) } : null} right={{ look: g!.look, ...(mine ? extra : {}) }} on={mine ? 'right' : 'left'} /></Suspense><div className="speech" role="dialog" aria-label={`${who} berkata`}><b className={`who ${by === 'player' ? 'me' : ''}`}>{who}</b><p aria-live="polite" aria-label={text}>{text.slice(0, n)}<span className="unsaid">{text.slice(n)}</span></p>{full && !opts && <span className="more" aria-hidden="true" />}</div></div>
 }
 export { busy }

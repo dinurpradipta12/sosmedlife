@@ -207,6 +207,54 @@
    "followers": 12800,
    "bio": "Social media manager. Apa lu mau, gua ada.",
    "npc": "dinur"
+  },
+  {
+   "id": "dimas",
+   "handle": "dimas.gaskeun",
+   "name": "Dimas",
+   "followers": 420,
+   "bio": "Teman kuliahmu.",
+   "color": "#6f93b0"
+  },
+  {
+   "id": "putri",
+   "handle": "putri.jalan2",
+   "name": "Putri",
+   "followers": 420,
+   "bio": "Teman kuliahmu.",
+   "color": "#d98aa0"
+  },
+  {
+   "id": "reza",
+   "handle": "reza.santuy",
+   "name": "Reza",
+   "followers": 420,
+   "bio": "Teman kuliahmu.",
+   "color": "#7fa36a"
+  },
+  {
+   "id": "meri",
+   "handle": "batikmekar.meri",
+   "name": "Bu Meri",
+   "followers": 900,
+   "bio": "Toko baru di kota.",
+   "color": "#a8683a"
+  },
+  {
+   "id": "toni",
+   "handle": "kedaigaspol.toni",
+   "name": "Pak Toni",
+   "followers": 900,
+   "bio": "Toko baru di kota.",
+   "color": "#c4645a"
+  },
+  {
+   "id": "selly",
+   "handle": "glow.selly",
+   "name": "Kak Selly",
+   "followers": 900,
+   "bio": "Toko baru di kota.",
+   "color": "#c79ad0"
   }
  ],
  "lifagram": [
@@ -1264,6 +1312,22 @@
    "Bisa, cek pesan, ya!",
    "Masih ada. Ditunggu!",
    "Nanti kubuatkan satu unggahan khusus soal itu."
+  ],
+  "viral": [
+   "Dengar dulu dari dua sisi, yuk.",
+   "Wah, ternyata begitu orangnya.",
+   "Aku pernah kerja bareng, orangnya baik kok.",
+   "Simak dulu.",
+   "Klarifikasi dong, Kak!",
+   "Jangan sebar nama orang sembarangan.",
+   "Buktinya mana?"
+  ],
+  "pakai": [
+   "Bagus banget desainnya!",
+   "Ini gayanya mirip karya tetanggaku, deh.",
+   "Yang bikin siapa, Kak?",
+   "Rapi sekali.",
+   "Eh, kok nggak ada nama pembuatnya?"
   ]
  },
  "clients": {

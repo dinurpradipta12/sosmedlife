@@ -1802,5 +1802,376 @@
     ]
    }
   ]
+ },
+ "kasus_tolak": {
+  "type": "choice",
+  "title": "Menolak tanpa putus teman",
+  "intro": "Temanmu terus menekan supaya dipinjami uang. Pilih balasan yang jelas tapi tetap hangat.",
+  "hint": "Akui kesulitannya, sebut batasnya, lalu tawarkan bantuan yang bukan uang.",
+  "questions": [
+   {
+    "q": "Kalimat pembukanya?",
+    "options": [
+     {
+      "t": "Aku baca kok. Kedengarannya kamu lagi berat banget.",
+      "v": 1,
+      "f": "Dia merasa didengar, jadi nadanya turun."
+     },
+     {
+      "t": "Berisik banget sih dari tadi.",
+      "v": 0,
+      "f": "Bara ketemu bensin."
+     },
+     {
+      "t": "Maaf ya, maaf banget, aku yang salah.",
+      "v": 0.4,
+      "f": "Sopan, tapi kamu tidak salah apa-apa."
+     }
+    ]
+   },
+   {
+    "q": "Menyampaikan batasnya?",
+    "options": [
+     {
+      "t": "Nanti deh kulihat lagi.",
+      "v": 0.2,
+      "f": "Harapan palsu. Besok dia menagih lagi."
+     },
+     {
+      "t": "Aku nggak bisa meminjamkan uang, tabunganku untuk sewa kos.",
+      "v": 1,
+      "f": "Jelas, jujur, tidak menyisakan celah."
+     },
+     {
+      "t": "Kamu kan dulu juga pelit.",
+      "v": 0,
+      "f": "Mengungkit masa lalu membuka ribut baru."
+     }
+    ]
+   },
+   {
+    "q": "Menutup obrolan?",
+    "options": [
+     {
+      "t": "Pokoknya jangan hubungi aku lagi.",
+      "v": 0.1,
+      "f": "Pintunya tertutup, dan bisa jadi bahan curhat di Reads."
+     },
+     {
+      "t": "Coba pinjam ke yang lain saja.",
+      "v": 0.4,
+      "f": "Terlalu dingin, terkesan mengusir."
+     },
+     {
+      "t": "Kalau mau, malam ini kubantu rapikan CV atau cari kerja lepas.",
+      "v": 1,
+      "f": "Bantuan nyata tanpa mengeluarkan uang."
+     }
+    ]
+   }
+  ]
+ },
+ "kasus_tagih": {
+  "type": "choice",
+  "title": "Menagih tanpa ribut",
+  "intro": "Uangmu belum kembali, tapi temanmu asyik liburan. Susun tagihan yang sulit dibantah.",
+  "hint": "Fakta dulu, lalu pilihan cara bayar, lalu tanggal.",
+  "questions": [
+   {
+    "q": "Mulai dari mana?",
+    "options": [
+     {
+      "t": "Asyik ya, liburan pakai uangku.",
+      "v": 0.1,
+      "f": "Sindiran bikin dia membela diri."
+     },
+     {
+      "t": "Hai, ini pengingat pinjaman tanggal 3, buktinya kulampirkan.",
+      "v": 1,
+      "f": "Ada tanggal dan bukti, tidak perlu berdebat."
+     },
+     {
+      "t": "Kamu masih ingat aku?",
+      "v": 0.3,
+      "f": "Basa-basi, intinya belum tersampaikan."
+     }
+    ]
+   },
+   {
+    "q": "Dia bilang belum punya uang. Balasanmu?",
+    "options": [
+     {
+      "t": "Bisa dicicil dua kali. Yang pertama Jumat ini, ya?",
+      "v": 1,
+      "f": "Memberi jalan keluar sekaligus tanggal."
+     },
+     {
+      "t": "Ya sudah, kapan-kapan saja.",
+      "v": 0.2,
+      "f": "Kapan-kapan biasanya berarti tidak pernah."
+     },
+     {
+      "t": "Kuumumkan di Reads sekarang.",
+      "v": 0,
+      "f": "Ancaman bisa berbalik kepadamu."
+     }
+    ]
+   },
+   {
+    "q": "Setelah dia setuju?",
+    "options": [
+     {
+      "t": "Kirim ringkasan kesepakatannya di chat.",
+      "v": 1,
+      "f": "Tertulis berarti sama-sama ingat."
+     },
+     {
+      "t": "Bilang ke semua teman.",
+      "v": 0.1,
+      "f": "Dia malu, cicilannya malah batal."
+     },
+     {
+      "t": "Tidak perlu apa-apa lagi.",
+      "v": 0.4,
+      "f": "Lumayan, tapi mudah terlupa."
+     }
+    ]
+   }
+  ]
+ },
+ "kasus_klarifikasi": {
+  "type": "write",
+  "title": "Klarifikasi di tengah ramai",
+  "intro": "Namamu lagi dibicarakan. Tulis klarifikasi singkat: akui yang terjadi, sebut fakta, tawarkan jalan keluar. Jangan menyerang.",
+  "hint": "Contoh alurnya: aku paham ada yang kecewa, ini faktanya, ini yang kulakukan selanjutnya.",
+  "min": 80,
+  "max": 400,
+  "placeholder": "Tulis klarifikasimu di sini...",
+  "templates": [
+   "Aku paham ada yang kecewa. ...",
+   "Faktanya, kesepakatan awal kami ...",
+   "Aku sudah menghubungi beliau dan ..."
+  ],
+  "criteria": [
+   {
+    "id": "empati",
+    "label": "Mengakui perasaan orang",
+    "kind": "any",
+    "words": [
+     "maaf",
+     "paham",
+     "mengerti",
+     "terima kasih",
+     "kecewa",
+     "makasih"
+    ],
+    "weight": 26,
+    "good": "Pembaca langsung menurunkan tensinya.",
+    "bad": "Buka dengan empati, misalnya \"aku paham\" atau \"maaf\"."
+   },
+   {
+    "id": "fakta",
+    "label": "Ada fakta",
+    "kind": "any",
+    "words": [
+     "fakta",
+     "sebenarnya",
+     "kesepakatan",
+     "perjanjian",
+     "bukti",
+     "tanggal",
+     "data",
+     "laporan",
+     "sudah",
+     "awal"
+    ],
+    "need": 2,
+    "weight": 24,
+    "good": "Ada pegangan, bukan cuma perasaan.",
+    "bad": "Tambahkan fakta: tanggal, kesepakatan, atau bukti."
+   },
+   {
+    "id": "solusi",
+    "label": "Ada langkah berikutnya",
+    "kind": "any",
+    "words": [
+     "menghubungi",
+     "hubungi",
+     "akan",
+     "perbaiki",
+     "bicara",
+     "selesaikan",
+     "bertemu",
+     "solusi",
+     "siap"
+    ],
+    "weight": 24,
+    "good": "Orang melihat kamu menyelesaikan, bukan sekadar membela diri.",
+    "bad": "Tutup dengan langkah nyata, misalnya \"aku akan menghubungi beliau\"."
+   },
+   {
+    "id": "tenang",
+    "label": "Nadanya tenang",
+    "kind": "avoid",
+    "words": [
+     "bodoh",
+     "bohong",
+     "penipu",
+     "tolol",
+     "goblok",
+     "pembohong",
+     "fitnah",
+     "lapor polisi",
+     "dasar",
+     "bacot",
+     "anjing"
+    ],
+    "weight": 26,
+    "good": "Tidak ada yang bisa dipotong jadi bahan ribut.",
+    "bad": "Hapus kata yang menyerang. Itu yang akan di-screenshot."
+   }
+  ]
+ },
+ "kasus_bukti": {
+  "type": "sort",
+  "title": "Kumpulkan bukti",
+  "intro": "Klien memakai karyamu tanpa melunasi. Pilah mana yang bisa kamu lampirkan di tagihan resmi.",
+  "hint": "Bukti kuat punya tanggal, angka, atau kesepakatan tertulis.",
+  "buckets": [
+   "Bukti kuat",
+   "Bukan bukti"
+  ],
+  "cards": [
+   {
+    "t": "Chat klien menyetujui harga",
+    "b": "Bukti kuat"
+   },
+   {
+    "t": "File asli dengan tanggal pembuatan",
+    "b": "Bukti kuat"
+   },
+   {
+    "t": "Tangkapan layar unggahan klien",
+    "b": "Bukti kuat"
+   },
+   {
+    "t": "Faktur bernomor yang belum dibayar",
+    "b": "Bukti kuat"
+   },
+   {
+    "t": "Perasaanku bilang dia sengaja",
+    "b": "Bukan bukti"
+   },
+   {
+    "t": "Kata temannya, dia memang begitu",
+    "b": "Bukan bukti"
+   },
+   {
+    "t": "Unggahan sindiranku kemarin",
+    "b": "Bukan bukti"
+   },
+   {
+    "t": "Dia sempat online tapi tidak membalas",
+    "b": "Bukan bukti"
+   }
+  ]
+ },
+ "kasus_uang": {
+  "type": "sort",
+  "title": "Rencana uang minggu ini",
+  "intro": "Ibu kos mau melihat rencanamu. Pilah pengeluaran supaya sewa terbayar lebih dulu.",
+  "hint": "Yang membuatmu bisa tidur, makan, dan bekerja masuk Wajib.",
+  "buckets": [
+   "Wajib",
+   "Bisa ditunda",
+   "Tidak perlu"
+  ],
+  "cards": [
+   {
+    "t": "Sewa kos",
+    "b": "Wajib"
+   },
+   {
+    "t": "Makan sehari-hari",
+    "b": "Wajib"
+   },
+   {
+    "t": "Kuota untuk kirim tugas",
+    "b": "Wajib"
+   },
+   {
+    "t": "Sepatu baru yang sebenarnya belum rusak",
+    "b": "Bisa ditunda"
+   },
+   {
+    "t": "Lampu meja estetik",
+    "b": "Bisa ditunda"
+   },
+   {
+    "t": "Upgrade laptop yang masih jalan",
+    "b": "Bisa ditunda"
+   },
+   {
+    "t": "Langganan yang tidak pernah dibuka",
+    "b": "Tidak perlu"
+   },
+   {
+    "t": "Lapis baju ketujuh warna sama",
+    "b": "Tidak perlu"
+   },
+   {
+    "t": "Ikut arisan ponsel mewah",
+    "b": "Tidak perlu"
+   }
+  ]
+ },
+ "kasus_mikro": {
+  "type": "sort",
+  "title": "Serbuan pesan Pak Gunawan",
+  "intro": "Sembilan pesan masuk dalam lima menit. Pilah supaya kamu tidak panik dan Pak Gunawan tidak cemas.",
+  "hint": "Sekarang untuk yang merugikan bila telat. Yang mengubah cara kerja sebaiknya dibicarakan.",
+  "buckets": [
+   "Sekarang",
+   "Masuk jadwal",
+   "Bicarakan dulu"
+  ],
+  "cards": [
+   {
+    "t": "Harga di unggahan yang sudah tayang salah",
+    "b": "Sekarang"
+   },
+   {
+    "t": "Tautan pendaftaran klien tidak bisa dibuka",
+    "b": "Sekarang"
+   },
+   {
+    "t": "Klien menunggu jawaban sebelum jam 10",
+    "b": "Sekarang"
+   },
+   {
+    "t": "Laporan bulanan untuk minggu depan",
+    "b": "Masuk jadwal"
+   },
+   {
+    "t": "Rapikan nama folder",
+    "b": "Masuk jadwal"
+   },
+   {
+    "t": "Cari referensi untuk konten bulan depan",
+    "b": "Masuk jadwal"
+   },
+   {
+    "t": "Laporan tiap 30 menit",
+    "b": "Bicarakan dulu"
+   },
+   {
+    "t": "Kamera harus menyala delapan jam",
+    "b": "Bicarakan dulu"
+   },
+   {
+    "t": "Semua caption harus disetujui per kata",
+    "b": "Bicarakan dulu"
+   }
+  ]
  }
 }

@@ -2,6 +2,7 @@
  *  Feeds are worked out from the seed and the clock, so they keep moving without filling up the save file. */
 import { C } from './content'
 import * as W from './rintangan'
+import * as X from './kasus'
 import * as E from './engine'
 import { hashRoll, shuffled } from './rng'
 export type App = 'lifagram' | 'reads' | 'nyetok'
@@ -35,7 +36,7 @@ export function feed(g: E.GameState, app: App, now = g.minutes): Item[] {
     const i = (d + 400) * n + k, cyc = Math.floor(i / pool.length), p = shuffled(pool, g.seed, `${app}${cyc}`)[i % pool.length], id = `${p.id}@${d}.${k}`, at = Math.round((d - 1) * E.DAY + (k ? 360 + hashRoll(g.seed, id) * 960 : 20))
     if (at <= now) out.push({ id, app, by: p.by, text: p.t, at, pic: p.pic, sound: p.sound, tag: p.tag })
   }
-  for (const j of jobs(g, app, now)) out.push(j); for (const m of S(g).posts) if (m.app === app && m.at <= now) out.push(mineToItem(m)); for (const t of taskItems(g)) if (t.app === app) out.push(t); for (const [k, b] of Object.entries(g.briefs ?? {})) if ((b.kind === 'foto' ? 'lifagram' : 'nyetok') === app && b.at <= now) out.push({ id: 'b:' + k, app, by: b.by, text: b.caption, at: b.at, pic: { shot: b.shot }, sound: 'suara asli', tag: 'umum' })
+  out.push(...X.posts(g, app, now)); for (const j of jobs(g, app, now)) out.push(j); for (const m of S(g).posts) if (m.app === app && m.at <= now) out.push(mineToItem(m)); for (const t of taskItems(g)) if (t.app === app) out.push(t); for (const [k, b] of Object.entries(g.briefs ?? {})) if ((b.kind === 'foto' ? 'lifagram' : 'nyetok') === app && b.at <= now) out.push({ id: 'b:' + k, app, by: b.by, text: b.caption, at: b.at, pic: { shot: b.shot }, sound: 'suara asli', tag: 'umum' })
   return out.sort((a, b) => b.at - a.at)
 }
 /** Openings rotate: two or three are live on any given day. The dodgy one is always somewhere in the mix. */
@@ -62,6 +63,7 @@ const finalLikes = (g: E.GameState, m: MyPost) => Math.round((7 + account(g, m.a
 export function likes(g: E.GameState, p: Item): number {
   const mine = S(g).liked[p.id] ? 1 : 0; if (p.mine) return Math.floor(finalLikes(g, p.mine) * grow((g.minutes - p.at) / 60)) + mine
   if (p.task) { const w = g.posts.find(x => x.id === p.task)!; return (w.likes || Math.floor(18 * grow((g.minutes - p.at) / 60))) + mine }
+  if (p.tag === 'viral') return Math.floor((2200 + 3800 * hashRoll(g.seed, 'lk' + p.id)) * grow((g.minutes - p.at) / 60)) + mine
   const f = who(g, p.by).followers; return Math.floor((6 + f * (0.03 + 0.09 * hashRoll(g.seed, 'lk' + p.id))) * grow((g.minutes - p.at) / 60)) + mine
 }
 export function followers(g: E.GameState, id = S(g).acct): number {
@@ -84,7 +86,7 @@ export function judge(app: App, text: string, pic: Pic | undefined, minutes: num
 export interface Comment { by: string; text: string; at: number; me?: boolean; reply?: boolean }
 export function comments(g: E.GameState, p: Item): Comment[] {
   const out: Comment[] = [], T = C.social.comments, people = shuffled(C.social.authors.filter(a => a.npc && a.id !== p.by), g.seed, 'c' + p.id), own = p.mine ?? (p.task ? g.posts.find(x => x.id === p.task) : null)
-  const n = own ? Math.min(7, 1 + Math.floor((p.mine ? finalLikes(g, p.mine) : g.posts.find(x => x.id === p.task)!.likes) / 7)) : 1 + Math.floor(hashRoll(g.seed, 'n' + p.id) * 4), sc = p.mine?.score ?? (p.task ? g.posts.find(x => x.id === p.task)!.quality : 0), pool = shuffled(own ? (sc >= 62 ? [...T.good, ...T.mid] : sc >= 40 ? T.mid : T.low) : T[p.tag] ?? T.umum, g.seed, 't' + p.id)
+  const n = own ? Math.min(7, 1 + Math.floor((p.mine ? finalLikes(g, p.mine) : g.posts.find(x => x.id === p.task)!.likes) / 7)) : p.tag === 'viral' ? 7 : 1 + Math.floor(hashRoll(g.seed, 'n' + p.id) * 4), sc = p.mine?.score ?? (p.task ? g.posts.find(x => x.id === p.task)!.quality : 0), pool = shuffled(own ? (sc >= 62 ? [...T.good, ...T.mid] : sc >= 40 ? T.mid : T.low) : T[p.tag] ?? T.umum, g.seed, 't' + p.id)
   for (let i = 0; i < Math.min(n, pool.length, people.length); i++) out.push({ by: people[i].id, text: pool[i], at: Math.round(p.at + 8 + (i + hashRoll(g.seed, `ca${i}${p.id}`)) * 55) })
   for (const c of S(g).comments) if (c.on === p.id) { out.push({ by: c.acct, text: c.text, at: c.at, me: true }); const k = 'r' + c.at + p.id, voice = p.mine || p.task ? people[Math.floor(hashRoll(g.seed, k + 'w') * people.length)].id : p.by; if (c.text.trim().length > 2 && hashRoll(g.seed, k) < 0.78) { const q = c.text.includes('?') ? T.ask : T.reply; out.push({ by: voice, text: q[Math.floor(hashRoll(g.seed, k + 't') * q.length)], at: c.at + 12 + Math.round(hashRoll(g.seed, k + 'd') * 30), reply: true }) } }
   return out.filter(c => c.at <= g.minutes).sort((a, b) => a.at - b.at)
@@ -110,7 +112,7 @@ export function publish(g: E.GameState, o: { app: App; text: string; pic?: Pic }
   const text = o.text.trim(); if (text.length < 3) return null; const today = S(g).posts.filter(p => p.acct === S(g).acct && p.app === o.app && E.day(p.at) === E.day(g.minutes)).length, j = judge(o.app, text, o.pic, g.minutes, today)
   const m: MyPost = { id: `me${g.counter++}`, app: o.app, acct: S(g).acct, text: text.slice(0, 280), pic: o.pic, at: g.minutes, score: j.score }; S(g).posts.push(m); if (S(g).posts.length > 80) S(g).posts.shift()
   if (daily(g, 'post', 2)) { E.addSkill(g, 'menulis', j.score >= 60 ? 4 : 2); need(g, 'mood', 3); need(g, 'social', 4) }
-  W.post(g); E.setFlag(g, 'first_post'); bump(g); E.update(g); return m
+  g.stats.unggah = (g.stats.unggah ?? 0) + 1; W.post(g); E.setFlag(g, 'first_post'); bump(g); E.update(g); return m
 }
 export function story(g: E.GameState, o: { text: string; pic?: Pic; bg: string }) { S(g).stories.push({ id: `st${g.counter++}`, acct: S(g).acct, text: o.text.trim().slice(0, 90), pic: o.pic, bg: o.bg, at: g.minutes }); if (S(g).stories.length > 20) S(g).stories.shift(); if (daily(g, 'story', 2)) need(g, 'social', 3); bump(g) }
 /** Upload approved client work yourself: your caption, your timing, and a small bonus when the numbers come in. */
