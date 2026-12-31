@@ -43,13 +43,13 @@ export class Stage {
   // ------------------------------------------------------------ scene loading
   async sync(force = false) {
     const g = useStore.getState().g; if (!g) return; if (this.loading) { this.again = true; return }
-    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags), look = JSON.stringify(g.look), changed = g.place !== this.envId
+    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags), look = JSON.stringify(g.look), changed = g.place !== this.envId || (room && (this.env as R.Shell | undefined)?.house !== g.kos.id) || (room && (this.env as R.Shell).house !== g.kos.id)
     if (!force && !changed && slots === this.slots && look === this.look) return
     this.loading = true
     try {
       if (look !== this.look) { await this.player.c.setLook(g.look); this.look = look }
       if (changed || force || (skip && this.slots.startsWith('~') ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots) !== this.slots) {
-        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : C.environments[g.place], view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...live.placements.filter(p => p.prop === 'window' || p.prop === 'door')], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.grid = buildGrid(this.env, g.slots); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
+        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : C.environments[g.place], view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...R.fixtures(g)], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.grid = buildGrid(this.env, g.slots); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
         if (changed) { const first = !this.envId; this.envId = g.place; this.enter(first); this.placeNpcs(true) }
       }
       this.ready = true; this.onReady?.()
@@ -93,6 +93,8 @@ export class Stage {
   lie(done: () => void) { const p = this.player, l = this.spot('bed').lie!; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.idle = 'sleep'; p.c.play('sleep', 0); p.mood = 'closed'; return true }, this.wait(1), () => { done(); return true }) }
   /** On the bed, phone held up over the face. */
   lounge() { const p = this.player, l = this.spot('bed').lie!; p.path = []; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.idle = 'scroll'; p.c.play('scroll', 0); p.mood = 'neutral'; void p.c.equip('phoneLie'); return true }) }
+  /** Up on the roof of the bathroom, book in hand, then down the ladder again. */
+  loft(done: () => void) { const p = this.player, b = (this.env as R.Shell).plan.block; if (!b) { done(); return } const [x0, , , z1] = b.rect, back = [p.pos.x, p.pos.z]; p.path = []; p.steps = [() => { p.pos.set(x0 + 0.72, b.h - 0.02, z1 - 0.42); p.rot = rad(10); p.idle = 'seatedIdle'; p.c.play('seatedIdle', 0); p.mood = 'happy'; return true }, this.wait(4.2), () => { p.pos.set(back[0], 0, back[1]); p.idle = 'idle'; p.mood = 'neutral'; p.c.play('idle', 0); done(); return true }] }
   /** The phone panel is open or closed: hold the phone while it is, put it away and stand up after. */
   phone(on: boolean) { const p = this.player; if (on) { if (p.idle !== 'scroll' && !p.seated) { this.cancel(); void p.c.equip('phone') } return } void p.c.equip(undefined); if (p.idle === 'scroll') { p.idle = 'idle'; this.rise() } }
   /** Morning: open the eyes first, look about, then climb out and stretch. */
@@ -217,7 +219,7 @@ export class Stage {
     this.lift += ((this.builder.on ? 1 : 0) - this.lift) * (1 - Math.exp(-dt * 6)); this.aside += ((st.panel === 'phone' && vw() > vh() ? 1 : 0) - this.aside) * (1 - Math.exp(-dt * 6)); if (this.aside > 0.002 || this.lift > 0.002) camera.setViewOffset(vw(), vh(), Math.round(this.aside * Math.min(vw() * 0.2, 230)), Math.round(this.lift * vh() * 0.07), vw(), vh()); else if (camera.view?.enabled) camera.clearViewOffset()
     camera.position.copy(c.look).addScaledVector(dir, d); const up = talk ? 0.0 : 0; camera.lookAt(c.look.x, c.look.y + up + (talk ? 0.15 : 0), c.look.z)
     if (st.tidur) { camera.updateMatrixWorld(); const q = new V(this.player.pos.x, this.player.pos.y + 0.75, this.player.pos.z).project(camera); this.dozing = [(q.x + 1) / 2, (1 - q.y) / 2] }
-    for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : c.pitch > rad(58); w.obj.visible = !hide }
+    for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : s === 'block' ? dir.z < -0.12 || dir.x > 0.12 : c.pitch > rad(58); w.obj.visible = !hide }
   }
   private markers(g: E.GameState) {
     const qs = E.activeQuest(g).filter(x => x.step?.mark), here = B.waiting(g) && this.npcs.get('dinur')?.place === this.envId, q = here ? { step: { mark: 'npc:dinur' } } : qs[0], m = this.marker; m.visible = false; const st = useStore.getState(); if (!q || busy(st) || this.lens.on) return; const [k, a, b] = q.step.mark!.split(':'); let at: THREE.Vector3 | null = null; const exitTo = (place: string | null) => { if (!place) return; const s = this.env.spots.find(x => x.exit?.to === place) ?? this.env.spots.find(x => x.exit?.to === 'gang'); if (s) at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.25, s.hit[2]) }

@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { blip, express, feeling, play, playing, songName } from '../audio'
 import { C } from '../core/content'
-import * as B from '../core/atasan'
 import * as W from '../core/rintangan'
 import * as X from '../core/kasus'
 import * as E from '../core/engine'
@@ -10,13 +9,14 @@ import { speaking } from '../render/speaking'
 import { busy, useStore } from '../store'
 import { isTouch, vh, vw } from '../rotate'
 import { Pad } from './Pad'
+import { Todo } from './Todo'
 import * as S from '../core/social'
 import { Icon } from './bits'
 import { Avatar } from './Shot'
 import { MiniMap } from './CityMap'
 export const NEEDS: [string, string][] = [['energy', 'Energi'], ['hunger', 'Kenyang'], ['mood', 'Suasana'], ['social', 'Sosial']]
 export function Hud() {
-  const { g, speed, set, open, panel, talk, challenge, settings, setSettings } = useStore(), q = E.activeQuest(g!)[0], job = B.waiting(g!), unread = g!.messages.filter(m => !m.read).length, night = E.hour(g!.minutes) >= 18.5 || E.hour(g!.minutes) < 5.5
+  const { g, speed, set, open, panel, talk, challenge, settings, setSettings } = useStore(), unread = g!.messages.filter(m => !m.read).length, night = E.hour(g!.minutes) >= 18.5 || E.hour(g!.minutes) < 5.5
   if (talk || challenge || panel === 'computer' || panel === 'peta' || panel === 'decor' || panel === 'kamera') return null
   const cap = g!.level >= E.levelCap(g!), xp = cap ? 100 : (g!.xp / E.xpFor(g!.level)) * 100, music = settings.music > 0
   return <div className={`hud ${isTouch() ? 'touch' : ''}`}><button className="me-card" onClick={() => { play('open'); open('profil') }} aria-label={`Profil ${g!.name}, level ${g!.level}. ${NEEDS.map(([k, n]) => `${n} ${Math.round(g!.needs[k])}`).join(', ')}`}>
@@ -27,10 +27,9 @@ export function Hud() {
     <button className="gear round" onClick={() => { play('open'); open('pause') }} aria-label="Jeda dan pengaturan"><Icon n="gear" /></button><MiniMap /></>}
     {panel !== 'phone' && <button className="cam-btn round" onClick={() => { play('open'); open('kamera') }} aria-label="Buka kamera HP"><Icon n="camera" size={26} /></button>}
     {panel !== 'phone' && g!.place === 'room' && <button className="tata" onClick={() => { play('open'); open('decor') }}><Icon n="sofa" size={24} />Tata kamar</button>}
-    {q?.step && <button className="sticky" onClick={() => { play('open'); open('phone', 'misi') }}><b>{q.q.title}</b><span>{q.step.text}</span></button>}
+    <Todo />
     {panel !== 'phone' && (W.active(g!).length > 0 || (g!.stats.debt ?? 0) > 0) && <div className="woes">{(g!.stats.debt ?? 0) > 0 && <button className="sewa-chip" onClick={() => { play('open'); open('phone', 'dompet') }}><Icon n="wallet" size={18} /><b>Sewa nunggak</b>{X.daysLeft(g!) > 1 ? `${X.daysLeft(g!)} hari lagi` : 'hari terakhir'}</button>}{W.active(g!).map(o => { const n = C.rintangan.names[o.id], h = Math.ceil((o.until - g!.minutes) / 60); return <span key={o.id} title={n.d}><Icon n={n.i} size={18} /><b>{n.t}</b>{o.id === 'ngantuk' ? 'tidur dulu, ya' : `${h} jam lagi`}</span> })}</div>}
     {!panel && isTouch() && <Pad />}
-    {job && <button className={`sticky boss ${q?.step ? '' : 'solo'}`} onClick={() => { play('open'); open('phone', 'pesan') }}><b>{B.KIND[job.kind]} bareng Dinur</b><span>{job.title}, di kafe jam 9 sampai 5</span></button>}
     {panel !== 'phone' && <button className="phone-btn" onClick={() => { play('open'); open('phone', '') }} aria-label={`Buka ponsel${unread ? `, ${unread} pesan baru` : ''}`}><Icon n="phone" size={30} />{unread > 0 && <em>{unread}</em>}</button>}</div>
 }
 export function Toasts() {

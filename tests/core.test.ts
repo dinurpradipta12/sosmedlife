@@ -73,7 +73,7 @@ describe('full story', () => {
   })
 })
 describe('boarding house', () => {
-  it('charges the first payment and furnishes the room', () => { for (const h of C.kos.houses) for (const r of C.kos.rooms) { const g = E.newGame({ name: 'A', handle: 'a.b', look: E.DEFAULT_LOOK, seed: 3, kos: { id: h.id, room: r.id, term: 'minggu' } }), p = E.kosPrice(h.id, r.id, 'minggu'); expect(g.money).toBe(C.economy.startMoney - p.pay); expect(g.money).toBeGreaterThan(0); for (const i of r.items) expect(g.owned).toContain(i) } })
+  it('charges the first payment and furnishes the room', () => { for (const h of C.kos.houses.filter(x => !x.level)) for (const r of C.kos.rooms) { const g = E.newGame({ name: 'A', handle: 'a.b', look: E.DEFAULT_LOOK, seed: 3, kos: { id: h.id, room: r.id, term: 'minggu' } }), p = E.kosPrice(h.id, r.id, 'minggu'); expect(g.money).toBe(C.economy.startMoney - p.pay); expect(g.money).toBeGreaterThan(0); for (const i of r.items) expect(g.owned).toContain(i) } })
   it('collects rent on the chosen terms', () => { const g = E.newGame({ name: 'A', handle: 'a.b', look: E.DEFAULT_LOOK, seed: 3, kos: { id: 'melati', room: 'kosongan', term: 'bulan' } }); const m = g.money; E.pass(g, 20 * E.DAY); expect(g.money).toBe(m); g.money = 1e6; E.pass(g, 9 * E.DAY); expect(g.money).toBe(1e6 - g.kos.rent) })
 })
 describe('social apps', () => {

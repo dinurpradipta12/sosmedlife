@@ -29,7 +29,7 @@ export interface Invoice { id: string; label: string; client: string; amount: nu
 export interface Project { id: string; fee: number; extra: number; scope: string | null; paidFinal: boolean }
 export interface Post { id: string; platform: 'linimasa' | 'kilas'; task: string; at: number; likes: number; text: string; quality: number; live?: boolean; self?: boolean }
 /** Where the player lives, and on what terms. */
-export interface Kos { id: string; room: string; rent: number; every: number; due?: number }
+export interface Kos { id: string; room: string; rent: number; every: number; due?: number; /** The day this deal began. */ from?: number; deposit?: number }
 export interface Message { id: number; from: string; text: string; at: number; read: boolean }
 export interface GameState {
   version: number; seed: number; rng: number; name: string; handle: string; look: Look; minutes: number; place: string; weather: string
@@ -343,12 +343,14 @@ export function pass(g: GameState, mins: number, asleep = false) {
 }
 function newDay(g: GameState) {
   const d = day(g.minutes); g.weather = 'clear'
-  if ((d - 1) % g.kos.every === 0 && d > 1 && !g.claimed['$rent:' + d]) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { g.stats.debt = (g.stats.debt ?? 0) + r.amount; X.late(g); message(g, kosHouse(g).mom.name, `Sewanya belum masuk, ya. Ibu tunggu paling lama ${X.daysLeft(g)} hari lagi.`) } } }
+  if (rentDay(g, d) && !g.claimed['$rent:' + d]) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { g.stats.debt = (g.stats.debt ?? 0) + r.amount; X.late(g); message(g, kosHouse(g).mom.name, `Sewanya belum masuk, ya. Ibu tunggu paling lama ${X.daysLeft(g)} hari lagi.`) } } }
   for (const [id, until] of Object.entries(g.subs)) if (g.minutes >= until) { if (ledger(g, `sub:${id}:${d}`, `${itemDef(id).name} (perpanjangan)`, -itemDef(id).price)) g.subs[id] = until + C.economy.subscriptionDays * DAY; else { delete g.subs[id]; toast(g, `${itemDef(id).name} berhenti karena saldo kurang`, 'warn') } }
   B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); A.newDay(g); W.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
   if (X.nextRent(g) - d === 2 && !g.stats.debt && 'class_done' in g.flags && hashRoll(g.seed, 'awal' + d) < 0.5) X.plan(g, 'sewa_awal', 8)
   if (g.lastEventDay < d && roll(g) < 0.6) { g.lastEventDay = d; const e = pickWeighted(g, C.events.filter(x => check(g, x.cond))); if (e) { apply(g, e.effects); message(g, e.title, e.text) } }
 }
+/** Rent falls due every so many days, counted from the day you moved in. */
+export const rentDay = (g: GameState, d: number) => { const f = g.kos.from ?? 1; return d > f && (d - f) % g.kos.every === 0 }
 /** Small real-time tick from the game loop. */
 export function tick(g: GameState, mins: number) { if (g.over) return; pass(g, mins); if ((g.stats.debt ?? 0) > 0 && g.money >= g.stats.debt + 50000) X.pay(g, 'bayar'); X.evict(g); if (!g.over) W.tick(g); update(g) }
 

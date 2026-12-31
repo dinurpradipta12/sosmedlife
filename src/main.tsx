@@ -20,4 +20,4 @@ startStat()
 startWake()
 createRoot(document.getElementById('root')!).render(<App />)
 if ('serviceWorker' in navigator && import.meta.env.PROD && self === top) navigator.serviceWorker.register('./sw.js').catch(() => { /* offline play is a bonus */ })
-;(window as unknown as { __jp: unknown }).__jp = { store: useStore, laptop: () => import('./ui/interactions').then(m => m.openComputer()), stage: () => stage, audio: () => import('./audio'), fresh: () => import('./core/engine').then(E => E.newGame({ name: 'Tes', handle: 'tes', look: E.DEFAULT_LOOK })) }
+;(window as unknown as { __jp: unknown }).__jp = { store: useStore, laptop: () => import('./ui/interactions').then(m => m.openComputer()), stage: () => stage, audio: () => import('./audio'), room: () => import('./core/room'), fresh: () => import('./core/engine').then(E => E.newGame({ name: 'Tes', handle: 'tes', look: E.DEFAULT_LOOK })) }

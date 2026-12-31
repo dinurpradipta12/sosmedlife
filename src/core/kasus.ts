@@ -6,6 +6,7 @@ import type { Cond, Dialogue, Effect } from './schema'
 import type { Item } from './social'
 import * as W from './rintangan'
 import * as A from './agensi'
+import * as R from './room'
 export interface Plan { id: string; at: number; now?: boolean }
 /** One run of a story: who it is about, how big the sums are, what is still owed, and when it may come back. */
 export interface Arc { n: number; k: number; owe: number; on: boolean; at: number }
@@ -55,7 +56,7 @@ export const posts = (g: E.GameState, app: string, now: number): Item[] => (g.vi
 export const GRACE = 5
 /** What the landlady wants now: the arrears, or else the coming payment. */
 export const rentDue = (g: E.GameState) => g.stats.debt || g.kos.rent
-export const nextRent = (g: E.GameState) => { const d = E.day(g.minutes); return d + g.kos.every - ((d - 1) % g.kos.every) }
+export const nextRent = (g: E.GameState) => { const d = E.day(g.minutes); return d + g.kos.every - ((((d - (g.kos.from ?? 1)) % g.kos.every) + g.kos.every) % g.kos.every) }
 export const daysLeft = (g: E.GameState) => (g.stats.debt && g.kos.due ? Math.max(0, Math.ceil((g.kos.due - g.minutes) / E.DAY)) : 99)
 export const canPay = (g: E.GameState, part: number) => g.money >= Math.ceil(rentDue(g) * part)
 export function late(g: E.GameState) { g.kos.due ??= g.minutes + GRACE * E.DAY; const w = W.state(g); w.plan = (w.plan ?? []).filter(p => W.def(p.id)?.arc !== SEWA); plan(g, 'sewa_telat', 2); warn(g) }
@@ -81,7 +82,7 @@ export function comeback(g: E.GameState) {
   g.stats.debt = 0; g.stats.rantau = (g.stats.rantau ?? 1) + 1; g.over = undefined; g.viral = []; g.reputation = Math.round(g.reputation * 0.7); delete g.flags.kirim_ibu; if (g.boss) { g.boss.id = null; g.boss.done = false }
   if (g.agency) { g.agency = undefined; E.message(g, 'Dinur', 'Agensimu tutup dulu, ya. Timmu sudah kutitipkan ke tempat baik. Nanti kita bangun lagi.') }
   const w = W.state(g); Object.assign(w, { plan: [], on: [], ask: null, game: null, next: g.minutes + 20 * 60 }); for (const a of Object.values(w.arcs ?? {})) a.on = false
-  const deal = E.kosPrice('melati', 'kosongan', 'minggu'); g.kos = { id: 'melati', room: 'kosongan', rent: deal.pay, every: deal.days }; E.ledger(g, 'modal:' + g.counter++, 'Modal merantau lagi dari Ibu', FRESH); E.ledger(g, 'rent:' + E.day(g.minutes), `Bayar kos di depan, ${E.kosHouse(g).name}`, -deal.pay)
+  const deal = E.kosPrice('melati', 'kosongan', 'minggu'); g.kos = { id: 'melati', room: 'kosongan', rent: deal.pay, every: deal.days }; R.arrange(g, false); E.ledger(g, 'modal:' + g.counter++, 'Modal merantau lagi dari Ibu', FRESH); E.ledger(g, 'rent:' + E.day(g.minutes), `Bayar kos di depan, ${E.kosHouse(g).name}`, -deal.pay)
   Object.assign(g.needs, { energy: 85, hunger: 75, mood: 60, social: 65 }); g.place = 'room'; E.message(g, 'Ibu', 'Hati-hati di jalan, ya. Kali ini sewanya dicatat di kalender. Rumah selalu ada buat kamu.'); g.goals = undefined; E.update(g)
 }
 // ---------------------------------------------------------------- effects from dialogue

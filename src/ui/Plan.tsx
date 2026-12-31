@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { PROPS } from '../core/content'
-import type { Environment } from '../core/schema'
+import { partition } from '../core/room'
+import type { Environment, KosPlan } from '../core/schema'
 const S = '#6b4a3a', W = { stroke: S, strokeWidth: 0.045, strokeLinejoin: 'round' as const }
 const R = (x: number, z: number, w: number, d: number, f: string, r = 0.06) => <rect x={x - w / 2} y={z - d / 2} width={w} height={d} rx={Math.min(r, w / 2, d / 2)} fill={f} {...W} />
 const O = (x: number, z: number, r: number, f: string) => <circle cx={x} cy={z} r={r} fill={f} {...W} />
@@ -27,8 +28,8 @@ function top(id: string, w: number, d: number): ReactNode {
 }
 const FLAT = /^rug/
 /** Floor plan of an indoor place, drawn from what is really standing there. */
-export function Plan({ env }: { env: Environment & { chair?: { prop: string; x: number; z: number; r: number } } }) {
-  const [W0, D0] = env.size, all = [...env.placements.filter(p => p.prop && !p.hang), ...(env.chair ? [{ ...env.chair, y: undefined, wall: undefined }] : [])].sort((a, b) => rank(a) - rank(b))
-  return <><rect x={-W0 / 2} y={-D0 / 2} width={W0} height={D0} fill="none" stroke="#fff6e2" strokeWidth="0.26" />{all.map((p, i) => { const m = PROPS[p.prop!]; if (!m) return null; const w = m[3] - m[0], d = m[5] - m[2]; return <g key={i} transform={`translate(${p.x} ${p.z}) rotate(${-p.r}) translate(${(m[0] + m[3]) / 2} ${p.wall ? 0.02 : (m[2] + m[5]) / 2})`}>{top(p.prop!, w, d)}</g> })}</>
+export function Plan({ env }: { env: Environment & { plan?: KosPlan; chair?: { prop: string; x: number; z: number; r: number } } }) {
+  const [W0, D0] = env.size, plan = env.plan, all = [...env.placements.filter(p => p.prop && !p.hang), ...(env.chair ? [{ ...env.chair, y: undefined, wall: undefined }] : [])].sort((a, b) => rank(a) - rank(b))
+  return <><rect x={-W0 / 2} y={-D0 / 2} width={W0} height={D0} fill="none" stroke="#fff6e2" strokeWidth="0.26" />{plan?.zone && <><rect x={plan.zone.rect[0]} y={plan.zone.rect[1]} width={plan.zone.rect[2] - plan.zone.rect[0]} height={plan.zone.rect[3] - plan.zone.rect[1]} fill={plan.zone.glass ? '#c2946a' : '#d58668'} />{partition(plan.zone, plan.size).map((s, i) => <line key={i} x1={s.ax === 'x' ? s.at : s.a} x2={s.ax === 'x' ? s.at : s.b} y1={s.ax === 'x' ? s.a : s.at} y2={s.ax === 'x' ? s.b : s.at} stroke={plan.zone!.glass ? '#8fc0d0' : '#a8683a'} strokeWidth="0.12" />)}</>}{plan?.block && R((plan.block.rect[0] + plan.block.rect[2]) / 2, (plan.block.rect[1] + plan.block.rect[3]) / 2, plan.block.rect[2] - plan.block.rect[0], plan.block.rect[3] - plan.block.rect[1], '#b5d3d0')}{all.map((p, i) => { const m = PROPS[p.prop!]; if (!m) return null; const w = m[3] - m[0], d = m[5] - m[2]; return <g key={i} transform={`translate(${p.x} ${p.z}) rotate(${-p.r}) translate(${(m[0] + m[3]) / 2} ${p.wall ? 0.02 : (m[2] + m[5]) / 2})`}>{top(p.prop!, w, d)}</g> })}</>
 }
 const rank = (p: { prop?: string; y?: number; wall?: string }) => (FLAT.test(p.prop!) ? 0 : p.y && !p.wall ? 2 : 1)

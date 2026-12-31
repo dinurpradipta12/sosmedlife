@@ -1,7 +1,7 @@
 /** Hands-on furnishing: pick a piece up, slide it over the floor or a wall, turn it, put it down where it fits. */
 import * as THREE from 'three'
 import { play } from '../audio'
-import { C, PROPS } from '../core/content'
+import { PROPS } from '../core/content'
 import * as R from '../core/room'
 import { useStore } from '../store'
 import { matte } from './assets'
@@ -12,13 +12,13 @@ export class Builder {
   on = false; key: string | null = null; held = false; undo: string[] = []
   private s: Stage; private ghost = new THREE.Group(); private old: THREE.Group[] = []; private at: R.Piece | null = null; private off = new V(); private lift = 0; private rot = 0; private plate: THREE.Mesh; private grid: THREE.LineSegments; private view = { yaw: 0, pitch: 0, dist: 0 }
   constructor(s: Stage) {
-    this.s = s; const [W, D] = C.environments.room.size, p: number[] = []; for (let x = -W / 2; x <= W / 2 + 0.01; x += 0.4) p.push(x, 0, -D / 2, x, 0, D / 2); for (let z = -D / 2; z <= D / 2 + 0.01; z += 0.4) p.push(-W / 2, 0, z, W / 2, 0, z)
-    this.grid = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.LineBasicMaterial({ color: '#fffdf5', transparent: true, opacity: 0.5 })); this.grid.position.y = 0.012
+    this.s = s; this.grid = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#fffdf5', transparent: true, opacity: 0.5 })); this.grid.position.y = 0.012
     this.plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#7fc56a', transparent: true, opacity: 0.6, depthWrite: false })); this.plate.renderOrder = 2
   }
   private get g() { return useStore.getState().g! }
   private tell(why: string | null = null) { useStore.setState({ build: { key: this.key, why, moving: this.held } }) }
-  start() { if (this.on) return; this.on = true; this.undo = []; const c = this.s.cam, p = this.s.player; this.view = { yaw: c.tYaw, pitch: c.tPitch, dist: c.tDist }; c.tPitch = rad(54); c.tDist = 10.8; this.s.cancel(); p.seated = null; p.idle = 'idle'; p.c.play('idle', 0); void p.c.equip(undefined); p.c.group.visible = false; this.s.scene.add(this.grid); this.tell() }
+  private rule() { const [W, D] = R.sizeOf(this.g), p: number[] = []; for (let x = -W / 2; x <= W / 2 + 0.01; x += 0.4) p.push(x, 0, -D / 2, x, 0, D / 2); for (let z = -D / 2; z <= D / 2 + 0.01; z += 0.4) p.push(-W / 2, 0, z, W / 2, 0, z); this.grid.geometry.dispose(); this.grid.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)) }
+  start() { if (this.on) return; this.on = true; this.rule(); this.undo = []; const c = this.s.cam, p = this.s.player; this.view = { yaw: c.tYaw, pitch: c.tPitch, dist: c.tDist }; c.tPitch = rad(54); c.tDist = 10.8 * Math.max(1, R.sizeOf(this.g)[0] / 5.6); this.s.cancel(); p.seated = null; p.idle = 'idle'; p.c.play('idle', 0); void p.c.equip(undefined); p.c.group.visible = false; this.s.scene.add(this.grid); this.tell() }
   stop() { if (!this.on) return; this.select(null); this.on = false; this.grid.removeFromParent(); const c = this.s.cam, p = this.s.player; c.tYaw = this.view.yaw; c.tPitch = this.view.pitch; c.tDist = this.view.dist; p.c.group.visible = true; void this.s.sync().then(() => this.s.stepOut()) }
   /** The scene without the lifted piece is ready: older copies can go. */
   settled(skip: string | null) { this.old.forEach(o => o.removeFromParent()); this.old = []; void skip }
@@ -43,7 +43,7 @@ export class Builder {
   }
   private floor(ray: THREE.Ray, y = 0) { const t = (y - ray.origin.y) / ray.direction.y; return t > 0 ? ray.at(t, new V()) : null }
   private wall(ray: THREE.Ray): { wall: R.Side; along: number; y: number } | null {
-    const [W, D] = C.environments.room.size, up = new Set(this.s.world?.walls.filter(w => w.obj.visible).map(w => w.side)); let best: { d: number; wall: R.Side; along: number; y: number } | null = null
+    const [W, D] = R.sizeOf(this.g), up = new Set(this.s.world?.walls.filter(w => w.obj.visible).map(w => w.side)); let best: { d: number; wall: R.Side; along: number; y: number } | null = null
     for (const [w, ax, c] of [['n', 'z', -D / 2], ['s', 'z', D / 2], ['e', 'x', W / 2], ['w', 'x', -W / 2]] as const) { if (!up.has(w)) continue; const t = (c - ray.origin[ax]) / ray.direction[ax]; if (t <= 0) continue; const p = ray.at(t, new V()), along = ax === 'z' ? p.x : p.z, len = (ax === 'z' ? W : D) / 2, out = Math.max(0, Math.abs(along) - len) + Math.max(0, p.y - 2.4, -p.y); if (!best || out < best.d) best = { d: out, wall: w, along, y: p.y } }
     return best
   }
@@ -54,7 +54,7 @@ export class Builder {
   }
   drag(ray: THREE.Ray) {
     const k = this.key, p = this.at; if (!k || !p) return; const g = this.g; let to: R.Piece
-    if (R.kindOf(k) === 'wall') { const h = this.wall(ray); if (!h) return; to = R.onWall(R.propOf(g, k), h.wall, h.along + this.off.x, h.y + this.off.y); to = R.tidy(g, k, to) } else { const f = this.floor(ray); if (!f) return; to = R.tidy(g, k, { ...p, x: f.x + this.off.x, z: f.z + this.off.z }) }
+    if (R.kindOf(k) === 'wall') { const h = this.wall(ray); if (!h) return; to = R.onWall(R.propOf(g, k), h.wall, h.along + this.off.x, h.y + this.off.y, R.sizeOf(g)); to = R.tidy(g, k, to) } else { const f = this.floor(ray); if (!f) return; to = R.tidy(g, k, { ...p, x: f.x + this.off.x, z: f.z + this.off.z }) }
     if (to.x === p.x && to.z === p.z && to.y === p.y && to.wall === p.wall) return; this.at = to; this.paint(R.problem(g, k, to))
   }
   drop() { this.held = false; this.commit() }

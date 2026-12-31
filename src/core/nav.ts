@@ -9,9 +9,9 @@ export function footprint(prop: string, x: number, z: number, r: number, trunk?:
   const m = PROPS[prop], a = (r * Math.PI) / 180, cx = (m[0] + m[3]) / 2, cz = (m[2] + m[5]) / 2
   return [x + cx * Math.cos(a) + cz * Math.sin(a), z - cx * Math.sin(a) + cz * Math.cos(a), (m[3] - m[0]) / 2, (m[5] - m[2]) / 2, a]
 }
-export function buildGrid(env: Environment, slots: Record<string, string | null>): Grid {
+export function buildGrid(env: Environment & { solids?: number[][] }, slots: Record<string, string | null>): Grid {
   const [W, D] = env.size, w = Math.floor(W / CELL), h = Math.floor(D / CELL), g: Grid = { x0: -W / 2, z0: -D / 2, w, h, cell: CELL, blocked: new Uint8Array(w * h) }
-  const boxes = env.placements.filter(p => p.collide !== false && !p.wall).map(p => { const prop = p.prop ?? C.items.find(i => i.id === slots[p.slot!])?.prop; return prop ? footprint(prop, p.x, p.z, p.r, p.trunk) : null }).filter(b => b !== null)
+  const boxes = env.placements.filter(p => p.collide !== false && !p.wall).map(p => { const prop = p.prop ?? C.items.find(i => i.id === slots[p.slot!])?.prop; return prop ? footprint(prop, p.x, p.z, p.r, p.trunk) : null }).filter(b => b !== null); for (const [x, z, hx, hz] of env.solids ?? []) boxes.push([x, z, hx, hz, 0])
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const [x, z] = center(g, i, j); let b = x < g.x0 + R || x > -g.x0 - R || z < g.z0 + R || z > -g.z0 - R
     for (const [cx, cz, hx, hz, a] of boxes) { if (b) break; const dx = x - cx, dz = z - cz, lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a), ox = Math.max(Math.abs(lx) - hx, 0), oz = Math.max(Math.abs(lz) - hz, 0); if (Math.hypot(ox, oz) < R) b = true }

@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { matte } from './assets'
 import { box, canvas, need } from './world'
+import type { KosPlan } from '../core/schema'
 export interface Yard { parts: { side: string; obj: THREE.Object3D }[] }
 type Put = [prop: string, x: number, z: number, r: number, side?: string, s?: number]
 /** What stands around each indoor place. Tall things belong to a side, and that side steps out of the way together with its wall. */
@@ -22,11 +23,14 @@ const SCENE: Record<string, Put[]> = {
   mall: [['hedge_planter', -3, -6, 0], ['hedge_planter', 3, -6, 0], ['monstera', 8, -4, 0], ['monstera', -8, -4, 0], ['monstera', -8, 4, 0], ['monstera', 8, 4, 0], ['bench', 0, 7, 180], ['cart_icecream', 9, 1, -90], ['vending', -9, 1, 90, 'w']]
 }
 const made = new Map<string, Promise<Yard>>()
-export const yard = (id: string, size: readonly number[]) => made.get(id) ?? (made.set(id, make(id, size)), made.get(id)!)
-async function make(id: string, [W, D]: readonly number[]): Promise<Yard> {
-  const list = SCENE[id]; if (!list) return { parts: [] }
+export const yard = (id: string, size: readonly number[], house = '', plan?: KosPlan) => { const k = id + house; return made.get(k) ?? (made.set(k, make(id, size, plan, house)), made.get(k)!) }
+/** Things that belong to the neighbour's open room, and things too close to a house without one. */
+const NEXT = new Set(['bed', 'desk', 'chair', 'fan', 'rug_batik'])
+async function make(id: string, [W, D]: readonly number[], plan?: KosPlan, house = ''): Promise<Yard> {
+  if (!SCENE[id]) return { parts: [] }; const up = plan?.up ?? 0, next = id === 'room' && (plan?.next ?? true), gx = plan ? W / 2 - 2.6 : 0, gz = plan ? D / 2 - 2.3 : 0, out = (v: number, k: number, edge: number) => (Math.abs(v) > edge ? v + Math.sign(v) * k : v)
+  let list = SCENE[id]; if (plan) { const swap = house.length % 3; list = list.filter(l => next || !NEXT.has(l[0])).map((l, i) => { const m = [...l] as unknown as Put; m[1] = out(l[1], gx, 2.55); m[2] = out(l[2], gz, 2.25); if (/^tree_/.test(m[0]) && house !== 'kenanga') m[0] = ['tree_green', 'tree_orange', 'tree_pink'][(i + swap) % 3]; return m }) }
   const P = await need([...new Set(list.map(l => l[0]))]), B: Record<string, THREE.BufferGeometry[]> = { low: [], n: [], s: [], e: [], w: [] }, parts: Yard['parts'] = [], SIZE = 46, S = 1536 / SIZE, X = (v: number) => (v + SIZE / 2) * S
-  for (const [p, x, z, r, side = 'low', s = 1] of list) { const g = P.get(p); if (g) B[side].push(g.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, -0.1, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (r * Math.PI) / 180), new THREE.Vector3(s, s, s)))) }
+  for (const [p, x, z, r, side = 'low', s = 1] of list) { const g = P.get(p); if (g) B[side].push(g.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, -0.1 - up, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (r * Math.PI) / 180), new THREE.Vector3(s, s, s)))) }
   let seed = 3; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }, x0 = W / 2, z0 = D / 2
   const tex = canvas(1536, 1536, c => {
     const rect = (x: number, z: number, w: number, d: number, col: string, r = 0.2) => { c.fillStyle = col; c.beginPath(); c.roundRect(X(x), X(z), w * S, d * S, r * S); c.fill() }
@@ -36,19 +40,19 @@ async function make(id: string, [W, D]: readonly number[]): Promise<Yard> {
     for (let i = 0; i < 1800; i++) { c.fillStyle = R() > 0.5 ? 'rgba(112,166,82,.5)' : 'rgba(220,238,176,.6)'; c.beginPath(); c.arc(R() * 1536, R() * 1536, 1.4 + R() * 1.5, 0, 7); c.fill() }
     // the lane in front, the path to the door, and a tiled terrace hugging the building
     const lane = z0 + 3; rect(-23, lane - 0.16, 46, 2.5, '#9cc173', 0); rect(-23, lane, 46, 2.2, '#ecd3a5', 0); for (let i = 0; i < 230; i++) { c.fillStyle = ['#f6e4c0', '#e2c594', '#f1dab0'][i % 3]; c.beginPath(); c.ellipse(X(-23 + R() * 46), X(lane + 0.15 + R() * 1.9), 3 + R() * 5, 2 + R() * 3, 0, 0, 7); c.fill() }
-    rect(x0 + 0.3, z0 - 1.4, 1.7, 4.8, '#e9cfa2', 0.3); const tx = -x0 - (id === 'room' ? 4 : 0.7), tw = 2 * x0 + (id === 'room' ? 5.6 : 2.4); rect(tx - 0.1, -z0 - 0.6, tw + 0.2, 2 * z0 + 1.5, '#b98a62', 0.25); rect(tx, -z0 - 0.5, tw, 2 * z0 + 1.3, '#e8d3b6', 0.2)
+    rect(x0 + 0.3, z0 - 1.4, 1.7, 4.8, '#e9cfa2', 0.3); const tx = -x0 - (next ? 4 : 0.7), tw = 2 * x0 + (next ? 5.6 : 2.4); rect(tx - 0.1, -z0 - 0.6, tw + 0.2, 2 * z0 + 1.5, '#b98a62', 0.25); rect(tx, -z0 - 0.5, tw, 2 * z0 + 1.3, '#e8d3b6', 0.2)
     c.strokeStyle = 'rgba(150,110,80,.28)'; c.lineWidth = 1.5; for (let x = tx; x < tx + tw; x += 0.5) { c.beginPath(); c.moveTo(X(x), X(-z0 - 0.5)); c.lineTo(X(x), X(z0 + 0.8)); c.stroke() } for (let z = -z0 - 0.5; z < z0 + 0.8; z += 0.5) { c.beginPath(); c.moveTo(X(tx), X(z)); c.lineTo(X(tx + tw), X(z)); c.stroke() }
   })
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex })); ground.position.y = -0.1; ground.receiveShadow = true; parts.push({ side: '', obj: ground })
-  if (id === 'room') {
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex })); ground.position.y = -0.1 - up; ground.receiveShadow = true; parts.push({ side: '', obj: ground })
+  if (next) {
     // the room next door, cut open like a doll's house, with the big speaker everybody in the lane knows
-    const cx = -4.5, w = 3.56, wall = '#e6cfd6', low = '#c79fae', t = 0.12
+    const cx = -4.5 - gx, w = 3.56, wall = '#e6cfd6', low = '#c79fae', t = 0.12
     B.low.push(box(cx, -0.06, 0, w, 0.1, D, '#cf9f74')); for (let i = 1; i < 8; i++) B.low.push(box(cx, -0.008, -D / 2 + (i * D) / 8, w, 0.006, 0.025, '#b88560'))
     B.n.push(box(cx, 1.175, -D / 2 - t / 2, w + t, 2.35, t, wall), box(cx, 0.36, -D / 2 + 0.01, w, 0.72, t, low), box(cx, 2.37, -D / 2 - t / 2, w + t, 0.05, t + 0.04, '#fff6e2')); B.w.push(box(cx - w / 2 - t / 2, 0.5, 0, t, 1, D, wall), box(cx - w / 2 - t / 2, 1.02, 0, t + 0.04, 0.05, D, '#fff6e2')); B.s.push(box(cx, 0.5, D / 2 + t / 2, w + t, 1, t, wall), box(cx, 1.02, D / 2 + t / 2, w + t, 0.05, t + 0.04, '#fff6e2'))
-    for (const dz of [0.95, 1.65]) B.low.push(box(-6, 0.46, dz, 0.42, 0.92, 0.5, '#3d3540'), box(-5.785, 0.62, dz, 0.02, 0.32, 0.32, '#8d8494'), box(-5.775, 0.62, dz, 0.02, 0.14, 0.14, '#f0c35a'), box(-5.785, 0.24, dz, 0.02, 0.24, 0.24, '#8d8494')); B.low.push(box(-6, 0.96, 1.3, 0.36, 0.1, 1.3, '#a8683a'), box(-5.98, 1.06, 1.3, 0.24, 0.12, 0.42, '#c4574a'))
+    for (const dz of [0.95, 1.65]) B.low.push(box(-6 - gx, 0.46, dz, 0.42, 0.92, 0.5, '#3d3540'), box(-5.785 - gx, 0.62, dz, 0.02, 0.32, 0.32, '#8d8494'), box(-5.775 - gx, 0.62, dz, 0.02, 0.14, 0.14, '#f0c35a'), box(-5.785 - gx, 0.24, dz, 0.02, 0.24, 0.24, '#8d8494')); B.low.push(box(-6 - gx, 0.96, 1.3, 0.36, 0.1, 1.3, '#a8683a'), box(-5.98 - gx, 1.06, 1.3, 0.24, 0.12, 0.42, '#c4574a'))
     // laundry day, and sandals by the door
-    for (const x of [-3.4, -0.9]) B.low.push(box(x, 0.65, 4, 0.06, 1.5, 0.06, '#8a5a3c')); B.low.push(box(-2.15, 1.36, 4, 2.5, 0.015, 0.015, '#fff6e2')); ['#e8a3a3', '#6fa3ad', '#f0c35a', '#fbefd9'].forEach((c, i) => B.low.push(box(-3 + i * 0.56, 1.1, 4, 0.4, 0.5, 0.03, c), box(-3 + i * 0.56, 1.28, 4, 0.58, 0.14, 0.03, c)))
-    for (const [x, z, c] of [[2.95, 1.2, '#4a6078'], [2.95, 1.36, '#4a6078'], [3.2, 1.75, '#c4574a'], [3.2, 1.9, '#c4574a']] as const) B.low.push(box(x, -0.06, z, 0.26, 0.05, 0.1, c))
+    for (const x of [-3.4, -0.9]) B.low.push(box(x, 0.65, 4 + gz, 0.06, 1.5, 0.06, '#8a5a3c')); B.low.push(box(-2.15, 1.36, 4 + gz, 2.5, 0.015, 0.015, '#fff6e2')); ['#e8a3a3', '#6fa3ad', '#f0c35a', '#fbefd9'].forEach((c, i) => B.low.push(box(-3 + i * 0.56, 1.1, 4 + gz, 0.4, 0.5, 0.03, c), box(-3 + i * 0.56, 1.28, 4 + gz, 0.58, 0.14, 0.03, c)))
+    for (const [x, z, c] of [[2.95, 1.2, '#4a6078'], [2.95, 1.36, '#4a6078'], [3.2, 1.75, '#c4574a'], [3.2, 1.9, '#c4574a']] as const) B.low.push(box(x + gx, -0.06, z, 0.26, 0.05, 0.1, c))
   }
   if (id === 'mall') for (const [s, x, z, w, d, c, a] of [['n', -7, -9, 6, 1.4, '#f2dfe2', '#d58bc0'], ['n', 0, -9, 6.4, 1.4, '#dfe9ee', '#5a7ba6'], ['n', 7, -9, 6, 1.4, '#eee3cd', '#e9803a'], ['w', -12, -4, 1.4, 6.4, '#e3ecd9', '#6f9470'], ['w', -12, 4, 1.4, 6.4, '#f2dfe2', '#c4574a'], ['e', 12, -4, 1.4, 6.4, '#eee3cd', '#7d6189'], ['e', 12, 4, 1.4, 6.4, '#dfe9ee', '#f0c35a'], ['s', -5, 11, 7, 1.4, '#e3ecd9', '#6fa3ad'], ['s', 5, 11, 7, 1.4, '#f2dfe2', '#e9803a']] as const) { const ew = w < d, k = s === 'w' || s === 'n' ? 1 : -1; B[s].push(box(x, 1.6, z, w, 3.4, d, c), box(ew ? x + k * 0.75 : x, 2.6, ew ? z : z + k * 0.75, ew ? 0.2 : w * 0.8, 0.6, ew ? d * 0.8 : 0.2, a), box(ew ? x + k * 0.72 : x, 1.05, ew ? z : z + k * 0.72, ew ? 0.06 : w * 0.7, 1.7, ew ? d * 0.7 : 0.06, '#b9d8e0')) }
   for (const [k, gs] of Object.entries(B)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const m = new THREE.Mesh(mergeGeometries(gs)!, matte); gs.forEach(g => g.dispose()); m.receiveShadow = true; m.castShadow = k === 'low'; parts.push({ side: k === 'low' ? '' : k, obj: m }) }

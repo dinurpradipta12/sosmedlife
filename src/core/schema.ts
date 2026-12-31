@@ -85,8 +85,14 @@ export const social = z.object({
   jobs: z.array(z.object({ id: str, by: str, app: z.enum(['lifagram', 'reads', 'nyetok']), title: str, pay: str, type: z.enum(['lepas', 'tetap', 'magang']), text: str, need: z.object({ cls: opt(z.boolean()), folio: opt(num), chapter: opt(num) }), task: opt(str), scam: opt(z.boolean()), yes: str, no: str })),
   comments: z.record(str, z.array(str).min(1)), clients: z.record(str, str), letters: z.array(str)
 })
+const four = z.tuple([num, num, num, num])
+/** One boarding room as built: walls, openings, and where everything stands on the first day. */
+const plan = z.object({ size: z.tuple([num, num]), yaw: num, up: opt(num), floor: str, pattern: z.enum(['semen', 'tegel', 'herring', 'terazo', 'papan']), walls: z.enum(['cat', 'lis', 'polos', 'bata', 'kayu']), next: z.boolean(), door: z.tuple([z.enum(['n', 'e']), num]), windows: z.array(z.tuple([z.enum(['n', 'e']), num, num])),
+  zone: opt(z.object({ rect: four, name: str, pattern: z.enum(['bata', 'dek']), open: z.array(z.enum(['n', 's', 'e', 'w'])), glass: z.boolean(), gap: z.tuple([z.enum(['x', 'z']), num, num]) })), block: opt(z.object({ rect: four, h: num, name: str })),
+  place: z.record(str, z.tuple([z.union([z.enum(['n', 'e']), num]), num, num])), extra: z.array(placement), spots: z.array(spot) })
+export type KosPlan = z.infer<typeof plan>
 export const kos = z.object({
-  houses: z.array(z.object({ id: str, name: str, tag: str, desc: str, rent: num, mom: z.object({ name: str, look: str, voice: num }), wall: str, house: str, pros: z.array(str), cons: z.array(str), effect: z.object({ sleep: opt(num), speed: opt(num), mood: opt(num) }), greet: str, after: str })).min(2),
+  houses: z.array(z.object({ id: str, name: str, tag: str, desc: str, rent: num, mom: z.object({ name: str, look: str, voice: num }), wall: str, house: str, pros: z.array(str), cons: z.array(str), effect: z.object({ sleep: opt(num), speed: opt(num), mood: opt(num) }), greet: str, after: str, level: opt(num), plan })).min(2),
   rooms: z.array(z.object({ id: str, name: str, desc: str, mult: num, items: z.array(str) })), terms: z.array(z.object({ id: str, name: str, days: num, mult: num }))
 })
 export const ruang = z.object({

@@ -29,6 +29,8 @@ export function migrate(raw: unknown): GameState {
   s.owned = [...new Set((s.owned as string[]).filter(i => items.has(i)))]; for (const k of Object.keys(s.slots)) if (s.slots[k] && !items.has(s.slots[k])) s.slots[k] = null
   for (const [slot, id] of [['laptop', 'laptop_old'], ['desk', 'desk'], ['chair', 'chair'], ['bed', 'bed']]) { if (!s.slots[slot]) s.slots[slot] = id; if (!s.owned.includes(id)) s.owned.push(id) }
   if (!s.room?.at?.desk || !s.room.at.bed) R.fresh(s); else for (const k of Object.keys(s.room.at)) if (!R.FIXED[k] && k !== 'desk' && k !== 'bed' && !s.owned.includes(R.itemOf(k))) delete s.room.at[k]
+  // rooms used to look the same in every house: fit the furniture into the real one once
+  if (s.room.plan !== s.kos.id) R.arrange(s)
   s.tasks = s.tasks.filter((t: any) => tasks.has(t.def)); s.portfolio = s.portfolio.filter((p: any) => tasks.has(p.task)); s.posts = s.posts.filter((p: any) => tasks.has(p.task))
   for (const n of C.npcs) s.npcs[n.id] ??= { rel: n.startRel, trust: 20, met: false, lastChat: -1440, heard: [] }
   for (const k of C.skills.skills) s.skills[k.id] ??= 0

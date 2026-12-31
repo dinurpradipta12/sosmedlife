@@ -2,7 +2,8 @@ import { PetModel } from './pet'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { C, PROPS } from '../core/content'
-import type { Environment } from '../core/schema'
+import type { Environment, KosPlan } from '../core/schema'
+import { buildRoom, floorOf, panes } from './kamar'
 import { matte, props } from './assets'
 const paint = (g: THREE.BufferGeometry, hex: string) => { const c = new THREE.Color(hex), n = g.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g }
 export const box = (x: number, y: number, z: number, w: number, h: number, d: number, c: string) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c)
@@ -34,7 +35,7 @@ export async function need(ids: string[]) {
   const P = await props(), miss = ids.filter(p => !P.has(p)); if (!miss.length) return P
   const [{ TOWN }, { MALL }, { PETSHOP }, { bake, reseed }] = await Promise.all([import('./town/town'), import('./town/mall'), import('./town/petshop'), import('./town/kit')]); for (const p of miss) if (!P.has(p)) { const f = TOWN[p] ?? MALL[p] ?? PETSHOP[p]; if (f) { reseed(77); P.set(p, bake(f)); await new Promise(r => setTimeout(r)) } } return P
 }
-export async function buildWorld(id: string, env: Environment & { chair?: { prop: string; x: number; z: number; r: number } }, slots: Record<string, string | null>, flags: Record<string, number>, wall?: string): Promise<BuiltWorld> {
+export async function buildWorld(id: string, env: Environment & { plan?: KosPlan; house?: string; chair?: { prop: string; x: number; z: number; r: number } }, slots: Record<string, string | null>, flags: Record<string, number>, wall?: string): Promise<BuiltWorld> {
   const P = await need(env.placements.map(p => p.prop).filter((p): p is string => !!p)), group = new THREE.Group(), own: { dispose(): void }[] = [], buckets: Record<string, THREE.BufferGeometry[]> = { main: [], n: [], s: [], e: [], w: [], hang: [], far: [] }; let tris = 0
   const inst = (prop: string, x: number, y: number, z: number, r: number) => P.get(prop)!.clone().applyMatrix4(new THREE.Matrix4().makeRotationY((r * Math.PI) / 180).setPosition(x, y, z))
   const single = (prop: string, x: number, y: number, z: number, r: number) => { const m = new THREE.Mesh(P.get(prop)!, matte); m.position.set(x, y, z); m.rotation.y = (r * Math.PI) / 180; m.castShadow = m.receiveShadow = true; group.add(m); return m }
@@ -42,8 +43,13 @@ export async function buildWorld(id: string, env: Environment & { chair?: { prop
   for (const p of env.placements) { const prop = p.prop ?? C.items.find(i => i.id === slots[p.slot!])?.prop; if (!prop || !P.has(prop) || (p.unlessFlag && p.unlessFlag in flags)) continue; buckets[p.wall ?? (p.hang ? 'hang' : 'main')].push(inst(prop, p.x, p.y ?? 0, p.z, p.r)) }
   const [W, D] = env.size
   if (env.chair) chair = single(env.chair.prop, env.chair.x, 0, env.chair.z, env.chair.r)
-  const floor = env.indoor ? new THREE.PlaneGeometry(W, D) : new THREE.PlaneGeometry(W + EXT * 2, D + EXT * 2); floor.rotateX(-Math.PI / 2); const ft = env.indoor ? floorTexture(env) : groundTexture(env), fm = new THREE.MeshLambertMaterial({ map: ft }), fl = new THREE.Mesh(floor, fm); fl.receiveShadow = true; group.add(fl); own.push(floor, ft, fm)
-  if (env.indoor) {
+  const floor = env.indoor ? new THREE.PlaneGeometry(W, D) : new THREE.PlaneGeometry(W + EXT * 2, D + EXT * 2); floor.rotateX(-Math.PI / 2); const plan = env.plan, ft = plan ? floorOf(plan.pattern, W, D, env.floor) : env.indoor ? floorTexture(env) : groundTexture(env), fm = new THREE.MeshLambertMaterial({ map: ft }), fl = new THREE.Mesh(floor, fm); fl.receiveShadow = true; group.add(fl); own.push(floor, ft, fm)
+  if (plan) {
+    buildRoom(buckets, plan, W, D, wall ?? env.wall!); const z = plan.zone, gl = panes(plan, W, D); if (gl) { group.add(gl); own.push({ dispose: () => gl.children.forEach(c => ((c as THREE.Mesh).geometry.dispose(), ((c as THREE.Mesh).material as THREE.Material).dispose())) }) }
+    if (z) { const [a, b, c, d] = z.rect, zg = new THREE.PlaneGeometry(c - a, d - b).rotateX(-Math.PI / 2).translate((a + c) / 2, 0.006, (b + d) / 2), zt = floorOf(z.pattern, c - a, d - b, '#c9765a'), zm = new THREE.MeshLambertMaterial({ map: zt }), m = new THREE.Mesh(zg, zm); m.receiveShadow = true; group.add(m); own.push(zg, zt, zm) }
+    const up = plan.up ?? 0; buckets.main.push(box(0, -0.12, 0, W + 0.3, 0.22, D + 0.3, plan.walls === 'polos' ? '#a894b6' : plan.walls === 'cat' ? '#a59c8e' : '#b98a62'))
+    if (up) { const c = plan.walls === 'kayu' ? '#d9b48c' : '#efe6da', hh = up - 0.12; buckets.main.push(box(0, -0.23 - hh / 2, 0, W + 0.1, hh, D + 0.1, c)); for (let f = 0; f * 2.6 < up - 0.1; f++) { const y = -0.23 - 1.25 - f * 2.6; for (let x = -W / 2 + 0.9; x < W / 2 - 0.4; x += 1.55) for (const s of [-1, 1]) buckets.main.push(box(x, y, s * (D / 2 + 0.06), 0.86, 1.05, 0.05, '#fffaf0'), box(x, y, s * (D / 2 + 0.085), 0.7, 0.88, 0.04, '#8fb9c6')); for (let z = -D / 2 + 0.9; z < D / 2 - 0.4; z += 1.5) for (const s of [-1, 1]) buckets.main.push(box(s * (W / 2 + 0.06), y, z, 0.05, 1.05, 0.86, '#fffaf0'), box(s * (W / 2 + 0.085), y, z, 0.04, 0.88, 0.7, '#8fb9c6')); buckets.main.push(box(0, -0.3 - f * 2.6, 0, W + 0.34, 0.1, D + 0.34, plan.walls === 'kayu' ? '#8a5a3c' : '#c9a27e')) } }
+  } else if (env.indoor) {
     const H = 2.35, t = 0.12, wc = (id === 'room' && wall) || env.wall!, low = '#' + new THREE.Color(wc).lerp(new THREE.Color(id === 'room' ? '#b9cfa9' : '#8fae84'), 0.75).getHexString(), S: [string, number, number, number, number][] = [['n', 0, -D / 2 - t / 2, W + t * 2, t], ['s', 0, D / 2 + t / 2, W + t * 2, t], ['w', -W / 2 - t / 2, 0, t, D], ['e', W / 2 + t / 2, 0, t, D]]
     for (const [k, x, z, w, d] of S) { const nx = k === 'e' ? -1 : k === 'w' ? 1 : 0, nz = k === 's' ? -1 : k === 'n' ? 1 : 0; buckets[k].push(box(x, H / 2, z, w, H, d, wc), box(x + nx * 0.012, 0.36, z + nz * 0.012, w, 0.72, d, low), box(x + nx * 0.022, 0.735, z + nz * 0.022, w, 0.045, d, '#fff6e2'), box(x + nx * 0.022, 0.05, z + nz * 0.022, w, 0.1, d, '#fff6e2'), box(x, H + 0.02, z, w + 0.02, 0.05, d + 0.04, '#fff6e2')) }
     buckets.main.push(box(0, -0.12, 0, W + 0.3, 0.22, D + 0.3, '#b98a62'))
@@ -55,8 +61,8 @@ export async function buildWorld(id: string, env: Environment & { chair?: { prop
     if (id === 'gang') { cat = new PetModel('kucing', 'oranye'); cat.group.position.set(1.1, 0, 2.95); cat.group.rotation.y = 0.7; group.add(cat.group); fruit = single('mango_fruit', -9.3, 0, -2.2, 0) }
   }
   const walls: BuiltWorld['walls'] = []
-  for (const [k, gs] of Object.entries(buckets)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const g = mergeGeometries(gs)!; gs.forEach(x => x.dispose()); const m = new THREE.Mesh(g, matte); m.castShadow = k === 'main'; m.receiveShadow = true; group.add(m); own.push(g); tris += g.index!.count / 3; if (k !== 'main' && k !== 'far') walls.push({ side: k, obj: m }) }
-  if (env.indoor) for (const p of (await (await import('./yard')).yard(id, env.size)).parts) { group.add(p.obj); if (p.side) walls.push(p) }
+  for (const [k, gs] of Object.entries(buckets)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const g = mergeGeometries(gs)!; gs.forEach(x => x.dispose()); const m = new THREE.Mesh(g, matte); m.castShadow = k === 'main' || k === 'block'; m.receiveShadow = true; group.add(m); own.push(g); tris += g.index!.count / 3; if (k !== 'main' && k !== 'far') walls.push({ side: k, obj: m }) }
+  if (env.indoor) for (const p of (await (await import('./yard')).yard(id, env.size, env.house, plan)).parts) { group.add(p.obj); if (p.side) walls.push(p) }
   return { group, walls, chair, cat, fruit, triangles: tris, dispose: () => { own.forEach(o => o.dispose()); cat?.dispose(); group.removeFromParent() } }
 }
 /** Tall solids the camera must not enter. */

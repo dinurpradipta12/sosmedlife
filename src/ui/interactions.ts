@@ -4,6 +4,8 @@ import { C } from '../core/content'
 import * as E from '../core/engine'
 import * as A from '../core/pet'
 import * as M from '../core/mimpi'
+import * as H from '../core/pindah'
+import type { Go } from '../core/tugas'
 import type { Spot } from '../core/schema'
 import { stage } from '../render/stage'
 import { useStore } from '../store'
@@ -46,7 +48,19 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   balap: s => ({ label: 'Balap sepeda', note: '30 menit, juara dapat hadiah', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_balap' }, menu: null })) }),
   mancing: s => ({ label: 'Mancing', note: '45 menit, ikannya bisa dijual', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_mancing' }, menu: null })) }),
   hangout: s => ({ label: 'Nongkrong 1 jam', note: 'Sosial dan suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Satu jam kemudian' }); setTimeout(() => { S().mut(E.hangout); S().set({ fade: null }) }, 800) }) }),
+  santai: s => ({ label: s.id === 'balkon' ? 'Nikmati angin sore' : 'Duduk santai', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.6, 'happy', () => S().mut(g => H.relax(g, s.id)))) }),
+  loteng: s => ({ label: 'Baca di loteng', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Naik ke loteng' }); setTimeout(() => { S().set({ fade: null }); stage!.loft(() => { play('halaman'); S().mut(g => H.relax(g, 'loteng')) }) }, 500) }) }),
+  mandi: s => ({ label: 'Mandi', note: '20 menit, badan segar', run: () => stage!.useSpot(s, () => { play('pintu'); S().set({ fade: 'Mandi sebentar' }); setTimeout(() => { S().mut(g => H.relax(g, 'mandi')); S().set({ fade: null }); play('tutup'); stage!.emote('cheer', 1.6, 'happy') }, 1300) }) }),
   exit: s => ({ label: s.label === 'Pintu keluar' ? 'Keluar ke gang' : s.label.startsWith('Keluar') ? s.label : `Masuk ke ${s.label}`, run: () => stage!.useSpot(s, () => stage!.leave(s)) })
+}
+/** Sends the player to where a task happens: the desk, a person, a door on the way there, or the right app. */
+export function goDo(go: Go) {
+  play('tap'); const g = S().g!, st = stage!; if (go.to === 'app') { S().open('phone', go.app); return }
+  const home = go.to === 'laptop', [k, a, b] = (home ? 'spot:room:desk' : go.mark).split(':'), place = k === 'npc' ? E.npcAt(g, a).place : a, x = innerWidth / 2, y = innerHeight / 2
+  if (!place) { S().mut(q => E.toast(q, 'Orangnya sedang istirahat. Coba lagi nanti.')); return }
+  if (place === g.place) { if (k === 'npc') talkNpc(a); else if (home) openComputer(); else interact(st.spot(b), x, y); return }
+  // one door at a time inside the neighbourhood, the town map for anything further
+  const door = st.env.spots.find(s => s.exit?.to === place) ?? (E.areaOf(place) === E.areaOf(g.place) || place === 'room' ? st.env.spots.find(s => s.exit?.to === 'gang') : undefined); if (door) st.useSpot(door, () => st.leave(door)); else S().open('peta')
 }
 /** Tapping your pet. */
 export function petMenu(id: string, x: number, y: number) {
