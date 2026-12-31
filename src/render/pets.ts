@@ -28,6 +28,8 @@ export class Pets {
       b.m.group.position.x = b.x; b.m.group.position.z = b.z; if (env.up) b.m.group.position.y = b.y = heightAt(env, b.x, b.z); else b.y = 0; b.m.group.rotation.y = b.rot; b.m.update(dt, b.v < 0.05 ? 0 : b.v)
     }
   }
+  /** Small feet step out of the way of big ones. */
+  dodge(dt: number, people: { x: number; z: number; floor?: number }[], grid: Grid) { for (const b of this.all) { if (b.pen) continue; for (const p of people) { const dx = b.x - p.x, dz = b.z - p.z, d = Math.hypot(dx, dz); if (d > 0.42 || Math.abs((p.floor ?? 0) - (b.y ?? 0)) > 1) continue; const k = Math.min(0.42 - d, dt * 2.4), x = b.x + (d < 0.01 ? k : (dx / d) * k), z = b.z + (d < 0.01 ? 0 : (dz / d) * k); if (isFree(grid, x, z)) { b.x = x; b.z = z; b.m.group.position.x = x; b.m.group.position.z = z } } } }
   mine() { return this.all.filter(b => !b.pen).map(b => ({ id: b.id, x: b.x, y: b.key.startsWith('burung') && b.v > 0.1 ? 0.9 : b.y ?? 0, z: b.z })) }
   at(x: number, z: number, r: number) { let best: Beast | null = null, d = r; for (const b of this.all) { if (b.pen) continue; const k = Math.hypot(b.x - x, b.z - z); if (k < d) { d = k; best = b } } return best }
   where(id: string) { return this.all.find(b => b.id === id) }

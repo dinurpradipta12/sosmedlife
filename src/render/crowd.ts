@@ -5,7 +5,7 @@ import { findPath, isFree, type Grid, type P2 } from '../core/nav'
 import type { Look } from '../core/schema'
 import { speak, useRoom, type Person } from '../net'
 import { Character } from './character'
-interface Body { c: Character; x: number; z: number; r: number; p: Person; play: { a: string; until: number } | null; path: P2[]; wait: number; look: string }
+interface Body { c: Character; x: number; z: number; r: number; p: Person; play: { a: string; until: number } | null; path: P2[]; wait: number; look: string; jam?: number; /** Stopped just short of this server position because somebody stands there. */ still?: [number, number] }
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 const HOME: { id: string; look: string; name: string; x: number; z: number; lines: string[] }[] = [
   { id: 'npc:citra', look: 'Citra', name: 'Citra', x: 1.2, z: -1.6, lines: ['Ada yang mau teh? Airnya baru mendidih.', 'Kontenmu yang kemarin lucu, lho.', 'Aku nunggu jemuran kering dulu.', 'Wifi di sofa paling kencang, percaya deh.'] },
@@ -22,6 +22,8 @@ export class Crowd {
   where(id: string) { const b = this.at.get(id); return b ? { x: b.x, z: b.z } : null }
   who(id: string) { return this.at.get(id)?.p }
   list() { return [...this.at.values()].map(b => ({ id: b.p.id, name: b.p.name, npc: !!b.p.npc, x: b.x, z: b.z, seated: b.p.a === 'seatedIdle' })) }
+  /** For keeping people apart. */
+  bodies() { return [...this.at.values()] }
   update(dt: number, here: boolean, hall: boolean, grid: Grid, me: THREE.Vector3, fy: (x: number, z: number) => number) {
     this.fy = fy; if (!here) { if (this.on) { for (const id of [...this.at.keys()]) this.drop(id); this.on = false; this.heads = {} } return } this.on = true
     const people = useRoom.getState().people, real = Object.values(people), want = new Set([...real.map(p => p.id), ...(hall && real.length < 7 ? HOME.map(h => h.id) : [])]); for (const id of [...this.at.keys()]) if (!want.has(id)) this.drop(id)
@@ -33,11 +35,11 @@ export class Crowd {
   /** Walks to where the server last saw them. Far away means we missed something, so step straight there. */
   private follow(b: Body, dt: number) {
     const p = b.p, dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz), sit = p.a === 'seatedIdle'; if (d > 3.5) { b.x = p.x; b.z = p.z; b.r = p.r; return }
-    if (d > (sit ? 0.02 : 0.05)) { const sp = Math.min(3.2, Math.max(1.1, d * 3.2)), k = Math.min(d, sp * dt); b.x += (dx / d) * k; b.z += (dz / d) * k; if (sit && d < 0.7) { b.r += wrap(p.r - b.r) * Math.min(1, dt * 9); b.c.play('seatedIdle', 0.2); return } b.r += wrap(Math.atan2(dx, dz) - b.r) * Math.min(1, dt * 11); b.c.play(sp > 2.1 ? 'run' : 'walk', 0.16, sp > 2.1 ? sp / 2.15 : sp); b.play = null; return }
-    b.r += wrap(p.r - b.r) * Math.min(1, dt * 9); if (sit) { b.c.play('seatedIdle', 0.2); return } if (b.play) { if (performance.now() < b.play.until) { b.c.play(b.play.a, 0.2); return } b.play = null } b.c.play(p.a === 'phone' ? 'phone' : 'idle', 0.25)
+    if (d > (sit ? 0.02 : 0.05) && !(!sit && d < 0.9 && (b.jam ?? 0) > 0.15 ) && !(b.still && d < 0.75 && !sit && b.still[0] === p.x && b.still[1] === p.z)) { b.still = undefined; const sp = Math.min(3.2, Math.max(1.1, d * 3.2)), k = Math.min(d, sp * dt); b.x += (dx / d) * k; b.z += (dz / d) * k; if (sit && d < 0.7) { b.r += wrap(p.r - b.r) * Math.min(1, dt * 9); b.c.play('seatedIdle', 0.2); return } b.r += wrap(Math.atan2(dx, dz) - b.r) * Math.min(1, dt * 11); b.c.play(sp > 2.1 ? 'run' : 'walk', 0.16, sp > 2.1 ? sp / 2.15 : sp); b.play = null; return }
+    b.still = [p.x, p.z]; b.r += wrap(p.r - b.r) * Math.min(1, dt * 9); if (sit) { b.c.play('seatedIdle', 0.2); return } if (b.play) { if (performance.now() < b.play.until) { b.c.play(b.play.a, 0.2); return } b.play = null } b.c.play(p.a === 'phone' ? 'phone' : 'idle', 0.25)
   }
   private wander(b: Body, dt: number, grid: Grid, me: THREE.Vector3) {
-    if (b.path.length) { const [x, z] = b.path[0], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz), k = Math.min(d, 1.05 * dt); if (d > 1e-4) { b.x += (dx / d) * k; b.z += (dz / d) * k } b.r += wrap(Math.atan2(dx, dz) - b.r) * Math.min(1, dt * 9); b.c.play('walk', 0.16, 1.05); if (d - k < 0.03) b.path.shift(); return }
+    if (b.path.length) { const [x, z] = b.path[0], dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz), k = Math.min(d, 1.05 * dt); if (d > 1e-4) { b.x += (dx / d) * k; b.z += (dz / d) * k } b.r += wrap(Math.atan2(dx, dz) - b.r) * Math.min(1, dt * 9); b.c.play('walk', 0.16, 1.05); if (d - k < 0.03) b.path.shift(); if ((b.jam ?? 0) > 0.5) { const e = b.path[b.path.length - 1]; b.path = e && Math.hypot(e[0] - b.x, e[1] - b.z) > 0.8 ? b.path : []; b.jam = 0 } return }
     if (b.play) { if (performance.now() < b.play.until) { b.c.play(b.play.a, 0.2); return } b.play = null } const near = Math.hypot(me.x - b.x, me.z - b.z) < 1.5; if (near) b.r += wrap(Math.atan2(me.x - b.x, me.z - b.z) - b.r) * Math.min(1, dt * 5); b.c.play('idle', 0.25)
     if (near || (b.wait -= dt) > 0) return; b.wait = 8 + Math.random() * 14; const s = SPOTS[Math.floor(Math.random() * SPOTS.length)]; if (isFree(grid, ...s) && ![...this.at.values()].some(o => o !== b && Math.hypot(o.x - s[0], o.z - s[1]) < 0.7)) b.path = findPath(grid, [b.x, b.z], s)
   }

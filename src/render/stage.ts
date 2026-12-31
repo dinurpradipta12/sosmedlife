@@ -11,6 +11,7 @@ import { Boards } from './iklan'
 import { move, useRoom } from '../net'
 import { langkah, target } from '../kurir'
 import { buildGrid, findPath, heightAt, isFree, laneAt, nearestFree, type Grid, type P2 } from '../core/nav'
+import { spread, withPeople, type Body } from '../core/jarak'
 import type { Environment, Spot } from '../core/schema'
 import { play, step as footstep } from '../audio'
 import { busy, useStore } from '../store'
@@ -27,7 +28,7 @@ import { buildWorld, occluders, type BuiltWorld } from './world'
 const rad = (d: number) => (d * Math.PI) / 180, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vector3
 const WALK = 1.25, RUN = 2.75, STAND = 0.265
 type Step = (dt: number) => boolean
-interface Actor { /** The seat this one sits on or is walking to. */ aim?: { x: number; z: number } | null; c: Character; pos: THREE.Vector3; rot: number; path: P2[]; speed: number; seated: null | { x: number; z: number; r: number; pull: number }; steps: Step[]; idle: string; place: string | null; spot: string | null; mood: Mood; next: number }
+interface Actor { /** The seat this one sits on or is walking to. */ aim?: { x: number; z: number } | null; c: Character; pos: THREE.Vector3; rot: number; path: P2[]; speed: number; seated: null | { x: number; z: number; r: number; pull: number }; steps: Step[]; idle: string; place: string | null; spot: string | null; mood: Mood; next: number; /** Seconds held up behind somebody. */ jam?: number }
 const actor = (): Actor => ({ c: new Character(), pos: new V(), rot: 0, path: [], speed: WALK, seated: null, steps: [], idle: 'idle', place: null, spot: null, mood: 'neutral', next: 8 })
 /** Personality shows in how quickly someone moves and what they do when nobody is talking to them. */
 const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, malu: 0.8 }, HABIT: Record<string, [string, number][]> = { ceria: [['cheer', 1.9], ['wave', 1.5], ['thumbsUp', 1.9]], tenang: [['listen', 2.4]], sibuk: [['interact', 1.4], ['phone', 3]], malu: [['listen', 2]] }
@@ -74,12 +75,12 @@ export class Stage {
   cancel() { const p = this.player; if (this.lifting) return; p.aim = null; p.path = []; p.steps = []; this.bowl?.removeFromParent(); this.bowl = null; if (p.idle !== 'idle' && !p.seated) p.idle = 'idle' }
   walkTo(x: number, z: number, then?: () => void) {
     if (this.lifting) return
-    const p = this.player; this.cancel(); const go = () => { const path = findPath(this.grid, [p.pos.x, p.pos.z], [x, z]); p.path = path; const far = path.reduce((a, q, i) => a + Math.hypot(q[0] - (i ? path[i - 1][0] : p.pos.x), q[1] - (i ? path[i - 1][1] : p.pos.z)), 0); p.speed = far > 3.4 ? RUN : WALK }
+    const p = this.player; this.cancel(); const go = () => { const path = this.route(p, [x, z]); p.path = path; const far = path.reduce((a, q, i) => a + Math.hypot(q[0] - (i ? path[i - 1][0] : p.pos.x), q[1] - (i ? path[i - 1][1] : p.pos.z)), 0); p.speed = far > 3.4 ? RUN : WALK }
     if (p.seated) p.steps.push(...this.standSteps(p)); p.steps.push(() => { go(); return true }, () => !p.path.length); if (then) p.steps.push(() => { then(); return true })
   }
   private face(a: Actor, to: number): Step { return dt => { const d = wrap(to - a.rot); if (Math.abs(d) < 0.06) { a.rot = to; if (a.c.current === 'turn') a.c.play('idle'); return true } if (Math.abs(d) > 0.7) a.c.play('turn', 0.12); a.rot += Math.sign(d) * Math.min(Math.abs(d), dt * 7); return false } }
   private wait(s: number): Step { let t = 0; return dt => (t += dt) >= s }
-  private slide(a: Actor, x: number, z: number, sp = 1): Step { return dt => { const dx = x - a.pos.x, dz = z - a.pos.z, d = Math.hypot(dx, dz); if (d < 0.015) { a.pos.x = x; a.pos.z = z; return true } const to = Math.atan2(dx, dz); a.rot += wrap(to - a.rot) * Math.min(1, dt * 12); a.c.play('walk'); const k = Math.min(d, dt * sp); a.pos.x += (dx / d) * k; a.pos.z += (dz / d) * k; return false } }
+  private slide(a: Actor, x: number, z: number, sp = 1): Step { return dt => { const dx = x - a.pos.x, dz = z - a.pos.z, d = Math.hypot(dx, dz); if (a !== this.player && !a.aim && !a.seated && d < 0.9 && (a.jam ?? 0) > 0.3) { a.c.play('idle'); return true } if (d < 0.015) { a.pos.x = x; a.pos.z = z; return true } const to = Math.atan2(dx, dz); a.rot += wrap(to - a.rot) * Math.min(1, dt * 12); a.c.play('walk'); const k = Math.min(d, dt * sp); a.pos.x += (dx / d) * k; a.pos.z += (dz / d) * k; return false } }
   /** Walk to the stand point, turn, sit with feet planted, then slide the chair in if it rolls. */
   private sitSteps(a: Actor, s: { x: number; z: number; r: number; pull: number }, instant = false): Step[] {
     const r = rad(s.r), fx = Math.sin(r), fz = Math.cos(r), px = s.x - fx * s.pull, pz = s.z - fz * s.pull; let t = 0
@@ -149,7 +150,7 @@ export class Stage {
   petCheer(id: string, a: 'happy' | 'eat' = 'happy') { this.pets.cheer(id, a) }
   talkTo(id: string, open: () => void) {
     const n = this.npcs.get(id); if (!n) return; const p = this.player
-    let at: P2; if (n.spot?.startsWith('counter')) at = [n.spot === 'counter' ? 1.0 : 1.55, -0.78]; else { const r = n.rot, d = 0.85, c: P2[] = [[n.pos.x + Math.sin(r) * d, n.pos.z + Math.cos(r) * d], [n.pos.x + Math.sin(r + 1.1) * d, n.pos.z + Math.cos(r + 1.1) * d], [n.pos.x + Math.sin(r - 1.1) * d, n.pos.z + Math.cos(r - 1.1) * d], [n.pos.x + Math.sin(r + 2.2) * d, n.pos.z + Math.cos(r + 2.2) * d], [n.pos.x + Math.sin(r - 2.2) * d, n.pos.z + Math.cos(r - 2.2) * d]]; at = c.find(q => isFree(this.grid, ...q)) ?? nearestFree(this.grid, n.pos.x, n.pos.z) }
+    let at: P2; if (n.spot?.startsWith('counter')) at = [n.spot === 'counter' ? 1.0 : 1.55, -0.78]; else { const r = n.rot, d = 0.85, c: P2[] = [[n.pos.x + Math.sin(r) * d, n.pos.z + Math.cos(r) * d], [n.pos.x + Math.sin(r + 1.1) * d, n.pos.z + Math.cos(r + 1.1) * d], [n.pos.x + Math.sin(r - 1.1) * d, n.pos.z + Math.cos(r - 1.1) * d], [n.pos.x + Math.sin(r + 2.2) * d, n.pos.z + Math.cos(r + 2.2) * d], [n.pos.x + Math.sin(r - 2.2) * d, n.pos.z + Math.cos(r - 2.2) * d]]; const open = withPeople(this.grid, this.people(p, n).map(q => ({ ...q, r: 0.6 }))); at = c.find(q => isFree(open, ...q)) ?? c.find(q => isFree(this.grid, ...q)) ?? nearestFree(this.grid, n.pos.x, n.pos.z) }
     if (n.path.length) { n.path = []; n.steps = [] }
     this.walkTo(at[0], at[1]); p.steps.push(dt => { const ok = this.face(p, Math.atan2(n.pos.x - p.pos.x, n.pos.z - p.pos.z))(dt); if (!n.seated && !n.spot?.startsWith('counter')) this.face(n, Math.atan2(p.pos.x - n.pos.x, p.pos.z - n.pos.z))(dt); return ok }, () => { open(); return true })
   }
@@ -166,7 +167,7 @@ export class Stage {
     const g = useStore.getState().g; if (!g) return
     for (const def of C.npcs) {
       const s = E.npcAt(g, def.id); let a = this.npcs.get(def.id); const here = s.place === this.envId
-      if (!here) { if (a?.place === this.envId && !instant && this.env) { if (a.spot === 'leaving') continue; const door = this.wayIn(); const act = a; act.spot = 'leaving'; act.aim = null; act.steps = act.seated ? this.standSteps(act) : []; act.steps.push(() => { act.path = findPath(this.grid, [act.pos.x, act.pos.z], door.at); act.speed = WALK; return true }, () => !act.path.length, () => { act.place = null; act.spot = null; act.c.group.visible = false; return true }) } else if (a) { a.place = null; a.spot = null; a.aim = null; a.c.group.visible = false } continue }
+      if (!here) { if (a?.place === this.envId && !instant && this.env) { if (a.spot === 'leaving') continue; const door = this.wayIn(); const act = a; act.spot = 'leaving'; act.aim = null; act.steps = act.seated ? this.standSteps(act) : []; act.steps.push(() => { act.path = this.route(act, door.at); act.speed = WALK; return true }, () => !act.path.length, () => { act.place = null; act.spot = null; act.c.group.visible = false; return true }) } else if (a) { a.place = null; a.spot = null; a.aim = null; a.c.group.visible = false } continue }
       if (!a) { a = actor(); this.npcs.set(def.id, a); this.scene.add(a.c.group); void a.c.setLook(def.look) }
       if (a.place === this.envId && a.spot === s.spot && !instant) continue
       const act = a; act.aim = null; const sp = this.freeSpot(g, s.spot!), fresh = instant || act.place !== this.envId; const anim = s.act === 'phone' ? 'phone' : s.act === 'work' ? 'seatedIdle' : s.act === 'item' ? HOLD_CLIP(def.look.hand) : 'idle'
@@ -174,7 +175,7 @@ export class Stage {
       if (fresh && instant) { act.seated = null; act.steps = []; if (sp.sit) act.steps.push(...this.sitSteps(act, { x: sp.x, z: sp.z, r: sp.r, pull: 0 }, true)); else { act.pos.set(sp.x, 0, sp.z); act.rot = rad(sp.r) } act.steps.push(settle) }
       else {
         if (fresh) { const door = this.wayIn(); act.pos.set(door.at[0], 0, door.at[1]); act.seated = null; act.steps = [] } else act.steps = act.seated ? this.standSteps(act) : []
-        act.c.hold(null); const at = sp.at ?? [sp.x, sp.z]; act.steps.push(() => { act.speed = WALK; act.path = findPath(this.grid, [act.pos.x, act.pos.z], at); return true }, () => !act.path.length, ...(sp.sit ? this.sitSteps(act, { x: sp.x, z: sp.z, r: sp.r, pull: 0 }) : [this.slide(act, sp.x, sp.z, 1), this.face(act, rad(sp.r))]), settle)
+        act.c.hold(null); const at = sp.at ?? [sp.x, sp.z]; act.steps.push(() => { act.speed = WALK; act.path = this.route(act, at); return true }, () => !act.path.length, ...(sp.sit ? this.sitSteps(act, { x: sp.x, z: sp.z, r: sp.r, pull: 0 }) : [this.slide(act, sp.x, sp.z, 1), this.face(act, rad(sp.r))]), settle)
       }
     }
   }
@@ -216,7 +217,29 @@ export class Stage {
   private shoppers(dt: number) {
     const spots = this.envId === 'mall' ? Object.entries(this.env.npcSpots ?? {}).filter(([k]) => /^v\d/.test(k)).map(([, q]) => q) : []; if (!spots.length) { if (this.guests.length) { for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } return }
     if (!this.guests.length) for (const [i, k] of ['Dimas', 'Putri', 'Gita', 'Hasan', 'Intan', 'Reza', 'Fajar'].slice(0, this.low ? 3 : 7).entries()) { const a = actor(), q = spots[(i * 5 + 1) % spots.length]; a.pos.set(q.x, 0, q.z); a.rot = rad(q.r); a.next = 1 + i * 1.7; void a.c.setLook(C.looks[k] as Parameters<Character['setLook']>[0]); this.scene.add(a.c.group); this.guests.push(a) }
-    for (const a of this.guests) { if (!a.path.length && !a.steps.length && (a.next -= dt) < 0) { a.next = 4 + Math.random() * 9; if (Math.random() < 0.3) { const clip = ['phone', 'talk', 'cheer', 'interact'][Math.floor(Math.random() * 4)]; a.steps.push(() => { a.c.play(clip); return true }, this.wait(2.6), () => { a.c.play('idle', 0.3); return true }) } else { const q = spots[Math.floor(Math.random() * spots.length)]; if (!this.guests.some(o => o !== a && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 0.7)) { a.speed = 1.05 + Math.random() * 0.35; a.path = findPath(this.grid, [a.pos.x, a.pos.z], [q.x, q.z]) } } } this.drive(a, dt) }
+    for (const a of this.guests) { if (!a.path.length && !a.steps.length && (a.next -= dt) < 0) { a.next = 4 + Math.random() * 9; if (Math.random() < 0.3) { const clip = ['phone', 'talk', 'cheer', 'interact'][Math.floor(Math.random() * 4)]; a.steps.push(() => { a.c.play(clip); return true }, this.wait(2.6), () => { a.c.play('idle', 0.3); return true }) } else { const q = spots[Math.floor(Math.random() * spots.length)]; if (!this.guests.some(o => o !== a && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 0.7)) { a.speed = 1.05 + Math.random() * 0.35; a.path = this.route(a, [q.x, q.z]) } } } this.drive(a, dt) }
+  }
+  // ------------------------------------------------------------ personal space
+  /** Everyone standing or sitting here, without the ones named. */
+  private people(...not: Actor[]) { const out: { x: number; z: number; r: number }[] = []; for (const a of [this.player, ...[...this.npcs.values()].filter(n => n.place === this.envId), ...this.guests]) if (!not.includes(a) && !a.path.length) out.push({ x: a.pos.x, z: a.pos.z, r: a.seated ? 0.4 : 0.6 }); if (this.shared) for (const b of this.crowd.list()) out.push({ x: b.x, z: b.z, r: b.seated ? 0.4 : 0.6 }); return out }
+  /** A way there that goes around people, or straight through the plan when they fill the only passage. */
+  private route(a: Actor, to: P2): P2[] { const from: P2 = [a.pos.x, a.pos.z], fl = this.fy(...to), g = withPeople(this.grid, this.people(a).filter(q => Math.abs(this.fy(q.x, q.z) - fl) < 1 || !this.env.up)), p = findPath(g, from, to), e = p[p.length - 1]; return e && Math.hypot(e[0] - to[0], e[1] - to[1]) < 0.8 ? p : findPath(this.grid, from, to) }
+  private apart(dt: number) {
+    const all: Body[] = [], back: ((b: Body) => void)[] = [], add = (b: Body, f: (b: Body) => void) => { all.push(b); back.push(f) }
+    const one = (a: Actor, stay = false) => { const p = a.pos; if (p.y > 0.05 || (this.env.up && laneAt(this.env, p.x, p.z)) || (a.aim && !a.seated && !a.path.length)) return; const fixed = stay || !!a.seated, walk = a.path.length > 0 || ['walk', 'run'].includes(a.c.current); add({ x: p.x, z: p.z, r: a.seated ? 0.22 : 0.38, head: walk && !fixed ? a.rot : null, fixed, floor: this.fy(p.x, p.z), jam: a.jam }, b => { a.jam = b.jam; if (!fixed) { p.x = b.x; p.z = b.z; a.c.group.position.x = b.x; a.c.group.position.z = b.z } }) }
+    const me = this.player; if (!this.lifting && me.idle !== 'sleep' && me.idle !== 'scroll') one(me)
+    for (const n of this.npcs.values()) if (n.place === this.envId) one(n, !!n.spot?.startsWith('counter') && !n.path.length)
+    for (const a of this.guests) one(a)
+    if (this.shared) for (const b of this.crowd.bodies()) { if (this.env.up && laneAt(this.env, b.x, b.z)) continue; const sit = b.p.a === 'seatedIdle'; add({ x: b.x, z: b.z, r: sit ? 0.22 : 0.38, head: !sit && ['walk', 'run'].includes(b.c.current) ? b.r : null, fixed: sit, floor: this.fy(b.x, b.z), jam: b.jam }, q => { b.jam = q.jam; if (!sit) { b.x = q.x; b.z = q.z; b.c.group.position.x = q.x; b.c.group.position.z = q.z } }) }
+    spread(all, (x, z) => isFree(this.grid, x, z), dt); all.forEach((b, i) => back[i](b)); this.pets.dodge(dt, all, this.grid)
+    // still held up after a moment: stop when close enough, otherwise look for another way around
+    for (const a of [me, ...this.npcs.values(), ...this.guests]) if (a.path.length && (a.jam ?? 0) > 0.45) { const e = a.path[a.path.length - 1]; a.jam = 0; a.path = Math.hypot(e[0] - a.pos.x, e[1] - a.pos.z) < 0.8 ? [] : this.route(a, e); if (!a.path.length) a.c.play('idle', 0.18) }
+  }
+  /** During a conversation, whoever stands between the camera and the two speakers is not drawn. */
+  private clearView(camera: THREE.Camera) {
+    const st = useStore.getState(), id = st.talk?.npc ?? null, n = id ? this.npcs.get(id) : undefined, on = !!n && n.place === this.envId, c = camera.position, l = this.cam.look, dx = l.x - c.x, dz = l.z - c.z, d = Math.hypot(dx, dz) || 1
+    const show = (x: number, z: number) => { if (!on) return true; const t = ((x - c.x) * dx + (z - c.z) * dz) / d, s = Math.abs((x - c.x) * dz - (z - c.z) * dx) / d; return t < -0.4 || t > d - 0.25 || s > 0.55 + t * 0.32 }
+    for (const [k, a] of this.npcs) if (a.place === this.envId) a.c.group.visible = k === id || show(a.pos.x, a.pos.z); for (const a of this.guests) a.c.group.visible = show(a.pos.x, a.pos.z); for (const b of this.crowd.bodies()) b.c.group.visible = show(b.x, b.z)
   }
   // ------------------------------------------------------------ per frame
   private drive(a: Actor, dt: number) {
@@ -255,13 +278,14 @@ export class Stage {
       if (!on && n.idle === 'idle' && !n.steps.length && !n.path.length && (n.next -= dt) < 0) { const h = HABIT[C.npcs.find(d => d.id === id)?.vibe ?? 'tenang'], [clip, s] = h[Math.floor(Math.random() * h.length)]; n.next = 9 + Math.random() * 12; n.steps.push(() => { n.c.play(clip); return true }, this.wait(s), () => { n.c.play(n.idle); return true }) }
       this.drive(n, dt)
     }
+    this.apart(dt)
     if (!st.talk) { if (!this.shared) p.c.talking = false; p.c.lookAt = null; if (['listen', 'talk'].includes(p.c.current) && !p.steps.length) p.c.play(p.idle) }
     if (this.world.chair) { const c = (this.env as ReturnType<typeof R.env>).chair, a = rad(g.room.at.desk.r), fx = Math.sin(a), fz = Math.cos(a), k = p.seated?.pull ? 0.02 : this.chairPull * 0.28; if (c) this.world.chair.position.set((p.seated?.pull ? p.pos.x : c.x) + fx * k, 0, (p.seated?.pull ? p.pos.z : c.z) + fz * k) }
     this.builder.update(dt)
     this.world.cat?.update(dt, 0); if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
     this.markers(g); this.light(g); const rm = this.ring.material as THREE.MeshBasicMaterial; if (rm.opacity > 0) { rm.opacity = Math.max(0, rm.opacity - dt * 2); this.ring.scale.addScalar(dt * 1.4) }
     this.rain.visible = g.weather === 'rain' && !this.env.indoor; if (this.rain.visible) { const a = this.rain.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i += 2) { let y = a.getY(i) - dt * 9; if (y < 0.3) y += 8; a.setY(i, y); a.setY(i + 1, y - 0.34) } a.needsUpdate = true; this.rain.position.set(p.pos.x, 0, p.pos.z) }
-    this.camera(dt, camera)
+    this.camera(dt, camera); this.clearView(camera)
   }
   private aside = 0; private lift = 0
   private camera(dt: number, camera: THREE.PerspectiveCamera) {
