@@ -20,7 +20,7 @@ function Loop({ stage }: { stage: Stage }) {
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.066), st = useStore.getState(); stage.update(dt, camera as THREE.PerspectiveCamera)
     // game clock
-    if (st.g && (!busy(st) || (st.panel === 'phone' && !st.reward)) && st.speed && st.g.place !== 'bersama' && stage.ready) { clock.current += raw * st.speed; if (clock.current > 0.5) { const n = clock.current; clock.current = 0; st.mut(g => E.tick(g, Math.min(4, n) * C_MIN())) } }
+    if (st.g && (!busy(st) || (st.panel === 'phone' && !st.reward)) && st.speed && st.g.place !== 'bersama' && stage.ready && !stage.langit) { clock.current += raw * st.speed; if (clock.current > 0.5) { const n = clock.current; clock.current = 0; st.mut(g => E.tick(g, Math.min(4, n) * C_MIN())) } }
     // adaptive resolution: drop when slow, climb back when there is headroom
     const a = acc.current; a.t += raw; a.n++; if (a.t > 2) { const fps = a.n / a.t; if (LOCAL) (window as unknown as { __fps: number }).__fps = fps; a.t = a.n = 0; if (quality === 'auto') { const max = Math.min(devicePixelRatio, 1.5) * scale(); if (fps < 27 && a.dpr > 0.6) { a.dpr = Math.max(0.6, a.dpr - 0.2); setDpr(a.dpr) } else if (fps > 56 && a.dpr < max && ++a.fast > 4) { a.fast = 0; a.dpr = Math.min(max, a.dpr + 0.15); setDpr(a.dpr) } } }
   })

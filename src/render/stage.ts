@@ -6,6 +6,10 @@ import { C } from '../core/content'
 import * as B from '../core/atasan'
 import * as E from '../core/engine'
 import { Pets } from './pets'
+import { gelap, jalan, kini, pertunjukan, useAcara } from '../acara'
+import { kunci, suasana } from '../core/tema'
+import { matte } from './assets'
+import { Kembang } from './kembang'
 import { Crowd } from './crowd'
 import { Boards } from './iklan'
 import { move, useRoom } from '../net'
@@ -28,6 +32,8 @@ import { buildWorld, occluders, type BuiltWorld } from './world'
 const rad = (d: number) => (d * Math.PI) / 180, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vector3
 const WALK = 1.25, RUN = 2.75, STAND = 0.265
 type Step = (dt: number) => boolean
+/** Where people gather to look up: how far left and right, and how far back. */
+const NONTON: Record<string, [number, number]> = { pantai: [6, 0.7], bukit: [6, -3.6], taman: [6, 3.2], kota: [5, 4.6], gang: [5, 3] }
 interface Actor { /** The seat this one sits on or is walking to. */ aim?: { x: number; z: number } | null; c: Character; pos: THREE.Vector3; rot: number; path: P2[]; speed: number; seated: null | { x: number; z: number; r: number; pull: number }; steps: Step[]; idle: string; place: string | null; spot: string | null; mood: Mood; next: number; /** Seconds held up behind somebody. */ jam?: number }
 const actor = (): Actor => ({ c: new Character(), pos: new V(), rot: 0, path: [], speed: WALK, seated: null, steps: [], idle: 'idle', place: null, spot: null, mood: 'neutral', next: 8 })
 /** Personality shows in how quickly someone moves and what they do when nobody is talking to them. */
@@ -53,7 +59,7 @@ export class Stage {
   // ------------------------------------------------------------ scene loading
   async sync(force = false) {
     const g = useStore.getState().g; if (!g) return; if (this.loading) { this.again = true; return }
-    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags), look = JSON.stringify(g.look), changed = g.place !== this.envId || (room && (this.env as R.Shell | undefined)?.house !== g.kos.id) || (room && (this.env as R.Shell).house !== g.kos.id)
+    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags) + '|' + kunci(), look = JSON.stringify(g.look), changed = g.place !== this.envId || (room && (this.env as R.Shell | undefined)?.house !== g.kos.id) || (room && (this.env as R.Shell).house !== g.kos.id)
     if (!force && !changed && slots === this.slots && look === this.look) return
     this.loading = true
     try {
@@ -213,12 +219,20 @@ export class Stage {
     })
   }
   private lifting = false; /** Floor height while in the lift, instead of the one on the plan. */ private held3: number | null = null
-  private guests: Actor[] = []
+  private guests: Actor[] = []; private rombong = ''
   private shoppers(dt: number) {
-    const spots = this.envId === 'mall' ? Object.entries(this.env.npcSpots ?? {}).filter(([k]) => /^v\d/.test(k)).map(([, q]) => q) : []; if (!spots.length) { if (this.guests.length) { for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } return }
-    if (!this.guests.length) for (const [i, k] of ['Dimas', 'Putri', 'Gita', 'Hasan', 'Intan', 'Reza', 'Fajar'].slice(0, this.low ? 3 : 7).entries()) { const a = actor(), q = spots[(i * 5 + 1) % spots.length]; a.pos.set(q.x, 0, q.z); a.rot = rad(q.r); a.next = 1 + i * 1.7; void a.c.setLook(C.looks[k] as Parameters<Character['setLook']>[0]); this.scene.add(a.c.group); this.guests.push(a) }
+    const spots = Object.entries(this.env.npcSpots ?? {}).filter(([k]) => /^v\d/.test(k)).map(([, q]) => q), ramai = this.envId === 'mall' ? 7 : useAcara.getState().list.some(x => x.tempat === this.envId && jalan(x)) ? 8 : 4; if (this.rombong !== this.envId + ramai) { this.rombong = this.envId + ramai; for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } if (!spots.length) { if (this.guests.length) { for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } return }
+    if (!this.guests.length) for (const [i, k] of ['Dimas', 'Putri', 'Gita', 'Hasan', 'Intan', 'Reza', 'Fajar', 'Ayu'].slice(0, Math.min(ramai, this.low ? 3 : 8)).entries()) { const a = actor(), q = spots[(i * 5 + 1) % spots.length]; a.pos.set(q.x, 0, q.z); a.rot = rad(q.r); a.next = 1 + i * 1.7; void a.c.setLook(C.looks[k] as Parameters<Character['setLook']>[0]); this.scene.add(a.c.group); this.guests.push(a) }
     for (const a of this.guests) { if (!a.path.length && !a.steps.length && (a.next -= dt) < 0) { a.next = 4 + Math.random() * 9; if (Math.random() < 0.3) { const clip = ['phone', 'talk', 'cheer', 'interact'][Math.floor(Math.random() * 4)]; a.steps.push(() => { a.c.play(clip); return true }, this.wait(2.6), () => { a.c.play('idle', 0.3); return true }) } else { const q = spots[Math.floor(Math.random() * spots.length)]; if (!this.guests.some(o => o !== a && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 0.7)) { a.speed = 1.05 + Math.random() * 0.35; a.path = this.route(a, [q.x, q.z]) } } } this.drive(a, dt) }
   }
+  // ------------------------------------------------------------ dressed for the day
+  private topi = ''; private pakai: THREE.Object3D[] = []
+  /** Some neighbours wear something festive. Never over a hat, a hijab or headphones, and never on the player. */
+  private hatHour() {
+    const t = suasana().tema ?? '', who = [...this.npcs].filter(([, n]) => n.c.group.visible && n.place === this.envId && n.c.ready).map(([k, n]) => [k, n] as const), key = t + '|' + who.map(w => w[0]).join(); if (key === this.topi) return; this.topi = key; for (const o of this.pakai) o.removeFromParent(); this.pakai = []; if (t !== 'natal' && t !== 'tahunbaru') return
+    void Promise.all([import('./town/luar'), import('./town/kit')]).then(([{ TOPI }, { bake }]) => { if (this.topi !== key) return; const g = (this.hats[t] ??= bake(TOPI[t])); for (const [id, n] of who) { const l = n.c.look; if (l.hat || l.hijab || l.acc === 'headphones' || (id.charCodeAt(0) + id.length) % 3 === 0) continue; const m = new THREE.Mesh(g, matte); m.position.set(0.04, 0.6, -0.02); m.rotation.z = -0.12; n.c.attach(m, 'head'); this.pakai.push(m) } })
+  }
+  private hats: Record<string, THREE.BufferGeometry> = {}
   // ------------------------------------------------------------ personal space
   /** Everyone standing or sitting here, without the ones named. */
   private people(...not: Actor[]) { const out: { x: number; z: number; r: number }[] = []; for (const a of [this.player, ...[...this.npcs.values()].filter(n => n.place === this.envId), ...this.guests]) if (!not.includes(a) && !a.path.length) out.push({ x: a.pos.x, z: a.pos.z, r: a.seated ? 0.4 : 0.6 }); if (this.shared) for (const b of this.crowd.list()) out.push({ x: b.x, z: b.z, r: b.seated ? 0.4 : 0.6 }); return out }
@@ -278,18 +292,29 @@ export class Stage {
       if (!on && n.idle === 'idle' && !n.steps.length && !n.path.length && (n.next -= dt) < 0) { const h = HABIT[C.npcs.find(d => d.id === id)?.vibe ?? 'tenang'], [clip, s] = h[Math.floor(Math.random() * h.length)]; n.next = 9 + Math.random() * 12; n.steps.push(() => { n.c.play(clip); return true }, this.wait(s), () => { n.c.play(n.idle); return true }) }
       this.drive(n, dt)
     }
-    this.apart(dt)
+    this.apart(dt); this.hatHour()
     if (!st.talk) { if (!this.shared) p.c.talking = false; p.c.lookAt = null; if (['listen', 'talk'].includes(p.c.current) && !p.steps.length) p.c.play(p.idle) }
     if (this.world.chair) { const c = (this.env as ReturnType<typeof R.env>).chair, a = rad(g.room.at.desk.r), fx = Math.sin(a), fz = Math.cos(a), k = p.seated?.pull ? 0.02 : this.chairPull * 0.28; if (c) this.world.chair.position.set((p.seated?.pull ? p.pos.x : c.x) + fx * k, 0, (p.seated?.pull ? p.pos.z : c.z) + fz * k) }
     this.builder.update(dt)
     this.world.cat?.update(dt, 0); if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
-    this.markers(g); this.light(g); const rm = this.ring.material as THREE.MeshBasicMaterial; if (rm.opacity > 0) { rm.opacity = Math.max(0, rm.opacity - dt * 2); this.ring.scale.addScalar(dt * 1.4) }
+    this.markers(g); this.light(g); this.sky3(dt); const rm = this.ring.material as THREE.MeshBasicMaterial; if (rm.opacity > 0) { rm.opacity = Math.max(0, rm.opacity - dt * 2); this.ring.scale.addScalar(dt * 1.4) }
     this.rain.visible = g.weather === 'rain' && !this.env.indoor; if (this.rain.visible) { const a = this.rain.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i += 2) { let y = a.getY(i) - dt * 9; if (y < 0.3) y += 8; a.setY(i, y); a.setY(i + 1, y - 0.34) } a.needsUpdate = true; this.rain.position.set(p.pos.x, 0, p.pos.z) }
     this.camera(dt, camera); this.clearView(camera)
   }
+  // ------------------------------------------------------------ looking up at the sky
+  /** The player is watching the fireworks: the camera drops behind them and tilts up, and the clock stands still. */
+  langit = false; private up = 0; kembang = new Kembang(); private tonton = 0
+  tatap(on: boolean) { this.langit = on; useAcara.setState({ langit: on }); if (on) for (const a of [this.player, ...this.guests]) if (!a.seated && !a.path.length && !a.steps.length) a.rot = Math.PI }
+  private sky3(dt: number) {
+    const x = pertunjukan(), here = !!x && x.tempat === this.envId && !this.env.indoor, t = x ? (kini() - x.f) / 1000 : null; if (!this.kembang.group.parent) this.scene.add(this.kembang.group)
+    if (here && t! > -11 && t! < x.menit * 60 && this.tonton !== x.f && !busy(useStore.getState())) { this.tonton = x.f; this.tatap(true); const z = NONTON[this.envId], p = this.player; if (z && !p.seated && Math.abs(p.pos.z - z[1]) > 0.8) { const f = nearestFree(this.grid, (Math.random() - 0.5) * 2 * z[0], z[1]); this.walkTo(f[0], f[1]); p.steps.push(this.face(p, Math.PI)) } } if (this.langit && (!here || t! > x.menit * 60 + 3)) this.tatap(false)
+    const n = this.env.indoor ? 0 : this.dark; this.kembang.group.position.x = this.player.pos.x * 0.7; this.kembang.update(here ? t : null, x ? x.menit * 60 : 0, n, here ? 0.85 : 0); if (this.kembang.glow > 0.02) { this.sky.intensity += this.kembang.glow * 0.9; this.sky.color.lerp(this.kembang.tint, this.kembang.glow * 0.45) }
+    if (this.up > 0) this.bg.lerp(new THREE.Color('#151a40'), this.up * 0.85 * this.dark); this.up += ((this.langit ? 1 : 0) - this.up) * (1 - Math.exp(-dt * 2.6)); if (this.up < 0.002 && !this.langit) this.up = 0
+  }
+  private dark = 0
   private aside = 0; private lift = 0
   private camera(dt: number, camera: THREE.PerspectiveCamera) {
-    if (this.lens.on) { this.lens.place(dt, camera); return } if (camera.fov !== 32) { camera.fov = 32; camera.clearViewOffset(); camera.updateProjectionMatrix() }
+    if (this.lens.on) { this.lens.place(dt, camera); return } const fov = 32 + this.up * 20; if (camera.fov !== fov) { camera.fov = fov; camera.clearViewOffset(); camera.updateProjectionMatrix() }
     const c = this.cam, e = this.env.camera, st = useStore.getState(), k = 1 - Math.exp(-dt * 9), talk = !!st.talk?.npc, n = talk ? this.npcs.get(st.talk!.npc!) : undefined
     // conversation framing: a three-quarter view from whichever side shows the other person's face
     if (n && this.talkYaw === null) { this.talkYaw = c.tYaw; const p = this.player.pos, a = Math.atan2(p.x - n.pos.x, p.z - n.pos.z), f = n.seated || n.spot?.startsWith('counter') ? n.rot : a, best = [a + 1.05, a - 1.05].sort((x, y) => Math.cos(y - f) - Math.cos(x - f) || Math.cos(y) - Math.cos(x))[0]; c.tYaw = c.yaw + wrap(best - c.yaw) }
@@ -303,7 +328,7 @@ export class Stage {
     for (const o of occluders(this.env)) for (let t = 0.6; t < d; t += 0.25) { const x = c.look.x + dir.x * t, y = c.look.y + dir.y * t, z = c.look.z + dir.z * t; if (x > o.x0 - 0.15 && x < o.x1 + 0.15 && z > o.z0 - 0.15 && z < o.z1 + 0.15 && y < o.h) { d = Math.max(1.6, t - 0.3); break } }
     // with the phone open the view slides aside, so the character stays visible next to it
     this.lift += ((this.builder.on ? 1 : 0) - this.lift) * (1 - Math.exp(-dt * 6)); this.aside += ((st.panel === 'phone' && vw() > vh() ? 1 : 0) - this.aside) * (1 - Math.exp(-dt * 6)); if (this.aside > 0.002 || this.lift > 0.002) camera.setViewOffset(vw(), vh(), Math.round(this.aside * Math.min(vw() * 0.2, 230)), Math.round(this.lift * vh() * 0.07), vw(), vh()); else if (camera.view?.enabled) camera.clearViewOffset()
-    camera.position.copy(c.look).addScaledVector(dir, d); const up = talk ? 0.0 : 0; camera.lookAt(c.look.x, c.look.y + up + (talk ? 0.15 : 0), c.look.z)
+    camera.position.copy(c.look).addScaledVector(dir, d); const aim = new V(c.look.x, c.look.y + (talk ? 0.15 : 0), c.look.z); if (this.up > 0) { const p = this.player.pos, q = this.up * this.up * (3 - 2 * this.up); if (this.langit) c.tYaw = c.yaw - wrap(c.yaw); camera.position.lerp(new V(p.x * 0.97, 2.3, p.z + 5.6), q); aim.lerp(new V(p.x * 0.8, 9.6, p.z - 26), q) } camera.lookAt(aim)
     if (this.shared) { camera.updateMatrixWorld(); this.crowd.project(camera, this.player.pos, !!this.player.seated) }
     if (st.tidur) { camera.updateMatrixWorld(); const q = new V(this.player.pos.x, this.player.pos.y + 0.75, this.player.pos.z).project(camera); this.dozing = [(q.x + 1) / 2, (1 - q.y) / 2] }
     for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : s === 'block' ? dir.z < -0.12 || dir.x > 0.12 : c.pitch > rad(58); w.obj.visible = !hide }
@@ -316,15 +341,15 @@ export class Stage {
   }
   private light(g: E.GameState) {
     const st = useStore.getState()
-    const h = this.envId === 'mall' ? 12 : E.hour(this.clock ?? g.minutes), d = Math.max(0, Math.min(1, h < 12 ? (h - 5.2) / 1.8 : (18.8 - h) / 1.8)), dusk = Math.max(0, 1 - Math.abs(h - 17.7) / 1.6) + Math.max(0, 1 - Math.abs(h - 6.1) / 1.1), inn = this.env.indoor, rain = g.weather === 'rain' ? 0.72 : 1
-    const sun = new THREE.Color('#fff1d6').lerp(new THREE.Color('#ffb070'), Math.min(1, dusk) * 0.8).lerp(new THREE.Color('#8fa5dc'), 1 - d); this.sun.color.copy(sun); this.sun.intensity = (0.6 + d * (inn ? 1.65 : 2.3)) * rain
+    const h = this.envId === 'mall' ? 12 : gelap(this.envId) ? 21 : E.hour(this.clock ?? g.minutes), d = Math.max(0, Math.min(1, h < 12 ? (h - 5.2) / 1.8 : (18.8 - h) / 1.8)), dusk = Math.max(0, 1 - Math.abs(h - 17.7) / 1.6) + Math.max(0, 1 - Math.abs(h - 6.1) / 1.1), inn = this.env.indoor, rain = g.weather === 'rain' ? 0.72 : 1
+    this.dark = 1 - d; const sun = new THREE.Color('#fff1d6').lerp(new THREE.Color('#ffb070'), Math.min(1, dusk) * 0.8).lerp(new THREE.Color('#8fa5dc'), 1 - d); this.sun.color.copy(sun); this.sun.intensity = (0.6 + d * (inn ? 1.65 : 2.3)) * rain
     this.sky.color.set('#fff6e8').lerp(new THREE.Color('#a9b1e2'), 1 - d); this.sky.groundColor.set(inn ? '#d6a985' : '#a8c487').lerp(new THREE.Color('#6a6288'), 1 - d); this.sky.intensity = (1.55 + d * 0.35) * (inn ? 1.05 : 1)
     if (st.tidur) { const n = 1 - (1 - d) * 0.42; this.sun.intensity *= n; this.sky.intensity *= n }
     const a = rad(-38 + (h - 12) * 5), roomy = !!this.env.up, t = roomy ? new V(this.player.pos.x, this.held3 ?? this.fy(this.player.pos.x, this.player.pos.z), this.player.pos.z) : inn ? new V(0, 0, 0) : this.player.pos; this.sun.position.set(t.x + Math.sin(a) * 7 + 2, 9 + t.y, t.z + 6); this.sun.target.position.set(t.x, t.y, t.z); const s = this.sun.shadow.camera, r = inn && !roomy ? 5 : 8.5; if (s.right !== r) { s.left = s.bottom = -r; s.right = s.top = r; s.far = 26; s.updateProjectionMatrix() }
     this.bg.set(this.envId === 'mall' ? '#efe2d3' : inn ? '#dcebc6' : '#bfe5ee').lerp(new THREE.Color('#f7c79c'), Math.min(1, dusk) * (inn ? 0.25 : 0.55)).lerp(new THREE.Color(inn ? '#4a4560' : '#3b426b'), 1 - d).multiplyScalar(rain === 1 ? 1 : 0.9); this.fog.color.copy(this.bg)
     const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)/.test(p.prop ?? '')).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z)).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) * (st.tidur ? 0.06 : 1) })
   }
-  dispose() { this.world?.dispose(); this.player.c.dispose(); for (const n of this.npcs.values()) n.c.dispose(); this.npcs.clear() }
+  dispose() { this.kembang.dispose(); this.world?.dispose(); this.player.c.dispose(); for (const n of this.npcs.values()) n.c.dispose(); this.npcs.clear() }
 }
 /** Shared flag: is text currently being typed out in the dialogue box? */
 export { speaking }

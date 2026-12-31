@@ -100,6 +100,12 @@ export function layer(k: Loop, v: number, cut = 16000) {
 }
 export const near = (k: Clip, vol: number, rate = 1, wait = 0) => clip(k, vol, rate, amb, wait)
 export function thunder(v: number) { if (!ctx) return; const t = ctx.currentTime, s = breath(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.playbackRate.value = 0.35; f.type = 'lowpass'; f.frequency.setValueAtTime(380, t); f.frequency.exponentialRampToValueAtTime(70, t + 3.4); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.09); g.gain.linearRampToValueAtTime(v * 0.4, t + 0.5); g.gain.linearRampToValueAtTime(v * 0.7, t + 0.8); g.gain.exponentialRampToValueAtTime(0.0008, t + 3.6); s.connect(f).connect(g).connect(amb); s.start(t); s.stop(t + 3.7) }
+/** A rocket leaving, and the burst: a deep thump, its tail, and sometimes crackle. */
+export function letus(v: number) { if (!ctx || v <= 0) return; hiss(ctx.currentTime, 1.1, 0.07 * v, 1400, 3400, 6) }
+export function ledak(v: number, wait = 0, crackle = false) {
+  if (!ctx || v <= 0) return; const t = ctx.currentTime + wait, s = breath(), f = ctx.createBiquadFilter(), g = ctx.createGain(), o = ctx.createOscillator(), og = ctx.createGain(); s.playbackRate.value = 0.7; f.type = 'lowpass'; f.frequency.setValueAtTime(1500, t); f.frequency.exponentialRampToValueAtTime(110, t + 1.1); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.85 * v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + 1.4); s.connect(f).connect(g).connect(sfx); s.start(t, Math.random() * 0.8); s.stop(t + 1.45)
+  o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(34, t + 0.35); og.gain.setValueAtTime(0.9 * v, t); og.gain.exponentialRampToValueAtTime(0.0008, t + 0.5); o.connect(og).connect(sfx); o.start(t); o.stop(t + 0.55); if (crackle) for (let k = 0; k < 9; k++) hiss(t + 0.7 + Math.random() * 0.9, 0.04, 0.16 * v, 3800, 5600, 1.2)
+}
 // ------------------------------------------------------------ songs
 export type Pick = 'suasana' | 'acak' | 'marimba' | Song
 export const SONGS: [Pick, string, string][] = [['suasana', 'Ikut suasana', 'Berganti sesuai tempat, waktu, dan cuaca'], ['acak', 'Acak', 'Ganti lagu tiap beberapa menit'], ['marimba', 'Marimba Gang', 'Lagu awal game'], ['kopi', 'Kopi Sore', 'Lo-fi pelan'], ['taman', 'Tepi Danau', 'Gitar dan seruling'], ['malam', 'Kota Tertidur', 'Tenang, untuk malam'], ['semangat', 'Semangat Kerja', 'Ukulele dan tepuk tangan'], ['hujan', 'Hujan di Jendela', 'Piano'], ['kotak', 'Kotak Musik', 'Waltz kecil']]

@@ -6,10 +6,11 @@ import './iklan.css'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import S from '../content/sponsor.json'
+import { AcaraDesk, type Ev } from './Acara'
 import { compose, SIZE, type Kind } from './gambar'
 interface Ad { id: string; slot: string; brand: string; handle: string; text: string; link: string; img: string; bg: string; fit: 'pas' | 'penuh'; rename: boolean; mission: string; from: string; to: string; on: boolean }
 type Hits = Record<string, Record<string, { lihat?: number; buka?: number; kunjung?: number }>>
-interface Desk { today: string; off: boolean; list: Ad[]; hits: Hits; log: { at: number; what: string }[]; email: string }
+interface Desk { today: string; off: boolean; list: Ad[]; hits: Hits; log: { at: number; what: string }[]; email: string; acara?: Ev[]; now?: number }
 type Slot = { id: string; kind: Kind; name: string; where: string; many?: number }
 const SLOTS = S.slots as Slot[], slotOf = (id: string) => SLOTS.find(s => s.id === id)!, num = (n: number) => n.toLocaleString('id-ID'), date = (d: string) => new Date(d + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }), plus = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10)
 const state = (a: Ad, d: Desk): [string, string] => (!a.on ? ['off', 'Dimatikan'] : a.to < d.today ? ['old', 'Selesai'] : a.from > d.today ? ['soon', `Mulai ${date(a.from)}`] : d.off ? ['off', 'Semua dimatikan'] : ['live', 'Sedang tayang']), sum = (h: Hits[string] | undefined, k: 'lihat' | 'buka' | 'kunjung') => Object.values(h ?? {}).reduce((n, x) => n + (x[k] ?? 0), 0)
@@ -53,11 +54,11 @@ function Desktop({ desk, reload }: { desk: Desk; reload: () => void }) {
     <section><h2>Riwayat perubahan</h2>{desk.log.length ? <ol className="log">{desk.log.slice(0, 15).map((l, i) => <li key={i}><time>{new Date(l.at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>{l.what}</li>)}</ol> : <p className="soft">Belum ada perubahan.</p>}</section></main>
 }
 function App() {
-  const [desk, setDesk] = useState<Desk | null>(null), [gate, setGate] = useState<'' | 'in' | 'other' | 'down'>(''), [mail, setMail] = useState('')
+  const [desk, setDesk] = useState<Desk | null>(null), [gate, setGate] = useState<'' | 'in' | 'other' | 'down'>(''), [mail, setMail] = useState(''), [tab, setTab] = useState(location.hash === '#acara' ? 'acara' : 'sponsor'), go = (t: string) => { setTab(t); history.replaceState(null, '', t === 'acara' ? '#acara' : location.pathname) }
   const load = useCallback(async () => { try { const r = await fetch('/api/sponsor/admin', { cache: 'no-store' }); if (r.status === 401) { setGate('in'); return } if (r.status === 403) { setMail(((await r.json()) as { email?: string }).email ?? ''); setGate('other'); return } if (!r.ok) throw new Error(); setDesk((await r.json()) as Desk); setGate('') } catch { setGate('down') } }, [])
-  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname); void load() }, [load])
+  useEffect(() => { if (location.search) history.replaceState(null, '', location.pathname + location.hash); void load() }, [load])
   if (gate === 'down' && !desk) return <main className="gate"><h1>Server belum bisa dihubungi</h1><button className="btn main" onClick={() => void load()}>Coba lagi</button></main>
   if (gate === 'in' || gate === 'other') return <main className="gate"><h1>Sponsor Sosmed Life!</h1><p>{gate === 'other' ? `${mail || 'Akun ini'} tidak punya akses. Masuk dengan akun Google pemilik game.` : 'Halaman ini hanya untuk pemilik game.'}</p><a className="btn main" href="/api/auth/google?ke=sponsor">Masuk dengan Google</a><a href="/">Kembali ke game</a></main>
-  return <><header className="top"><div><h1>Sponsor</h1><p>Sosmed Life!</p></div><nav><a className="btn" href="/statistik/">Statistik</a><a className="btn" href="/">Buka game</a></nav></header>{desk ? <Desktop desk={desk} reload={() => void load()} /> : <main><p className="soft">Mengambil data...</p></main>}</>
+  return <><header className="top"><div><h1>{tab === 'acara' ? 'Acara' : 'Sponsor'}</h1><p>Sosmed Life!</p></div><div className="tabs" role="tablist">{[['sponsor', 'Sponsor'], ['acara', 'Acara']].map(([k, t]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => go(k)}>{t}</button>)}</div><nav><a className="btn" href="/statistik/">Statistik</a><a className="btn" href="/">Buka game</a></nav></header>{desk ? tab === 'acara' ? <AcaraDesk list={desk.acara ?? []} now={desk.now ?? Date.now()} reload={() => void load()} /> : <Desktop desk={desk} reload={() => void load()} /> : <main><p className="soft">Mengambil data...</p></main>}</>
 }
 createRoot(document.getElementById('root')!).render(<App />)

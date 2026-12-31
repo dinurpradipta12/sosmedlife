@@ -16,6 +16,7 @@ import * as K from './ruang'
 import type * as P from './kamera'
 import * as R from './room'
 import * as S from './social'
+import { obrolan, suasana } from './tema'
 import type { Cond, Dialogue, Effect, ItemDef, Look, TaskDef } from './schema'
 
 export type TaskStatus = 'assigned' | 'in_progress' | 'internal_review' | 'client_review' | 'revision' | 'approved' | 'delivered' | 'evaluation' | 'closed'
@@ -128,7 +129,7 @@ export const chapterReady = (g: GameState, id = g.chapter) => C.chapters.find(c 
 // ---------------------------------------------------------------- conditions + effects (shared by quests, dialogue, events)
 /** Everything clients have ever paid. */
 export const income = (g: GameState) => g.ledger.reduce((a, l) => a + (l.key.startsWith('inv:') && l.amount > 0 ? l.amount : 0), 0)
-export const areaOpen = (g: GameState, id: string) => { const a = C.areas.find(x => x.id === id)!; return !a.soon && (!a.open || `area_${id}` in g.flags || check(g, a.open)) }
+export const areaOpen = (g: GameState, id: string) => { const a = C.areas.find(x => x.id === id)!; return !a.soon && (!a.open || suasana().buka.includes(id) || `area_${id}` in g.flags || check(g, a.open)) }
 /** Which part of town a room belongs to. */
 export const areaOf = (place: string) => (place === 'petshop' ? 'taman' : C.areas.some(a => a.id === place) ? place : 'gang')
 export function check(g: GameState, c: Cond): boolean {
@@ -325,7 +326,7 @@ export function pickDialogue(g: GameState, npc: string): Talk {
   const best = Object.entries(C.dialogues).filter(([id, d]) => d.npc === npc && !(d.once && g.seen.includes(id)) && (!d.cond || check(g, d.cond))).sort((a, b) => (b[1].priority ?? 0) - (a[1].priority ?? 0))[0]
   if (best) return { id: best[0], tree: best[1] }
   const n = g.npcs[npc], pool = (C.smalltalk[npc] ?? []).filter(s => !s.cond || check(g, s.cond)); let fresh = pool.filter(s => !n.heard.includes(s.t)); if (!fresh.length) { n.heard = n.heard.slice(-1); fresh = pool.filter(s => !n.heard.includes(s.t)) }
-  const special = fresh.filter(s => s.cond), from = special.length ? special : fresh, s = from[Math.floor(roll(g) * from.length)] ?? pool[0]; n.heard.push(s.t)
+  const special = fresh.filter(s => s.cond), from = special.length ? special : fresh, pesta = obrolan(), kini = `tema:${npc}:${day(g.minutes)}`, s = pesta.length && !g.claimed[kini] ? { t: pesta[Math.floor(hashRoll(g.seed, kini) * pesta.length)], mood: 'happy' } : from[Math.floor(roll(g) * from.length)] ?? pool[0]; if (pesta.length && !g.claimed[kini]) g.claimed[kini] = true; else n.heard.push(s.t)
   return { id: 'small', tree: { start: 'a', npc, nodes: { a: { by: npc, text: s.t, mood: s.mood, options: [{ t: 'Ngobrol sebentar', next: 'b' }, { t: 'Sampai nanti', next: 'c' }] }, b: { by: npc, text: 'Enak juga ngobrol begini. Hati-hati di jalan, ya.', mood: 'happy', end: true, effects: [{ type: 'need', need: 'social', add: 12 }, { type: 'rel', npc, add: 2 }] }, c: { by: npc, text: 'Oke, sampai nanti.', end: true, effects: [{ type: 'need', need: 'social', add: 4 }] } } } }
 }
 /** A mini-game from a longer story: half the effort of real work, and it decides how the story goes on. */

@@ -1,15 +1,16 @@
 /** The world's own sound: decides once a second what can be heard from where the player stands. */
 import { layer, near, pet, thunder, type Loop } from './audio'
+import { gelap } from './acara'
 import * as E from './core/engine'
 import * as A from './core/pet'
 import { useStore } from './store'
 /** While sleeping the picture runs on its own clock; see ui/Tidur. */
 export const night = { hour: null as number | null }
-const OUT = ['gang', 'taman', 'kota'], ALL: Loop[] = ['hujan', 'burung', 'jangkrik', 'angin', 'air', 'kota', 'kafe', 'petir']
+const OUT = ['gang', 'taman', 'kota', 'pantai', 'bukit'], ALL: Loop[] = ['hujan', 'burung', 'jangkrik', 'angin', 'air', 'kota', 'kafe', 'petir']
 const mix = (): Partial<Record<Loop, [number, number?]>> => {
   const s = useStore.getState(), g = s.g; if (s.screen === 'menu' || !g) return { burung: [0.28], angin: [0.12] }; if (s.screen !== 'game') return { angin: [0.12] }; const ch = s.challenge?.id ?? ''; if (ch === 'mimpi_buruk') return { angin: [0.55, 900] }; if (ch === 'mimpi_indah') return { angin: [0.2] }; if (ch === 'aksi_mancing') return { air: [0.55], burung: [0.4], angin: [0.15] }; if (ch === 'aksi_balap') return { angin: [0.6], burung: [0.25] }; if (ch === 'aksi_tangkap') return { burung: [0.35] }
-  const h = night.hour ?? E.hour(g.minutes), p = g.place, out = OUT.includes(p), wall = out ? 1 : 0.42, cut = out ? 16000 : 1500, m: Partial<Record<Loop, [number, number?]>> = {}, day = Math.max(0, Math.min(1, h < 12 ? (h - 5) / 1.2 : (18.2 - h) / 1.2)), rain = g.weather === 'rain', dim = s.challenge || s.panel === 'computer' ? 0.6 : 1, add = (k: Loop, v: number, c?: number) => { if (v > 0.01) m[k] = [v * dim, c] }
-  if (rain) { add('hujan', out ? 0.95 : 0.6, out ? 16000 : p === 'mall' ? 900 : 2600); add('petir', 0.45 * wall, out ? 9000 : 700) } if (p !== 'mall') { add('burung', day * (rain ? 0.08 : 0.5) * wall, out ? 16000 : 5200); add('jangkrik', (1 - day) * (rain ? 0.1 : 0.42) * wall, out ? 16000 : 4600) } if (p === 'cafe') add('kafe', 0.5); if (p === 'mall') add('kafe', 0.62); if (p === 'taman') add('air', 0.32); if (p === 'kota') add('kota', 0.5); if (p === 'gang') add('kota', 0.12, 1800); if (p === 'room') add('kota', 0.1, cut); if (out) add('angin', p === 'taman' ? 0.2 : 0.12); return m
+  const h = night.hour ?? (gelap(g.place) ? 21 : E.hour(g.minutes)), p = g.place, out = OUT.includes(p), wall = out ? 1 : 0.42, cut = out ? 16000 : 1500, m: Partial<Record<Loop, [number, number?]>> = {}, day = Math.max(0, Math.min(1, h < 12 ? (h - 5) / 1.2 : (18.2 - h) / 1.2)), rain = g.weather === 'rain', dim = s.challenge || s.panel === 'computer' ? 0.6 : 1, add = (k: Loop, v: number, c?: number) => { if (v > 0.01) m[k] = [v * dim, c] }
+  if (rain) { add('hujan', out ? 0.95 : 0.6, out ? 16000 : p === 'mall' ? 900 : 2600); add('petir', 0.45 * wall, out ? 9000 : 700) } if (p !== 'mall') { add('burung', day * (rain ? 0.08 : 0.5) * wall, out ? 16000 : 5200); add('jangkrik', (1 - day) * (rain ? 0.1 : 0.42) * wall, out ? 16000 : 4600) } if (p === 'cafe') add('kafe', 0.5); if (p === 'mall') add('kafe', 0.62); if (p === 'taman') add('air', 0.32); if (p === 'pantai') add('air', 0.62); if (p === 'kota') add('kota', 0.5); if (p === 'gang') add('kota', 0.12, 1800); if (p === 'room') add('kota', 0.1, cut); if (out) add('angin', p === 'bukit' ? 0.34 : p === 'taman' || p === 'pantai' ? 0.2 : 0.12); return m
 }
 let crow = 0, wait = 9, boom = 14
 export function startAmbience() {

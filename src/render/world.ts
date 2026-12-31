@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { C, PROPS } from '../core/content'
 import type { Environment, KosPlan } from '../core/schema'
 import { buildRoom, floorOf, panes } from './kamar'
+import { alam, alamGround } from './alam'
 import { matte, props } from './assets'
 const paint = (g: THREE.BufferGeometry, hex: string) => { const c = new THREE.Color(hex), n = g.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g }
 export const box = (x: number, y: number, z: number, w: number, h: number, d: number, c: string) => paint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c)
@@ -20,6 +21,7 @@ const EXT = 9
 const spread = (env: Environment) => [Math.max(0, (env.size[0] - 25) / 2), Math.max(0, (env.size[1] - 13) / 2)]
 function groundTexture(env: Environment) {
   const W = env.size[0] + EXT * 2, D = env.size[1] + EXT * 2, PX = W > 50 ? 2048 : 1408, S = PX / W, X = (x: number) => (x + W / 2) * S, Z = (z: number) => (z + D / 2) * S, oz = spread(env)[1]; seed = 11
+  if (env.ground === 'pantai' || env.ground === 'bukit') return alamGround(env, canvas, rnd)
   if (env.ground === 'plaza') return canvas(1408, D * S, c => { c.fillStyle = '#e3cfb2'; c.fillRect(0, 0, 1408, D * S); const t = 0.8 * S; for (let j = 0; j * t < D * S; j++) for (let i = -1; i * t < 1408; i++) { c.fillStyle = ['#f3e3c8', '#eed9ba', '#f7ead3', '#ead2b2'][Math.floor(rnd() * 4)]; c.beginPath(); c.roundRect(i * t + (j % 2) * t * 0.5 + 1.5, j * t + 1.5, t - 3, t - 3, 5); c.fill() } for (const [r, col] of [[3.9, '#d9a98a'], [3.55, '#f5e6cd'], [2.6, '#e9c9a4']] as const) { c.fillStyle = col; c.beginPath(); c.arc(X(0), Z(1.7), r * S, 0, 7); c.fill() } c.strokeStyle = 'rgba(150,110,80,.35)'; c.lineWidth = 2; for (let k = 0; k < 24; k++) { const a = (k / 24) * 6.283; c.beginPath(); c.moveTo(X(Math.cos(a) * 1.4), Z(1.7 + Math.sin(a) * 1.4)); c.lineTo(X(Math.cos(a) * 3.9), Z(1.7 + Math.sin(a) * 3.9)); c.stroke() } c.fillStyle = '#b9afb4'; c.fillRect(0, Z(7.2), 1408, 3 * S); c.fillStyle = '#fff3dc'; for (let i = 0; i < 40; i++) c.fillRect(i * 44, Z(8.65), 24, 4); c.fillStyle = '#f1e3cb'; c.fillRect(0, Z(6.7), 1408, 0.5 * S); c.fillStyle = '#b7d98f'; c.fillRect(0, Z(10.2), 1408, 9 * S); c.fillRect(0, 0, 1408, Z(-7.4)) })
   return canvas(PX, D * S, c => {
     c.fillStyle = env.floor; c.fillRect(0, 0, PX, D * S)
@@ -35,7 +37,7 @@ export interface BuiltWorld { group: THREE.Group; walls: { side: string; obj: TH
 /** Loads the models that are baked at runtime, only when something in the list needs them. */
 export async function need(ids: string[]) {
   const P = await props(), miss = ids.filter(p => !P.has(p)); if (!miss.length) return P
-  const [{ TOWN }, { MALL }, { PETSHOP }, { bake, reseed }] = await Promise.all([import('./town/town'), import('./town/mall'), import('./town/petshop'), import('./town/kit')]); for (const p of miss) if (!P.has(p)) { const f = TOWN[p] ?? MALL[p] ?? PETSHOP[p]; if (f) { reseed(77); P.set(p, bake(f)); await new Promise(r => setTimeout(r)) } } return P
+  const [{ TOWN }, { MALL }, { PETSHOP }, { bake, reseed }, { LUAR }] = await Promise.all([import('./town/town'), import('./town/mall'), import('./town/petshop'), import('./town/kit'), import('./town/luar')]); for (const p of miss) if (!P.has(p)) { const f = TOWN[p] ?? MALL[p] ?? PETSHOP[p] ?? LUAR[p]; if (f) { reseed(77); P.set(p, bake(f)); await new Promise(r => setTimeout(r)) } } return P
 }
 export async function buildWorld(id: string, env: Environment & { plan?: KosPlan; house?: string; chair?: { prop: string; x: number; z: number; r: number } }, slots: Record<string, string | null>, flags: Record<string, number>, wall?: string): Promise<BuiltWorld> {
   const P = await need(env.placements.map(p => p.prop).filter((p): p is string => !!p)), group = new THREE.Group(), own: { dispose(): void }[] = [], buckets: Record<string, THREE.BufferGeometry[]> = { main: [], n: [], s: [], e: [], w: [], hang: [], far: [] }; let tris = 0
@@ -57,7 +59,8 @@ export async function buildWorld(id: string, env: Environment & { plan?: KosPlan
     const H = 2.35, t = 0.12, wc = (id === 'room' && wall) || env.wall!, low = '#' + new THREE.Color(wc).lerp(new THREE.Color(id === 'room' ? '#b9cfa9' : '#8fae84'), 0.75).getHexString(), S: [string, number, number, number, number][] = [['n', 0, -D / 2 - t / 2, W + t * 2, t], ['s', 0, D / 2 + t / 2, W + t * 2, t], ['w', -W / 2 - t / 2, 0, t, D], ['e', W / 2 + t / 2, 0, t, D]]
     for (const [k, x, z, w, d] of S) { const nx = k === 'e' ? -1 : k === 'w' ? 1 : 0, nz = k === 's' ? -1 : k === 'n' ? 1 : 0; buckets[k].push(box(x, H / 2, z, w, H, d, wc), box(x + nx * 0.012, 0.36, z + nz * 0.012, w, 0.72, d, low), box(x + nx * 0.022, 0.735, z + nz * 0.022, w, 0.045, d, '#fff6e2'), box(x + nx * 0.022, 0.05, z + nz * 0.022, w, 0.1, d, '#fff6e2'), box(x, H + 0.02, z, w + 0.02, 0.05, d + 0.04, '#fff6e2')) }
     buckets.main.push(box(0, -0.12, 0, W + 0.3, 0.22, D + 0.3, '#b98a62'))
-  } else {
+  } else if (env.ground === 'pantai' || env.ground === 'bukit') { seed = 5; const a = alam(env, buckets.far, inst, rnd); group.add(...a.add); own.push(a); live = a.live }
+  else {
     // backdrop: a ring of trees beyond the fence, merged into the same draw call
     if (id === 'kota') { seed = 9; const col = ['#e9dfe6', '#dfe6ec', '#f2e4d8', '#dce9e6']; for (let i = 0; i < 13; i++) { const x = -19 + i * 3.2, h = 6 + rnd() * 6, z = -11.4 - rnd() * 3; buckets.far.push(box(x, h / 2, z, 2.7, h, 2.4, col[i % 4])); for (let f = 1; f < h - 0.6; f += 1) buckets.far.push(box(x, f, z + 1.21, 2.1, 0.42, 0.04, '#b9d0da')) } }
     seed = 5; const [ox, oz] = spread(env), more = Math.round(ox / 1.075); if (id !== 'kota') for (let i = -more; i < 15 + more; i++) buckets.far.push(inst(['tree', 'banana', 'tree', 'palm'][(i + 40) % 4], -15 + i * 2.15 + rnd(), 0, -6.6 - oz - rnd() * 2.2, rnd() * 360)); for (let i = -Math.round(ox / 1.4); i < 12 + Math.round(ox / 1.4); i++) buckets.far.push(inst(['tree', 'bush', 'tree'][(i + 30) % 3], -15 + i * 2.8 + rnd(), 0, 11 + oz + rnd() * 2, rnd() * 360)); for (const sx of [-1, 1]) for (let i = 0; i < 5 + Math.round(oz / 1.2); i++) buckets.far.push(inst(i % 2 ? 'tree' : 'bush', sx * (12.4 + ox * 1.12 + rnd() * 2), 0, -4.5 - oz + i * 2.4, rnd() * 360))
