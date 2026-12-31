@@ -21,7 +21,10 @@ export class Lounge extends DurableObject {
       a.p = { id: crypto.randomUUID().slice(0, 8), name, x: num(d.x, HALF[0]), z: num(d.z, HALF[1]), r: num(d.r, 7), a: 'idle' }; const live = this.all(), others = live.filter(w => w !== ws).map(w => w.deserializeAttachment()).filter(o => o?.p).map(o => ({ ...o.p, look: o.look })); a.look = look; ws.serializeAttachment(a); say({ t: 'all', me: a.p.id, list: others }); this.tell({ t: 'in', p: { ...a.p, look } }, ws); return
     }
     if (!a.p) return
-    if (d.t === 'm') { a.p = { ...a.p, x: num(d.x, HALF[0]), z: num(d.z, HALF[1]), r: num(d.r, 7), a: MOVES.has(d.a) ? d.a : 'idle' }; const { id, x, z, r, a: k } = a.p; this.tell({ t: 'm', id, x, z, r, a: k }, ws) }
+    if (d.t === 'm') {
+      // one person per seat: whoever sat down first keeps it
+      if (d.a === 'seatedIdle' && a.p.a !== 'seatedIdle' && this.all().some(w => { const o = w !== ws && w.deserializeAttachment()?.p; return o && o.a === 'seatedIdle' && Math.hypot(o.x - d.x, o.z - d.z) < 0.4 })) { say({ t: 'kursi' }); ws.serializeAttachment(a); return }
+      a.p = { ...a.p, x: num(d.x, HALF[0]), z: num(d.z, HALF[1]), r: num(d.r, 7), a: MOVES.has(d.a) ? d.a : 'idle' }; const { id, x, z, r, a: k } = a.p; this.tell({ t: 'm', id, x, z, r, a: k }, ws) }
     else if (d.t === 'e' && EMOTES.has(d.e)) { if (now - (a.e ?? 0) > 900) { a.e = now; this.tell({ t: 'e', id: a.p.id, e: d.e }, ws) } }
     else if (d.t === 'c') {
       const s = tidy(d.s, 80), last = a.said ?? [], recent = last.filter(l => now - l.at < 8000); if (!s) return; let why = recent.length >= 4 || now - (last.at(-1)?.at ?? 0) < 700 ? 'cepat' : last.at(-1)?.s === s && now - last.at(-1).at < 20000 ? 'ulang' : refuse(s)

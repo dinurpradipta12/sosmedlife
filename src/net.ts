@@ -29,7 +29,7 @@ export function join() {
     if (m.t === 'all') { ok = true; tries = 0; last.a = ''; set({ state: 'on', me: m.me, people: Object.fromEntries((m.list as Person[]).map(p => [p.id, person(p)])) }) }
     else if (m.t === 'in') set({ people: { ...o.people, [m.p.id]: person(m.p) } }); else if (m.t === 'out') { const people = { ...o.people }; delete people[m.id]; set({ people }) }
     else if (m.t === 'm' && o.people[m.id]) { const p = o.people[m.id]; Object.assign(p, { x: m.x, z: m.z, r: m.r, a: m.a }) } // read every frame, no need to redraw the page
-    else if (m.t === 'c' && !o.muted[m.id]) speak(m.id === o.me ? 'me' : m.id, { t: String(m.s), at: Date.now() }); else if (m.t === 'e' && !o.muted[m.id]) stage?.crowd.emote(m.id, m.e); else if (m.t === 'no') say(WHY[m.why] ?? 'Pesanmu belum terkirim.')
+    else if (m.t === 'c' && !o.muted[m.id]) speak(m.id === o.me ? 'me' : m.id, { t: String(m.s), at: Date.now() }); else if (m.t === 'e' && !o.muted[m.id]) stage?.crowd.emote(m.id, m.e); else if (m.t === 'kursi') stage?.yieldSeat(); else if (m.t === 'no') say(WHY[m.why] ?? 'Pesanmu belum terkirim.')
   }
   s.onclose = e => { clearInterval(beat); if (ws !== s) return; ws = null; if (!want) return; set({ people: {} }); if (e.code === 4003) { set({ state: 'barred' }); return } if (!ok && ++tries > 2) { set({ state: 'gone' }); return } set({ state: 'join' }); retry = setTimeout(() => want && join(), Math.min(15000, 1500 * 2 ** tries)) }
 }

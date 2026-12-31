@@ -24,7 +24,7 @@ import { buildWorld, occluders, type BuiltWorld } from './world'
 const rad = (d: number) => (d * Math.PI) / 180, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vector3
 const WALK = 1.25, RUN = 2.75, STAND = 0.265
 type Step = (dt: number) => boolean
-interface Actor { c: Character; pos: THREE.Vector3; rot: number; path: P2[]; speed: number; seated: null | { x: number; z: number; r: number; pull: number }; steps: Step[]; idle: string; place: string | null; spot: string | null; mood: Mood; next: number }
+interface Actor { /** The seat this one sits on or is walking to. */ aim?: { x: number; z: number } | null; c: Character; pos: THREE.Vector3; rot: number; path: P2[]; speed: number; seated: null | { x: number; z: number; r: number; pull: number }; steps: Step[]; idle: string; place: string | null; spot: string | null; mood: Mood; next: number }
 const actor = (): Actor => ({ c: new Character(), pos: new V(), rot: 0, path: [], speed: WALK, seated: null, steps: [], idle: 'idle', place: null, spot: null, mood: 'neutral', next: 8 })
 /** Personality shows in how quickly someone moves and what they do when nobody is talking to them. */
 const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, malu: 0.8 }, HABIT: Record<string, [string, number][]> = { ceria: [['cheer', 1.9], ['wave', 1.5], ['thumbsUp', 1.9]], tenang: [['listen', 2.4]], sibuk: [['interact', 1.4], ['phone', 3]], malu: [['listen', 2]] }
@@ -64,7 +64,7 @@ export class Stage {
     this.fog.near = e.indoor ? 15 : 20; this.fog.far = e.indoor ? 31 : 40
   }
   // ------------------------------------------------------------ player commands
-  cancel() { const p = this.player; p.path = []; p.steps = []; this.bowl?.removeFromParent(); this.bowl = null; if (p.idle !== 'idle' && !p.seated) p.idle = 'idle' }
+  cancel() { const p = this.player; p.aim = null; p.path = []; p.steps = []; this.bowl?.removeFromParent(); this.bowl = null; if (p.idle !== 'idle' && !p.seated) p.idle = 'idle' }
   walkTo(x: number, z: number, then?: () => void) {
     const p = this.player; this.cancel(); const go = () => { const path = findPath(this.grid, [p.pos.x, p.pos.z], [x, z]); p.path = path; const far = path.reduce((a, q, i) => a + Math.hypot(q[0] - (i ? path[i - 1][0] : p.pos.x), q[1] - (i ? path[i - 1][1] : p.pos.z)), 0); p.speed = far > 3.4 ? RUN : WALK }
     if (p.seated) p.steps.push(...this.standSteps(p)); p.steps.push(() => { go(); return true }, () => !p.path.length); if (then) p.steps.push(() => { then(); return true })
@@ -85,9 +85,20 @@ export class Stage {
     return [dt => { if (!s.pull) return true; a.c.play('seatedIdle'); this.chairPull = Math.min(1, this.chairPull + dt * 2.6); a.pos.set(s.x - fx * s.pull * this.chairPull, 0, s.z - fz * s.pull * this.chairPull); return this.chairPull >= 1 }, () => { a.c.handTargets = null; a.c.play('standUp', 0.05); return true }, this.wait(0.92), () => { a.pos.x += fx * STAND; a.pos.z += fz * STAND; a.seated = null; a.idle = 'idle'; a.c.play('idle', 0); return true },
       ...(s.pull ? [this.slide(a, s.x - fx * s.pull * 0.6 + Math.cos(r) * -0.52, s.z - fz * s.pull * 0.6 + Math.sin(r) * 0.52, 1.1), () => { this.chairPull = 0; const f = nearestFree(this.grid, a.pos.x, a.pos.z); a.pos.set(f[0], 0, f[1]); return true }] : [() => { const f = nearestFree(this.grid, a.pos.x, a.pos.z); if (Math.hypot(f[0] - a.pos.x, f[1] - a.pos.z) > 0.6) return true; a.pos.set(f[0], 0, f[1]); return true }])]
   }
+  /** Who has this seat, if anyone: neighbours count from the moment they head for it. */
+  seatBy(q: { x: number; z: number }): string | null {
+    const on = (a: { x: number; z: number } | null | undefined) => !!a && Math.hypot(a.x - q.x, a.z - q.z) < 0.4
+    for (const [id, n] of this.npcs) if (n.place === this.envId && (on(n.seated) || on(n.aim))) return C.npcs.find(x => x.id === id)!.name
+    if (this.envId === 'bersama') for (const o of this.crowd.list()) if (o.seated && on(o)) return o.name
+    return null
+  }
+  private taken(q: { x: number; z: number }) { const who = this.seatBy(q); if (!who) return false; useStore.getState().mut(g => E.toast(g, `Kursi ini dipakai ${who}. Pilih kursi lain, ya.`)); return true }
+  /** Someone else got there first: get up again. */
+  yieldSeat() { const p = this.player; if (!p.seated) return; p.aim = null; p.path = []; p.steps = this.standSteps(p); useStore.setState({ fade: null }); useStore.getState().mut(g => E.toast(g, 'Kursinya keburu dipakai orang lain.')) }
   useSpot(s: Spot, done: () => void) {
     const p = this.player; if (s.seat && p.seated && p.seated.x === s.seat.x && p.seated.z === s.seat.z) { done(); return }
-    this.walkTo(s.at[0], s.at[1]); if (s.seat) { const seat = s.seat; p.steps.push(...this.sitSteps(p, seat)) } else p.steps.push(this.face(p, rad(s.face))); p.steps.push(() => { done(); return true })
+    if (s.seat && this.taken(s.seat)) return
+    this.walkTo(s.at[0], s.at[1]); if (s.seat) { const seat = s.seat; p.aim = seat; p.steps.push(() => { if (this.taken(seat)) { p.steps = []; p.aim = null; return false } return true }, ...this.sitSteps(p, seat)) } else p.steps.push(this.face(p, rad(s.face))); p.steps.push(() => { done(); return true })
   }
   spot(id: string) { return this.env.spots.find(s => s.id === id)! }
   emote(anim: string, secs: number, mood: Mood = 'neutral', then?: () => void) { const p = this.player; p.steps.push(() => { p.c.play(anim); p.mood = mood; return true }, this.wait(secs), () => { p.mood = 'neutral'; p.c.play(p.idle); then?.(); return true }) }
@@ -119,7 +130,7 @@ export class Stage {
     if (!this.ready || !this.env || this.builder.on || this.lens.on) return null; const p = this.player.pos; let best: { d: number; r: NonNullable<ReturnType<Stage['near']>> } | null = null
     for (const [id, n] of this.npcs) { if (n.place !== this.envId || !n.c.group.visible || n.spot === 'leaving') continue; const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z) - (n.spot?.startsWith('counter') ? 0.7 : 0); if (d < 1.45 && (!best || d < best.d)) best = { d, r: { kind: 'npc', id } } }
     if (this.envId === 'bersama') for (const q of this.crowd.list()) { const d = Math.hypot(q.x - p.x, q.z - p.z) + 0.15; if (d < 1.35 && (!best || d < best.d)) best = { d, r: { kind: 'guest', id: q.id, name: q.name } } }
-    for (const s of this.env.spots) { const d = Math.hypot(s.at[0] - p.x, s.at[1] - p.z) + 0.1; if (d < 1.05 && (!best || d < best.d)) best = { d, r: { kind: 'spot', spot: s } } }
+    for (const s of this.env.spots) { if (s.seat && this.seatBy(s.seat)) continue; const d = Math.hypot(s.at[0] - p.x, s.at[1] - p.z) + 0.1; if (d < 1.05 && (!best || d < best.d)) best = { d, r: { kind: 'spot', spot: s } } }
     if (!best) { const q = this.pets.at(p.x, p.z, 1.15); if (q) return { kind: 'pet', id: q.id, name: q.name } }
     return best?.r ?? null
   }
@@ -135,15 +146,21 @@ export class Stage {
     this.walkTo(at[0], at[1]); p.steps.push(dt => { const ok = this.face(p, Math.atan2(n.pos.x - p.pos.x, n.pos.z - p.pos.z))(dt); if (!n.seated && !n.spot?.startsWith('counter')) this.face(n, Math.atan2(p.pos.x - n.pos.x, p.pos.z - n.pos.z))(dt); return ok }, () => { open(); return true })
   }
   // ------------------------------------------------------------ NPCs: schedule decides where, need for company decides greetings
+  /** Their usual seat, another free one when the player has it, or standing beside the table when all are full. */
+  private freeSpot(g: E.GameState, id: string) {
+    const all = this.env.npcSpots!, sp = all[id], me = this.player.seated ?? this.player.aim, mine = (q: { x: number; z: number }) => !!me && Math.hypot(me.x - q.x, me.z - q.z) < 0.4; if (!sp.sit || !mine(sp)) return sp
+    const due = new Set(C.npcs.map(n => E.npcAt(g, n.id)).filter(s => s.place === this.envId).map(s => s.spot)), alt = Object.entries(all).find(([k, q]) => q.sit && !due.has(k) && !mine(q) && !this.seatBy(q)); if (alt) return alt[1]
+    const [x, z] = nearestFree(this.grid, ...(sp.at ?? [sp.x, sp.z])); return { ...sp, x, z, at: [x, z] as [number, number], sit: false }
+  }
   private placeNpcs(instant: boolean) {
     const g = useStore.getState().g; if (!g) return
     for (const def of C.npcs) {
       const s = E.npcAt(g, def.id); let a = this.npcs.get(def.id); const here = s.place === this.envId
-      if (!here) { if (a?.place === this.envId && !instant && this.env) { if (a.spot === 'leaving') continue; const door = this.wayIn(); const act = a; act.spot = 'leaving'; act.steps = act.seated ? this.standSteps(act) : []; act.steps.push(() => { act.path = findPath(this.grid, [act.pos.x, act.pos.z], door.at); act.speed = WALK; return true }, () => !act.path.length, () => { act.place = null; act.spot = null; act.c.group.visible = false; return true }) } else if (a) { a.place = null; a.spot = null; a.c.group.visible = false } continue }
+      if (!here) { if (a?.place === this.envId && !instant && this.env) { if (a.spot === 'leaving') continue; const door = this.wayIn(); const act = a; act.spot = 'leaving'; act.aim = null; act.steps = act.seated ? this.standSteps(act) : []; act.steps.push(() => { act.path = findPath(this.grid, [act.pos.x, act.pos.z], door.at); act.speed = WALK; return true }, () => !act.path.length, () => { act.place = null; act.spot = null; act.c.group.visible = false; return true }) } else if (a) { a.place = null; a.spot = null; a.aim = null; a.c.group.visible = false } continue }
       if (!a) { a = actor(); this.npcs.set(def.id, a); this.scene.add(a.c.group); void a.c.setLook(def.look) }
       if (a.place === this.envId && a.spot === s.spot && !instant) continue
-      const act = a, sp = this.env.npcSpots![s.spot!], fresh = instant || act.place !== this.envId; const anim = s.act === 'phone' ? 'phone' : s.act === 'work' ? 'seatedIdle' : s.act === 'item' ? HOLD_CLIP(def.look.hand) : 'idle'
-      act.c.group.visible = true; act.place = this.envId; act.spot = s.spot!; act.path = []; const settle: Step = () => { act.idle = sp.sit ? 'seatedIdle' : anim; act.c.hold(!sp.sit && s.act === 'phone' ? this.held.phone?.clone() ?? null : null); void act.c.equip(!sp.sit && s.act === 'item' ? def.look.hand : undefined); act.c.play(act.idle, 0.22, TEMPO[def.vibe ?? 'tenang']); act.next = 6 + Math.random() * 10; return true }
+      const act = a; act.aim = null; const sp = this.freeSpot(g, s.spot!), fresh = instant || act.place !== this.envId; const anim = s.act === 'phone' ? 'phone' : s.act === 'work' ? 'seatedIdle' : s.act === 'item' ? HOLD_CLIP(def.look.hand) : 'idle'
+      act.c.group.visible = true; act.place = this.envId; act.spot = s.spot!; act.path = []; act.aim = sp.sit ? { x: sp.x, z: sp.z } : null; const settle: Step = () => { act.idle = sp.sit ? 'seatedIdle' : anim; act.c.hold(!sp.sit && s.act === 'phone' ? this.held.phone?.clone() ?? null : null); void act.c.equip(!sp.sit && s.act === 'item' ? def.look.hand : undefined); act.c.play(act.idle, 0.22, TEMPO[def.vibe ?? 'tenang']); act.next = 6 + Math.random() * 10; return true }
       if (fresh && instant) { act.seated = null; act.steps = []; if (sp.sit) act.steps.push(...this.sitSteps(act, { x: sp.x, z: sp.z, r: sp.r, pull: 0 }, true)); else { act.pos.set(sp.x, 0, sp.z); act.rot = rad(sp.r) } act.steps.push(settle) }
       else {
         if (fresh) { const door = this.wayIn(); act.pos.set(door.at[0], 0, door.at[1]); act.seated = null; act.steps = [] } else act.steps = act.seated ? this.standSteps(act) : []
@@ -180,7 +197,7 @@ export class Stage {
     const n = st.talk?.npc ? this.npcs.get(st.talk.npc) : null; if (n && n.place === this.envId) t.set((p.x + n.pos.x) / 2, 0.55, (p.z + n.pos.z) / 2); out.lerp(t, k)
   }
   update(dt: number, camera: THREE.PerspectiveCamera) {
-    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; const p = this.player
+    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; const p = this.player; if (p.aim && !p.steps.length && !p.seated) p.aim = null
     // keyboard: camera-relative
     const kx = this.pad.x + (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0), kz = this.pad.z + (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0)
     if ((kx || kz) && !busy(st)) {
