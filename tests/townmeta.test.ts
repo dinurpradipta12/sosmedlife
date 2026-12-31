@@ -16,3 +16,7 @@ it('runtime town props have up-to-date footprints', () => {
   for (const id of [...used].sort()) { const f = TOWN[id] ?? MALL[id] ?? PETSHOP[id] ?? LUAR[id]; expect(f, id).toBeTruthy(); reseed(77); const b = new THREE.Box3().setFromBufferAttribute(bake(f).getAttribute('position') as THREE.BufferAttribute); out[id] = [...b.min.toArray(), ...b.max.toArray()].map(v => +v.toFixed(3) + 0) }
   if (process.env.TOWNMETA) fs.writeFileSync('src/content/props-town.json', JSON.stringify(out)); else expect(JSON.parse(fs.readFileSync('src/content/props-town.json', 'utf8'))).toEqual(out)
 })
+it('papan nama kafe menempel di papan kayu bangunannya', () => {
+  const src = fs.readFileSync('src/render/iklan.ts', 'utf8'), [x, , z] = src.match(/gang: \{ x: ([\d.-]+), y: ([\d.-]+), z: ([\d.-]+)/)!.slice(1).map(Number), c = environments.gang.placements.find(p => (p as { prop?: string }).prop === 'cafe_house_bare') as { x: number; z: number }
+  expect(Math.abs(x - c.x)).toBeLessThan(0.05); expect(z - c.z).toBeGreaterThan(1.92); expect(z - c.z).toBeLessThan(2.02)
+})
