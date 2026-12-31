@@ -1,7 +1,7 @@
 /** Sponsors: what is shown where, until when, and how often it was seen. Only the owner's Google account may change anything. Nothing about players is stored. */
 import { DurableObject } from 'cloudflare:workers'
 import S from '../src/content/sponsor.json'
-import { bentrok, shapeAcara, tampak } from './acara.js'
+import { bentrok, CADANGAN, shapeAcara, tampak } from './acara.js'
 import { tidy } from './filter.js'
 const WITA = 8 * 3600e3, today = () => new Date(Date.now() + WITA).toISOString().slice(0, 10), DATE = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, SLOT = new Map(S.slots.map(s => [s.id, s])), IMG = /^[\w-]{22}$/, ID = /^[a-z0-9]{10}$/, MAX_IMG = 600_000
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -51,11 +51,15 @@ export class Sponsor extends DurableObject {
   hit(l) { const t = today(), ok = new Set(this.live().map(a => a.id)); for (const [id, k, n] of l) if (ok.has(id)) this.rows('INSERT INTO hitung VALUES (?, ?, ?, ?) ON CONFLICT (day, id, kind) DO UPDATE SET n = n + excluded.n', t, id, k, n) }
 }
 const json = (d, status = 200, headers = {}) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } })
+/** The last good answer is kept for a week, so players never notice when storage is briefly out of reach. */
+async function aman(u, name, get, spare) {
+  const key = new Request(u.origin + '/api/sponsor/simpanan/' + name); try { const d = await get(); await caches.default.put(key, json(d, 200, { 'cache-control': 'public, max-age=604800' })); return d } catch (e) { const had = await caches.default.match(key); if (had) { const d = await had.json(); if (d.list?.length || !spare) return name === 'acara' ? { list: d.list } : d } if (spare) return spare; throw e }
+}
 export async function sponsor(r, env, u, path, me, hash) {
   const box = env.SPONSOR.get(env.SPONSOR.idFromName('semua'))
-  if (path === '/api/sponsor' && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); if (had) return had; const out = json({ list: await box.live() }, 200, { 'cache-control': 'public, max-age=20' }); await caches.default.put(key, out.clone()); return out }
+  if (path === '/api/sponsor' && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); if (had) return had; const out = json(await aman(u, 'iklan', async () => ({ list: await box.live() })), 200, { 'cache-control': 'public, max-age=20' }); await caches.default.put(key, out.clone()); return out }
   // the clock is always fresh, so every player sees the first rocket at the same moment
-  if (path === '/api/sponsor/acara' && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); let k = had ? await had.json() : null; if (!k) { k = await box.kabar(); await caches.default.put(key, json(k, 200, { 'cache-control': 'public, max-age=20' })) } return json({ now: Date.now(), ...k }) }
+  if (path === '/api/sponsor/acara' && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); let k = had ? await had.json() : null; if (!k) { k = await aman(u, 'acara', () => box.kabar(), { list: tampak(CADANGAN) }); await caches.default.put(key, json(k, 200, { 'cache-control': 'public, max-age=20' })) } return json({ now: Date.now(), ...k }) }
   const img = /^\/api\/sponsor\/img\/([\w-]{22})$/.exec(path)?.[1]
   if (img && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); if (had) return had; const g = await box.image(img); if (!g) return json({}, 404); const out = new Response(g.data, { headers: { 'content-type': g.type, 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'content-disposition': 'inline' } }); await caches.default.put(key, out.clone()); return out }
   const own = r.headers.get('origin') === u.origin

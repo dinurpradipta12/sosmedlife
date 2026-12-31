@@ -12,6 +12,8 @@ export function shapeAcara(d) {
   let api = '', menit = 0; if (d.api) { if (!t.luar) return 'Kembang api hanya bisa di tempat terbuka'; if (!WHEN.test(d.api) || !Number.isFinite(wita(d.api))) return 'Jam kembang api belum benar'; menit = Math.max(1, Math.min(10, Math.round(Number(d.menit)) || 5)); if (wita(d.api) < a || wita(d.api) + menit * 6e4 > b) return 'Kembang api harus mulai dan selesai di antara waktu acara'; api = d.api }
   return { jenis: j.id, nama, tempat: t.id, mulai: d.mulai, selesai: d.selesai, api, menit, undangan, suasana: d.suasana !== false, malam: d.malam === true, zona: d.zona === 'setempat' ? 'setempat' : 'wita', on: d.on !== false }
 }
+/** Known events that must go on even when storage is unavailable. Past ones simply stop showing. */
+export const CADANGAN = [{ id: 'tahunbaru7', on: true, jenis: "tahunbaru", nama: 'Malam Tahun Baru', tempat: 'pantai', mulai: '2026-12-31T23:55', selesai: '2027-01-01T01:00', api: '2027-01-01T00:00', menit: 10, undangan: "Ayo kumpul di {tempat} dan sambut tahun {tahun} bareng-bareng. Kembang apinya dimulai jam {jam}!", suasana: true, malam: false, zona: 'setempat' }]
 /** Two parties cannot share one place. The month-long market is the exception: a celebration may take place around it. */
 export const bentrok = (a, others) => others.find(o => o.on && o.tempat === a.tempat && (o.jenis === 'ramadan') === (a.jenis === 'ramadan') && wita(o.mulai) < wita(a.selesai) && wita(o.selesai) > wita(a.mulai))
 /** What players may know: running now or within two weeks, with a day of slack for other time zones. */
