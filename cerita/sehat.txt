@@ -1,0 +1,84 @@
+// Saat badan mulai protes. Dipanggil oleh src/core/sehat.ts, bukan oleh waktu cerita.
+
+=== sk_maag | Perut perih | saat=sakit
+[player sad] (Perutku perih seperti diperas. Kapan terakhir makan? ... Kemarin?)
+? Makan sesuatu dulu, pelan-pelan. -> makan <<sehat+2>>
+? Tahan sebentar, satu file lagi. -> tahan <<sehat-4>>
+:makan
+[player think] (Porsi kecil, jangan kopi. Kalau masih perih, Raka jual obat maag. Kalau tetap nggak hilang, ke RS Naya Medika.)
+.
+:tahan
+[player sleepy] (Satu file lagi. Perutku menghitungnya sebagai pengkhianatan.)
+.
+
+=== sk_angin | Bersin ketujuh | saat=sakit
+[player sleepy] Ha ... ha ... HATSYI! (Hidungku mampet, badanku meriang. Laptopku kena semprot.)
+? Tidur lebih awal malam ini. -> tidur <<sehat+2>>
+? Minum kopi, pasti sembuh. -> kopi <<sehat-3>>
+:tidur
+[player think] (Selimut, minum hangat, dan HP ditaruh jauh-jauh. Rencana paling berani tahun ini.)
+.
+:kopi
+[player sad] (Kopinya enak. Flunya juga merasa begitu.)
+.
+
+=== sk_leher | Leher kaku | saat=sakit
+[player surprised] (KREK. Itu ... leherku? Mataku juga pedas. Sudah berapa jam aku di depan laptop?)
+? Berdiri dan peregangan. -> regang <<sehat+2 mood+3>>
+? Miringkan laptopnya saja. -> miring <<sehat-3>>
+:regang
+[player happy] (Kiri, kanan, putar bahu. Tetangga di seberang jendela ikut-ikutan. Jogging di gang sepertinya juga bagus.)
+.
+:miring
+[player think] (Laptopnya miring, leherku miring. Hidupku konsisten.)
+.
+
+=== sk_lelah | Baterai habis | saat=sakit
+[player sleepy] (Aku menatap layar sepuluh menit. Ternyata layarnya mati.)
+[player sad] (Badanku berat sekali. Bukan malas. Ini yang orang bilang kelelahan.)
+? Hari ini cukup. Tidur. -> cukup <<sehat+3>>
+? Sedikit lagi, tanggung. -> lagi <<sehat-5>>
+:cukup
+[player closed] (Pekerjaannya masih ada besok. Mudah-mudahan aku juga.)
+.
+:lagi
+[player sleepy] (Aku mengetik "terima kash atas kerja samnya". Terkirim.)
+.
+
+=== sk_tipes | Demam yang nggak turun | saat=sakit
+[player sleepy] (Demamnya naik lagi. Tiga hari begini terus. Lidahku rasanya aneh, badanku remuk.)
+[dinur think] {name}, suaramu beda. Demam naik turun? Aku hafal itu. Jangan ditebak sendiri, periksa ke rumah sakit.
+? Aku ke RS Naya Medika sekarang. -> rs <<sehat+2 dinur+3>>
+? Nanti juga sembuh sendiri. -> nanti <<sehat-5>>
+:rs
+[dinur] Buka peta, pilih RS Naya Medika. Minta surat sakit juga, biar tenggatmu ikut istirahat.
+.
+:nanti
+[dinur angry] Aku dulu juga bilang begitu. Tiap bulan. Tolong, ya, ke dokter.
+.
+
+=== sk_pingsan | Lampu putih | saat=sakit
+[player sleepy] (Lantainya dingin. Aneh. Tadi aku berdiri.) <<pingsan>>
+[raka surprised] Bangun! Akhirnya. Kamu pingsan. Aku sama Pak Joko yang bawa ke sini. Berat juga, ya, kamu.
+[arum] Selamat pagi. Saya dokter Arum. Kamu kelelahan berat, jadi kami rawat dulu dua malam. Sekarang sudah lebih baik.
+[arum neutral] Badanmu sudah kirim pesan berkali-kali. Yang terakhir ini dikirim pakai huruf besar.
+? Maaf, Dok. Saya kira masih kuat. -> maaf
+? Biayanya gimana, Dok? -> biaya
+:maaf
+[arum happy] Minta maafnya ke badanmu. Caranya gampang: makan, tidur, dan berhenti kerja sebelum tengah malam.
+.
+:biaya
+[arum] Loket sudah mengurusnya. Kalau saldomu kurang, bisa dicicil. Kalau ada asuransi, jangan lupa klaim.
+.
+
+=== b_rs | Jeruk di ruang tunggu | saat=rs | di=rs | jam=7-22 | jika=pernah_berobat,dinur_18 | jeda=6
+[dinur surprised] Eh, kamu juga di sini? Tenang, aku cuma cek rutin. Kebiasaan lama.
+[dinur think] Dulu di ruangan kayak begini aku mikir, kalau aku nggak kerja sehari, semuanya runtuh. Ternyata yang runtuh cuma aku.
+? Sekarang masih takut libur? -> takut <<dinur+5>>
+? (Tawarkan jeruk.) -> jeruk <<dinur+6 mood+6>>
+:takut
+[dinur happy] Sedikit. Makanya kujadwalkan. Libur itu juga konten di kalender, cuma nggak diunggah.
+.
+:jeruk
+[dinur happy] Kok kamu yang bawa sekarang? Dunia sudah terbalik.
+.

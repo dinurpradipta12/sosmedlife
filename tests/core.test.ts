@@ -85,7 +85,7 @@ describe('social apps', () => {
   it('several accounts, each with its own posts', () => { const g = G(); expect(S.addAccount(g, 'raka.jagatoko', 'x')).toBe('ada'); expect(S.addAccount(g, 'catatan.kos', 'Catatan Kos')).toBe('ok'); S.publish(g, { app: 'reads', text: 'Akun kedua, topik berbeda.' }); expect(S.byAuthor(g, 'reads', g.social.acct).length).toBe(1); expect(S.byAuthor(g, 'reads', 'me').length).toBe(0) })
 })
 describe('districts', () => {
-  it('open with level or income, and stay open', () => { const g = G(); expect(E.areaOpen(g, 'gang')).toBe(true); expect(E.areaOpen(g, 'taman')).toBe(false); expect(E.areaOpen(g, 'pasar')).toBe(false); g.level = 2; E.update(g); expect(E.areaOpen(g, 'taman')).toBe(true); expect('area_taman' in g.flags).toBe(true); expect(E.areaOpen(g, 'mall')).toBe(false); E.issueInvoice(g, 'x', 'Uji', 'Uji', 1500000); E.payInvoice(g, 'x'); E.update(g); expect(E.areaOpen(g, 'mall')).toBe(true); expect(g.messages.filter(m => m.text.includes('Mal Bahari')).length).toBe(1) })
+  it('open with level or income, and stay open', () => { const g = G(); expect(E.areaOpen(g, 'gang')).toBe(true); expect(E.areaOpen(g, 'taman')).toBe(false); expect(E.areaOpen(g, 'pasar')).toBe(false); g.level = 2; E.update(g); expect(E.areaOpen(g, 'taman')).toBe(true); expect('area_taman' in g.flags).toBe(true); expect(E.areaOpen(g, 'mall')).toBe(false); E.issueInvoice(g, 'x', 'Uji', 'Uji', 1500000); E.payInvoice(g, 'x'); E.update(g); expect(E.areaOpen(g, 'mall')).toBe(true); expect(g.messages.filter(m => m.text.includes('Mal Nayanika')).length).toBe(1) })
   it('buying clothes or getting savings does not count as income', () => { const g = G(); expect(E.income(g)).toBe(0) })
 })
 describe('saves', () => {
@@ -103,7 +103,7 @@ describe('navigation', () => {
   const full = Object.fromEntries(C.items.filter(i => i.slot).map(i => [i.slot!, i.id]))
   it.each(Object.keys(C.environments))('%s: every spot is reachable without crossing furniture', id => {
     const env = C.environments[id], g = buildGrid(env, full), from: [number, number] = [env.spawn[0], env.spawn[1]]; expect(isFree(g, ...from)).toBe(true)
-    const goals = [...env.spots.map(s => ({ id: s.id, p: s.at })), ...Object.entries(env.npcSpots ?? {}).filter(([k]) => !/^w\d/.test(k)).map(([k, s]) => ({ id: k, p: (s.at ?? [s.x, s.z]) as [number, number] }))]
+    const goals = [...env.spots.map(s => ({ id: s.id, p: s.at })), ...Object.entries(env.npcSpots ?? {}).filter(([k]) => !/^(w|staf)\d/.test(k)).map(([k, s]) => ({ id: k, p: (s.at ?? [s.x, s.z]) as [number, number] }))]
     for (const { id: gid, p } of goals) { const free = nearestFree(g, ...p), path = findPath(g, from, p); expect(Math.hypot(free[0] - p[0], free[1] - p[1]), gid).toBeLessThan(0.3); expect(path.length, gid).toBeGreaterThan(0); let a = from; for (const b of path) { for (let i = 0; i <= 20; i++) expect(isFree(g, a[0] + ((b[0] - a[0]) * i) / 20, a[1] + ((b[1] - a[1]) * i) / 20), gid).toBe(true); a = b } }
   })
 })

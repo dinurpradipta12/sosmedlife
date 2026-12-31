@@ -4,7 +4,7 @@ import type { Dialogue, Look } from './core/schema'
 import { mend, watch } from './core/segel'
 import { getKV, loadSlot, saveSlot, setKV } from './db'
 export type Screen = 'menu' | 'create' | 'prolog' | 'game' | 'pulang'
-export type Panel = 'pantai' | 'sinema' | 'wadai' | null | 'phone' | 'computer' | 'food' | 'warung' | 'cafe' | 'pujasera' | 'peta' | 'toko' | 'wardrobe' | 'decor' | 'kamera' | 'profil' | 'petshop' | 'pakan' | 'quests' | 'pause' | 'end'
+export type Panel = 'pantai' | 'sinema' | 'wadai' | null | 'phone' | 'computer' | 'food' | 'warung' | 'cafe' | 'pujasera' | 'peta' | 'toko' | 'wardrobe' | 'decor' | 'kamera' | 'profil' | 'petshop' | 'pakan' | 'rs' | 'loket' | 'apotek' | 'quests' | 'pause' | 'end'
 export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean; awake?: boolean; amb?: number; silent?: boolean; song?: string; /** The task list is folded to one line. */ lipat?: boolean; /** Said yes to being seen by others in the shared room. */ ruangOk?: boolean; /** Hold the phone up in both hands instead of beside the scene. */ hpPov?: boolean; /** Switched Whensapp on. */ whensOk?: boolean }
 /** A night in progress: from and to in game minutes. */
 export interface Night { from: number; to: number; nap: boolean; dream: 'buruk' | 'indah' | null; why: string; day: number }

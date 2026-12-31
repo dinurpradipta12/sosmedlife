@@ -1,4 +1,4 @@
-/** Things to do at Mal Bahari: films, ice cream, a wish in the fountain, five minutes on stage, and the claw machine. */
+/** Things to do at Mal Nayanika: films, ice cream, a wish in the fountain, five minutes on stage, and the claw machine. */
 import * as E from './engine'
 import { hashRoll } from './rng'
 import { menahan } from './wadai'

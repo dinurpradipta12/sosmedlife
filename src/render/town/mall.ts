@@ -1,4 +1,4 @@
-/** Mal Bahari: the building on the square and everything inside it. */
+/** Mal Nayanika: the building on the square and everything inside it. */
 import { at, awning, ball, box, cyl, dome, slab, TRIM } from './kit'
 const GLOW = '#ffe2a0', INK = '#5a4c66', ROSE = '#e58f8a', MINT = '#8fc3b4', PLUM = '#9a84c0', BUTTER = '#f6cf78', CREAM = '#fbeedb'
 const shirt = (x: number, y: number, z: number, c: string) => { box(x, y, z, 0.3, 0.42, 0.1, c, 0.05); for (const s of [-1, 1]) box(x + s * 0.19, y + 0.26, z, 0.14, 0.16, 0.1, c, 0.04) }

@@ -2,6 +2,7 @@
 import { C } from './content'
 import * as E from './engine'
 import * as P from './pet'
+import * as Z from './sehat'
 import { hashRoll } from './rng'
 export type Fun = 'balap' | 'mancing' | 'tangkap'
 export const FUN: Record<Fun, { title: string; icon: string; intro: string; how: string; unit: string; mins: number; energy: number }> = {
@@ -27,7 +28,7 @@ export function finish(g: E.GameState, k: Fun, real: boolean, o: Out): { money: 
   if (!real) return { money: 0, record }
   const d = E.day(g.minutes), first = !g.claimed[`${key}:${d}`], need = (n: string, v: number) => { g.needs[n] = Math.max(0, Math.min(100, g.needs[n] + v)) }; g.claimed[`${key}:${d}`] = true
   let money = 0; if (first && k === 'balap') money = PRIZE[(o.place ?? 4) - 1] ?? 0; if (k === 'mancing') { const got = g.stats[`panen:${d}`] ?? 0; for (const x of Object.keys(g.stats)) if (x.startsWith('panen:') && x !== `panen:${d}`) delete g.stats[x]; money = Math.min(CAP - got, (o.fish ?? []).reduce((a, id) => a + (FISH.find(f => f.id === id)?.worth ?? 0), 0)); g.stats[`panen:${d}`] = got + money }
-  E.pass(g, FUN[k].mins); need('energy', -FUN[k].energy); need('mood', first ? 14 : 6); if (k === 'balap') { need('hunger', -5); need('social', 8) } if (k === 'tangkap') P.played(g, o.score)
+  E.pass(g, FUN[k].mins); if (k === 'balap') Z.gerak(g); need('energy', -FUN[k].energy); need('mood', first ? 14 : 6); if (k === 'balap') { need('hunger', -5); need('social', 8) } if (k === 'tangkap') P.played(g, o.score)
   if (money > 0) E.ledger(g, `${key}:${g.counter++}`, k === 'balap' ? `Hadiah balap, juara ${o.place}` : 'Hasil jual ikan', money); if (first) E.addXp(g, 4); g.stats.main = (g.stats.main ?? 0) + 1; E.update(g); return { money, record }
 }
 export const heroOf = (g: E.GameState) => P.walking(g) ?? { kind: 'kucing', color: C.pets.kinds.find(k => k.id === 'kucing')!.colors[0].id, name: 'Oyen' }

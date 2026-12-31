@@ -12,7 +12,7 @@ export const def = (id: string) => C.rintangan.list.find(w => w.id === id) ?? Ce
 export const talk = (g: E.GameState, id: string): Dialogue => { const w = def(id)!; return X.fill(g, Cerita.susun(g, { start: w.start, nodes: w.nodes as Dialogue['nodes'] }), w.arc) }
 /** What is still bothering the player right now. */
 export const active = (g: E.GameState) => (g.woes?.on ?? []).filter(o => o.until > g.minutes)
-export const slow = (g: E.GameState) => active(g).reduce((k, o) => k * ({ wifi: 1.35, dangdut: 1.15, ngantuk: 1.2, mikro: 1.2, laptop: 1.3, sakit: 1.25 }[o.id] ?? 1), 1)
+export const slow = (g: E.GameState) => active(g).reduce((k, o) => k * ({ wifi: 1.35, dangdut: 1.15, ngantuk: 1.2, mikro: 1.2, laptop: 1.3 }[o.id] ?? 1), 1)
 export function start(g: E.GameState, id: string, hours: number) { const w = state(g); w.on = [...w.on.filter(o => o.id !== id && o.until > g.minutes), { id, until: g.minutes + hours * 60 }] }
 export function rested(g: E.GameState) { if (g.woes) g.woes.on = g.woes.on.filter(o => o.id !== 'ngantuk') }
 /** Called while the player is awake. At most one trouble at a time, roughly one a day, never the same twice in a row. Follow-ups of a longer story come at their own hour. */

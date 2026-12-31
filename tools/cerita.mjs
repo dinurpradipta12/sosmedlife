@@ -1,7 +1,7 @@
 // Menyusun naskah di cerita/*.txt menjadi src/content/cerita.json. Jalankan: npm run cerita
 import fs from 'node:fs'
 import path from 'node:path'
-const root = path.resolve(import.meta.dirname, '..'), rows = { utama: [], tenang: [], warga: [] }, npcs = JSON.parse(fs.readFileSync(root + '/src/content/npcs.json')).map(n => n.id)
+const root = path.resolve(import.meta.dirname, '..'), rows = { utama: [], tenang: [], sehat: [], warga: [] }, npcs = JSON.parse(fs.readFileSync(root + '/src/content/npcs.json')).map(n => n.id)
 const NEED = { mood: 'mood', social: 'social', energi: 'energy', hunger: 'hunger' }, die = (f, n, m) => { throw new Error(`${f}:${n} ${m}`) }
 const cond = s => { const l = s.split(',').map(x => x.trim()).filter(Boolean).map(x => x.startsWith('rel:') ? { type: 'rel', npc: x.split(':')[1], gte: +x.split(':')[2] } : x.startsWith('!') ? { type: 'notFlag', flag: x.slice(1) } : { type: 'flag', flag: x }); return l.length === 1 ? l[0] : { type: 'all', of: l } }
 function fx(s, where) {
@@ -9,9 +9,9 @@ function fx(s, where) {
   for (const t of s.trim().split(/\s+/).filter(Boolean)) {
     const m = t.match(/^([a-z_]+)([+-]\d+)$/), p = t.split(':')
     if (t[0] === '@') list.push({ type: 'flag', flag: t.slice(1) }); else if (p[0] === 'ingat') out.ingat = p[1].replaceAll('_', ' '); else if (p[0] === 'perlu') out.require = cond(p[1])
-    else if (p[0] === 'hapus') list.push({ type: 'hapus', flag: p[1] }); else if (p[0] === 'game') list.push({ type: 'game', id: p[1], ok: p[2], no: p[3] }); else if (p[0] === 'uang') list.push({ type: 'money', add: +p[1], label: p[2].replaceAll('_', ' ') }); else if (p[0] === 'skill') list.push({ type: 'skill', skill: p[1], add: +p[2] })
+    else if (p[0] === 'kena') list.push({ type: 'sehat', do: 'kena', id: p[1] }); else if (t === 'pingsan') list.push({ type: 'sehat', do: 'pingsan' }); else if (p[0] === 'hapus') list.push({ type: 'hapus', flag: p[1] }); else if (p[0] === 'game') list.push({ type: 'game', id: p[1], ok: p[2], no: p[3] }); else if (p[0] === 'uang') list.push({ type: 'money', add: +p[1], label: p[2].replaceAll('_', ' ') }); else if (p[0] === 'skill') list.push({ type: 'skill', skill: p[1], add: +p[2] })
     else if (!m) die(...where, 'efek tidak dikenal: ' + t)
-    else { const [, k, v] = m, add = +v; if (NEED[k]) list.push({ type: 'need', need: NEED[k], add }); else if (k === 'xp') list.push({ type: 'xp', add }); else if (k === 'rep') list.push({ type: 'reputation', add }); else if (k === 'waktu') list.push({ type: 'time', add }); else if (k === 'sakit') list.push({ type: 'woe', id: 'sakit', hours: add }); else if (npcs.includes(k)) list.push({ type: 'rel', npc: k, add }); else die(...where, 'warga tidak dikenal: ' + k) }
+    else { const [, k, v] = m, add = +v; if (NEED[k]) list.push({ type: 'need', need: NEED[k], add }); else if (k === 'xp') list.push({ type: 'xp', add }); else if (k === 'rep') list.push({ type: 'reputation', add }); else if (k === 'waktu') list.push({ type: 'time', add }); else if (k === 'sehat') list.push({ type: 'sehat', do: 'nilai', add }); else if (npcs.includes(k)) list.push({ type: 'rel', npc: k, add }); else die(...where, 'warga tidak dikenal: ' + k) }
   }
   if (out.ingat) list.push({ type: 'ingat', who: out.ingat }); return { ...(list.length ? { effects: list } : {}), ...(out.require ? { require: out.require } : {}) }
 }
@@ -35,5 +35,5 @@ for (const key of Object.keys(rows)) {
   for (const s of rows[key]) for (const [id, v] of Object.entries(s.nodes)) for (const t of [v.next, ...(v.options ?? []).map(o => o.next)]) if (t && !s.nodes[t]) throw new Error(`${f} ${s.id}/${id} menuju ${t} yang tidak ada`)
 }
 // lompatan "-> tutup" boleh menunjuk label di bawahnya, jadi baru diperiksa di atas setelah semuanya terbaca
-fs.writeFileSync(root + '/src/content/cerita.json', JSON.stringify({ list: [...rows.utama, ...rows.tenang], warga: rows.warga }))
-console.log(`${rows.utama.length} adegan utama, ${rows.tenang.length} momen tenang, ${rows.warga.length} cerita warga, ${Object.values(rows).flat().reduce((a, s) => a + Object.keys(s.nodes).length, 0)} kalimat`)
+fs.writeFileSync(root + '/src/content/cerita.json', JSON.stringify({ list: [...rows.utama, ...rows.tenang, ...rows.sehat], warga: rows.warga }))
+console.log(`${rows.utama.length} adegan utama, ${rows.tenang.length} momen tenang, ${rows.sehat.length} adegan kesehatan, ${rows.warga.length} cerita warga, ${Object.values(rows).flat().reduce((a, s) => a + Object.keys(s.nodes).length, 0)} kalimat`)

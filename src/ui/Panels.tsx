@@ -7,6 +7,7 @@ import { C } from '../core/content'
 import { CloudBox } from './Account'
 import { allowStat, statAllowed } from '../stat'
 import * as E from '../core/engine'
+import { PENYAKIT, punya, type Sakit } from '../core/sehat'
 import type { Look } from '../core/schema'
 import { Preview } from '../render/Preview'
 import { useStore } from '../store'
@@ -16,11 +17,11 @@ import { Ruang } from './Ruang'
 import { ItemArt, Shop } from './Computer'
 import { closePanel, serve } from './interactions'
 import { COLORS, NAMES, Swatches } from './Creator'
-/** Buying in person at Mal Bahari: same goods and prices as the laptop shop. */
+/** Buying in person at Mal Nayanika: same goods and prices as the laptop shop. */
 export function MallShop() { const tab = useStore(s => s.tab); if (tab === 'ruang') return <Sheet title="Ruang Sosmed" wide onClose={closePanel} icon="learn"><Ruang /></Sheet>; return <Sheet title={tab === 'baju' ? 'Toko baju' : tab === 'kamar' ? 'Rumah Rasi' : 'Toko gadget'} wide onClose={closePanel} icon="shop"><Shop from={tab || 'alat'} /></Sheet> }
 export function Food({ where }: { where: E.Eatery }) {
-  const g = useStore(s => s.g)!, T = { food: 'Dapur mini', warung: g.place === 'gang' ? 'Toko kebutuhan Raka' : 'Gerobak teh', cafe: isKafe(g.place) ? cafe(g.place) : 'Kios kopi', pujasera: 'Pujasera', pantai: 'Warung Acil Ida' }[where as 'cafe'], toko = where === 'cafe' && isKafe(g.place) ? (g.place as E.Eatery) : where
-  return <Sheet title={T} onClose={closePanel} icon="hunger"><ul className="menu-list">{C.economy[toko].map(f => { const none = !!f.item && !(g.bag[f.item] > 0), poor = g.money < f.cost, hold = menahan(g); return <li key={f.id}><button disabled={none || poor || hold} onClick={() => serve(toko, f.id)}><b>{f.name}</b><span>{hold ? 'Sedang puasa, tunggu jam 18.00' : none ? 'Petik dulu di pohon mangga' : [f.hunger && `Kenyang +${f.hunger}`, f.energy && `Energi +${f.energy}`, f.mood && `Suasana +${f.mood}`].filter(Boolean).join(', ')}</span><em>{f.cost ? E.rupiah(f.cost) : 'Gratis'}</em></button></li> })}</ul></Sheet>
+  const g = useStore(s => s.g)!, T = { food: 'Dapur mini', warung: g.place === 'gang' ? 'Toko kebutuhan Raka' : 'Gerobak teh', cafe: isKafe(g.place) ? cafe(g.place) : 'Kios kopi', pujasera: 'Pujasera', pantai: 'Warung Acil Ida', apotek: 'Apotek RS Naya Medika' }[where as 'cafe'], toko = where === 'cafe' && isKafe(g.place) ? (g.place as E.Eatery) : where
+  return <Sheet title={T} onClose={closePanel} icon="hunger"><ul className="menu-list">{C.economy[toko].map(f => { const none = !!f.item && !(g.bag[f.item] > 0), poor = g.money < f.cost, hold = menahan(g); return <li key={f.id}><button disabled={none || poor || hold} onClick={() => serve(toko, f.id)}><b>{f.name}</b><span>{hold ? 'Sedang puasa, tunggu jam 18.00' : none ? 'Petik dulu di pohon mangga' : f.obat ? `Untuk ${PENYAKIT[f.obat as Sakit].nama.toLowerCase()}${punya(g, f.obat as Sakit) ? ', cocok buatmu sekarang' : ''}` : [f.sehat && `Sehat +${f.sehat}`, f.hunger && `Kenyang +${f.hunger}`, f.energy && `Energi +${f.energy}`, f.mood && `Suasana +${f.mood}`].filter(Boolean).join(', ')}</span><em>{f.cost ? E.rupiah(f.cost) : 'Gratis'}</em></button></li> })}</ul></Sheet>
 }
 export function Wardrobe() {
   const { g, mut } = useStore(), [L, setL] = useState<Look>(g!.look), parts = [['top', 'Atasan', 'topColor'], ['bottom', 'Bawahan', 'bottomColor'], ['shoes', 'Alas kaki', 'shoesColor'], ['hat', 'Penutup kepala', 'hatColor'], ['bag', 'Tas', 'bagColor'], ['neck', 'Di leher', 'neckColor'], ['acc', 'Aksesori', 'accColor']] as const

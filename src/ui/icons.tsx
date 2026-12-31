@@ -45,6 +45,8 @@ export const ART: Record<string, ReactNode> = {
   chat: <><path className="f" d={bubble} fill={C} />{face(16, 12.500)}</>,
   calendar: <><rect x="3.800" y="6" width="24.400" height="22" rx="5" fill={C} /><path d="M3.800 12.800V11a5 5 0 0 1 5-5h14.400a5 5 0 0 1 5 5v1.800z" fill={R} /><path d="M10.500 3.500v5M21.500 3.500v5" fill="none" strokeWidth="3" />{face(16, 19)}</>,
   wallet: <><path d="M8 7.500 20.500 4c1.500-.400 3 .700 3 2.300V9" fill={G} /><rect x="3.500" y="8.300" width="25" height="19" rx="5" fill={N} /><path d="M28.500 14.500h-6a3.300 3.300 0 0 0 0 6.600h6" fill={Y} />{shine('M7.500 12.300h5')}</>,
+  sakit: <><path className="f" d="M12.500 4.500h7a2 2 0 0 1 2 2v4h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4v4a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-4h-4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h4v-4a2 2 0 0 1 2-2z" fill={R} />{face(16, 15)}</>,
+  perisai: <><path className="f" d="M16 3.500 27 7v8.500c0 6.500-4.600 10.800-11 13-6.400-2.200-11-6.500-11-13V7z" fill={G} /><path d="m11 15.500 3.500 3.700 6.700-7" fill="none" strokeWidth="3" /></>,
   heart: <><path className="f" d={HEART} fill={R} />{shine('M8 12.300c0-1.500.800-2.700 2.200-3')}</>,
   star: <><path className="f" d={STAR} fill={Y} />{shine('m13.500 11-3 .600')}</>,
   bulb: <><path d="M16 3.200A9.500 9.500 0 0 0 9.800 19.800c1 .900 1.700 2 1.700 3.200h9c0-1.200.700-2.300 1.700-3.200A9.500 9.500 0 0 0 16 3.200z" fill={Y} /><path d="M12 23h8v2.500a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3z" fill={C} />{face(16, 12.500)}</>,

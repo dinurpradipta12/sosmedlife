@@ -4,7 +4,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { digits, refuse, tidy } from './filter.js'
 import { dress } from './lounge.js'
 import { giliran, LEVEL } from './circle.js'
-const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE = /^[A-HJ-NP-Z2-9]{8}$/, PLACES = new Set(['room', 'bersama', 'gang', 'cafe', 'taman', 'kota', 'mall', 'petshop', 'pantai', 'bukit', 'kafe_kota', 'kafe_taman', 'kafe_pantai']), KINDS = new Set(['wfc', 'kolab', 'jalan'])
+const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE = /^[A-HJ-NP-Z2-9]{8}$/, PLACES = new Set(['room', 'bersama', 'gang', 'cafe', 'taman', 'kota', 'mall', 'petshop', 'rs', 'pantai', 'bukit', 'kafe_kota', 'kafe_taman', 'kafe_pantai']), KINDS = new Set(['wfc', 'kolab', 'jalan'])
 const FRIENDS = 100, ASKS = 30, KEEP = 30 * 864e5, LINES = 200
 /** The public code of a player, always the same for the same key. */
 export async function codeOf(who) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kode:' + who))); return [...b.slice(0, 8)].map(x => AB[x & 31]).join('') }

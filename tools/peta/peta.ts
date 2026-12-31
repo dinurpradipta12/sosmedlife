@@ -9,6 +9,8 @@ const W = 2400, H = 1350, E = C.environments
 /** Where each walkable place lies on the island: centre and scale. */
 const AT: Record<string, [number, number, number]> = { gang: [-1, 10, 1], taman: [-38, 7, 1.18], kota: [37, 4, 1.2], pantai: [37.5, 25.6, 0.54], bukit: [-49, -14, 0.62] }
 const SOON: Record<string, [number, number]> = { kampus: [-30, -18], kantor: [2, -20], pasar: [31, -17] }
+/** The hospital has no street of its own to walk through: one building, on the road between the alley and the square. */
+const RS: [number, number] = [13, -7.6]
 const BIG = /house|shop|building|front|office|hub|warung/
 const GROUND = 150, PX = 4096, S = PX / GROUND, X = (x: number) => (x + GROUND / 2) * S
 /** A soft closed coast through these points. */
@@ -46,10 +48,11 @@ const boat = (x: number, z: number, c: string) => { box(x, 0, z, 2.6, 0.7, 1.1, 
 async function main() {
   const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); gl.setSize(W, H); gl.toneMapping = THREE.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; document.body.append(gl.domElement)
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#7cc4d6'); const g = new THREE.Mesh(new THREE.PlaneGeometry(GROUND, GROUND).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: ground() })); g.receiveShadow = true; scene.add(g)
-  const ids = new Set<string>(['tree_green', 'tree_pink', 'tree_orange', 'tree_pine', 'bus_stop']); for (const id of Object.keys(AT)) for (const p of E[id].placements) if (p.prop) ids.add(p.prop); const P = await need([...ids]), parts: THREE.BufferGeometry[] = []
+  const ids = new Set<string>(['tree_green', 'tree_pink', 'tree_orange', 'tree_pine', 'bus_stop', 'rs_front']); for (const id of Object.keys(AT)) for (const p of E[id].placements) if (p.prop) ids.add(p.prop); const P = await need([...ids]), parts: THREE.BufferGeometry[] = []
   const put = (prop: string, x: number, z: number, r: number, s: number) => { const q = P.get(prop); if (!q) return; const h = q.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (r * Math.PI) / 180), new THREE.Vector3(s, s, s))); parts.push(h.index ? h.toNonIndexed() : h) }
   for (const [id, [ox, oz, k]] of Object.entries(AT)) for (const p of E[id].placements) if (p.prop && !/^flower_|^picnic$/.test(p.prop) && !(id === 'taman' && p.z > 8)) put(p.prop, ox + p.x * k * (id === 'pantai' ? -1 : 1), oz + p.z * k * (id === 'pantai' ? -1 : 1), p.r + (id === 'pantai' && !/^(kebun|lamp)/.test(p.prop) ? 180 : 0), k * (BIG.test(p.prop) ? 1.16 : /fountain|waterfall|cart|stall|stage/.test(p.prop) ? 1.25 : 1.05))
-  for (const [i, [x, z]] of ([[-14, -24], [-11, -21], [-15, -19.5], [15, -24], [18, -21], [14.5, -18.5], [46, -16], [49, -12.5], [-51, 14.5], [-23, 20.5], [-26.5, 21.5], [-17, -7.5], [-21, -5.5], [13, -7], [17, -5.5], [-12, 25.5], [9, 25.5]] as [number, number][]).entries()) put(['tree_green', 'tree_pink', 'tree_pine', 'tree_green', 'tree_orange'][i % 5], x, z, i * 47, 1.25)
+  for (const [i, [x, z]] of ([[-14, -24], [-11, -21], [-15, -19.5], [15, -24], [18, -21], [14.5, -18.5], [46, -16], [49, -12.5], [-51, 14.5], [-23, 20.5], [-26.5, 21.5], [-17, -7.5], [-21, -5.5], [20, -7], [-12, 25.5], [9, 25.5]] as [number, number][]).entries()) put(['tree_green', 'tree_pink', 'tree_pine', 'tree_green', 'tree_orange'][i % 5], x, z, i * 47, 1.25)
+  put('rs_front', RS[0], RS[1], 0, 1.35)
   for (const q of parts) for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'color'].includes(n)) q.deleteAttribute(n)
   const add = (q: THREE.BufferGeometry, m: THREE.Material = matte, sh = true) => { const o = new THREE.Mesh(q, m); o.castShadow = sh; o.receiveShadow = true; scene.add(o); return o }; add(mergeGeometries(parts)!)
   for (const [id, f] of Object.entries(LATER)) { const o = add(bake(f)); o.position.set(SOON[id][0], 0, SOON[id][1]); o.scale.setScalar(id === 'pasar' ? 1.15 : 1.05) }
@@ -58,6 +61,6 @@ async function main() {
   const sun = new THREE.DirectionalLight('#fff1d6', 2.1); sun.position.set(-34, 70, 34); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -72, right: 72, top: 60, bottom: -60, far: 200 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.08; scene.add(sun, new THREE.HemisphereLight('#fff8ec', '#b7cf97', 1.75))
   const cam = new THREE.PerspectiveCamera(20, W / H, 1, 600), look = new THREE.Vector3(0, 0, 3.6), a = (52 * Math.PI) / 180, d = 194; cam.position.set(0, Math.sin(a) * d, look.z + Math.cos(a) * d); cam.lookAt(look); cam.updateMatrixWorld(); gl.render(scene, cam)
   const pin = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(cam); return [((v.x + 1) / 2) * 100, ((1 - v.y) / 2) * 100].map(n => Math.round(n * 10) / 10) }, k = AT.kota, t = AT.taman, n = AT.gang
-  Object.assign(window, { pins: { gang: pin(n[0], 2.6, n[1] + 2.4), taman: pin(t[0] + 1.4, 1.5, t[1] - 0.5), kota: pin(k[0] - 5.4, 0.4, k[1] + 5 * k[2]), mall: pin(k[0], 7.6, k[1] - 4.6 * k[2]), pasar: pin(SOON.pasar[0] - 5, 2.8, SOON.pasar[1]), kampus: pin(SOON.kampus[0], 4.4, SOON.kampus[1] - 0.7), pantai: pin(AT.pantai[0], 1.6, AT.pantai[1] - 1), bukit: pin(AT.bukit[0] + 1, 2, AT.bukit[1] - 1), kantor: pin(SOON.kantor[0], 8, SOON.kantor[1]) } }); document.title = 'ok'
+  Object.assign(window, { pins: { gang: pin(n[0], 2.6, n[1] + 2.4), taman: pin(t[0] + 1.4, 1.5, t[1] - 0.5), kota: pin(k[0] - 5.4, 0.4, k[1] + 5 * k[2]), mall: pin(k[0], 7.6, k[1] - 4.6 * k[2]), rs: pin(RS[0], 6.4, RS[1]), pasar: pin(SOON.pasar[0] - 5, 2.8, SOON.pasar[1]), kampus: pin(SOON.kampus[0], 4.4, SOON.kampus[1] - 0.7), pantai: pin(AT.pantai[0], 1.6, AT.pantai[1] - 1), bukit: pin(AT.bukit[0] + 1, 2, AT.bukit[1] - 1), kantor: pin(SOON.kantor[0], 8, SOON.kantor[1]) } }); document.title = 'ok'
 }
 void main()

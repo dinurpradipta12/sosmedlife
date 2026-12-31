@@ -138,7 +138,7 @@
 .
 
 === b3_tumbang | Tumbang | bab=3 | di=room | jam=6-20 | jika=lembur | jeda=6
-[player sleepy] (Lampu kamar terlalu terang. Padahal lampunya mati.) <<energi-30 sakit+20>>
+[player sleepy] (Lampu kamar terlalu terang. Padahal lampunya mati.) <<energi-30 sehat-18 kena:lelah>>
 [Dika surprised] Kak? Kok teleponku diangkat tapi yang jawab cuma suara napas? Kak!
 [Dika] Aku telepon Kak Raka, ya. Nomornya ada di story Kakak.
 [raka surprised ?raka_ditolong] Astaga, panas banget! Diam di situ. Kamu dulu begadang buat posterku, sekarang giliranku.
@@ -267,7 +267,7 @@
 [dinur happy] Nih. Kartu akses kantor klien, buat rapat besok. Ada fotomu, sengaja kupilih yang matamu setengah merem.
 [player surprised ?ibu_bohong] (Kartu yang digantung. Persis yang dulu kubilang ke Ibu, waktu aku belum punya apa-apa.)
 [player happy] (Kartu yang digantung. Ibu pasti minta difoto.)
-[dinur] Ada tender. Festival Kota Bahari, enam bulan. Kita maju. Yang lain juga maju, termasuk satu orang yang kayaknya kamu kenal.
+[dinur] Ada tender. Festival Arunika, enam bulan. Kita maju. Yang lain juga maju, termasuk satu orang yang kayaknya kamu kenal.
 [rangga] Oh. Hai, {name}. Lucu, ya. Kita bersaing. <<@bab4_mulai rangga+1 xp+10>>
 .
 
@@ -290,14 +290,14 @@
 [nadia happy] Keren. Tapi kalau kita kalah dari bunga, aku bakal nangis.
 .
 
-=== b4_tender | Festival Kota Bahari | bab=4 | jam=9-17 | jika=s_b4_angka | jeda=14
+=== b4_tender | Festival Arunika | bab=4 | jam=9-17 | jika=s_b4_angka | jeda=14
 [vina neutral] Selamat pagi. Panitia punya tiga pertanyaan. Jawab seperti ke orang yang belum pernah buka media sosial. Karena ketua kami memang belum.
 [dinur wink] Kamu yang bicara. Aku pegang laptop. Kalau proyektornya mati, aku yang nyanyi. <<game:cerita_tender:b4_menang:b4_kalah>>
 .
 
 === b4_menang | Kita dapat | bab=4 | saat=lanjutan
 [vina happy] Tim lain menjual angka. Kalian menjelaskan siapa yang akan datang dan kenapa. Selamat, festivalnya milik kalian.
-[dinur cheer] YES! Aku nggak jadi nyanyi! <<rep+4 xp+50 dinur+6 mood+12 uang:750000:Uang_muka_Festival_Bahari @tender_menang @tender_selesai>>
+[dinur cheer] YES! Aku nggak jadi nyanyi! <<rep+4 xp+50 dinur+6 mood+12 uang:750000:Uang_muka_Festival_Arunika @tender_menang @tender_selesai>>
 [player think] (Di pojok ruangan, Rangga membereskan kabel. Pelan sekali.)
 .
 

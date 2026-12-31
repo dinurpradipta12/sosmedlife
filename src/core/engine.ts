@@ -1,5 +1,6 @@
 /** All game rules. Pure functions over GameState: no React, no three.js, no storage. */
 import * as T2 from './cerita'
+import * as Z from './sehat'
 import * as O from './obrol'
 import { rule } from './segel'
 import { C } from './content'
@@ -45,7 +46,7 @@ export interface GameState {
   owned: string[]; slots: Record<string, string | null>; room: R.Room; subs: Record<string, number>; wardrobe: { top: string[]; bottom: string[]; shoes: string[]; acc: string[]; hat: string[]; bag: string[]; neck: string[] }; bag: Record<string, number>
   npcs: Record<string, { rel: number; trust: number; met: boolean; lastChat: number; heard: string[] }>; flags: Record<string, number>; seen: string[]
   quests: Record<string, { step: number; done: boolean }>; tasks: Task[]; projects: Record<string, Project>; invoices: Invoice[]; posts: Post[]; messages: Message[]; portfolio: { task: string; stars: number; at: number; note: string }[]
-  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; pets?: { list: A.Pet[]; food: number; out?: string }
+  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; sehat?: Z.Sehat; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; pets?: { list: A.Pet[]; food: number; out?: string }
 }
 export const VERSION = 6
 export const DAY = 1440
@@ -164,6 +165,7 @@ export function check(g: GameState, c: Cond): boolean {
 export function apply(g: GameState, fx: Effect[] | undefined) {
   for (const e of fx ?? []) switch (e.type) {
     case 'flag': setFlag(g, e.flag); break
+    case 'sehat': if (e.do === 'kena') Z.kena(g, e.id!, true); else if (e.do === 'pingsan') Z.pingsan(g); else Z.ubah(g, e.add ?? 0); break
     case 'hapus': delete g.flags[e.flag]; break
     case 'ingat': toast(g, `${e.who} akan mengingat ini`); break
     case 'xp': addXp(g, e.add); break
@@ -211,7 +213,7 @@ export function workMinutes(g: GameState, d: TaskDef): number {
   let k = 1; const main = Object.entries(d.skills).sort((a, b) => b[1] - a[1])[0][0]
   for (const id of active(g)) { const e = itemDef(id).effect; k *= 1 - (e?.speed ?? 0); k *= 1 - (e?.speedSkill?.[main] ?? 0) }
   for (const p of perks(g)) k *= 1 - (p.speed ?? 0)
-  k *= (1 - (kosHouse(g).effect.speed ?? 0)) * W.slow(g) * F.fokus(g)
+  k *= (1 - (kosHouse(g).effect.speed ?? 0)) * W.slow(g) * Z.lambat(g) * F.fokus(g)
   k *= 1 - skillLevel(g, main) * 0.02; if (g.needs.energy < 25) k *= 1.25; if (g.needs.mood < 25) k *= 1.1
   return Math.max(10, Math.round((d.durationMin * k) / 5) * 5)
 }
@@ -227,7 +229,7 @@ export function submit(g: GameState, uid: string, a: Answer): Result {
   const t = g.tasks.find(x => x.uid === uid)!; if (t.status !== 'in_progress') throw new Error('Tugas belum dimulai')
   const d = taskDef(t.def), r = grade(C.challenges[d.challenge], a)
   const used = t.attempts ? 0.4 : 1; t.attempts++; t.quality = r.quality; t.bestQuality = Math.max(t.bestQuality, r.quality); t.result = r; t.answer = a
-  move(g, t, 'internal_review'); g.needs.energy = clamp(g.needs.energy - workEnergy(g, d) * used); pass(g, Math.round(workMinutes(g, d) * used)); return r
+  move(g, t, 'internal_review'); g.needs.energy = clamp(g.needs.energy - workEnergy(g, d) * used); const lama = Math.round(workMinutes(g, d) * used); pass(g, lama); Z.kerja(g, lama); return r
 }
 export const rework = (g: GameState, uid: string) => { const t = g.tasks.find(x => x.uid === uid)!; if (t.status === 'internal_review') move(g, t, 'in_progress') }
 export function sendToClient(g: GameState, uid: string) {
@@ -304,20 +306,20 @@ export function wear(g: GameState, patch: Partial<Look>): boolean { for (const k
 export const cozy = (g: GameState) => active(g).reduce((a, id) => a + (itemDef(id).effect?.cozy ?? 0), 0)
 
 // ---------------------------------------------------------------- everyday actions
-export type Eatery = 'food' | 'warung' | 'cafe' | 'pujasera' | 'pantai' | 'kafe_kota' | 'kafe_taman' | 'kafe_pantai'
+export type Eatery = 'food' | 'warung' | 'cafe' | 'pujasera' | 'pantai' | 'apotek' | 'kafe_kota' | 'kafe_taman' | 'kafe_pantai'
 /** Half an hour of running: a little tired, much lighter. */
-export function jog(g: GameState) { pass(g, 30); g.needs.mood = clamp(g.needs.mood + 9); g.needs.energy = clamp(g.needs.energy - 5); g.needs.hunger = clamp(g.needs.hunger - 5); if (once(g, 'jog:' + day(g.minutes))) addXp(g, 4); update(g) }
+export function jog(g: GameState) { pass(g, 30); Z.gerak(g); g.needs.mood = clamp(g.needs.mood + 9); g.needs.energy = clamp(g.needs.energy - 5); g.needs.hunger = clamp(g.needs.hunger - 5); if (once(g, 'jog:' + day(g.minutes))) addXp(g, 4); update(g) }
 /** Sitting somewhere nice until an idea arrives. The first time in each place counts most. */
 export function inspire(g: GameState) { pass(g, 25); g.needs.mood = clamp(g.needs.mood + 7); if (once(g, `idea:${g.place}:${day(g.minutes)}`)) { addSkill(g, 'strategi', 5); toast(g, 'Dapat satu ide konten', 'good') } if (once(g, 'visit:' + g.place)) addXp(g, 12); update(g) }
 export function eat(g: GameState, where: Eatery, id: string): boolean {
   if (Q.menahan(g)) { toast(g, 'Sedang puasa. Tunggu jam 18.00, ya'); return false }
   const f = C.economy[where].find(x => x.id === id)!; if (f.item && !(g.bag[f.item] > 0)) return false; if (g.money < f.cost) return false
   if (f.cost) ledger(g, `eat:${g.counter++}`, f.name, -f.cost); if (f.item) g.bag[f.item]--
-  pass(g, f.minutes ?? 20); g.needs.hunger = clamp(g.needs.hunger + f.hunger); g.needs.mood = clamp(g.needs.mood + f.mood); g.needs.energy = clamp(g.needs.energy + (f.energy ?? 0)); setFlag(g, 'ate'); update(g); return true
+  const lapar = g.needs.hunger; pass(g, f.minutes ?? (f.obat || where === 'apotek' ? 5 : 20)); Z.makan(g, f, lapar); g.needs.hunger = clamp(g.needs.hunger + f.hunger); g.needs.mood = clamp(g.needs.mood + f.mood); g.needs.energy = clamp(g.needs.energy + (f.energy ?? 0)); setFlag(g, 'ate'); update(g); return true
 }
 export function sleep(g: GameState, nap = false) {
   const h = hour(g.minutes), mins = nap ? 60 : Math.round(((h < 5 ? 7 : 31) - h) * 60); const bonus = 1 + active(g).reduce((a, id) => a + (itemDef(id).effect?.sleep ?? 0), 0) + (kosHouse(g).effect.sleep ?? 0)
-  const hunger = g.needs.hunger; pass(g, mins, true); if (!nap) W.rested(g); g.needs.energy = clamp(g.needs.energy + (nap ? 14 : 82) * bonus); g.needs.hunger = clamp(hunger - (nap ? 3 : 18)); g.needs.mood = clamp(g.needs.mood + (nap ? 4 : 12) + (nap ? 0 : cozy(g) + (kosHouse(g).effect.mood ?? 0))); update(g)
+  const hunger = g.needs.hunger; pass(g, mins, true); if (!nap) W.rested(g); g.needs.energy = Math.min(Z.maks(g), clamp(g.needs.energy + (nap ? 14 : 82) * bonus)); g.needs.hunger = clamp(hunger - (nap ? 3 : 18)); g.needs.mood = clamp(g.needs.mood + (nap ? 4 : 12) + (nap ? 0 : cozy(g) + (kosHouse(g).effect.mood ?? 0))); update(g)
 }
 export function pickMango(g: GameState): boolean { if (!once(g, 'mango:' + day(g.minutes))) return false; g.bag.mango = (g.bag.mango ?? 0) + 1; g.needs.mood = clamp(g.needs.mood + 3); toast(g, 'Dapat satu mangga matang', 'good'); return true }
 export const mangoReady = (g: GameState) => !g.claimed['mango:' + day(g.minutes)]
@@ -349,25 +351,25 @@ export function pass(g: GameState, mins: number, asleep = false) {
     if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step * (k === 'hunger' && Q.menahan(g) ? 0.45 : 1)) / 60)
     else for (const k of ['mood', 'social']) g.needs[k] = clamp(g.needs[k] - 0.02 * step)
     for (const t of g.tasks) { if (t.status === 'client_review' && g.minutes >= t.readyAt) review(g, t); else if (t.status === 'evaluation' && g.minutes >= t.readyAt) evaluate(g, t) }
-    S.step(g); N.step(g); O.step(g); if (day(g.minutes) !== before) newDay(g)
+    Z.step(g, step, asleep); S.step(g); N.step(g); O.step(g); if (day(g.minutes) !== before) newDay(g)
   }
 }
 function newDay(g: GameState) {
   const d = day(g.minutes); g.weather = 'clear'
   if (rentDay(g, d) && !g.claimed['$rent:' + d]) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { g.stats.debt = (g.stats.debt ?? 0) + r.amount; X.late(g); message(g, kosHouse(g).mom.name, `Sewanya belum masuk, ya. Ibu tunggu paling lama ${X.daysLeft(g)} hari lagi.`) } } }
   for (const [id, until] of Object.entries(g.subs)) if (g.minutes >= until) { if (ledger(g, `sub:${id}:${d}`, `${itemDef(id).name} (perpanjangan)`, -itemDef(id).price)) g.subs[id] = until + C.economy.subscriptionDays * DAY; else { delete g.subs[id]; toast(g, `${itemDef(id).name} berhenti karena saldo kurang`, 'warn') } }
-  B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); A.newDay(g); W.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
+  Z.newDay(g); B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); A.newDay(g); W.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
   if (X.nextRent(g) - d === 2 && !g.stats.debt && 'class_done' in g.flags && hashRoll(g.seed, 'awal' + d) < 0.5) X.plan(g, 'sewa_awal', 8)
   if (g.lastEventDay < d && roll(g) < 0.6) { g.lastEventDay = d; const e = pickWeighted(g, C.events.filter(x => check(g, x.cond))); if (e) { apply(g, e.effects); message(g, e.title, e.text) } }
 }
 /** Rent falls due every so many days, counted from the day you moved in. */
 export const rentDay = (g: GameState, d: number) => { const f = g.kos.from ?? 1; return d > f && (d - f) % g.kos.every === 0 }
 /** Small real-time tick from the game loop. */
-export function tick(g: GameState, mins: number) { if (g.over) return; pass(g, mins); if ((g.stats.debt ?? 0) > 0 && g.money >= g.stats.debt + 50000) X.pay(g, 'bayar'); X.evict(g); if (!g.over) W.tick(g); update(g) }
+export function tick(g: GameState, mins: number) { if (g.over) return; pass(g, mins); if ((g.stats.debt ?? 0) > 0 && g.money >= g.stats.debt + 50000) X.pay(g, 'bayar'); X.evict(g); if (!g.over) { Z.tick(g); W.tick(g) } update(g) }
 
 const ACH: [string, string, (g: GameState) => boolean][] = [
   ['first_pay', 'Cuan pertama', g => 'first_income' in g.flags], ['five_star', 'Lima bintang', g => g.tasks.some(t => t.result?.stars === 5 && t.status === 'closed')], ['boundary', 'Batas yang sehat', g => ['price', 'swap', 'decline'].includes(g.projects.kopi?.scope ?? '')],
-  ['clarifier', 'Bertanya itu keren', g => g.tasks.filter(t => t.clarified).length >= 3], ['cozy', 'Kamar rasa rumah', g => cozy(g) >= 7], ['opening', '104 cangkir', g => 'opening_done' in g.flags], ['sistem', 'Satu piring jeruk', g => 'punya_sistem' in g.flags], ['jawaban', 'Jawaban untuk Bu RT', g => 'jawaban_ibu' in g.flags], ['tamat', 'Pertanyaan itu lagi', g => 'cerita_tamat' in g.flags]]
+  ['clarifier', 'Bertanya itu keren', g => g.tasks.filter(t => t.clarified).length >= 3], ['cozy', 'Kamar rasa rumah', g => cozy(g) >= 7], ['opening', '104 cangkir', g => 'opening_done' in g.flags], ['sistem', 'Satu piring jeruk', g => 'punya_sistem' in g.flags], ['jawaban', 'Jawaban untuk Bu RT', g => 'jawaban_ibu' in g.flags], ['klaim', 'Kwitansinya jangan hilang', g => 'pernah_klaim' in g.flags], ['tamat', 'Pertanyaan itu lagi', g => 'cerita_tamat' in g.flags]]
 export const ACHIEVEMENTS = ACH.map(([id, name]) => ({ id, name }))
 /** Settle quests and achievements until nothing changes. Safe to call at any time. */
 export function update(g: GameState) {

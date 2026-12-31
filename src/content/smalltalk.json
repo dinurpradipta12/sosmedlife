@@ -547,5 +547,55 @@
    "t": "Oyen gendutnya kebangetan. Aku suka.",
    "mood": "happy"
   }
+ ],
+ "arum": [
+  {
+   "t": "Obat paling murah itu tidur. Paling susah juga, katanya."
+  },
+  {
+   "t": "Kalau perut perih, lihat jam makanmu dulu sebelum lihat internet.",
+   "mood": "think"
+  },
+  {
+   "t": "Pasien favorit saya itu yang datang sebelum parah.",
+   "mood": "happy"
+  }
+ ],
+ "wening": [
+  {
+   "t": "Kemarin ada pasien kabur demi rapat. Rapatnya batal. Dia balik lagi, malu.",
+   "mood": "happy"
+  },
+  {
+   "t": "Sudah minum air putih hari ini? Es kopi susu nggak dihitung."
+  },
+  {
+   "t": "Kursi nomor tiga goyang. Itu bukan pusingmu."
+  }
+ ],
+ "galih": [
+  {
+   "t": "Antibiotik harus dihabiskan sesuai resep. Beda sama drama Korea, itu boleh berhenti di tengah."
+  },
+  {
+   "t": "Vitamin itu pelengkap. Yang dilengkapi tetap nasi, sayur, dan tidur."
+  },
+  {
+   "t": "Tulisan dokter sekarang diketik. Aku kangen tebak-tebakannya.",
+   "mood": "think"
+  }
+ ],
+ "tika": [
+  {
+   "t": "Tiga serangkai klaim: kwitansi asli, resume medis, dan kartu peserta. Selfie nggak usah.",
+   "mood": "happy"
+  },
+  {
+   "t": "Asuransi itu dibeli waktu sehat. Kalau sudah sakit, masa tunggunya keburu panjang."
+  },
+  {
+   "t": "Baca batasnya dulu, baru tanda tangan. Saya petugasnya, dan saya tetap bilang begitu.",
+   "mood": "wink"
+  }
  ]
 }

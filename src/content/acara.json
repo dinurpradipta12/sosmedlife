@@ -1,9 +1,9 @@
 {"jenis":[
 {"id":"tahunbaru","name":"Tahun Baru","tempat":"pantai","salam":"Selamat Tahun Baru {tahun}!","undangan":"Ayo kumpul di {tempat} dan sambut tahun {tahun} bareng-bareng. Kembang apinya dimulai jam {jam}!"},
 {"id":"imlek","name":"Imlek","tempat":"kota","salam":"Gong Xi Fa Cai!","undangan":"Lampion sudah dipasang di seluruh kota. Datang ke {tempat} dan rayakan Imlek bareng tetangga."},
-{"id":"ramadan","name":"Ramadan dan Pasar Wadai","tempat":"pantai","salam":"Selamat menunaikan ibadah puasa","undangan":"Pasar Wadai buka tiap hari di Pantai Bahari, jam 15.00 sampai 21.00. Datang dan cari takjil khas Banjar!"},
+{"id":"ramadan","name":"Ramadan dan Pasar Wadai","tempat":"pantai","salam":"Selamat menunaikan ibadah puasa","undangan":"Pasar Wadai buka tiap hari di Pantai Arunika, jam 15.00 sampai 21.00. Datang dan cari takjil khas Banjar!"},
 {"id":"lebaran","name":"Lebaran","tempat":"taman","salam":"Selamat Idulfitri, mohon maaf lahir dan batin","undangan":"Ketupatnya sudah matang. Yuk halalbihalal di {tempat}!"},
 {"id":"natal","name":"Natal","tempat":"kota","salam":"Selamat Natal!","undangan":"Pohon Natal sudah menyala di {tempat}. Datang dan nikmati malamnya bareng teman."},
 {"id":"bebas","name":"Acara lain","tempat":"pantai","salam":"{nama}","undangan":"Kamu diundang ke {nama} di {tempat}. Sampai ketemu di sana!"}],
 "tempat":[
-{"id":"pantai","name":"Pantai Bahari","luar":true},{"id":"bukit","name":"Bukit Bintang","luar":true},{"id":"taman","name":"Taman Danau","luar":true},{"id":"kota","name":"Alun-Alun Kota","luar":true},{"id":"gang","name":"Gang Kenanga","luar":true},{"id":"mall","name":"Mal Bahari","luar":false}]}
+{"id":"pantai","name":"Pantai Arunika","luar":true},{"id":"bukit","name":"Bukit Bintang","luar":true},{"id":"taman","name":"Taman Danau","luar":true},{"id":"kota","name":"Alun-Alun Kota","luar":true},{"id":"gang","name":"Gang Kenanga","luar":true},{"id":"mall","name":"Mal Nayanika","luar":false}]}

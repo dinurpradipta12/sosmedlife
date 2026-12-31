@@ -26,7 +26,7 @@ export function letters(g: E.GameState): Letter[] {
     const revs = t.history.filter(x => x.to === 'revision'); revs.forEach((x, i) => { const now = i === revs.length - 1 && !t.history.some(y => y.to === 'approved'); out.push({ ...h, kind: 'tugas', id: `v:${t.uid}:${i}`, subject: `Revisi ${i + 1}: ${d.title}`, at: x.at, old: !now, body: now ? t.feedback : 'Revisi ini sudah kamu kerjakan. Terima kasih!' }) })
     const ok = t.history.find(x => x.to === 'approved'); if (ok) out.push({ ...h, kind: 'tugas', id: `a:${t.uid}`, subject: `Disetujui: ${d.title}`, at: ok.at, body: t.feedback })
   }
-  for (const i of g.invoices.slice(-12)) if (i.paid !== null) out.push({ id: `i:${i.id}`, from: 'Bank Bahari', addr: 'notifikasi@bankbahari.id', kind: 'uang', subject: `Dana masuk ${E.rupiah(i.amount)}`, at: i.paid, body: `Pembayaran dari ${i.client} untuk "${i.label}" sudah masuk ke rekeningmu.\n\nJumlah: ${E.rupiah(i.amount)}` })
+  for (const i of g.invoices.slice(-12)) if (i.paid !== null) out.push({ id: `i:${i.id}`, from: 'Bank Arunika', addr: 'notifikasi@bankbahari.id', kind: 'uang', subject: `Dana masuk ${E.rupiah(i.amount)}`, at: i.paid, body: `Pembayaran dari ${i.client} untuk "${i.label}" sudah masuk ke rekeningmu.\n\nJumlah: ${E.rupiah(i.amount)}` })
   return out.sort((a, b) => b.at - a.at)
 }
 const box2 = (g: E.GameState) => g.mail?.box ?? []

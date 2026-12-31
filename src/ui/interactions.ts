@@ -11,6 +11,7 @@ import * as H from '../core/pindah'
 import * as K from '../core/sampingan'
 import * as L from '../core/mal'
 import * as Q from '../core/wadai'
+import * as Z from '../core/sehat'
 import { mulai as antar } from '../kurir'
 import { useSponsor } from '../sponsor'
 import type { Go } from '../core/tugas'
@@ -78,6 +79,9 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   pick: (s, g) => ({ label: 'Petik mangga', note: E.mangoReady(g) ? 'Satu buah per hari' : 'Besok lagi, ya', disabled: !E.mangoReady(g), run: () => stage!.useSpot(s, () => { S().mut(E.pickMango); play('good'); stage!.emote('happy', 1.9, 'happy') }) }),
   pet: s => ({ label: 'Elus Oyen', run: () => stage!.useSpot(s, () => { stage!.world?.cat?.play('happy', 2); petVoice('kucing', 'senang'); petVoice('kucing'); stage!.emote('listen', 2, 'happy', () => S().mut(E.pet)) }) }),
   petdoor: (s, g) => ({ label: 'Masuk ke Pet Shop', note: A.canVisit(g) ? undefined : `Buka untukmu mulai level ${A.LEVEL}`, disabled: !A.canVisit(g), run: () => stage!.useSpot(s, () => stage!.leave(s)) }),
+  daftar: s => ({ label: 'Daftar berobat', note: 'Buka 24 jam', run: () => stage!.useSpot(s, () => S().open('rs')) }),
+  loket: (s, g) => ({ label: 'Urus asuransi', note: Z.bolehAsuransi(g) ? 'Daftar atau klaim' : `Daftar mulai level ${Z.LEVEL}`, run: () => stage!.useSpot(s, () => S().open('loket')) }),
+  apotek: s => ({ label: 'Beli obat', run: () => stage!.useSpot(s, () => S().open('apotek')) }),
   adopsi: s => ({ label: 'Lihat hewan', run: () => stage!.useSpot(s, () => S().open('petshop')) }),
   pakan: s => ({ label: 'Beli makanan hewan', run: () => stage!.useSpot(s, () => S().open('pakan')) }),
   balap: s => ({ label: 'Balap sepeda', note: '30 menit, juara dapat hadiah', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_balap' }, menu: null })) }),
