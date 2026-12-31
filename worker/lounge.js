@@ -34,7 +34,7 @@ export class Lounge extends DurableObject {
       if (!why && digits(s) && digits(s) + last.filter(l => now - l.at < 60000).reduce((n, l) => n + digits(l.s), 0) >= 9) why = 'pribadi'
       if (why) { say({ t: 'no', why }); ws.serializeAttachment(a); return } a.said = [...last, { s, at: now }].slice(-5); say({ t: 'c', id: a.p.id, s }); this.tell({ t: 'c', id: a.p.id, s }, ws)
     } else if (d.t === 'r' && typeof d.id === 'string') {
-      const w = this.all().find(x => x.deserializeAttachment()?.p?.id === d.id), o = w?.deserializeAttachment(); if (o && w !== ws && now - (a.rep ?? 0) > 5000) { a.rep = now; const out = await this.env.STATS.get(this.env.STATS.idFromName('all')).complain({ who: o.who, by: a.who, name: o.p.name, lines: (o.said ?? []).map(l => l.s) }); if (out) w.close(4003, 'blokir') } say({ t: 'ok', id: d.id })
+      const w = this.all().find(x => x.deserializeAttachment()?.p?.id === d.id), o = w?.deserializeAttachment(); if (o && w !== ws && now - (a.rep ?? 0) > 5000) { a.rep = now; const out = await this.env.STATS.get(this.env.STATS.idFromName('all')).complain({ who: o.who, by: a.who, name: o.p.name, lines: (o.said ?? []).map(l => l.s) }).catch(() => false); if (out) w.close(4003, 'blokir') } say({ t: 'ok', id: d.id })
     }
     ws.serializeAttachment(a)
   }
@@ -45,7 +45,7 @@ export class Lounge extends DurableObject {
 /** Finds the first room with a free seat, so the first room fills up before a second one opens. */
 export async function enter(r, env, u, hash) {
   if (r.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 }); if (r.headers.get('origin') !== u.origin) return new Response(null, { status: 403 }); const id = u.searchParams.get('d') ?? ''; if (!/^[a-f0-9]{24}$/.test(id)) return new Response(null, { status: 400 })
-  const who = await hash('ruang:' + id); if (await env.STATS.get(env.STATS.idFromName('all')).barred(who)) return new Response(null, { status: 403 })
+  const who = await hash('ruang:' + id); /* a storage outage must not close every room; reported players are checked again as soon as it is back */ if (await env.STATS.get(env.STATS.idFromName('all')).barred(who).catch(() => false)) return new Response(null, { status: 403 })
   const t = u.searchParams.get('t') ?? 'bersama'; if (!(t in HALVES)) return new Response(null, { status: 400 }); const first = +(u.searchParams.get('n') ?? 0), code = await codeOf(who)
   for (const n of [...(Number.isInteger(first) && first > 0 && first <= 20 ? [first] : []), ...Array.from({ length: 20 }, (_, i) => i + 1)]) { const h = new Headers(r.headers); h.set('x-who', who); h.set('x-code', code); h.set('x-place', t); h.set('x-n', String(n)); const x = await env.LOUNGE.get(env.LOUNGE.idFromName((t === 'bersama' ? 'ruang' : t) + '-' + n)).fetch(new Request(r.url, { headers: h })); if (x.status !== 409) return x } return new Response(null, { status: 409 })
 }
