@@ -4,8 +4,8 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "durable_objects": { "bindings": [{ "name": "PLAYER", "class_name": "Player" }, { "name": "STATS", "class_name": "Stats" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Player"] }, { "tag": "v2", "new_sqlite_classes": ["Stats"] }],
+  "durable_objects": { "bindings": [{ "name": "PLAYER", "class_name": "Player" }, { "name": "STATS", "class_name": "Stats" }, { "name": "LOUNGE", "class_name": "Lounge" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Player"] }, { "tag": "v2", "new_sqlite_classes": ["Stats"] }, { "tag": "v3", "new_sqlite_classes": ["Lounge"] }],
   // Client ID bukan rahasia. Client Secret tidak dipakai dan jangan pernah ditulis di sini.
   "vars": { "GOOGLE_CLIENT_ID": "391730742063-rql3343gb5gn3d3cve39q6916ou7rr5p.apps.googleusercontent.com",
     // Sidik kode akses halaman /statistik. Kodenya sendiri tidak ditulis di sini.

@@ -29,11 +29,16 @@ export function shell(id: string): Shell {
   const onSide = (side: 'n' | 'e', along: number, y: number, prop: string, r = side === 'n' ? 0 : -90) => ({ prop, x: side === 'n' ? along : W / 2 - 0.01, z: side === 'n' ? -D / 2 + 0.01 : along, y, r, wall: side, collide: false as const })
   const own = e.placements.filter(q => q.prop !== 'window' && q.prop !== 'door').map(q => { const n = key(q), t = n ? p.place[n] : undefined; if (!t) return q; return typeof t[0] === 'string' ? { ...onSide(t[0], t[1], t[2], q.prop!), ...(t[0] === 'n' ? { z: -D / 2 + 0.02 } : { x: W / 2 - 0.02 }) } : { ...q, x: t[0], z: t[1], r: t[2] } })
   const [ds, da] = p.door, fix: Environment['placements'] = [...p.windows.map(([s, a, y]) => onSide(s, a, y, 'window')), { ...onSide(ds, da, 0, 'door'), y: undefined }, ...p.extra]
-  const door: Spot = { ...e.spots.find(s => s.id === 'door')!, ...(ds === 'e' ? { at: [W / 2 - 0.45, da], face: 90, hit: [W / 2 - 0.05, 0.75, da, 0.25, 1.5, 0.9] } : { at: [da, -D / 2 + 0.45], face: 180, hit: [da, 0.75, -D / 2 + 0.05, 0.9, 1.5, 0.25] }) }
+  const door: Spot = { ...e.spots.find(s => s.id === 'door')!, ...(ds === 'e' ? { at: [W / 2 - 0.45, da], face: 90, actions: ['exit', 'bersama'], hit: [W / 2 - 0.05, 0.75, da, 0.25, 1.5, 0.9] } : { at: [da, -D / 2 + 0.45], face: 180, actions: ['exit', 'bersama'], hit: [da, 0.75, -D / 2 + 0.05, 0.9, 1.5, 0.25] }) }
   const solids: Solid[] = p.zone ? partition(p.zone, p.size).map(s => s.ax === 'x' ? [s.at, (s.a + s.b) / 2, T, (s.b - s.a) / 2] : [(s.a + s.b) / 2, s.at, (s.b - s.a) / 2, T]) : []; if (p.block) { const [a, b, c, d] = p.block.rect; solids.push([(a + c) / 2, (b + d) / 2, (c - a) / 2, (d - b) / 2]) }
   const s: Shell = { ...e, name: h.name, size: [W, D], floor: p.floor, camera: { ...e.camera, yaw: p.yaw, dist: e.camera.dist * (0.35 + 0.65 * k), max: e.camera.max * k }, spawn: [door.at[0] * 0.62, ds === 'e' ? da * 0.8 : door.at[1] * 0.55, ds === 'e' ? 200 : 20], placements: [...own, ...fix], spots: [...e.spots.map(x => (x.id === 'door' ? door : x)), ...p.spots], solids, fix, clear: ds === 'e' ? [W / 2 - 0.75, da - 0.35, W / 2, da + 0.35] : [da - 0.35, -D / 2, da + 0.35, -D / 2 + 0.75], plan: p, house: h.id }
   shells.set(id, s); return s
 }
+let hall: (Environment & { solids: Solid[]; plan: KosPlan; house: string }) | null = null
+/** The living room every house shares, built with the same walls and terrace as the rooms. */
+export function lounge() { if (hall) return hall; const e = C.environments.bersama, plan: KosPlan = { size: e.size, yaw: e.camera.yaw, floor: e.floor, pattern: 'herring', walls: 'bata', next: false, door: ['e', 2.3], windows: [], zone: { rect: [-5.5, -3.5, -3.3, 3.5], name: 'Teras', pattern: 'dek', open: ['w', 'n', 's'], glass: false, gap: ['x', -0.2, 2.4] }, place: {}, extra: [], spots: [] }; return (hall = { ...e, plan, house: 'bersama', solids: partition(plan.zone!, plan.size).map(s => [s.at, (s.a + s.b) / 2, T, (s.b - s.a) / 2] as Solid) }) }
+/** Any place, ready to walk in. */
+export const placeEnv = (g: E.GameState): Environment => (g.place === 'room' ? env(g) : g.place === 'bersama' ? lounge() : C.environments[g.place])
 const base = (g: E.GameState) => shell(g.kos.id)
 export const sizeOf = (g: E.GameState) => base(g).size
 /** The part of a side that is railing or hidden behind a closed corner: nothing can hang there. */

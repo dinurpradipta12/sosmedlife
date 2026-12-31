@@ -1,6 +1,8 @@
 /** Server side of Sosmed Life!: Google sign-in and cloud saves. Everything else is served as static files.
  *  There are no secrets here. Google's answer is checked against Google's public keys, and a session is a random token of which only a hash is stored. */
 import { DurableObject } from 'cloudflare:workers'
+import { enter, Lounge } from './lounge.js'
+export { Lounge }
 
 const DAY = 86400, SESSION = 180 * DAY, MAX = 900_000, enc = new TextEncoder()
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -33,7 +35,8 @@ export class Stats extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.fresh = []; ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS player (id TEXT PRIMARY KEY, first INTEGER, last INTEGER, at INTEGER, secs INTEGER, sessions INTEGER, land TEXT, region TEXT, dev TEXT, app INTEGER, level INTEGER, gday INTEGER, kos TEXT, base TEXT);
       CREATE TABLE IF NOT EXISTS active (day INTEGER, id TEXT, secs INTEGER, sessions INTEGER, PRIMARY KEY (day, id)); CREATE TABLE IF NOT EXISTS hour (day INTEGER, hour INTEGER, id TEXT, PRIMARY KEY (day, hour, id)); CREATE TABLE IF NOT EXISTS step (id TEXT, name TEXT, day INTEGER, PRIMARY KEY (id, name));
-      CREATE TABLE IF NOT EXISTS used (day INTEGER, name TEXT, id TEXT, n INTEGER, PRIMARY KEY (day, name, id)); CREATE TABLE IF NOT EXISTS fault (msg TEXT PRIMARY KEY, n INTEGER, at INTEGER, dev TEXT, build TEXT); CREATE TABLE IF NOT EXISTS session (hash TEXT PRIMARY KEY, until INTEGER)`)
+      CREATE TABLE IF NOT EXISTS used (day INTEGER, name TEXT, id TEXT, n INTEGER, PRIMARY KEY (day, name, id)); CREATE TABLE IF NOT EXISTS fault (msg TEXT PRIMARY KEY, n INTEGER, at INTEGER, dev TEXT, build TEXT); CREATE TABLE IF NOT EXISTS session (hash TEXT PRIMARY KEY, until INTEGER);
+      CREATE TABLE IF NOT EXISTS lapor (id INTEGER PRIMARY KEY, at INTEGER, who TEXT, by TEXT, name TEXT, body TEXT); CREATE TABLE IF NOT EXISTS blokir (who TEXT PRIMARY KEY, until INTEGER)`)
   }
   rows(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray() }
   hit(d, geo) {
@@ -46,6 +49,12 @@ export class Stats extends DurableObject {
     for (const n of d.steps) this.rows('INSERT OR IGNORE INTO step VALUES (?, ?, ?)', d.id, n, day); for (const [n, k] of d.uses) this.rows('INSERT INTO used VALUES (?, ?, ?, ?) ON CONFLICT (day, name, id) DO UPDATE SET n = n + excluded.n', day, n, d.id, k)
     for (const m of d.faults) if (this.rows('SELECT COUNT(*) c FROM fault')[0].c < 200 || this.rows('SELECT 1 FROM fault WHERE msg = ?', m).length) this.rows('INSERT INTO fault VALUES (?, 1, ?, ?, ?) ON CONFLICT (msg) DO UPDATE SET n = n + 1, at = excluded.at, dev = excluded.dev, build = excluded.build', m, now, d.dev, d.build)
   }
+  /** A complaint from the shared room. Three different people within a day close the door for a day. Old complaints are cleared after 30 days. */
+  complain({ who, by, name, lines }) { const now = Date.now(); this.rows('DELETE FROM lapor WHERE at < ?', now - 30 * 864e5); if (this.rows('SELECT 1 FROM lapor WHERE who = ? AND by = ? AND at > ?', who, by, now - 864e5).length) return this.barred(who); this.rows('INSERT INTO lapor (at, who, by, name, body) VALUES (?, ?, ?, ?, ?)', now, who, by, name, JSON.stringify(lines)); if (this.rows('SELECT COUNT(DISTINCT by) n FROM lapor WHERE who = ? AND at > ?', who, now - 864e5)[0].n >= 3) this.block(who, 1); return this.barred(who) }
+  barred(who) { return this.rows('SELECT 1 FROM blokir WHERE who = ? AND until > ?', who, Date.now()).length > 0 }
+  block(who, days) { if (days) this.rows('INSERT INTO blokir VALUES (?, ?) ON CONFLICT (who) DO UPDATE SET until = MAX(until, excluded.until)', who, Date.now() + days * 864e5); else this.rows('DELETE FROM blokir WHERE who = ?', who) }
+  complaints() { const m = new Map(); for (const r of this.rows('SELECT l.at, l.who, l.name, l.body, l.by, b.until FROM lapor l LEFT JOIN blokir b ON b.who = l.who ORDER BY l.at DESC LIMIT 200')) { const o = m.get(r.who) ?? m.set(r.who, { who: r.who, name: r.name, at: r.at, n: 0, until: r.until > Date.now() ? r.until : 0, lines: [] }).get(r.who); o.n++; for (const s of JSON.parse(r.body)) if (!o.lines.includes(s) && o.lines.length < 8) o.lines.push(s) } return [...m.values()].slice(0, 30) }
+  clear(who) { this.rows('DELETE FROM lapor WHERE who = ?', who) }
   forget(id) { for (const t of ['player', 'active', 'hour', 'step', 'used']) this.rows(`DELETE FROM ${t} WHERE id = ?`, id) }
   open(h) { this.rows('DELETE FROM session WHERE until < ?', Date.now()); this.rows('INSERT INTO session VALUES (?, ?)', h, Date.now() + SESSION * 1000) }
   close(h) { this.rows('DELETE FROM session WHERE hash = ?', h) }
@@ -74,6 +83,8 @@ async function statistics(r, env, u, path) {
   if (path === '/api/stats/login' && r.method === 'POST') { if (!own) return json({}, 403); const code = String((await r.json().catch(() => ({}))).code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!env.STATS_HASH || await hash(code) !== env.STATS_HASH) return json({ error: 'salah' }, 401); const t = random(); await box.open(await hash(t)); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_stats', t, SESSION, 'Strict') }) }
   if (!h || !(await box.allowed(h))) return json({ error: 'masuk dulu' }, 401)
   if (path === '/api/stats/logout' && r.method === 'POST') { await box.close(h); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_stats', '', 0, 'Strict') }) }
+  if (path === '/api/stats/lapor' && r.method === 'GET') return json({ list: await box.complaints() })
+  if (path === '/api/stats/lapor' && r.method === 'POST') { if (!own) return json({}, 403); const d = await r.json().catch(() => ({})); if (!/^[\w-]{43}$/.test(d.who)) return json({}, 400); if (d.do === 'hapus') await box.clear(d.who); else await box.block(d.who, { sehari: 1, selamanya: 3650, buka: 0 }[d.do] ?? 1); return json({ list: await box.complaints() }) }
   if (path === '/api/stats' && r.method === 'GET') { const n = +(u.searchParams.get('hari') ?? 30); return json(await box.report([7, 30, 90].includes(n) ? n : 0)) }
   return json({ error: 'tidak ada' }, 404)
 }
@@ -98,6 +109,7 @@ export default {
     const u = new URL(r.url), path = u.pathname, on = !!env.GOOGLE_CLIENT_ID; if (!path.startsWith('/api/')) return env.ASSETS.fetch(r)
     try {
       if (path === '/api/t' || path.startsWith('/api/stats')) return await statistics(r, env, u, path)
+      if (path === '/api/bersama') return await enter(r, env, u, hash)
       if (path === '/api/me' && r.method === 'GET') { if (!on) return json({ enabled: false }); const s = await session(r, env); return json({ enabled: true, me: s?.me ?? null }) }
       if (!on) return json({ error: 'off' }, 404)
       if (path === '/api/auth/google' && r.method === 'GET') {

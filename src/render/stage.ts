@@ -6,6 +6,8 @@ import { C } from '../core/content'
 import * as B from '../core/atasan'
 import * as E from '../core/engine'
 import { Pets } from './pets'
+import { Crowd } from './crowd'
+import { move, useRoom } from '../net'
 import { buildGrid, findPath, isFree, nearestFree, type Grid, type P2 } from '../core/nav'
 import type { Environment, Spot } from '../core/schema'
 import { play, step as footstep } from '../audio'
@@ -30,7 +32,7 @@ const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, ma
 export class Stage {
   scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>(); /** Where the touch stick points, -1 to 1 each way. Pushed to the edge it runs. */ pad = { x: 0, z: 0 }
   cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
-  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); pets = new Pets(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
+  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); pets = new Pets(this.scene); crowd = new Crowd(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
   onReady: (() => void) | null = null
   constructor() {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -0.0012; this.sun.shadow.normalBias = 0.03; this.scene.add(this.sun, this.sun.target, this.sky, ...this.lamps, this.player.c.group)
@@ -49,7 +51,7 @@ export class Stage {
     try {
       if (look !== this.look) { await this.player.c.setLook(g.look); this.look = look }
       if (changed || force || (skip && this.slots.startsWith('~') ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots) !== this.slots) {
-        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : C.environments[g.place], view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...R.fixtures(g)], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.grid = buildGrid(this.env, g.slots); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
+        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : R.placeEnv(g), view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...R.fixtures(g)], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.grid = buildGrid(this.env, g.slots); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
         if (changed) { const first = !this.envId; this.envId = g.place; this.enter(first); this.placeNpcs(true) }
       }
       this.ready = true; this.onReady?.()
@@ -113,15 +115,18 @@ export class Stage {
   /** What the minimap needs, straight from the live scene. */
   dots() { return { place: this.envId, me: [this.player.pos.x, this.player.pos.z, this.player.rot] as const, people: [...this.npcs].filter(([, a]) => a.place === this.envId && a.c.group.visible).map(([id, a]) => [id, a.pos.x, a.pos.z] as const), goal: this.marker.visible ? ([this.marker.position.x, this.marker.position.z] as const) : null } }
   /** The person or thing within reach, nearest first. */
-  near(): { kind: 'npc'; id: string } | { kind: 'pet'; id: string; name: string } | { kind: 'spot'; spot: Spot } | null {
+  near(): { kind: 'npc'; id: string } | { kind: 'pet'; id: string; name: string } | { kind: 'guest'; id: string; name: string } | { kind: 'spot'; spot: Spot } | null {
     if (!this.ready || !this.env || this.builder.on || this.lens.on) return null; const p = this.player.pos; let best: { d: number; r: NonNullable<ReturnType<Stage['near']>> } | null = null
     for (const [id, n] of this.npcs) { if (n.place !== this.envId || !n.c.group.visible || n.spot === 'leaving') continue; const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z) - (n.spot?.startsWith('counter') ? 0.7 : 0); if (d < 1.45 && (!best || d < best.d)) best = { d, r: { kind: 'npc', id } } }
+    if (this.envId === 'bersama') for (const q of this.crowd.list()) { const d = Math.hypot(q.x - p.x, q.z - p.z) + 0.15; if (d < 1.35 && (!best || d < best.d)) best = { d, r: { kind: 'guest', id: q.id, name: q.name } } }
     for (const s of this.env.spots) { const d = Math.hypot(s.at[0] - p.x, s.at[1] - p.z) + 0.1; if (d < 1.05 && (!best || d < best.d)) best = { d, r: { kind: 'spot', spot: s } } }
     if (!best) { const q = this.pets.at(p.x, p.z, 1.15); if (q) return { kind: 'pet', id: q.id, name: q.name } }
     return best?.r ?? null
   }
   /** Walk up to a pet and turn to it. */
   toPet(id: string, then: () => void) { const q = this.pets.where(id), p = this.player; if (!q) { then(); return } this.pets.stay(id, 6); const d = Math.hypot(q.x - p.pos.x, q.z - p.pos.z); if (d > 0.95) { const f = nearestFree(this.grid, q.x + ((p.pos.x - q.x) / d) * 0.65, q.z + ((p.pos.z - q.z) / d) * 0.65); this.walkTo(f[0], f[1]) } else this.cancel(); p.steps.push(dt => this.face(p, Math.atan2(q.x - p.pos.x, q.z - p.pos.z))(dt), () => { then(); return true }) }
+  /** Walk up to someone in the shared room and face them. */
+  toGuest(id: string, then: () => void) { const p = this.player, q = this.crowd.where(id); if (!q) return; const dx = p.pos.x - q.x, dz = p.pos.z - q.z, d = Math.hypot(dx, dz) || 1; if (p.seated && d < 2.5) { then(); return } if (d > 1.15) { const f = nearestFree(this.grid, q.x + (dx / d) * 0.9, q.z + (dz / d) * 0.9); this.walkTo(f[0], f[1]) } else this.cancel(); p.steps.push(dt => { const o = this.crowd.where(id); return !o || this.face(p, Math.atan2(o.x - p.pos.x, o.z - p.pos.z))(dt) }, () => { then(); return true }) }
   petCheer(id: string, a: 'happy' | 'eat' = 'happy') { this.pets.cheer(id, a) }
   talkTo(id: string, open: () => void) {
     const n = this.npcs.get(id); if (!n) return; const p = this.player
@@ -147,10 +152,11 @@ export class Stage {
     }
   }
   // ------------------------------------------------------------ picking
-  pick(ray: THREE.Ray): { kind: 'npc'; id: string } | { kind: 'pet'; id: string } | { kind: 'spot'; spot: Spot } | { kind: 'ground'; x: number; z: number } | null {
+  pick(ray: THREE.Ray): { kind: 'npc'; id: string } | { kind: 'pet'; id: string } | { kind: 'guest'; id: string } | { kind: 'spot'; spot: Spot } | { kind: 'ground'; x: number; z: number } | null {
     let best: { d: number; r: NonNullable<ReturnType<Stage['pick']>> } | null = null; const hit = new V(), b = new THREE.Box3()
     const test = (d: number, r: NonNullable<ReturnType<Stage['pick']>>) => { if (!best || d < best.d) best = { d, r } }
     for (const [id, a] of this.npcs) { if (a.place !== this.envId) continue; const h = a.seated ? 1.35 : 1.62; b.min.set(a.pos.x - 0.3, 0, a.pos.z - 0.3); b.max.set(a.pos.x + 0.3, h, a.pos.z + 0.3); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.35, { kind: 'npc', id }) }
+    if (this.envId === 'bersama') for (const q of this.crowd.list()) { b.min.set(q.x - 0.3, 0, q.z - 0.3); b.max.set(q.x + 0.3, q.seated ? 1.35 : 1.62, q.z + 0.3); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.35, { kind: 'guest', id: q.id }) }
     for (const q of this.pets.mine()) { b.min.set(q.x - 0.26, q.y, q.z - 0.26); b.max.set(q.x + 0.26, q.y + 0.7, q.z + 0.26); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.4, { kind: 'pet', id: q.id }) }
     for (const s of this.env.spots) { const [x, y, z, w, h, d] = s.hit; b.min.set(x - w / 2, y - h / 2, z - d / 2); b.max.set(x + w / 2, y + h / 2, z + d / 2); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin), { kind: 'spot', spot: s }) }
     if (best) return (best as { r: NonNullable<ReturnType<Stage['pick']>> }).r
@@ -186,6 +192,7 @@ export class Stage {
     if (p.idle === 'typing' && p.seated && p.c.current === 'typing' && !p.steps.length) { const w = Math.sin(this.t * 13) * 0.006, v = Math.sin(this.t * 13 + 2.2) * 0.006, s = p.seated, r = rad(s.r), fx = Math.sin(r) * 0.29, fz = Math.cos(r) * 0.29, sx = Math.cos(r) * 0.095, sz = -Math.sin(r) * 0.095; p.c.handTargets = [new V(s.x + fx + sx, 0.63 + w, s.z + fz + sz), new V(s.x + fx - sx, 0.63 + v, s.z + fz - sz)] } else p.c.handTargets = null
     this.drive(p, dt); if ((p.c.current === 'walk' || p.c.current === 'run') && (this.tread -= dt) <= 0) { const run = p.c.current === 'run', path = (this.env.paths ?? []).some(([a, b, c, d, w]) => { const l = Math.hypot(c - a, d - b) || 1, k = Math.max(0, Math.min(1, ((p.pos.x - a) * (c - a) + (p.pos.z - b) * (d - b)) / (l * l))); return Math.hypot(p.pos.x - a - (c - a) * k, p.pos.z - b - (d - b) * k) < w / 2 }); this.tread = run ? 0.27 : 0.4; footstep(this.env.indoor ? 'lantai' : this.env.ground || path ? 'tanah' : 'rumput', run) }
     this.pets.update(dt, g, this.envId, this.grid, this.env, p.pos, p.rot); this.placeNpcs(false)
+    const hall = this.envId === 'bersama'; this.crowd.update(dt, hall, this.grid, p.pos); if (hall) { move(p.pos.x, p.pos.z, wrap(p.rot), p.seated ? 'seatedIdle' : st.panel === 'phone' ? 'phone' : 'idle'); p.c.talking = Date.now() - (useRoom.getState().said.me?.at ?? 0) < 1200 }
     for (const [id, n] of this.npcs) {
       if (n.place !== this.envId) continue; const near = Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z) < 2.2, on = st.talk?.npc === id
       n.c.lookAt = near || on ? new V(p.pos.x, 1.2, p.pos.z) : null
@@ -194,7 +201,7 @@ export class Stage {
       if (!on && n.idle === 'idle' && !n.steps.length && !n.path.length && (n.next -= dt) < 0) { const h = HABIT[C.npcs.find(d => d.id === id)?.vibe ?? 'tenang'], [clip, s] = h[Math.floor(Math.random() * h.length)]; n.next = 9 + Math.random() * 12; n.steps.push(() => { n.c.play(clip); return true }, this.wait(s), () => { n.c.play(n.idle); return true }) }
       this.drive(n, dt)
     }
-    if (!st.talk) { p.c.talking = false; p.c.lookAt = null; if (['listen', 'talk'].includes(p.c.current) && !p.steps.length) p.c.play(p.idle) }
+    if (!st.talk) { if (this.envId !== 'bersama') p.c.talking = false; p.c.lookAt = null; if (['listen', 'talk'].includes(p.c.current) && !p.steps.length) p.c.play(p.idle) }
     if (this.world.chair) { const c = (this.env as ReturnType<typeof R.env>).chair, a = rad(g.room.at.desk.r), fx = Math.sin(a), fz = Math.cos(a), k = p.seated?.pull ? 0.02 : this.chairPull * 0.28; if (c) this.world.chair.position.set((p.seated?.pull ? p.pos.x : c.x) + fx * k, 0, (p.seated?.pull ? p.pos.z : c.z) + fz * k) }
     this.builder.update(dt)
     this.world.cat?.update(dt, 0); if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
@@ -218,6 +225,7 @@ export class Stage {
     // with the phone open the view slides aside, so the character stays visible next to it
     this.lift += ((this.builder.on ? 1 : 0) - this.lift) * (1 - Math.exp(-dt * 6)); this.aside += ((st.panel === 'phone' && vw() > vh() ? 1 : 0) - this.aside) * (1 - Math.exp(-dt * 6)); if (this.aside > 0.002 || this.lift > 0.002) camera.setViewOffset(vw(), vh(), Math.round(this.aside * Math.min(vw() * 0.2, 230)), Math.round(this.lift * vh() * 0.07), vw(), vh()); else if (camera.view?.enabled) camera.clearViewOffset()
     camera.position.copy(c.look).addScaledVector(dir, d); const up = talk ? 0.0 : 0; camera.lookAt(c.look.x, c.look.y + up + (talk ? 0.15 : 0), c.look.z)
+    if (this.envId === 'bersama') { camera.updateMatrixWorld(); this.crowd.project(camera, this.player.pos, !!this.player.seated) }
     if (st.tidur) { camera.updateMatrixWorld(); const q = new V(this.player.pos.x, this.player.pos.y + 0.75, this.player.pos.z).project(camera); this.dozing = [(q.x + 1) / 2, (1 - q.y) / 2] }
     for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : s === 'block' ? dir.z < -0.12 || dir.x > 0.12 : c.pitch > rad(58); w.obj.visible = !hide }
   }

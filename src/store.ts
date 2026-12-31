@@ -4,7 +4,7 @@ import type { Dialogue, Look } from './core/schema'
 import { getKV, loadSlot, saveSlot, setKV } from './db'
 export type Screen = 'menu' | 'create' | 'prolog' | 'game' | 'pulang'
 export type Panel = null | 'phone' | 'computer' | 'food' | 'warung' | 'cafe' | 'pujasera' | 'peta' | 'toko' | 'wardrobe' | 'decor' | 'kamera' | 'profil' | 'petshop' | 'pakan' | 'quests' | 'pause' | 'end'
-export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean; awake?: boolean; amb?: number; silent?: boolean; song?: string; /** The task list is folded to one line. */ lipat?: boolean }
+export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean; awake?: boolean; amb?: number; silent?: boolean; song?: string; /** The task list is folded to one line. */ lipat?: boolean; /** Said yes to being seen by others in the shared room. */ ruangOk?: boolean }
 /** A night in progress: from and to in game minutes. */
 export interface Night { from: number; to: number; nap: boolean; dream: 'buruk' | 'indah' | null; why: string; day: number }
 export interface ActiveTalk { id: string; tree: Dialogue; node: string; npc?: string; scope?: string }

@@ -37,3 +37,11 @@ Halaman dibuka dengan kode akses. Yang tersimpan di `wrangler.jsonc` hanya sidik
 `node -e "console.log(require('crypto').createHash('sha256').update('KODEBARU').digest('base64url'))"`
 
 Uji: `npm run build && node tests/e2e/stat.mjs`.
+
+## Ruang bersama online
+
+Kodenya di `worker/lounge.js` (server, Durable Object `Lounge` lewat WebSocket), `worker/filter.js` (saringan chat), `src/net.ts`, `src/render/crowd.ts`, dan `src/ui/Bersama.tsx`. Satu ruang 12 orang, lalu ruang berikutnya terbuka. Tidak butuh login. Game tetap jalan tanpa server: ruangnya hanya berisi NPC.
+
+Laporan chat tampil di halaman `/statistik` beserta tombol blokir. Tiga pelapor berbeda dalam sehari menutup akses otomatis selama sehari. Daftar kata ada di `BAD` pada `worker/filter.js`.
+
+Uji: `npm run build && node tests/e2e/ruang.mjs`. Foto kamar untuk Cari Kos: `node tools/foto/kos.mjs`.

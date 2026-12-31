@@ -18,3 +18,5 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;color:#8a4a1c;padd
 @media(prefers-reduced-motion:reduce){.live i{animation:none!important}}
 .pile{display:grid;gap:22px;align-content:start}.flow{columns:2;column-gap:22px}.flow .note{break-inside:avoid;margin-bottom:22px}
 @media(max-width:820px){.pile{gap:16px}.flow{columns:1}.flow .note{margin-bottom:16px}}
+
+.acts{display:flex;flex-wrap:wrap;gap:6px}.acts .btn{white-space:nowrap}
