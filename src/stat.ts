@@ -1,4 +1,5 @@
 import { useStore, type Store } from './store'
+import { jaringan } from './muat'
 import { day } from './core/engine'
 /** Anonymous play statistics: a random number made on this device, how long it played, which steps it reached and what it opened. Never names, text or anything typed. */
 declare const __BUILD__: string
@@ -11,6 +12,10 @@ const send = (method: string, body: object) => fetch('/api/t', { method, credent
 export function allowStat(on: boolean) { if (on) { put(OFF, null); return } const id = get(ID); put(OFF, '1'); put(ID, null); if (id) void send('DELETE', { id }).catch(() => { /* offline: nothing more will be sent anyway */ }) }
 const ua = navigator.userAgent, dev = /iPhone|iPod/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(ua) ? 'Android' : 'Komputer'
 const app = () => matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches || (navigator as { standalone?: boolean }).standalone === true
+/** Code that browsers and other apps slip into the page, and a dropped connection, are not faults of the game. */
+export const asing = (m: unknown, file = '') => /^Script error\.?$|__gCrWeb|webkit\.messageHandlers|ResizeObserver loop|^(chrome|moz|safari)-extension/i.test(String(m)) || (!!file && !file.startsWith(location.origin))
+/** Where it happened: the first of our own files on the stack. */
+export const letak = (e: unknown) => { const l = /assets\/([A-Za-z]+)-[\w-]+\.js:(\d+):(\d+)/.exec(String((e as Error)?.stack ?? '')); return l ? ` @${l[1]} ${l[2]}.${(+l[3]).toString(36)}` : '' }
 export function startStat() {
   const w = window as unknown as { __stat?: boolean }; if (self !== top || !import.meta.env.PROD || (/^(localhost|127\.)/.test(location.hostname) && !w.__stat)) return
   let begun = false, touched = 0, secs = 0, dead = 0, steps = new Set<string>(); const uses: Record<string, number> = {}, faults = new Set<string>(), told = new Set<string>()
@@ -28,5 +33,5 @@ export function startStat() {
     if (!p) return; if (s.panel && (s.panel !== p.panel || s.tab !== p.tab)) use((s.panel === 'phone' || s.panel === 'computer') && s.tab ? `${s.panel === 'phone' ? 'hp' : 'laptop'}:${s.tab.replace(/[^a-z]/g, '')}` : 'buka:' + s.panel)
     if (s.g && p.g && s.g.place !== p.g.place) use('tempat:' + s.g.place); if (s.talk && s.talk !== p.talk && !p.talk) use(s.talk.id === 'woe' ? 'rintangan:' + (s.g?.woes?.ask ?? '') : s.talk.id === 'agenda' ? 'agenda:' + (s.g?.boss?.id ?? '') : s.talk.npc ? 'ngobrol:' + s.talk.npc : 'cerita:' + s.talk.id); if (s.challenge && !p.challenge) use('tugas:' + s.challenge.kind); if (s.error && s.error !== p.error) fault(s.error)
   }, fault = (m: unknown) => { if (faults.size < 3) faults.add(String(m).replace(/https?:\/\/\S+/g, '').replace(/\d{5,}/g, '#').slice(0, 160)) }
-  useStore.subscribe(see); addEventListener('error', e => e.message && fault(e.message)); addEventListener('unhandledrejection', e => fault((e.reason as Error)?.message ?? e.reason))
+  useStore.subscribe(see); addEventListener('error', e => { if (e.message && !asing(e.message, e.filename)) fault(e.message + letak(e.error)) }); addEventListener('unhandledrejection', e => { const m = (e.reason as Error)?.message ?? e.reason; if (!asing(m) && !jaringan(m)) fault(m + letak(e.reason)) })
 }

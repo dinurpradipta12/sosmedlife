@@ -45,7 +45,7 @@
   "post": 4,
   "daily": 4,
   "wifi": [
-   "cafe",
+   "cafe", "kafe_kota", "kafe_taman", "kafe_pantai",
    "mall",
    "kota"
   ],

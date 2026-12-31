@@ -1,6 +1,7 @@
 /** Everything you hear: short recorded effects, voices, ambience and songs. Recordings and their licences are listed in docs/08-suara.md; voices, chimes and songs are made for this game. */
 import S from './content/suara.json'
 import { useStore } from './store'
+import { isKafe } from './core/kafe'
 declare const __SUARA__: string
 type Clip = keyof typeof S.efek
 export type Loop = keyof typeof S.latar
@@ -23,12 +24,14 @@ function media() {
   if (!on) { mute?.pause(); return } if (!mute) { const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o: number, t: string) => [...t].forEach((c, i) => (b[o + i] = c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44); mute = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); mute.loop = true; mute.setAttribute('playsinline', '') }
   void mute.play().catch(() => { /* next tap */ })
 }
+/** iPhones sometimes refuse to start sound, for instance during a call. Never an error: the next tap tries again. */
+const nyala = () => { ctx?.resume().catch(() => { /* next tap */ }) }
 export function unlock() {
-  if (ctx) { if (ctx.state !== 'running' && !document.hidden) void ctx.resume(); if (mute?.paused && !document.hidden) media(); return }
+  if (ctx) { if (ctx.state !== 'running' && !document.hidden) nyala(); if (mute?.paused && !document.hidden) media(); return }
   media(); try { ctx = new AudioContext() } catch { return }
   out = ctx.createDynamicsCompressor(); out.threshold.value = -14; out.ratio.value = 5; out.attack.value = 0.004; out.release.value = 0.18; out.connect(ctx.destination); music = ctx.createGain(); sfx = ctx.createGain(); amb = ctx.createGain(); for (const g of [music, sfx, amb]) { g.gain.value = 0; g.connect(out) } levels(); next = ctx.currentTime + 0.3; window.setInterval(schedule, 120)
-  void file('efek').then(b => { sprite = b }).catch(() => { /* the synth stands in */ }); void import('./ambience').then(m => m.startAmbience())
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { mute?.pause(); void ctx!.suspend() } else { void ctx!.resume(); media() } })
+  void file('efek').then(b => { sprite = b }).catch(() => { /* the synth stands in */ }); void import('./ambience').then(m => m.startAmbience(), () => { /* a quiet town is still a town */ })
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { mute?.pause(); ctx!.suspend().catch(() => { /* already asleep */ }) } else { nyala(); media() } })
 }
 /** The game's own sound as a track for a film. */
 export function rekamSuara() { if (!ctx) return null; const d = ctx.createMediaStreamDestination(); out.connect(d); return { stream: d.stream, lepas: () => { try { out.disconnect(d) } catch { /* already off */ } } } }
@@ -116,7 +119,7 @@ let now: 'marimba' | Song = 'marimba', deck: { s: AudioBufferSourceNode; g: Gain
 export const playing = () => now
 /** What fits right now. */
 function fit(): 'marimba' | Song {
-  const st = useStore.getState(), g = st.g; if (st.screen !== 'game' || !g) return 'kotak'; const h = (g.minutes / 60) % 24, dark = h < 5.5 || h >= 19; if (g.weather === 'rain') return 'hujan'; if (g.place === 'cafe') return 'kopi'; if (dark) return 'malam'; if (g.place === 'taman' || g.place === 'petshop') return 'taman'; if (g.place === 'kota' || g.place === 'mall') return 'semangat'; if (st.panel === 'computer' || h >= 15.5) return 'kopi'; return 'marimba'
+  const st = useStore.getState(), g = st.g; if (st.screen !== 'game' || !g) return 'kotak'; const h = (g.minutes / 60) % 24, dark = h < 5.5 || h >= 19; if (g.weather === 'rain') return 'hujan'; if (isKafe(g.place)) return 'kopi'; if (dark) return 'malam'; if (g.place === 'taman' || g.place === 'petshop') return 'taman'; if (g.place === 'kota' || g.place === 'mall') return 'semangat'; if (st.panel === 'computer' || h >= 15.5) return 'kopi'; return 'marimba'
 }
 const ROLL: ('marimba' | Song)[] = ['marimba', 'kopi', 'taman', 'semangat', 'kotak', 'malam', 'hujan']
 export function tuneIn(force = false) {

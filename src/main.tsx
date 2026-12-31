@@ -13,9 +13,10 @@ import { beginSponsors } from './iklan/misi'
 import { startAcara } from './acara'
 import { startStat } from './stat'
 import { startWake } from './wake'
+import { pulih } from './muat'
 import { startRotation } from './rotate'
-// a release can replace files while the game is open: fetch the new page once instead of failing
-addEventListener('vite:preloadError', () => { try { const t = +(sessionStorage.getItem('chunk') ?? 0); if (Date.now() - t < 60000) return; sessionStorage.setItem('chunk', String(Date.now())) } catch { return } location.reload() })
+// a release can replace files while the game is open: fetch the new page once instead of failing, and go back to where the player was
+addEventListener('vite:preloadError', () => void pulih())
 startRotation()
 listenInstall()
 void startCloud()

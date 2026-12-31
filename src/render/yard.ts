@@ -20,10 +20,13 @@ const SCENE: Record<string, Put[]> = {
   petshop: [
     ['tree_pink', -5, -6.4, 0, 'n', 0.9], ['tree_green', 0.6, -7, 40, 'n', 0.95], ['tree_pine', 5.4, -6.6, 0, 'n', 0.9], ['hedge_planter', -2.4, -3.7, 0], ['hedge_planter', 1.6, -3.7, 0], ['tree_green', 8, -2.6, 0, 'e', 0.9], ['tree_pink', 9.4, 3, 30, 'e', 0.9], ['picnic_table', 5.8, 0.2, 90], ['lamp_globe', 5.4, 2.6, 0], ['bike_stand', 6, 4.6, -20],
     ['tree_apple', -8, -2.6, 0, 'w', 0.9], ['tree_green', -9.4, 2.4, 0, 'w', 0.95], ['bush_white', -5, -1.4, 0], ['bush_pink', -5.2, 0.4, 0], ['hydrangea', -4.6, 3.2, 0], ['tree_pink', 8, 9.6, 0, 's', 0.9], ['tree_green', -6, 9.4, 0, 's', 0.9], ['bench_wood', -1.6, 4.2, 180], ['tulips', 1.4, 4.1, 0], ['flower_purple', 2.6, 4.3, 0]],
+  kafe_kota: [['content_shop_bare', -8, -9, 0, 'n'], ['player_house_bare', 0, -9.2, 0, 'n'], ['content_shop_bare', 8, -9, 0, 'n'], ['tree_green', -11.4, -1.4, 0, 'w', 0.95], ['content_shop_bare', -11.6, 4, 90, 'w'], ['tree_pink', 10, -3, 0, 'e', 0.95], ['player_house_bare', 11.6, 3, -90, 'e'], ['hedge_planter', -3, 4.2, 0], ['hedge_planter', 1, 4.2, 0], ['bench_wood', 4.4, 4.3, 180], ['lamp_double', -6.6, 4, 0], ['vending_blue', 6.6, 0.4, -90]],
+  kafe_taman: [['tree_pink', -6, -7.4, 0, 'n', 1], ['tree_green', 0, -7.8, 40, 'n', 1], ['tree_autumn', 6, -7.4, 0, 'n', 1], ['tree_green', 10, -1, 0, 'e', 0.95], ['tree_apple', 10.4, 4, 0, 'e', 0.95], ['tree_pink', -10.4, -1.6, 0, 'w', 0.95], ['tree_green', -10.6, 4.4, 0, 'w', 0.95], ['picnic_table', 7.4, 1.4, 80], ['bush_white', 6.6, -2, 0], ['bush_pink', -6.8, -1.4, 0], ['hydrangea', -6.4, 0.6, 0], ['bench_wood', -1.6, 4.6, 180], ['tulips', 1.6, 4.4, 0], ['flower_purple', 3, 4.6, 0], ['lamp_globe', 5.8, 4.2, 0]],
+  kafe_pantai: [['palm', -7, -6.4, 0, 'n', 1.2], ['palm', 1, -6.8, 60, 'n', 1.2], ['palm', 7.4, -6.4, 140, 'n', 1.2], ['palm', 9.4, 0, 0, 'e', 1.2], ['palm', 9.8, 4.4, 80, 'e', 1.1], ['palm', -9.6, -1, 200, 'w', 1.2], ['palm', -10, 4.6, 30, 'w', 1.1], ['payung_pantai', 7.6, 1.8, 0], ['jukung', -8, 1.8, 40], ['tikar_pantai', 1.6, 5, 0], ['bush_yellow', 6.6, -2, 0], ['hydrangea', -3.4, 4.4, 0]],
   mall: []
 }
 const made = new Map<string, Promise<Yard>>()
-export const yard = (id: string, size: readonly number[], house = '', plan?: KosPlan) => { const k = id + house; return made.get(k) ?? (made.set(k, make(id, size, plan, house)), made.get(k)!) }
+export const yard = (id: string, size: readonly number[], house = '', plan?: KosPlan) => { const k = id + house; return made.get(k) ?? (made.set(k, make(id, size, plan, house)), made.get(k)!.catch(() => { made.delete(k) }), made.get(k)!) }
 /** Things that belong to the neighbour's open room, and things too close to a house without one. */
 const NEXT = new Set(['bed', 'desk', 'chair', 'fan', 'rug_batik'])
 async function make(id: string, [W, D]: readonly number[], plan?: KosPlan, house = ''): Promise<Yard> {

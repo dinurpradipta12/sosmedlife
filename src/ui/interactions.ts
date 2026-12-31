@@ -1,4 +1,7 @@
 import { clearDesk } from './Desktop'
+import { isKafe } from '../core/kafe'
+import { useWfc } from '../wfc'
+import { mulaiWfc, selesaiWfc } from './Wfc'
 import { pet as petVoice, play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
@@ -22,7 +25,7 @@ function sleep(nap: boolean) {
   const st = stage!; st.useSpot(st.spot('bed'), () => st.lie(() => { const g = S().g!, h = E.hour(g.minutes); S().set({ menu: null, tidur: { from: g.minutes, to: g.minutes + (nap ? 60 : Math.round(((h < 5 ? 7 : 31) - h) * 60)), nap, dream: nap ? null : M.tonight(g), why: M.worry(g) ?? '', day: E.day(g.minutes) } }) }))
 }
 export function openComputer(tab = '') { const st = stage!; st.useSpot(st.spot('desk'), () => { st.type(true); S().mut(g => { E.setFlag(g, 'opened_laptop'); E.update(g) }); play('ketik'); if (!tab) clearDesk(); S().open('computer', tab) }) }
-export function closePanel() { play('close'); S().open(null); stage?.type(false) }
+export function closePanel() { if (useWfc.getState().sesi && S().panel === 'computer') { selesaiWfc(); return } play('close'); S().open(null); stage?.type(false) }
 /** Start an odd job where it happens. */
 export function kerja(k: K.Kerja) { S().open(null); stage?.phone(false); if (k === 'antar') antar(); else S().set({ challenge: { kind: 'main', id: 'shift_' + k }, menu: null }) }
 const shift = (k: K.Kerja) => (s: Spot, g: E.GameState): Item | null => { const why = K.alasan(g, k); return { label: K.KERJA[k].title, note: why ?? `Dibayar sampai ${E.rupiah(K.KERJA[k].max)}, sisa ${K.jatah(g)} kerjaan hari ini`, disabled: !!why, run: () => stage!.useSpot(s, () => kerja(k)) } }
@@ -78,6 +81,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   pakan: s => ({ label: 'Beli makanan hewan', run: () => stage!.useSpot(s, () => S().open('pakan')) }),
   balap: s => ({ label: 'Balap sepeda', note: '30 menit, juara dapat hadiah', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_balap' }, menu: null })) }),
   mancing: s => ({ label: 'Mancing', note: '45 menit, ikannya bisa dijual', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_mancing' }, menu: null })) }),
+  wfc: s => ({ label: 'WFC di sini', note: 'Buka laptop, kerja dari meja ini', run: () => mulaiWfc(s) }),
   hangout: s => ({ label: 'Nongkrong 1 jam', note: 'Sosial dan suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Satu jam kemudian' }); setTimeout(() => { S().mut(E.hangout); S().set({ fade: null }) }, 800) }) }),
   iklan: s => ({ label: 'Lihat dari dekat', run: () => stage!.useSpot(s, () => { play('open'); useSponsor.setState({ open: s.id.slice(6) }) }) }),
   bersama: s => ({ label: 'Ke ruang bersama', note: 'Ketemu penghuni kos lain', run: () => stage!.useSpot(s, () => stage!.leave({ ...s, exit: { to: 'bersama', spot: 'kamarku' } })) }),
@@ -89,10 +93,10 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
 }
 /** Sends the player to where a task happens: the desk, a person, a door on the way there, or the right app. */
 export function goDo(go: Go) {
-  play('tap'); const g = S().g!, st = stage!; if (go.to === 'app') { S().open('phone', go.app); return }
+  play('tap'); const g = S().g!, st = stage!; if (useWfc.getState().sesi) { const a = go.to === 'app' ? go.app.split('+')[0] : ''; if (go.to === 'laptop') return; if (['whensapp', 'lifagram', 'reads', 'nyetok'].includes(a)) { S().open('computer', a); return } selesaiWfc() } if (go.to === 'app') { S().open('phone', go.app); return }
   const home = go.to === 'laptop', [k, a, b] = (home ? 'spot:room:desk' : go.mark).split(':'), place = k === 'npc' ? E.npcAt(g, a).place : a, x = innerWidth / 2, y = innerHeight / 2
   if (!place) { S().mut(q => E.toast(q, 'Orangnya sedang istirahat. Coba lagi nanti.')); return }
-  if (place === g.place) { if (k === 'npc') talkNpc(a); else if (home) openComputer(); else interact(st.spot(b), x, y); return }
+  if (home && isKafe(g.place)) { const q = st.env.spots.find(s => s.actions.includes('wfc') && !st.seatBy(s.seat!)); if (q) { mulaiWfc(q); return } } if (place === g.place) { if (k === 'npc') talkNpc(a); else if (home) openComputer(); else interact(st.spot(b), x, y); return }
   // one door at a time inside the neighbourhood, the town map for anything further
   const door = st.env.spots.find(s => s.exit?.to === place && (!C.areas.some(a => a.id === place) || E.areaOpen(g, place))) ?? (E.areaOf(place) === E.areaOf(g.place) || place === 'room' ? st.env.spots.find(s => s.exit?.to === 'gang') : undefined); if (door) st.useSpot(door, () => st.leave(door)); else S().open('peta')
 }

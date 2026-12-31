@@ -18,6 +18,8 @@ import * as R from './room'
 import * as S from './social'
 import { obrolan, suasana } from './tema'
 import * as Q from './wadai'
+import * as F from './wfc'
+import { KAFE } from './kafe'
 import type { Cond, Dialogue, Effect, ItemDef, Look, TaskDef } from './schema'
 
 export type TaskStatus = 'assigned' | 'in_progress' | 'internal_review' | 'client_review' | 'revision' | 'approved' | 'delivered' | 'evaluation' | 'closed'
@@ -132,7 +134,7 @@ export const chapterReady = (g: GameState, id = g.chapter) => C.chapters.find(c 
 export const income = (g: GameState) => g.ledger.reduce((a, l) => a + (l.key.startsWith('inv:') && l.amount > 0 ? l.amount : 0), 0)
 export const areaOpen = (g: GameState, id: string) => { const a = C.areas.find(x => x.id === id)!; return !a.soon && (!a.open || suasana().buka.includes(id) || `area_${id}` in g.flags || check(g, a.open)) }
 /** Which part of town a room belongs to. */
-export const areaOf = (place: string) => (place === 'petshop' ? 'taman' : C.areas.some(a => a.id === place) ? place : 'gang')
+export const areaOf = (place: string) => (place === 'petshop' ? 'taman' : KAFE[place] ? KAFE[place].area : C.areas.some(a => a.id === place) ? place : 'gang')
 export function check(g: GameState, c: Cond): boolean {
   switch (c.type) {
     case 'always': return true
@@ -206,7 +208,7 @@ export function workMinutes(g: GameState, d: TaskDef): number {
   let k = 1; const main = Object.entries(d.skills).sort((a, b) => b[1] - a[1])[0][0]
   for (const id of active(g)) { const e = itemDef(id).effect; k *= 1 - (e?.speed ?? 0); k *= 1 - (e?.speedSkill?.[main] ?? 0) }
   for (const p of perks(g)) k *= 1 - (p.speed ?? 0)
-  k *= (1 - (kosHouse(g).effect.speed ?? 0)) * W.slow(g)
+  k *= (1 - (kosHouse(g).effect.speed ?? 0)) * W.slow(g) * F.fokus(g)
   k *= 1 - skillLevel(g, main) * 0.02; if (g.needs.energy < 25) k *= 1.25; if (g.needs.mood < 25) k *= 1.1
   return Math.max(10, Math.round((d.durationMin * k) / 5) * 5)
 }
@@ -299,7 +301,7 @@ export function wear(g: GameState, patch: Partial<Look>): boolean { for (const k
 export const cozy = (g: GameState) => active(g).reduce((a, id) => a + (itemDef(id).effect?.cozy ?? 0), 0)
 
 // ---------------------------------------------------------------- everyday actions
-export type Eatery = 'food' | 'warung' | 'cafe' | 'pujasera' | 'pantai'
+export type Eatery = 'food' | 'warung' | 'cafe' | 'pujasera' | 'pantai' | 'kafe_kota' | 'kafe_taman' | 'kafe_pantai'
 /** Half an hour of running: a little tired, much lighter. */
 export function jog(g: GameState) { pass(g, 30); g.needs.mood = clamp(g.needs.mood + 9); g.needs.energy = clamp(g.needs.energy - 5); g.needs.hunger = clamp(g.needs.hunger - 5); if (once(g, 'jog:' + day(g.minutes))) addXp(g, 4); update(g) }
 /** Sitting somewhere nice until an idea arrives. The first time in each place counts most. */

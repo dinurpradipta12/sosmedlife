@@ -1,0 +1,8 @@
+// A release lands while somebody is playing: the old files are gone. The game must save, reload and come back to the same place without an error screen.
+import { open } from './lib.mjs'
+const { page, close, errors } = await open({ viewport: { width: 1000, height: 700 }, serviceWorkers: 'block' }), w = ms => page.waitForTimeout(ms), st = (f, a) => page.evaluate(f, a); let bad = 0, loads = 0; page.on('load', () => loads++)
+await page.waitForSelector('.title.done', { timeout: 90000 }); await page.route(/assets\/yard-/, r => (bad++, r.fulfill({ status: 404, body: '' })))
+await st(async () => { const g = await window.__jp.fresh(); g.seen.push('intro', 'ending'); for (const f of ['class_done', 'first_income', 'opening_done', 'slice_complete', 'ate']) g.flags[f] = 1; g.chapter = 3; g.level = 6; g.money = 777000; g.place = 'taman'; window.__jp.store.getState().start(g, 1) }); await page.waitForFunction(() => window.__jp.stage()?.envId === 'taman', null, { timeout: 60000 }); await w(1500)
+await st(() => window.__jp.store.getState().mut(g => { g.place = 'kafe_taman' })); await page.waitForFunction(() => performance.getEntriesByType('navigation')[0].type === 'reload', null, { timeout: 40000 }); await page.unroute(/assets\/yard-/)
+await page.waitForFunction(() => window.__jp?.stage?.()?.envId === 'kafe_taman' && window.__jp.stage().ready, null, { timeout: 90000 }); const r = await st(() => { const s = window.__jp.store.getState(); return { place: s.g.place, money: s.g.money, error: s.error, trouble: !!document.querySelector('.trouble') } }); const ok = bad > 0 && r.place === 'kafe_taman' && r.money === 777000 && !r.error && !r.trouble
+console.log(ok ? 'ok' : 'GAGAL', 'rilis di tengah main', bad, JSON.stringify(r)); await close(); process.exit(ok ? 0 : 1)

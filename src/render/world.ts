@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { C, PROPS } from '../core/content'
 import type { Environment, KosPlan } from '../core/schema'
 import { buildRoom, floorOf, panes } from './kamar'
+import { pemandangan } from './pemandangan'
 import { alam, alamGround } from './alam'
 import { matte, props } from './assets'
 const paint = (g: THREE.BufferGeometry, hex: string) => { const c = new THREE.Color(hex), n = g.getAttribute('position').count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g }
@@ -37,7 +38,7 @@ export interface BuiltWorld { group: THREE.Group; walls: { side: string; obj: TH
 /** Loads the models that are baked at runtime, only when something in the list needs them. */
 export async function need(ids: string[]) {
   const P = await props(), miss = ids.filter(p => !P.has(p)); if (!miss.length) return P
-  const [{ TOWN }, { MALL }, { PETSHOP }, { bake, reseed }, { LUAR }] = await Promise.all([import('./town/town'), import('./town/mall'), import('./town/petshop'), import('./town/kit'), import('./town/luar')]); for (const p of miss) if (!P.has(p)) { const f = TOWN[p] ?? MALL[p] ?? PETSHOP[p] ?? LUAR[p]; if (f) { reseed(77); P.set(p, bake(f)); await new Promise(r => setTimeout(r)) } } return P
+  const [{ TOWN }, { MALL }, { PETSHOP }, { bake, reseed }, { LUAR }, { KAFE_PROPS }] = await Promise.all([import('./town/town'), import('./town/mall'), import('./town/petshop'), import('./town/kit'), import('./town/luar'), import('./town/kafe')]); for (const p of miss) if (!P.has(p)) { const f = TOWN[p] ?? MALL[p] ?? PETSHOP[p] ?? LUAR[p] ?? KAFE_PROPS[p]; if (f) { reseed(77); P.set(p, bake(f)); await new Promise(r => setTimeout(r)) } } return P
 }
 export async function buildWorld(id: string, env: Environment & { plan?: KosPlan; house?: string; chair?: { prop: string; x: number; z: number; r: number } }, slots: Record<string, string | null>, flags: Record<string, number>, wall?: string): Promise<BuiltWorld> {
   const P = await need(env.placements.map(p => p.prop).filter((p): p is string => !!p)), group = new THREE.Group(), own: { dispose(): void }[] = [], buckets: Record<string, THREE.BufferGeometry[]> = { main: [], n: [], s: [], e: [], w: [], hang: [], far: [] }; let tris = 0
@@ -62,15 +63,15 @@ export async function buildWorld(id: string, env: Environment & { plan?: KosPlan
   } else if (env.ground === 'pantai' || env.ground === 'bukit') { seed = 5; const a = alam(env, buckets.far, inst, rnd); group.add(...a.add); own.push(a); live = a.live }
   else {
     // backdrop: a ring of trees beyond the fence, merged into the same draw call
-    if (id === 'kota') { seed = 9; const col = ['#e9dfe6', '#dfe6ec', '#f2e4d8', '#dce9e6']; for (let i = 0; i < 13; i++) { const x = -19 + i * 3.2, h = 6 + rnd() * 6, z = -11.4 - rnd() * 3; buckets.far.push(box(x, h / 2, z, 2.7, h, 2.4, col[i % 4])); for (let f = 1; f < h - 0.6; f += 1) buckets.far.push(box(x, f, z + 1.21, 2.1, 0.42, 0.04, '#b9d0da')) } }
+    if (id === 'kota') { seed = 9; const col = ['#e9dfe6', '#dfe6ec', '#f2e4d8', '#dce9e6']; for (let i = 0; i < 17; i++) { const x = -25.4 + i * 3.2, h = 6 + rnd() * 6, z = -11.4 - rnd() * 3; buckets.far.push(box(x, h / 2, z, 2.7, h, 2.4, col[i % 4])); for (let f = 1; f < h - 0.6; f += 1) buckets.far.push(box(x, f, z + 1.21, 2.1, 0.42, 0.04, '#b9d0da')) } }
     seed = 5; const [ox, oz] = spread(env), more = Math.round(ox / 1.075); if (id !== 'kota') for (let i = -more; i < 15 + more; i++) buckets.far.push(inst(['tree', 'banana', 'tree', 'palm'][(i + 40) % 4], -15 + i * 2.15 + rnd(), 0, -6.6 - oz - rnd() * 2.2, rnd() * 360)); for (let i = -Math.round(ox / 1.4); i < 12 + Math.round(ox / 1.4); i++) buckets.far.push(inst(['tree', 'bush', 'tree'][(i + 30) % 3], -15 + i * 2.8 + rnd(), 0, 11 + oz + rnd() * 2, rnd() * 360)); for (const sx of [-1, 1]) for (let i = 0; i < 5 + Math.round(oz / 1.2); i++) buckets.far.push(inst(i % 2 ? 'tree' : 'bush', sx * (12.4 + ox * 1.12 + rnd() * 2), 0, -4.5 - oz + i * 2.4, rnd() * 360))
     if (id === 'kota') { const cv = document.createElement('canvas'); cv.width = 768; cv.height = 192; const x = cv.getContext('2d')!; x.fillStyle = '#ff6a2b'; x.beginPath(); x.roundRect(4, 4, 760, 184, 48); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '600 104px Fredoka, sans-serif'; x.fillText('Ruang Sosmed', 384, 131); const tx = new THREE.CanvasTexture(cv), sm = new THREE.MeshLambertMaterial({ map: tx, transparent: true }), sg = new THREE.PlaneGeometry(2.04, 0.51); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const s = new THREE.Mesh(sg, sm); s.position.set(6.3, 2.96, -2.47); group.add(s); own.push(tx, sm, sg) }
     if (id === 'gang') { cat = new PetModel('kucing', 'oranye'); cat.group.position.set(1.1, 0, -2.25); cat.group.rotation.y = 0.7; group.add(cat.group); fruit = single('mango_fruit', -9.3, 0, -7.4, 0) }
   }
-  const walls: BuiltWorld['walls'] = []
+  const walls: BuiltWorld['walls'] = [], view = env.placements.find(p => p.prop?.startsWith('jendela_')); if (view) { const v = pemandangan(view.prop!.slice(8) as 'kota', view.x, -D / 2 + 0.014); group.add(v.obj); walls.push({ side: 'n', obj: v.obj }); own.push(v); live = v.live }
   for (const [k, gs] of Object.entries(buckets)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const g = mergeGeometries(gs)!; gs.forEach(x => x.dispose()); const m = new THREE.Mesh(g, matte); m.castShadow = k === 'main' || k === 'block'; m.receiveShadow = true; group.add(m); own.push(g); tris += g.index!.count / 3; if (k !== 'main' && k !== 'far') walls.push({ side: k, obj: m }) }
   if (env.indoor) for (const p of (await (await import('./yard')).yard(id, env.size, env.house, plan)).parts) { group.add(p.obj); if (p.side) walls.push(p) }
   return { group, walls, chair, cat, fruit, live, lift, triangles: tris, dispose: () => { own.forEach(o => o.dispose()); cat?.dispose(); group.removeFromParent() } }
 }
 /** Tall solids the camera must not enter. */
-export function occluders(env: Environment) { return env.indoor ? [] : env.placements.filter(p => ['house_kos', 'cafe_building', 'warung', 'player_house_bare', 'content_shop_bare', 'cafe_house_bare', 'mall_front', 'agency_office', 'creative_hub', 'waterfall', 'petshop_front'].includes(p.prop ?? '')).map(p => { const m = PROPS[p.prop!]; return { x0: p.x + m[0], x1: p.x + m[3], z0: p.z + m[2], z1: p.z + m[5], h: m[4] } }) }
+export function occluders(env: Environment) { return env.indoor ? [] : env.placements.filter(p => ['house_kos', 'cafe_building', 'warung', 'player_house_bare', 'content_shop_bare', 'cafe_house_bare', 'mall_front', 'agency_office', 'creative_hub', 'waterfall', 'petshop_front', 'kafe_kota_front', 'kafe_taman_front', 'kafe_pantai_front'].includes(p.prop ?? '')).map(p => { const m = PROPS[p.prop!]; return { x0: p.x + m[0], x1: p.x + m[3], z0: p.z + m[2], z1: p.z + m[5], h: m[4] } }) }
