@@ -5,6 +5,7 @@ import * as E from '../core/engine'
 import * as A from '../core/pet'
 import * as M from '../core/mimpi'
 import * as H from '../core/pindah'
+import { useSponsor } from '../sponsor'
 import type { Go } from '../core/tugas'
 import type { Spot } from '../core/schema'
 import { stage } from '../render/stage'
@@ -48,6 +49,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   balap: s => ({ label: 'Balap sepeda', note: '30 menit, juara dapat hadiah', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_balap' }, menu: null })) }),
   mancing: s => ({ label: 'Mancing', note: '45 menit, ikannya bisa dijual', run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'aksi_mancing' }, menu: null })) }),
   hangout: s => ({ label: 'Nongkrong 1 jam', note: 'Sosial dan suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Satu jam kemudian' }); setTimeout(() => { S().mut(E.hangout); S().set({ fade: null }) }, 800) }) }),
+  iklan: s => ({ label: 'Lihat dari dekat', run: () => stage!.useSpot(s, () => { play('open'); useSponsor.setState({ open: s.id.slice(6) }) }) }),
   bersama: s => ({ label: 'Ke ruang bersama', note: 'Ketemu penghuni kos lain', run: () => stage!.useSpot(s, () => stage!.leave({ ...s, exit: { to: 'bersama', spot: 'kamarku' } })) }),
   duduk: s => ({ label: 'Duduk', run: () => stage!.useSpot(s, () => {}) }),
   santai: s => ({ label: s.id === 'balkon' ? 'Nikmati angin sore' : 'Duduk santai', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.6, 'happy', () => S().mut(g => H.relax(g, s.id)))) }),

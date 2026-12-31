@@ -1,6 +1,7 @@
 /** Grid navigation built from prop footprints. Renderer-independent, so it is unit-testable. */
 import { C, PROPS } from './content'
 import type { Environment } from './schema'
+import SPONSOR from '../content/sponsor.json'
 export type P2 = [number, number]
 export interface Grid { x0: number; z0: number; w: number; h: number; cell: number; blocked: Uint8Array }
 const CELL = 0.15, R = 0.19
@@ -11,7 +12,7 @@ export function footprint(prop: string, x: number, z: number, r: number, trunk?:
 }
 export function buildGrid(env: Environment & { solids?: number[][] }, slots: Record<string, string | null>): Grid {
   const [W, D] = env.size, w = Math.floor(W / CELL), h = Math.floor(D / CELL), g: Grid = { x0: -W / 2, z0: -D / 2, w, h, cell: CELL, blocked: new Uint8Array(w * h) }
-  const boxes = env.placements.filter(p => p.collide !== false && !p.wall).map(p => { const prop = p.prop ?? C.items.find(i => i.id === slots[p.slot!])?.prop; return prop ? footprint(prop, p.x, p.z, p.r, p.trunk) : null }).filter(b => b !== null); for (const [x, z, hx, hz] of env.solids ?? []) boxes.push([x, z, hx, hz, 0])
+  const boxes = env.placements.filter(p => p.collide !== false && !p.wall).map(p => { const prop = p.prop ?? C.items.find(i => i.id === slots[p.slot!])?.prop; return prop ? footprint(prop, p.x, p.z, p.r, p.trunk) : null }).filter(b => b !== null); for (const [x, z, hx, hz] of env.solids ?? []) boxes.push([x, z, hx, hz, 0]); for (const a of env.iklan ?? []) if (SPONSOR.slots.find(s => s.id === a.slot)?.kind === 'baliho') boxes.push([a.x - 0.95, a.z, 0.07, 0.07, 0], [a.x + 0.95, a.z, 0.07, 0.07, 0]); else boxes.push([a.x, a.z, 0.46, 0.1, 0])
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const [x, z] = center(g, i, j); let b = x < g.x0 + R || x > -g.x0 - R || z < g.z0 + R || z > -g.z0 - R
     for (const [cx, cz, hx, hz, a] of boxes) { if (b) break; const dx = x - cx, dz = z - cz, lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a), ox = Math.max(Math.abs(lx) - hx, 0), oz = Math.max(Math.abs(lz) - hz, 0); if (Math.hypot(ox, oz) < R) b = true }

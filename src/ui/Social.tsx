@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
@@ -8,6 +8,7 @@ import { MOODS, PLACES, POSES } from '../render/photo'
 import { useStore } from '../store'
 import { Icon } from './bits'
 import * as K from '../core/kamera'
+import { SponsorPost } from './Iklan'
 import { Avatar, Mine, Shot } from './Shot'
 const Clip = lazy(() => import('./Shot').then(m => ({ default: m.Clip })))
 type View = 'home' | 'find' | 'new' | 'bell' | 'me' | 'user'
@@ -37,7 +38,7 @@ const JobCard = ({ id, c, big }: { id: string; c: Ctx; big?: boolean }) => { con
 function Photos({ c }: { c: Ctx }) {
   const g = useG(), items = S.feed(g, 'lifagram'), rings = S.storyRings(g), me = g.social.acct, mine = rings.find(r => r.id === me), [n, end] = useMore(items.length)
   return <><div className="rings"><button onClick={() => c.pop(mine ? { k: 'story', id: me } : { k: 'mystory' })}><span className={`ring ${mine ? (mine.seen ? 'old' : 'new') : 'none'}`}><Avatar w={S.who(g, me)} s={58} />{!mine && <em><Icon n="plus" size={13} /></em>}</span>Ceritamu</button>{rings.filter(r => r.id !== me).map(r => { const w = S.who(g, r.id); return <button key={r.id} onClick={() => c.pop({ k: 'story', id: r.id })}><span className={`ring ${r.seen ? 'old' : 'new'}`}><Avatar w={w} s={58} /></span>{w.handle.split('.')[0].replace(/^(.{9}).{2,}$/, '$1…')}</button> })}</div>
-    {items.slice(0, n).map(p => <PhotoPost key={p.id} p={p} c={c} />)}{end}</>
+    {items.slice(0, n).map((p, i) => <Fragment key={p.id}><PhotoPost p={p} c={c} />{i % 6 === 2 && <SponsorPost n={(i - 2) / 6} app="lifagram" />}</Fragment>)}{end}</>
 }
 function PhotoPost({ p, c }: { p: S.Item; c: Ctx }) {
   const g = useG(), w = S.who(g, p.by), cs = S.comments(g, p), [pop, setPop] = useState(0), tap = useRef(0), dbl = () => { const t = Date.now(); if (t - tap.current < 320) { play('pick'); mut(x => S.like(x, p.id, true)); setPop(k => k + 1) } tap.current = t }
@@ -56,7 +57,7 @@ const Grid = ({ items, c, mosaic }: { items: S.Item[]; c: Ctx; mosaic?: boolean 
 function Threads({ c }: { c: Ctx }) {
   const g = useG(), [tab, setTab] = useState<'all' | 'fol'>('all'), all = S.feed(g, 'reads'), items = tab === 'all' ? all : all.filter(p => g.social.follows[p.by] || p.mine), [n, end] = useMore(items.length, 8)
   return <><div className="rtabs" role="tablist">{([['all', 'Untukmu'], ['fol', 'Mengikuti']] as const).map(([k, t]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => { play('tap'); setTab(k) }}>{t}</button>)}<button role="tab" aria-selected={false} onClick={() => c.go('find')}>Loker</button></div>
-    <button className="rnew" onClick={() => c.go('new')}><Avatar w={S.who(g, g.social.acct)} s={36} /><span>Apa yang baru?</span><b>Tulis</b></button>{items.slice(0, n).map(p => <Thread key={p.id} p={p} c={c} />)}{end}</>
+    <button className="rnew" onClick={() => c.go('new')}><Avatar w={S.who(g, g.social.acct)} s={36} /><span>Apa yang baru?</span><b>Tulis</b></button>{items.slice(0, n).map((p, i) => <Fragment key={p.id}><Thread p={p} c={c} />{i % 7 === 3 && <SponsorPost n={(i - 3) / 7} app="reads" />}</Fragment>)}{end}</>
 }
 function Thread({ p, c, solo }: { p: S.Item; c: Ctx; solo?: boolean }) {
   const g = useG(), w = S.who(g, p.by), cs = S.comments(g, p)

@@ -55,3 +55,16 @@ Uji: `npm run build && node tests/e2e/ruang.mjs`. Foto kamar untuk Cari Kos: `no
 - Batasnya: game berjalan di perangkat pemain, jadi orang yang membongkar programnya tetap bisa curang untuk dirinya sendiri. Kalau nanti ada papan peringkat atau hadiah nyata, hitungannya harus pindah ke server
 
 Uji: `node tests/e2e/aman.mjs` dan `node tests/e2e/cloud.mjs`.
+
+## Dashboard sponsor
+
+Halaman `/sponsor` hanya terbuka untuk akun Google pemilik. Sidik alamatnya ada di `OWNER_HASH` pada `wrangler.jsonc`. Untuk menggantinya:
+
+`node -e "console.log(require('crypto').createHash('sha256').update('pemilik:'+process.argv[1].toLowerCase()).digest('base64url'))" alamat@gmail.com`
+
+- Daftar tempat, misi, bayaran misi, dan akun untuk poster kosong: `src/content/sponsor.json`. Letak poster di dunia game: bagian `iklan` di `src/content/environments.json`
+- Server: `worker/sponsor.js` (Durable Object `Sponsor`). Hanya PNG, JPG, dan WebP asli yang diterima, link hanya `https://`
+- Di game: `src/sponsor.ts`, `src/iklan/`, `src/render/iklan.ts`, `src/ui/Iklan.tsx`. Nama kafe diganti lewat `src/core/nama.ts`
+- Angka tayang berasal dari perangkat pemain, jadi cocok untuk laporan, bukan untuk tagihan per klik
+
+Uji: `node tests/e2e/sponsor.mjs` (butuh `baliho.png`, `poster.png`, dan `logo.png` di folder `GAMBAR`).

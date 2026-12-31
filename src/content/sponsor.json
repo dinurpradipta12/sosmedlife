@@ -1,0 +1,24 @@
+{
+ "slots": [
+  { "id": "kota1", "kind": "baliho", "name": "Baliho Alun-Alun", "where": "Alun-Alun Kota, dekat kantor agensi", "place": "kota" },
+  { "id": "kota2", "kind": "poster", "name": "Poster Alun-Alun", "where": "Alun-Alun Kota, dekat gedung Ruang Sosmed", "place": "kota" },
+  { "id": "gang1", "kind": "baliho", "name": "Baliho gang", "where": "Gang Kenanga, sebelah kafe", "place": "gang" },
+  { "id": "gang2", "kind": "poster", "name": "Poster gang", "where": "Gang Kenanga, depan kafe", "place": "gang" },
+  { "id": "mall1", "kind": "poster", "name": "Poster mal kiri", "where": "Mal Bahari, kiri eskalator", "place": "mall" },
+  { "id": "mall2", "kind": "poster", "name": "Poster mal kanan", "where": "Mal Bahari, kanan eskalator", "place": "mall" },
+  { "id": "taman1", "kind": "poster", "name": "Poster taman", "where": "Taman Danau, dekat sewa sepeda", "place": "taman" },
+  { "id": "kafe", "kind": "kafe", "name": "Kafe", "where": "Papan nama di gang dan logo di dalam kafe. Nama kafenya bisa ikut diganti", "place": "cafe" },
+  { "id": "feed", "kind": "feed", "name": "Unggahan sponsor", "where": "Beranda Lifagram dan Reads, diberi label Sponsor", "many": 6 },
+  { "id": "klien", "kind": "klien", "name": "Misi dari brand", "where": "Misi konten berbayar di aplikasi Kamera", "many": 3 }
+ ],
+ "missions": [
+  { "id": "poster", "name": "Foto poster brand ini di kota", "need": "Perlu poster atau baliho yang sedang tayang dengan nama brand yang sama" },
+  { "id": "kopi", "name": "Foto meja kasir kafe", "place": "cafe", "subject": "spot:counter" },
+  { "id": "gadget", "name": "Foto toko gadget di mal", "place": "mall", "subject": "spot:gadget" },
+  { "id": "busana", "name": "Foto toko busana di mal", "place": "mall", "subject": "spot:fashion" },
+  { "id": "alun", "name": "Selfie di air mancur Alun-Alun", "place": "kota", "subject": "spot:fountain", "me": true },
+  { "id": "danau", "name": "Foto Taman Danau", "place": "taman", "subject": "spot:lake" }
+ ],
+ "pay": 90000,
+ "house": { "handle": "dinurpradiptaa", "link": "https://www.instagram.com/dinurpradiptaa/" }
+}

@@ -255,6 +255,14 @@
    "followers": 900,
    "bio": "Toko baru di kota.",
    "color": "#c79ad0"
+  },
+  {
+   "id": "mitra",
+   "handle": "mitra.brand",
+   "name": "Mitra Brand",
+   "followers": 0,
+   "bio": "Tempat brand menitipkan misi konten.",
+   "color": "#b5541c"
   }
  ],
  "lifagram": [

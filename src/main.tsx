@@ -9,6 +9,7 @@ import { useStore } from './store'
 import { guard } from './core/segel'
 import { listenInstall } from './ui/Install'
 import { startCloud } from './cloud'
+import { beginSponsors } from './iklan/misi'
 import { startStat } from './stat'
 import { startWake } from './wake'
 import { startRotation } from './rotate'
@@ -18,9 +19,10 @@ startRotation()
 listenInstall()
 void startCloud()
 startStat()
+beginSponsors()
 startWake()
 createRoot(document.getElementById('root')!).render(<App />)
 if ('serviceWorker' in navigator && import.meta.env.PROD && self === top) navigator.serviceWorker.register('./sw.js').catch(() => { /* offline play is a bonus */ })
 // test handles exist only on a developer's own machine, never on the live site
 const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname); guard(!local)
-if (local) (window as unknown as { __jp: unknown }).__jp = { guard, store: useStore, laptop: () => import('./ui/interactions').then(m => m.openComputer()), stage: () => stage, audio: () => import('./audio'), room: () => import('./core/room'), net: () => import('./net'), fresh: () => import('./core/engine').then(E => E.newGame({ name: 'Tes', handle: 'tes', look: E.DEFAULT_LOOK })) }
+if (local) (window as unknown as { __jp: unknown }).__jp = { guard, sponsor: () => import('./sponsor'), store: useStore, laptop: () => import('./ui/interactions').then(m => m.openComputer()), stage: () => stage, audio: () => import('./audio'), room: () => import('./core/room'), net: () => import('./net'), fresh: () => import('./core/engine').then(E => E.newGame({ name: 'Tes', handle: 'tes', look: E.DEFAULT_LOOK })) }

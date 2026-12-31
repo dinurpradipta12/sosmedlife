@@ -1,3 +1,4 @@
+import { cafe } from './nama'
 /** The three phone apps: Lifagram (photos), Reads (text), Nyetok (short video). Pure rules, no UI.
  *  Feeds are worked out from the seed and the clock, so they keep moving without filling up the save file. */
 import { C } from './content'
@@ -132,7 +133,7 @@ export function addAccount(g: E.GameState, handle: string, name: string): 'ok' |
 export const useAccount = (g: E.GameState, id: string) => { if (S(g).accounts.some(a => a.id === id)) { S(g).acct = id; bump(g) } }
 export const editBio = (g: E.GameState, name: string, bio: string) => { const a = account(g); if (a.kind === 'pribadi') { a.name = name.trim().slice(0, 24) || a.name; a.bio = bio.trim().slice(0, 90); bump(g) } }
 /** The first job for a client hands over the keys to their account. */
-export function ensureClient(g: E.GameState, client: string) { const id = clientKey(client); if (S(g).accounts.some(a => a.id === id)) return; S(g).accounts.push({ id, handle: C.social.clients[client] ?? id, name: client === 'laras' ? 'Kopi Tepi Gang' : client === 'Bu Tari' ? 'Dapur Bu Tari' : E.clientName(client), bio: 'Akun klien. Kamu admin.', kind: 'klien', base: 120 + Math.round(hashRoll(g.seed, id) * 260), client }); bump(g) }
+export function ensureClient(g: E.GameState, client: string) { const id = clientKey(client); if (S(g).accounts.some(a => a.id === id)) return; S(g).accounts.push({ id, handle: C.social.clients[client] ?? id, name: client === 'laras' ? cafe() : client === 'Bu Tari' ? 'Dapur Bu Tari' : E.clientName(client), bio: 'Akun klien. Kamu admin.', kind: 'klien', base: 120 + Math.round(hashRoll(g.seed, id) * 260), client }); bump(g) }
 
 // ------------------------------------------------------------------ job hunting
 export const jobDef = (id: string) => C.social.jobs.find(j => j.id === id)!

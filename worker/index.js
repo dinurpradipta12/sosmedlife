@@ -4,6 +4,8 @@ import { DurableObject } from 'cloudflare:workers'
 import { plausible } from './periksa.js'
 import { enter, Lounge } from './lounge.js'
 export { Lounge }
+import { sponsor, Sponsor } from './sponsor.js'
+export { Sponsor }
 
 const DAY = 86400, SESSION = 180 * DAY, MAX = 900_000, enc = new TextEncoder()
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -13,7 +15,7 @@ const hash = async s => b64(await crypto.subtle.digest('SHA-256', enc.encode(s))
 const json = (d, status = 200, headers = {}) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } })
 const cookies = r => Object.fromEntries((r.headers.get('cookie') ?? '').split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)] }))
 const cookie = (name, value, age, same) => `${name}=${value}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=${same}`
-const home = (why, extra = []) => { const h = new Headers({ location: '/?masuk=' + why, 'cache-control': 'no-store' }); for (const c of extra) h.append('set-cookie', c); return new Response(null, { status: 303, headers: h }) }
+const home = (why, extra = [], to = '/') => { const h = new Headers({ location: to + '?masuk=' + why, 'cache-control': 'no-store' }); for (const c of extra) h.append('set-cookie', c); return new Response(null, { status: 303, headers: h }) }
 
 /** One player: profile, signed-in devices, and three save slots. */
 export class Player extends DurableObject {
@@ -112,15 +114,16 @@ export default {
       if (path === '/api/t' || path.startsWith('/api/stats')) return await statistics(r, env, u, path)
       if (path === '/api/bersama') return await enter(r, env, u, hash)
       if (path === '/api/me' && r.method === 'GET') { if (!on) return json({ enabled: false }); const s = await session(r, env); return json({ enabled: true, me: s?.me ?? null }) }
+      if (path === '/api/sponsor' || path.startsWith('/api/sponsor/')) return await sponsor(r, env, u, path, on ? (await session(r, env))?.me ?? null : null, hash)
       if (!on) return json({ error: 'off' }, 404)
       if (path === '/api/auth/google' && r.method === 'GET') {
         const state = random(), nonce = random(), q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: u.origin + '/api/auth/callback', response_type: 'id_token', response_mode: 'form_post', scope: 'openid email profile', state, nonce, prompt: 'select_account' })
-        return new Response(null, { status: 302, headers: { location: (env.GOOGLE_AUTH ?? 'https://accounts.google.com/o/oauth2/v2/auth') + '?' + q, 'cache-control': 'no-store', 'set-cookie': cookie('sl_login', state + '.' + nonce, 600, 'None') } })
+        return new Response(null, { status: 302, headers: { location: (env.GOOGLE_AUTH ?? 'https://accounts.google.com/o/oauth2/v2/auth') + '?' + q, 'cache-control': 'no-store', 'set-cookie': cookie('sl_login', state + '.' + nonce + (u.searchParams.get('ke') === 'sponsor' ? '.s' : ''), 600, 'None') } })
       }
       if (path === '/api/auth/callback' && r.method === 'POST') {
-        const f = await r.formData(), [state, nonce] = (cookies(r).sl_login ?? '').split('.'), done = cookie('sl_login', '', 0, 'None'); if (f.get('error')) return home('batal', [done]); if (!state || f.get('state') !== state) return home('gagal', [done])
-        const who = await verify(String(f.get('id_token') ?? ''), nonce, env); if (!who) return home('gagal', [done])
-        const token = random(); await player(env, who.sub).signIn(String(who.given_name ?? who.name ?? 'Pemain').slice(0, 60), String(who.email ?? '').slice(0, 200), await hash(token)); return home('ok', [done, cookie('sl_session', `${who.sub}.${token}`, SESSION, 'Lax')])
+        const f = await r.formData(), [state, nonce, ke] = (cookies(r).sl_login ?? '').split('.'), to = ke === 's' ? '/sponsor/' : '/', done = cookie('sl_login', '', 0, 'None'); if (f.get('error')) return home('batal', [done], to); if (!state || f.get('state') !== state) return home('gagal', [done], to)
+        const who = await verify(String(f.get('id_token') ?? ''), nonce, env); if (!who) return home('gagal', [done], to)
+        const token = random(); await player(env, who.sub).signIn(String(who.given_name ?? who.name ?? 'Pemain').slice(0, 60), who.email_verified === true ? String(who.email ?? '').slice(0, 200) : '', await hash(token)); return home('ok', [done, cookie('sl_session', `${who.sub}.${token}`, SESSION, 'Lax')], to)
       }
       if (path === '/api/auth/callback') return home('gagal')
       const s = await session(r, env); if (!s) return json({ error: 'masuk dulu' }, 401)

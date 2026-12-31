@@ -30,7 +30,9 @@ const nameOf = (key: string) => { const [k, id] = key.split(':'); return k === '
 /** Today's small challenge: one thing somewhere you can already go. */
 export function daily(g: E.GameState): Brief { const d = E.day(g.minutes), open = C.briefs.daily.filter(x => reachable(g, x.place)), x = open[Math.floor(hashRoll(g.seed, 'foto' + d) * open.length)]; return { id: `hari${d}`, by: 'nadia', title: x.title, ask: `Tantangan foto hari ini: ${x.title.toLowerCase()} di ${C.environments[x.place].name}.`, kind: 'foto', place: x.place, subject: x.subject, pay: C.briefs.dailyPay, caption: `Pemenang tantangan foto hari ini: ${x.title.toLowerCase()}.`, daily: true } }
 const reachable = (g: E.GameState, place: string) => E.areaOpen(g, E.areaOf(place))
-export const all = (g: E.GameState): Brief[] => [daily(g), ...(C.briefs.list as Brief[])]
+/** Missions that come from outside the story: sponsors put theirs here. */
+export const guests: { list: () => Brief[] } = { list: () => [] }
+export const all = (g: E.GameState): Brief[] => [daily(g), ...guests.list(), ...(C.briefs.list as Brief[])]
 export const isDone = (g: E.GameState, id: string) => id in (g.briefs ?? {})
 /** Open briefs: a handful at a time, in order, only where the player can go. */
 export const open = (g: E.GameState): Brief[] => { const [d, ...rest] = all(g); return [...(isDone(g, d.id) ? [] : [d]), ...rest.filter(b => !isDone(g, b.id) && reachable(g, b.place)).slice(0, 4)] }
