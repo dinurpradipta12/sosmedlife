@@ -24,6 +24,7 @@ const file = (r: Row): SaveFile => ({ slot: r.slot, savedAt: r.savedAt, state: r
 const clashWith = (c: Clash) => set(s => ({ clash: [...s.clash.filter(x => x.slot !== c.slot), c] }))
 async function push(slot: number, savedAt: number, state: GameState | null, over = bases()[slot]?.at ?? 0): Promise<boolean> {
   const r = await call('saves/' + slot, 'PUT', { savedAt, base: over, state }); if (r.status === 401) { out(); return false } if (r.ok) { base(slot, savedAt, state); return true }
+  if (r.status === 422) { set({ note: `Simpanan slot ${slot} tidak cocok dengan aturan game, jadi tidak disalin ke simpanan online.` }); return false }
   if (r.status === 409) { const there = (await r.json()) as Row; if (there.state && state) clashWith({ slot, here: { slot, savedAt, state }, there: file({ ...there, slot }) }); else if (there.state) { await writeSlot(file({ ...there, slot })); base(slot, there.savedAt, there.state) } else return push(slot, savedAt, state, there.savedAt) } else throw new Error('' + r.status)
   return false
 }

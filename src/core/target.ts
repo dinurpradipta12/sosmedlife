@@ -1,4 +1,5 @@
 /** Three small goals every week, forever. They keep growing with the chapters, so there is always something next. */
+import { rule } from './segel'
 import { C } from './content'
 import * as E from './engine'
 import { shuffled } from './rng'
@@ -21,4 +22,4 @@ export function update(g: E.GameState) {
   for (const t of list(g)) if (!t.done && t.now >= t.need) { g.goals!.done.push(t.id); g.stats.target = (g.stats.target ?? 0) + 1; const p = prize(g); g.reputation += p.reputation; if (t.id !== 'nama' && 'nama' in g.goals!.base) g.goals!.base.nama += p.reputation; E.addXp(g, p.xp); E.reward(g, { key: 'target:' + t.id, kind: 'quest', icon: t.icon, label: 'Target mingguan', name: t.text, note: `+${p.xp} XP, +1 reputasi` }) }
 }
 /** After the first two chapters the story moves on by itself whenever its milestones are met. */
-export function advance(g: E.GameState) { if (!('slice_complete' in g.flags)) return; while (g.chapter < C.chapters.length && C.chapters[g.chapter - 1].milestones.length && E.chapterReady(g)) { g.chapter++; const c = C.chapters[g.chapter - 1]; E.reward(g, { key: 'chapter', kind: 'chapter', icon: 'flag', label: `Bab ${c.id} dimulai`, name: c.title, note: c.subtitle }) } }
+export function advance(g: E.GameState) { if (!('slice_complete' in g.flags)) return; while (g.chapter < C.chapters.length && C.chapters[g.chapter - 1].milestones.length && E.chapterReady(g)) { rule(g, () => { g.chapter++ }); const c = C.chapters[g.chapter - 1]; E.reward(g, { key: 'chapter', kind: 'chapter', icon: 'flag', label: `Bab ${c.id} dimulai`, name: c.title, note: c.subtitle }) } }

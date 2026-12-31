@@ -2,6 +2,7 @@
 import { C } from './content'
 import * as E from './engine'
 import * as R from './room'
+import { rule } from './segel'
 import type { Cond } from './schema'
 export type { Cond }
 const k5 = (n: number) => Math.round(n / 5000) * 5000
@@ -16,7 +17,7 @@ export function offer(g: E.GameState, id: string, term = 'minggu'): Offer {
 /** Pays, packs, and sets everything up in the new room. Returns how many pieces had to stay in storage, or null when the deal is off. */
 export function move(g: E.GameState, id: string, term = 'minggu'): number | null {
   const o = offer(g, id, term); if (o.why) return null; const h = C.kos.houses.find(x => x.id === id)!, was = E.kosHouse(g), today = E.day(g.minutes), n = g.counter++
-  if (o.back) { g.money += o.back; g.ledger.push({ key: `deposit_balik:${n}`, label: `Deposit ${was.name} kembali`, amount: o.back, at: g.minutes }) }
+  if (o.back) { rule(g, () => { g.money += o.back }); g.ledger.push({ key: `deposit_balik:${n}`, label: `Deposit ${was.name} kembali`, amount: o.back, at: g.minutes }) }
   E.ledger(g, `pindah_deposit:${n}`, `Deposit ${h.name}`, -o.deposit); E.ledger(g, `pindah_sewa:${n}`, `Sewa pertama ${h.name}`, -o.pay); E.ledger(g, `pindah_angkut:${n}`, 'Ongkos angkut barang', -o.haul)
   // rent already paid ahead for the old place says nothing about the new one
   for (const k of Object.keys(g.claimed)) if (k.startsWith('$rent:') && +k.slice(6) > today) delete g.claimed[k]

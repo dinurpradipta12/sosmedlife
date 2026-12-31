@@ -1,6 +1,7 @@
 import { openDB, type IDBPDatabase } from 'idb'
 import { migrate, type SaveFile } from './core/save'
 import type { GameState } from './core/engine'
+import { stamp } from './core/segel'
 /** IndexedDB, with a memory and localStorage copy of what matters. An installed iPhone app can leave IndexedDB waiting forever without an error, so nothing here ever waits longer than a moment. */
 const mem = new Map<string, unknown>(), MIRROR = /^(save\d|settings)$/, LIMIT = 1500
 export let persistent = true
@@ -22,7 +23,10 @@ const saved = new Set<(f: SaveFile) => void>(), gone = new Set<(slot: number) =>
 /** Lets the cloud copy follow along without the save code knowing about it. */
 export const onSave = (f: (s: SaveFile) => void) => { saved.add(f) }, onDelete = (f: (slot: number) => void) => { gone.add(f) }
 export const writeSlot = (f: SaveFile) => set('save' + f.slot, f)
-export const saveSlot = async (slot: number, state: GameState) => { const f = { slot, savedAt: Date.now(), state: { ...structuredClone(state), toasts: [] } } satisfies SaveFile; await writeSlot(f); saved.forEach(x => x(f)) }
-export async function loadSlot(slot: number): Promise<{ file: SaveFile | null; error?: string }> { const f = await get<SaveFile>('save' + slot); if (!f) return { file: null }; try { return { file: { ...f, state: migrate(f.state) } } } catch (e) { return { file: null, error: (e as Error).message } } }
+export const saveSlot = async (slot: number, state: GameState) => { const f = { slot, savedAt: Date.now(), state: { ...structuredClone(state), toasts: [] } } as SaveFile; f.segel = stamp(f.savedAt, f.state); await writeSlot(f); saved.forEach(x => x(f)) }
+export async function loadSlot(slot: number): Promise<{ file: SaveFile | null; error?: string }> { let f = await get<SaveFile>('save' + slot); if (!f) return { file: null }; const edited = (x: SaveFile) => !!x.segel && x.segel !== stamp(x.savedAt, x.state)
+  // one of the two copies on this device was edited by hand: use the untouched one
+  if (edited(f)) { const d = await db(), v = d ? ((await slow(d.get('kv', 'save' + slot) as Promise<SaveFile | undefined>, 4000).catch(() => undefined)) ?? undefined) : undefined; if (!v || edited(v)) return { file: null, error: 'Simpanan ini diubah dari luar game, jadi tidak bisa dibuka' }; f = v; await writeSlot(v) }
+  try { return { file: { ...f, state: migrate(f.state) } } } catch (e) { return { file: null, error: (e as Error).message } } }
 export const deleteSlot = async (slot: number, quiet = false) => { await del('save' + slot); if (!quiet) gone.forEach(f => f(slot)) }
 export const getKV = get, setKV = set, delKV = del

@@ -2,7 +2,7 @@ import { C } from './content'
 import { VERSION, type GameState } from './engine'
 import * as R from './room'
 import { newSocial } from './social'
-export interface SaveFile { slot: number; savedAt: number; state: GameState }
+export interface SaveFile { slot: number; savedAt: number; state: GameState; /** Mark over the state, see segel.ts. Older saves and copies from the cloud have none. */ segel?: string }
 /** Each migration lifts a save exactly one version. */
 const MIGRATIONS: Record<number, (s: any) => any> = {
   1: s => ({ ...s, version: 2, subs: s.subs ?? {}, bag: s.bag ?? {}, stats: s.stats ?? {} }),

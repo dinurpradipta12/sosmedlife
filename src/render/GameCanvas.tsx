@@ -9,6 +9,8 @@ import { guestMenu } from '../ui/Bersama'
 import { busy, useStore } from '../store'
 import { setStage, Stage } from './stage'
 
+/** Test handles, see main.tsx. */
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
 function Loop({ stage }: { stage: Stage }) {
   const { camera, gl, scene, setDpr } = useThree(); useEffect(() => { stage.lens.attach(gl, scene, camera as THREE.PerspectiveCamera) }, [stage, gl, scene, camera]); const acc = useRef({ t: 0, n: 0, slow: 0, fast: 0, dpr: 1 }), clock = useRef(0)
   const quality = useStore(s => s.settings.quality)
@@ -20,7 +22,7 @@ function Loop({ stage }: { stage: Stage }) {
     // game clock
     if (st.g && (!busy(st) || (st.panel === 'phone' && !st.reward)) && st.speed && st.g.place !== 'bersama' && stage.ready) { clock.current += raw * st.speed; if (clock.current > 0.5) { const n = clock.current; clock.current = 0; st.mut(g => E.tick(g, Math.min(4, n) * C_MIN())) } }
     // adaptive resolution: drop when slow, climb back when there is headroom
-    const a = acc.current; a.t += raw; a.n++; if (a.t > 2) { const fps = a.n / a.t; (window as unknown as { __fps: number }).__fps = fps; a.t = a.n = 0; if (quality === 'auto') { const max = Math.min(devicePixelRatio, 1.5) * scale(); if (fps < 27 && a.dpr > 0.6) { a.dpr = Math.max(0.6, a.dpr - 0.2); setDpr(a.dpr) } else if (fps > 56 && a.dpr < max && ++a.fast > 4) { a.fast = 0; a.dpr = Math.min(max, a.dpr + 0.15); setDpr(a.dpr) } } }
+    const a = acc.current; a.t += raw; a.n++; if (a.t > 2) { const fps = a.n / a.t; if (LOCAL) (window as unknown as { __fps: number }).__fps = fps; a.t = a.n = 0; if (quality === 'auto') { const max = Math.min(devicePixelRatio, 1.5) * scale(); if (fps < 27 && a.dpr > 0.6) { a.dpr = Math.max(0.6, a.dpr - 0.2); setDpr(a.dpr) } else if (fps > 56 && a.dpr < max && ++a.fast > 4) { a.fast = 0; a.dpr = Math.min(max, a.dpr + 0.15); setDpr(a.dpr) } } }
   })
   return <primitive object={stage.scene} />
 }
@@ -42,6 +44,6 @@ export function GameCanvas() {
     return () => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', bl) }
   }, [stage])
   return <div ref={host} className="world" data-paused={full}>
-    <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop={full ? 'never' : 'always'} dpr={1} camera={{ fov: 32, near: 0.1, far: 70 }} gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={s => { cam.current = s.camera; s.gl.toneMapping = THREE.NoToneMapping; s.gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); void comeBack().then(ok => ok || useStore.setState({ error: 'Tampilan 3D terhenti. Progresmu sudah tersimpan. Muat ulang untuk melanjutkan.' })) }); Object.assign(window, { __gl: s.gl, __at: (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(s.camera), r = s.gl.domElement.getBoundingClientRect(); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height] }, __stage: () => ({ env: stage.envId, ready: stage.ready, pos: stage.player.pos.toArray(), anim: stage.player.c.current, idle: !stage.player.steps.length && !stage.player.path.length, seated: !!stage.player.seated, cam: stage.cam, tris: stage.player.c.triangles, npcs: [...stage.npcs].filter(([, n]) => n.place === stage.envId).map(([id, n]) => ({ id, pos: n.pos.toArray(), idle: !n.steps.length && !n.path.length, spot: n.spot, seated: !!n.seated })) }) }) }}><Loop stage={stage} /></Canvas>
+    <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop={full ? 'never' : 'always'} dpr={1} camera={{ fov: 32, near: 0.1, far: 70 }} gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={s => { cam.current = s.camera; s.gl.toneMapping = THREE.NoToneMapping; s.gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); void comeBack().then(ok => ok || useStore.setState({ error: 'Tampilan 3D terhenti. Progresmu sudah tersimpan. Muat ulang untuk melanjutkan.' })) }); if (LOCAL) Object.assign(window, { __gl: s.gl, __at: (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(s.camera), r = s.gl.domElement.getBoundingClientRect(); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height] }, __stage: () => ({ env: stage.envId, ready: stage.ready, pos: stage.player.pos.toArray(), anim: stage.player.c.current, idle: !stage.player.steps.length && !stage.player.path.length, seated: !!stage.player.seated, cam: stage.cam, tris: stage.player.c.triangles, npcs: [...stage.npcs].filter(([, n]) => n.place === stage.envId).map(([id, n]) => ({ id, pos: n.pos.toArray(), idle: !n.steps.length && !n.path.length, spot: n.spot, seated: !!n.seated })) }) }) }}><Loop stage={stage} /></Canvas>
   </div>
 }

@@ -1,4 +1,5 @@
 /** All game rules. Pure functions over GameState: no React, no three.js, no storage. */
+import { rule } from './segel'
 import { C } from './content'
 import { hashRoll, pickWeighted, roll } from './rng'
 import { grade, type Answer, type Result } from './scoring'
@@ -89,7 +90,7 @@ export function message(g: GameState, from: string, text: string) { g.messages.p
 export function ledger(g: GameState, key: string, label: string, amount: number, from?: string): boolean {
   if (g.claimed['$' + key]) return false
   if (amount < 0 && g.money + amount < 0) return false
-  g.claimed['$' + key] = true; g.money += amount; g.ledger.push({ key, label, amount, at: g.minutes })
+  g.claimed['$' + key] = true; rule(g, () => { g.money += amount }); g.ledger.push({ key, label, amount, at: g.minutes })
   if (amount > 0 && key !== 'start') reward(g, { key: 'uang:' + key, kind: 'uang', icon: 'wallet', label: from ? `Dari ${from}` : 'Uang masuk', name: `+${rupiah(amount)}`, note: label, amount }); return true
 }
 function once(g: GameState, key: string): boolean { if (g.claimed[key]) return false; g.claimed[key] = true; return true }
@@ -108,9 +109,10 @@ export const xpRoom = (g: GameState) => 100 + g.level * 12
 export const xpToday = (g: GameState) => (g.stats['xp:' + day(g.minutes)] ?? 0)
 export function addXp(g: GameState, n: number) {
   const k = 'xp:' + day(g.minutes), had = xpToday(g), full = Math.max(0, Math.min(n, xpRoom(g) - had)); if (!(k in g.stats)) for (const o of Object.keys(g.stats)) if (o.startsWith('xp:')) delete g.stats[o]
-  g.stats[k] = had + n; g.xp += Math.round(full + (n - full) / 3)
+  g.stats[k] = had + n; rule(g, () => { g.xp += Math.round(full + (n - full) / 3)
   while (g.level < Math.min(C.levels.max, levelCap(g)) && g.xp >= xpFor(g.level)) { g.xp -= xpFor(g.level); g.level++; const t = C.levels.titles.find(x => x.from === g.level); reward(g, { key: 'level', kind: 'level', icon: 'up', label: 'Naik level', name: `Level ${g.level}`, note: title(g) }); if (t) reward(g, { key: 'title', kind: 'perk', icon: 'career', label: 'Gelar baru', name: t.title }); const pts = perkPoints(g); if (pts > 0) reward(g, { key: 'point', kind: 'point', icon: 'star', label: 'Poin keahlian', name: `${pts} poin siap dipakai` }) }
   if (g.level >= levelCap(g)) g.xp = Math.min(g.xp, xpFor(g.level)) // grinding stops at the chapter gate
+  })
 }
 export const skillLevel = (g: GameState, s: string) => Math.min(C.skills.maxLevel, Math.floor(Math.sqrt((g.skills[s] ?? 0) / (C.skills.xpPerLevel / 2.5))))
 export const skillNeed = (lv: number) => lv * lv * (C.skills.xpPerLevel / 2.5)
@@ -163,7 +165,7 @@ export function apply(g: GameState, fx: Effect[] | undefined) {
     case 'skill': addSkill(g, e.skill, e.add); break
     case 'message': message(g, e.from, e.text); break
     case 'task': assign(g, e.task); break
-    case 'chapter': if (g.chapter < e.to && chapterReady(g, e.to - 1)) { g.chapter = e.to; reward(g, { key: 'chapter', kind: 'chapter', icon: 'flag', label: `Bab ${e.to} dimulai`, name: C.chapters[e.to - 1].title }) } break
+    case 'chapter': if (g.chapter < e.to && chapterReady(g, e.to - 1)) { rule(g, () => { g.chapter = e.to }); reward(g, { key: 'chapter', kind: 'chapter', icon: 'flag', label: `Bab ${e.to} dimulai`, name: C.chapters[e.to - 1].title }) } break
     case 'deal': startProject(g, e.project, e.fee); break
     case 'time': pass(g, e.add); break
     case 'quota': g.quota = clamp(W.quota(g) + e.add); break

@@ -45,3 +45,13 @@ Kodenya di `worker/lounge.js` (server, Durable Object `Lounge` lewat WebSocket),
 Laporan chat tampil di halaman `/statistik` beserta tombol blokir. Tiga pelapor berbeda dalam sehari menutup akses otomatis selama sehari. Daftar kata ada di `BAD` pada `worker/filter.js`.
 
 Uji: `npm run build && node tests/e2e/ruang.mjs`. Foto kamar untuk Cari Kos: `node tools/foto/kos.mjs`.
+
+## Keamanan level dan simpanan
+
+- `src/core/segel.ts`: uang, XP, level, dan bab hanya bisa berubah lewat aturan game (`rule`). Nilai yang diubah dari luar dikembalikan. Simpanan di perangkat diberi cap, yang diedit tidak bisa dibuka
+- `worker/periksa.js`: server menolak simpanan yang mustahil (422). Batasnya sengaja longgar. Kalau kurva XP di `levels.json` atau hadiah diubah besar-besaran, cek lagi batas ini
+- `public/_headers`: header keamanan, termasuk Content-Security-Policy. Tambahkan alamatnya di sini kalau nanti memakai layanan luar
+- Pegangan uji `window.__jp` hanya ada di localhost
+- Batasnya: game berjalan di perangkat pemain, jadi orang yang membongkar programnya tetap bisa curang untuk dirinya sendiri. Kalau nanti ada papan peringkat atau hadiah nyata, hitungannya harus pindah ke server
+
+Uji: `node tests/e2e/aman.mjs` dan `node tests/e2e/cloud.mjs`.

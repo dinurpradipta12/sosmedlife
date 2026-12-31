@@ -6,6 +6,7 @@ import '@fontsource/fredoka/600.css'
 import './style.css'
 import App from './App'
 import { useStore } from './store'
+import { guard } from './core/segel'
 import { listenInstall } from './ui/Install'
 import { startCloud } from './cloud'
 import { startStat } from './stat'
@@ -20,4 +21,6 @@ startStat()
 startWake()
 createRoot(document.getElementById('root')!).render(<App />)
 if ('serviceWorker' in navigator && import.meta.env.PROD && self === top) navigator.serviceWorker.register('./sw.js').catch(() => { /* offline play is a bonus */ })
-;(window as unknown as { __jp: unknown }).__jp = { store: useStore, laptop: () => import('./ui/interactions').then(m => m.openComputer()), stage: () => stage, audio: () => import('./audio'), room: () => import('./core/room'), net: () => import('./net'), fresh: () => import('./core/engine').then(E => E.newGame({ name: 'Tes', handle: 'tes', look: E.DEFAULT_LOOK })) }
+// test handles exist only on a developer's own machine, never on the live site
+const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname); guard(!local)
+if (local) (window as unknown as { __jp: unknown }).__jp = { guard, store: useStore, laptop: () => import('./ui/interactions').then(m => m.openComputer()), stage: () => stage, audio: () => import('./audio'), room: () => import('./core/room'), net: () => import('./net'), fresh: () => import('./core/engine').then(E => E.newGame({ name: 'Tes', handle: 'tes', look: E.DEFAULT_LOOK })) }

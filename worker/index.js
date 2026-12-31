@@ -1,6 +1,7 @@
 /** Server side of Sosmed Life!: Google sign-in and cloud saves. Everything else is served as static files.
  *  There are no secrets here. Google's answer is checked against Google's public keys, and a session is a random token of which only a hash is stored. */
 import { DurableObject } from 'cloudflare:workers'
+import { plausible } from './periksa.js'
 import { enter, Lounge } from './lounge.js'
 export { Lounge }
 
@@ -25,7 +26,7 @@ export class Player extends DurableObject {
   signOut(h) { this.rows('DELETE FROM session WHERE hash = ?', h) }
   saves() { return this.rows('SELECT slot, at, body FROM save').map(r => ({ slot: r.slot, savedAt: r.at, state: r.body ? JSON.parse(r.body) : null })) }
   /** Writes only on top of the version the device last saw, so two devices can never silently erase each other. An empty body marks a deleted slot. */
-  put(slot, at, base, body) { const had = this.rows('SELECT at, body FROM save WHERE slot = ?', slot)[0]; if (had && had.at !== base) return { ok: false, savedAt: had.at, state: had.body ? JSON.parse(had.body) : null }; this.rows('INSERT OR REPLACE INTO save VALUES (?, ?, ?)', slot, at, body); return { ok: true, savedAt: at } }
+  put(slot, at, base, body) { const now = Date.now(); this.hits = (this.hits ?? []).filter(t => t > now - 60e3); if (this.hits.length >= 60) return { slow: true }; this.hits.push(now); const had = this.rows('SELECT at, body FROM save WHERE slot = ?', slot)[0]; if (had && had.at !== base) return { ok: false, savedAt: had.at, state: had.body ? JSON.parse(had.body) : null }; this.rows('INSERT OR REPLACE INTO save VALUES (?, ?, ?)', slot, at, body); return { ok: true, savedAt: at } }
   async erase() { await this.ctx.storage.deleteAll() }
 }
 
@@ -130,7 +131,8 @@ export default {
       if (slot && r.method === 'PUT') {
         const text = await r.text(); if (text.length > MAX) return json({ error: 'terlalu besar' }, 413); let d; try { d = JSON.parse(text) } catch { return json({ error: 'rusak' }, 400) }
         if (!Number.isSafeInteger(d.savedAt) || d.savedAt <= 0 || !Number.isSafeInteger(d.base) || !(d.state === null || (typeof d.state === 'object' && !Array.isArray(d.state) && Number.isInteger(d.state.version)))) return json({ error: 'rusak' }, 400)
-        const out = await s.p.put(+slot, d.savedAt, d.base, d.state ? JSON.stringify(d.state) : null); return json(out, out.ok ? 200 : 409)
+        if (d.state && !plausible(d.state)) return json({ error: 'janggal' }, 422)
+        const out = await s.p.put(+slot, d.savedAt, d.base, d.state ? JSON.stringify(d.state) : null); if (out.slow) return json({ error: 'pelan' }, 429); return json(out, out.ok ? 200 : 409)
       }
       if (path === '/api/logout' && r.method === 'POST') { await s.p.signOut(s.h); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_session', '', 0, 'Lax') }) }
       if (path === '/api/account' && r.method === 'DELETE') { await s.p.erase(); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_session', '', 0, 'Lax') }) }
