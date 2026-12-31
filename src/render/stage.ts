@@ -26,6 +26,7 @@ import type { Mood } from './face'
 import * as R from '../core/room'
 import { Builder } from './builder'
 import { bingkai, FOV, Meja, type Kotak, type Sikap } from './meja'
+import { momen } from '../core/cerita'
 import { useWfc } from '../wfc'
 import { isKafe, KAFE } from '../core/kafe'
 import { adIn } from '../sponsor'
@@ -134,7 +135,7 @@ export class Stage {
   /** Stretch out right here, or on this mat. Facing the water unless told otherwise. */
   rest(kind: 'selonjor' | 'rebah' | 'sender', l?: { x: number; z: number; y: number; r: number }) {
     const p = this.player; if (this.env.indoor || this.lifting) return; const at: P2 = this.santai?.at ?? [p.pos.x, p.pos.z], q = l ?? { x: p.pos.x, z: p.pos.z, y: 0, r: 180 }; if (p.seated) { p.seated = null; p.aim = null } p.path = []; p.steps = []; this.santai = { kind, at }; const a = rad(q.r), back = kind === 'rebah' ? REBAH : 0
-    p.pos.set(q.x + Math.sin(a) * -back, q.y + (kind === 'selonjor' ? SILA : 0), q.z + Math.cos(a) * -back); p.rot = a; p.c.selonjor = kind !== 'rebah'; p.c.sandar = kind === 'sender' ? SENDER : 0; p.idle = kind === 'rebah' ? 'sleep' : 'seatedIdle'; p.c.play(p.idle, 0.25); p.mood = 'neutral'; this.kursi(kind === 'sender' ? 'pov' : null)
+    p.pos.set(q.x + Math.sin(a) * -back, q.y + (kind === 'selonjor' ? SILA : 0), q.z + Math.cos(a) * -back); p.rot = a; p.c.selonjor = kind !== 'rebah'; p.c.sandar = kind === 'sender' ? SENDER : 0; p.idle = kind === 'rebah' ? 'sleep' : 'seatedIdle'; p.c.play(p.idle, 0.25); p.mood = 'neutral'; this.kursi(kind === 'sender' ? 'pov' : null); if (kind === 'sender') useStore.getState().mut(g => { momen(g, 'kursi') })
   }
   /** On a beach chair: through your own eyes, or looking at yourself. */
   kursi(k: 'pov' | 'badan' | null) { const on = k === 'pov', p = this.player; if (useWfc.getState().kursi !== k) useWfc.setState({ kursi: k }); if (this.sandaran === on && !(k === null && this.kamLama)) return; this.sandaran = on; p.c.mataSendiri = on; this.diri(on); p.c.group.visible = true; const c = this.cam

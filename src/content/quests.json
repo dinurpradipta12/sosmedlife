@@ -562,5 +562,577 @@
     "add": 1
    }
   ]
+ },
+ {
+  "id": "q_c1",
+  "chapter": 1,
+  "title": "Pertanyaan Ibu",
+  "desc": "Kerjaan kamu itu sebenarnya apa?",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 1
+    },
+    {
+     "type": "flag",
+     "flag": "first_income"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "ibu",
+    "text": "Pulang ke kamar sore atau malam",
+    "tip": "Ibu biasanya menelepon antara jam 16 dan 24.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b1_telepon"
+    },
+    "mark": "spot:room:bed"
+   },
+   {
+    "id": "rangga",
+    "text": "Jalan-jalan di gang siang hari",
+    "tip": "Datang antara jam 9 dan 18. Ada yang kamu kenal.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b1_rangga"
+    },
+    "mark": "npc:raka"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 10
+   }
+  ]
+ },
+ {
+  "id": "q_c2",
+  "chapter": 2,
+  "title": "Batas dan pintu",
+  "desc": "Tidak semua permintaan harus dijawab iya.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 2
+    },
+    {
+     "type": "flag",
+     "flag": "s_b1_rangga"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "raka",
+    "text": "Mampir ke gang, Raka mencarimu",
+    "tip": "Antara jam 8 dan 17.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b2_raka"
+    },
+    "mark": "npc:raka"
+   },
+   {
+    "id": "laras",
+    "text": "Temui Kak Laras di kafe",
+    "tip": "Setelah proyek Kopi Tepi Gang disepakati, antara jam 10 dan 20.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b2_harga"
+    },
+    "mark": "npc:laras"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 15
+   }
+  ]
+ },
+ {
+  "id": "q_c3",
+  "chapter": 3,
+  "title": "Tiga klien, satu kepala",
+  "desc": "Tiga orang minta hari yang sama.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 3
+    },
+    {
+     "type": "flag",
+     "flag": "s_b1_telepon"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "tiga",
+    "text": "Tunggu kabar dari klien",
+    "tip": "Pesannya masuk di jam kerja.",
+    "goal": {
+     "type": "flag",
+     "flag": "bab3_mulai"
+    }
+   },
+   {
+    "id": "malam",
+    "text": "Lembur di kamar",
+    "tip": "Pulang ke kamar antara jam 20 dan 24.",
+    "goal": {
+     "type": "flag",
+     "flag": "lembur"
+    },
+    "mark": "spot:room:bed"
+   },
+   {
+    "id": "sakit",
+    "text": "Istirahat di kamar",
+    "tip": "Badanmu mengirim tagihan. Tetap di kamar sampai pagi.",
+    "goal": {
+     "type": "flag",
+     "flag": "tumbang"
+    },
+    "mark": "spot:room:bed"
+   },
+   {
+    "id": "dinur",
+    "text": "Tunggu tamu di kamar",
+    "tip": "Ada yang mau mampir antara jam 15 dan 22.",
+    "goal": {
+     "type": "flag",
+     "flag": "punya_sistem"
+    },
+    "mark": "spot:room:bed"
+   },
+   {
+    "id": "akibat",
+    "text": "Keluar ke gang",
+    "tip": "Lihat keadaan antara jam 8 dan 18.",
+    "goal": {
+     "type": "flag",
+     "flag": "akibat"
+    },
+    "mark": "npc:raka"
+   },
+   {
+    "id": "ayah",
+    "text": "Pulang ke kamar malam ini",
+    "tip": "Ibu akan menelepon antara jam 17 dan 24.",
+    "goal": {
+     "type": "flag",
+     "flag": "bab3_selesai"
+    },
+    "mark": "spot:room:bed"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 40
+   }
+  ]
+ },
+ {
+  "id": "q_tari",
+  "chapter": 3,
+  "title": "Dua karung tepung",
+  "desc": "Bu Tari berhenti jualan sejak bazar yang sepi.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 3
+    },
+    {
+     "type": "flag",
+     "flag": "tari_kecewa"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "tari",
+    "text": "Cari Bu Tari di gang",
+    "tip": "Beri beliau waktu sehari, lalu datang antara jam 8 dan 17.",
+    "goal": {
+     "type": "flag",
+     "flag": "tari_kembali"
+    },
+    "mark": "npc:raka"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 20
+   }
+  ]
+ },
+ {
+  "id": "q_c4",
+  "chapter": 4,
+  "title": "Titik hijau",
+  "desc": "Tender besar, dan satu grafik yang terlalu lurus.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 4
+    },
+    {
+     "type": "flag",
+     "flag": "bab3_selesai"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "kartu",
+    "text": "Tunggu kabar Dinur",
+    "tip": "Dia mencarimu di jam kerja.",
+    "goal": {
+     "type": "flag",
+     "flag": "bab4_mulai"
+    }
+   },
+   {
+    "id": "nadia",
+    "text": "Temui Nadia di kafe",
+    "tip": "Antara jam 10 dan 20.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b4_angka"
+    },
+    "mark": "spot:cafe:table1"
+   },
+   {
+    "id": "tender",
+    "text": "Ikuti presentasi tender",
+    "tip": "Dimulai di jam kerja, sehari setelahnya.",
+    "goal": {
+     "type": "flag",
+     "flag": "tender_selesai"
+    }
+   },
+   {
+    "id": "rangga",
+    "text": "Pergi ke pantai atau taman sore hari",
+    "tip": "Ada yang mau cerita, antara jam 15 dan 23.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b4_rangga"
+    },
+    "mark": "spot:pantai:santai3a"
+   },
+   {
+    "id": "dika",
+    "text": "Pulang ke kamar",
+    "tip": "Dika punya PR darurat, antara jam 16 dan 23.",
+    "goal": {
+     "type": "flag",
+     "flag": "bab4_selesai"
+    },
+    "mark": "spot:room:bed"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 50
+   }
+  ]
+ },
+ {
+  "id": "q_c5",
+  "chapter": 5,
+  "title": "Jawaban untuk Bu RT",
+  "desc": "Ibu mau lihat kamu kerja.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 5
+    },
+    {
+     "type": "flag",
+     "flag": "bab4_selesai"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "kabar",
+    "text": "Angkat telepon Ibu di kamar",
+    "tip": "Antara jam 8 dan 22.",
+    "goal": {
+     "type": "flag",
+     "flag": "tiket"
+    },
+    "mark": "spot:room:bed"
+   },
+   {
+    "id": "tiba",
+    "text": "Jemput Ibu dan Dika di gang",
+    "tip": "Besok, antara jam 8 dan 18.",
+    "goal": {
+     "type": "flag",
+     "flag": "keluarga_datang"
+    },
+    "mark": "npc:raka"
+   },
+   {
+    "id": "kota",
+    "text": "Ajak Ibu ke kafe",
+    "tip": "Antara jam 10 dan 19.",
+    "goal": {
+     "type": "flag",
+     "flag": "kota_dilihat"
+    },
+    "mark": "npc:laras"
+   },
+   {
+    "id": "jelas",
+    "text": "Tetap bersama Ibu di kafe atau kamar",
+    "tip": "Sepertinya ada klien yang akan panik.",
+    "goal": {
+     "type": "flag",
+     "flag": "dijelaskan"
+    },
+    "mark": "npc:laras"
+   },
+   {
+    "id": "pantai",
+    "text": "Ajak Ibu dan Dika ke pantai",
+    "tip": "Antara jam 16 dan 23.",
+    "goal": {
+     "type": "flag",
+     "flag": "jawaban_ibu"
+    },
+    "mark": "spot:pantai:santai3a"
+   },
+   {
+    "id": "pulang",
+    "text": "Antar Ibu dan Dika di gang",
+    "tip": "Besok, antara jam 8 dan 19.",
+    "goal": {
+     "type": "flag",
+     "flag": "bab5_selesai"
+    },
+    "mark": "npc:raka"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 80
+   }
+  ]
+ },
+ {
+  "id": "q_c6",
+  "chapter": 6,
+  "title": "Revisi dari dirimu",
+  "desc": "Siapa yang sebenarnya belum puas?",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 6
+    },
+    {
+     "type": "flag",
+     "flag": "bab5_selesai"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "a",
+    "text": "Tunggu kabar di jam kerja",
+    "tip": "Nadia mencarimu di jam kerja.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b6_revisi"
+    }
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 50
+   }
+  ]
+ },
+ {
+  "id": "q_c7",
+  "chapter": 7,
+  "title": "Giliran jeruk",
+  "desc": "Meja Dinur kosong dua hari.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 7
+    },
+    {
+     "type": "flag",
+     "flag": "s_b6_revisi"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "a",
+    "text": "Tunggu kabar di jam kerja",
+    "tip": "Kabarnya datang di jam kerja.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b7_dinur"
+    }
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 50
+   }
+  ]
+ },
+ {
+  "id": "q_c8",
+  "chapter": 8,
+  "title": "Sepuluh kali lipat",
+  "desc": "Tawaran besar dari Kak Selly.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 8
+    },
+    {
+     "type": "flag",
+     "flag": "s_b7_dinur"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "a",
+    "text": "Tunggu kabar di jam kerja",
+    "tip": "Pesannya masuk di jam kerja.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b8_angka"
+    }
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 50
+   }
+  ]
+ },
+ {
+  "id": "q_c9",
+  "chapter": 9,
+  "title": "Kelas sebelas",
+  "desc": "Ada yang mau minta kerjaan.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 9
+    },
+    {
+     "type": "flag",
+     "flag": "s_b8_angka"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "a",
+    "text": "Pergi ke taman",
+    "tip": "Pergi ke taman, gang, atau kafe antara jam 14 dan 19.",
+    "goal": {
+     "type": "flag",
+     "flag": "s_b9_sinta"
+    },
+    "mark": "npc:sinta"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 50
+   }
+  ]
+ },
+ {
+  "id": "q_c10",
+  "chapter": 10,
+  "title": "Kamar sebelah",
+  "desc": "Ada penghuni kos baru.",
+  "auto": {
+   "type": "all",
+   "of": [
+    {
+     "type": "stat",
+     "stat": "chapter",
+     "gte": 10
+    },
+    {
+     "type": "flag",
+     "flag": "s_b9_sinta"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "id": "a",
+    "text": "Keluar ke gang antara jam 8 dan 19",
+    "tip": "Keluar ke gang antara jam 8 dan 19.",
+    "goal": {
+     "type": "flag",
+     "flag": "cerita_tamat"
+    },
+    "mark": "npc:raka"
+   }
+  ],
+  "effects": [
+   {
+    "type": "xp",
+    "add": 50
+   }
+  ]
  }
 ]

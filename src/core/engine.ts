@@ -1,4 +1,5 @@
 /** All game rules. Pure functions over GameState: no React, no three.js, no storage. */
+import * as T2 from './cerita'
 import * as O from './obrol'
 import { rule } from './segel'
 import { C } from './content'
@@ -163,6 +164,8 @@ export function check(g: GameState, c: Cond): boolean {
 export function apply(g: GameState, fx: Effect[] | undefined) {
   for (const e of fx ?? []) switch (e.type) {
     case 'flag': setFlag(g, e.flag); break
+    case 'hapus': delete g.flags[e.flag]; break
+    case 'ingat': toast(g, `${e.who} akan mengingat ini`); break
     case 'xp': addXp(g, e.add); break
     case 'reputation': g.reputation = Math.max(0, g.reputation + e.add); break
     case 'need': g.needs[e.need] = clamp(g.needs[e.need] + e.add); break
@@ -323,19 +326,19 @@ export function read(g: GameState) { pass(g, 45); const s = C.skills.skills[Math
 export function hangout(g: GameState) { pass(g, 60); g.needs.social = clamp(g.needs.social + 14); g.needs.mood = clamp(g.needs.mood + 6); update(g) }
 
 // ---------------------------------------------------------------- people
-export function npcAt(g: GameState, id: string) { const n = C.npcs.find(x => x.id === id)!, h = hour(g.minutes); return n.schedule.find(s => h >= s.from && h < s.to)! }
+export function npcAt(g: GameState, id: string) { const n = C.npcs.find(x => x.id === id)!, h = hour(g.minutes), s = n.schedule.find(s => h >= s.from && h < s.to)!; return n.cond && !check(g, n.cond) ? { from: s.from, to: s.to, place: null, act: 'sleep' } as typeof s : s }
 export interface Talk { id: string; tree: Dialogue }
 export function pickDialogue(g: GameState, npc: string): Talk {
   const job = npc === 'dinur' ? B.waiting(g) : null; if (job) return { id: 'agenda', tree: B.talk(g, job) }
-  const best = Object.entries(C.dialogues).filter(([id, d]) => d.npc === npc && !(d.once && g.seen.includes(id)) && (!d.cond || check(g, d.cond))).sort((a, b) => (b[1].priority ?? 0) - (a[1].priority ?? 0))[0]
-  if (best) return { id: best[0], tree: best[1] }
+  const best = [...Object.entries(C.dialogues), ...T2.pribadi(npc)].filter(([id, d]) => d.npc === npc && !(d.once && g.seen.includes(id)) && (!d.cond || check(g, d.cond))).sort((a, b) => (b[1].priority ?? 0) - (a[1].priority ?? 0))[0]
+  if (best) return { id: best[0], tree: T2.susun(g, best[1]) }
   const n = g.npcs[npc], pool = (C.smalltalk[npc] ?? []).filter(s => !s.cond || check(g, s.cond)); let fresh = pool.filter(s => !n.heard.includes(s.t)); if (!fresh.length) { n.heard = n.heard.slice(-1); fresh = pool.filter(s => !n.heard.includes(s.t)) }
   const special = fresh.filter(s => s.cond), from = special.length ? special : fresh, pesta = obrolan(), kini = `tema:${npc}:${day(g.minutes)}`, s = pesta.length && !g.claimed[kini] ? { t: pesta[Math.floor(hashRoll(g.seed, kini) * pesta.length)], mood: 'happy' } : from[Math.floor(roll(g) * from.length)] ?? pool[0]; if (pesta.length && !g.claimed[kini]) g.claimed[kini] = true; else n.heard.push(s.t)
   return { id: 'small', tree: { start: 'a', npc, nodes: { a: { by: npc, text: s.t, mood: s.mood, options: [{ t: 'Ngobrol sebentar', next: 'b' }, { t: 'Sampai nanti', next: 'c' }] }, b: { by: npc, text: 'Enak juga ngobrol begini. Hati-hati di jalan, ya.', mood: 'happy', end: true, effects: [{ type: 'need', need: 'social', add: 12 }, { type: 'rel', npc, add: 2 }] }, c: { by: npc, text: 'Oke, sampai nanti.', end: true, effects: [{ type: 'need', need: 'social', add: 4 }] } } } }
 }
 /** A mini-game from a longer story: half the effort of real work, and it decides how the story goes on. */
 export function finishCase(g: GameState, id: string, a: Answer): Result { const r = grade(C.challenges[id], a); g.needs.energy = clamp(g.needs.energy - 4); pass(g, 25); addSkill(g, 'komunikasi', r.quality >= 60 ? 10 : 4); if (r.quality >= 60) addXp(g, 12); X.played(g, r.quality); update(g); return r }
-export function finishDialogue(g: GameState, npc: string | undefined, id: string) { if (id !== 'small' && id !== 'agenda' && id !== 'woe' && !g.seen.includes(id)) g.seen.push(id); if (npc && g.npcs[npc]) { const n = g.npcs[npc]; n.met = true; if (g.minutes - n.lastChat > 240) { addRel(g, npc, 1); n.lastChat = g.minutes } } pass(g, 10); update(g) }
+export function finishDialogue(g: GameState, npc: string | undefined, id: string) { if (id !== 'small' && id !== 'agenda' && id !== 'woe' && !g.seen.includes(id)) g.seen.push(id); if (id.startsWith('s_')) setFlag(g, id); if (npc && g.npcs[npc]) { const n = g.npcs[npc]; n.met = true; if (g.minutes - n.lastChat > 240) { addRel(g, npc, 1); n.lastChat = g.minutes } } pass(g, 10); update(g) }
 
 // ---------------------------------------------------------------- time
 /** Advance the clock. Large jumps are split so nothing scheduled in between is skipped. */
@@ -364,7 +367,7 @@ export function tick(g: GameState, mins: number) { if (g.over) return; pass(g, m
 
 const ACH: [string, string, (g: GameState) => boolean][] = [
   ['first_pay', 'Cuan pertama', g => 'first_income' in g.flags], ['five_star', 'Lima bintang', g => g.tasks.some(t => t.result?.stars === 5 && t.status === 'closed')], ['boundary', 'Batas yang sehat', g => ['price', 'swap', 'decline'].includes(g.projects.kopi?.scope ?? '')],
-  ['clarifier', 'Bertanya itu keren', g => g.tasks.filter(t => t.clarified).length >= 3], ['cozy', 'Kamar rasa rumah', g => cozy(g) >= 7], ['opening', '104 cangkir', g => 'opening_done' in g.flags]]
+  ['clarifier', 'Bertanya itu keren', g => g.tasks.filter(t => t.clarified).length >= 3], ['cozy', 'Kamar rasa rumah', g => cozy(g) >= 7], ['opening', '104 cangkir', g => 'opening_done' in g.flags], ['sistem', 'Satu piring jeruk', g => 'punya_sistem' in g.flags], ['jawaban', 'Jawaban untuk Bu RT', g => 'jawaban_ibu' in g.flags], ['tamat', 'Pertanyaan itu lagi', g => 'cerita_tamat' in g.flags]]
 export const ACHIEVEMENTS = ACH.map(([id, name]) => ({ id, name }))
 /** Settle quests and achievements until nothing changes. Safe to call at any time. */
 export function update(g: GameState) {

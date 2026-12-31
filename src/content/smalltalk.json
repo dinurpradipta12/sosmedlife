@@ -505,5 +505,47 @@
   {
    "t": "Kalau dielus sebentar tapi sering, mereka cepat akrab."
   }
+ ],
+ "rangga": [
+  {
+   "t": "Aku lagi cari cahaya. Bukan makna hidup, ya. Cahaya buat foto."
+  },
+  {
+   "t": "Kamu pernah nggak, buka HP, lupa mau ngapain, terus dua jam hilang?",
+   "mood": "think"
+  },
+  {
+   "t": "Kopi keempat. Jangan ditiru."
+  },
+  {
+   "t": "Kemarin aku syuting senyum sampai pipiku kram.",
+   "mood": "happy"
+  }
+ ],
+ "ibu": [
+  {
+   "t": "Kamu sudah makan? Jawab yang jujur."
+  },
+  {
+   "t": "Kopi di sini harganya bisa buat beli beras, ya, Nak.",
+   "mood": "surprised"
+  },
+  {
+   "t": "Kamar mandimu sudah Ibu sikat. Tadinya warnanya apa, sih?",
+   "mood": "think"
+  }
+ ],
+ "dika": [
+  {
+   "t": "Kak, minta uang jajan. Kan lagi liburan.",
+   "mood": "happy"
+  },
+  {
+   "t": "Aku sudah dapat tiga teman baru. Satu kucing."
+  },
+  {
+   "t": "Oyen gendutnya kebangetan. Aku suka.",
+   "mood": "happy"
+  }
  ]
 }

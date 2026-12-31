@@ -8,7 +8,7 @@ export type Panel = 'pantai' | 'sinema' | 'wadai' | null | 'phone' | 'computer' 
 export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean; awake?: boolean; amb?: number; silent?: boolean; song?: string; /** The task list is folded to one line. */ lipat?: boolean; /** Said yes to being seen by others in the shared room. */ ruangOk?: boolean; /** Hold the phone up in both hands instead of beside the scene. */ hpPov?: boolean; /** Switched Whensapp on. */ whensOk?: boolean }
 /** A night in progress: from and to in game minutes. */
 export interface Night { from: number; to: number; nap: boolean; dream: 'buruk' | 'indah' | null; why: string; day: number }
-export interface ActiveTalk { id: string; tree: Dialogue; node: string; npc?: string; scope?: string }
+export interface ActiveTalk { id: string; tree: Dialogue; node: string; npc?: string; scope?: string; /** Story scenes: title, chapter card, and how it reaches the player. */ judul?: string; kartu?: string; nada?: string }
 export interface Store {
   screen: Screen; g: E.GameState | null; slot: number; panel: Panel; tab: string; talk: ActiveTalk | null; menu: { x: number; y: number; title: string; items: { label: string; note?: string; disabled?: boolean; run: () => void }[] } | null
   draft: { name: string; handle: string; look: Look; slot: number } | null; speed: 0 | 1 | 3; fade: string | null; settings: Settings; error: string | null; challenge: { kind: 'task' | 'lesson' | 'kasus' | 'latihan' | 'agensi' | 'main'; id: string } | null

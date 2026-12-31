@@ -1,0 +1,101 @@
+// Momen tenang. Tidak wajib, tidak ada pilihan yang salah.
+
+=== t_kursi1 | Suara ombak | saat=kursi | jam=17-24
+[player closed] (Suara ombak itu tidak minta dibalas. Tidak ada tanda centang biru. Datang, pergi, datang lagi.)
+? Pikirkan rumah. -> rumah <<mood+8>>
+? Pikirkan besok. -> besok <<mood+5 xp+5>>
+? Tidak pikirkan apa-apa. -> kosong <<mood+10 energi+5>>
+:rumah
+[player happy] (Jam segini Ibu pasti lagi cari remote. Remote-nya pasti di kulkas. Pernah, sekali.)
+.
+:besok
+[player think] (Besok ada tiga hal. Malam ini tidak ada satu pun. Curang sekali rasanya.)
+.
+:kosong
+[player closed] (...)
+[player happy] (Ternyata bisa.)
+.
+
+=== t_kursi2 | Kursi sebelah | saat=kursi | jam=17-24 | jika=s_t_kursi1,rel:raka:32 | jeda=20
+[raka] Kursi sebelah kosong? Aku bawa kacang rebus. Setengahnya sudah habis di jalan, maaf.
+[raka think] Waktu kecil aku kira orang dewasa itu tahu mau ke mana. Ternyata mereka cuma jalan lebih cepat.
+? Kamu mau ke mana, Ka? -> mana <<raka+4>>
+? Kacangnya mana? -> kacang <<raka+4 hunger+8>>
+:mana
+[raka happy] Sekarang? Nggak ke mana-mana. Enak, ya, bisa bilang begitu.
+.
+:kacang
+[raka wink] Ini, tinggal kulitnya. ... Bercanda. Masih ada tujuh.
+.
+
+=== t_kursi3 | Teh dingin | saat=kursi | jam=17-24 | jika=s_t_kursi2,s_dinur_c2 | jeda=20
+[dinur] Oh, kamu juga tahu kursi ini. Kukira cuma aku.
+[dinur] Aku ke sini kalau kepalaku penuh. Laut itu klien paling enak. Nggak pernah revisi.
+? Tapi pasang surut terus. -> surut <<dinur+5 mood+8>>
+? (Tawarkan teh.) -> teh <<dinur+7 mood+8>>
+:surut
+[dinur happy] Nah, itu. Surut pun nggak minta maaf. Kita harusnya belajar dari situ.
+.
+:teh
+[dinur surprised] Sudah dingin?
+[player happy] Sudah.
+[dinur happy] Sempurna.
+.
+
+=== t_kursi4 | Dua sarjana | saat=kursi | jam=17-24 | jika=rangga_tidur,!rangga_jauh | jeda=20
+[rangga] Aku nggak bawa HP. Kutinggal di kos. Rasanya kayak lupa pakai celana.
+[player happy] Sudah berapa jam?
+[rangga think] Nggak tahu. Jamnya di HP.
+[rangga happy] Kata orang, kalau lihat laut kita merasa kecil. Aku malah lega. Capek jadi besar terus. <<rangga+6 mood+10 social+8>>
+.
+
+=== t_hujan1 | Telepon saat hujan | saat=hujan | di=room | jam=6-24 | jika=s_b1_telepon | nada=telepon
+[Ibu] Di sana hujan juga? Ibu dengar suaranya. Atapmu bocor?
+? Bocor sedikit, sudah kutadahi. -> bocor <<mood+6>>
+? Nggak, Bu. Cuma dingin. -> dingin <<mood+6>>
+:bocor
+[Ibu happy] Pakai baskom, jangan panci. Panci bunyinya bikin nggak bisa tidur. Ibu berpengalaman.
+-> tutup
+:dingin
+[Ibu] Selimutnya dipakai, jangan dilihat saja. Ibu kasih yang tebal itu bukan buat hiasan.
+-> tutup
+:tutup
+[player closed] (Kami diam mendengarkan hujan masing-masing. Hujan yang sama, dua atap.) <<social+12 mood+6>>
+.
+
+=== t_hujan2 | Payung merah | saat=hujan | di=room | jam=6-24 | jika=s_t_hujan1,bab3_selesai | jeda=30 | nada=telepon
+[Ibu happy] Ayahmu lagi di teras. Hujan-hujanan. Katanya mau benerin talang. Payungnya payung merah punyamu waktu SD.
+[player happy] Yang gambar kodok?
+[Ibu] Yang gambar kodok. Kepalanya saja yang kena payung. Dia bilang, "Masih bagus." Nggak mau beli baru.
+[player closed] (Ada orang yang bilang kangen dengan memakai payung anaknya sampai dua belas tahun kemudian.) <<mood+14 social+10>>
+.
+
+=== t_makan1 | Panci besar | saat=makan | di=room | jam=18-21.5 | jika=s_b1_rangga | jeda=10
+[Citra happy] Tok tok! Aku masak sayur asem kebanyakan. Pancinya cuma ada ukuran hajatan. Ayo ke dapur!
+[Bayu] Aku bawa kerupuk. Sekaleng. Kalengnya isi benang jahit setengah, hati-hati.
+[Ayu happy] Aku bawa diri. Capek banget hari ini.
+? Aku bawa cerita: klienku minta logo digeser tujuh belas kali. -> cerita <<mood+8 social+18 hunger+30>>
+? Aku cuci piringnya nanti. -> cuci <<mood+6 social+16 hunger+30>>
+:cerita
+[Bayu surprised] Tujuh belas? Punyaku pernah minta warna "merah tapi jangan merah". Kamu menang, sih. Tipis.
+[player happy] (Kami tertawa sampai ibu kos mengetuk dinding. Terus ibu kos ikut makan.)
+.
+:cuci
+[Citra surprised] DIA MAU CUCI PIRING. Ada saksi, ya!
+[player happy] (Empat orang, satu panci, dua kursi. Tidak ada yang memotretnya. Baru sadar pas sudah habis.)
+.
+
+=== t_makan2 | Listrik padam | saat=makan | di=room | jam=18-21.5 | jika=s_t_makan1,bab3_mulai | jeda=40
+[Bayu surprised] LAMPU MATI! Laptopku! ... Oh, baterainya ada. Lupa.
+[Ayu] Kumpul di teras saja, yuk. Ada lilin sisa ulang tahun. Angka tujuh sama angka dua.
+[Citra think] Kalian sadar, nggak? Ini pertama kalinya kita duduk bareng tanpa ada yang lihat HP.
+? Main tebak-tebakan. -> tebak <<mood+12 social+18>>
+? Dengar jangkrik saja. -> jangkrik <<mood+12 social+12 energi+6>>
+:tebak
+[Bayu happy] Hewan apa yang paling sering revisi? Kepiting. Jalannya balik lagi, balik lagi.
+[player happy] (Tebakan itu buruk sekali. Kami mengulangnya sampai lampu menyala.)
+.
+:jangkrik
+[Ayu closed] Enak, ya. Kayak di kampung.
+[player closed] (Lampunya menyala jam sembilan. Tidak ada yang langsung berdiri.)
+.

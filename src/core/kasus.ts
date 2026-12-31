@@ -81,7 +81,7 @@ export function comeback(g: E.GameState) {
   for (const t of g.tasks) { t.deadline += gap; if (t.readyAt > from) t.readyAt += gap } for (const k of Object.keys(g.subs)) delete g.subs[k]
   g.stats.debt = 0; g.stats.rantau = (g.stats.rantau ?? 1) + 1; g.over = undefined; g.viral = []; g.reputation = Math.round(g.reputation * 0.7); delete g.flags.kirim_ibu; if (g.boss) { g.boss.id = null; g.boss.done = false }
   if (g.agency) { g.agency = undefined; E.message(g, 'Dinur', 'Agensimu tutup dulu, ya. Timmu sudah kutitipkan ke tempat baik. Nanti kita bangun lagi.') }
-  const w = W.state(g); Object.assign(w, { plan: [], on: [], ask: null, game: null, next: g.minutes + 20 * 60 }); for (const a of Object.values(w.arcs ?? {})) a.on = false
+  const w = W.state(g); Object.assign(w, { plan: (w.plan ?? []).filter(p => W.def(p.id)?.arc === 'cerita'), on: [], ask: null, game: w.game?.id.startsWith('cerita_') ? w.game : null, next: g.minutes + 20 * 60 }); for (const a of Object.values(w.arcs ?? {})) a.on = false
   const deal = E.kosPrice('melati', 'kosongan', 'minggu'); g.kos = { id: 'melati', room: 'kosongan', rent: deal.pay, every: deal.days }; R.arrange(g, false); E.ledger(g, 'modal:' + g.counter++, 'Modal merantau lagi dari Ibu', FRESH); E.ledger(g, 'rent:' + E.day(g.minutes), `Bayar kos di depan, ${E.kosHouse(g).name}`, -deal.pay)
   Object.assign(g.needs, { energy: 85, hunger: 75, mood: 60, social: 65 }); g.place = 'room'; E.message(g, 'Ibu', 'Hati-hati di jalan, ya. Kali ini sewanya dicatat di kalender. Rumah selalu ada buat kamu.'); g.goals = undefined; E.update(g)
 }

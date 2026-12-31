@@ -3557,5 +3557,193 @@
     "bad": "Ganti klaim besar dengan bukti kecil."
    }
   ]
+ },
+ "cerita_sistem": {
+  "type": "sort",
+  "title": "Sistem satu piring jeruk",
+  "intro": "Pilahkan pekerjaanmu. Dinur dulu mengerjakan semuanya dari nol setiap hari.",
+  "hint": "Yang bentuknya sama terus cukup dibuat sekali. Yang isinya baru tapi rutin, kerjakan sekaligus. Yang merusak jadwal, bicarakan dulu.",
+  "buckets": [
+   "Buat sekali, pakai terus",
+   "Kerjakan sekaligus seminggu",
+   "Tolak atau bicarakan dulu"
+  ],
+  "cards": [
+   {
+    "t": "Templat desain promo mingguan",
+    "b": "Buat sekali, pakai terus"
+   },
+   {
+    "t": "Daftar pertanyaan brief untuk klien baru",
+    "b": "Buat sekali, pakai terus"
+   },
+   {
+    "t": "Balasan untuk pertanyaan yang sering muncul",
+    "b": "Buat sekali, pakai terus"
+   },
+   {
+    "t": "Menulis caption tujuh hari",
+    "b": "Kerjakan sekaligus seminggu"
+   },
+   {
+    "t": "Memotret produk untuk satu minggu",
+    "b": "Kerjakan sekaligus seminggu"
+   },
+   {
+    "t": "Menjadwalkan unggahan",
+    "b": "Kerjakan sekaligus seminggu"
+   },
+   {
+    "t": "Revisi ketujuh tanpa alasan",
+    "b": "Tolak atau bicarakan dulu"
+   },
+   {
+    "t": "Klien baru minta hari yang sudah penuh",
+    "b": "Tolak atau bicarakan dulu"
+   },
+   {
+    "t": "Permintaan jam sebelas malam untuk besok pagi",
+    "b": "Tolak atau bicarakan dulu"
+   }
+  ],
+  "pic": "kalender"
+ },
+ "cerita_tender": {
+  "type": "choice",
+  "title": "Tender Festival Kota Bahari",
+  "intro": "Panitia belum pernah buka media sosial. Jawab dengan jelas dan jujur.",
+  "hint": "Bicarakan orangnya dulu, baru angkanya. Janji yang bisa diukur lebih meyakinkan daripada janji besar.",
+  "pic": "rapat",
+  "questions": [
+   {
+    "q": "Siapa yang mau kalian ajak datang?",
+    "options": [
+     {
+      "t": "Keluarga yang tinggal sekitar sejam dari sini, karena mereka bisa datang dan pulang di hari yang sama",
+      "v": 1,
+      "f": "Jelas orangnya dan jelas alasannya."
+     },
+     {
+      "t": "Semua orang di internet",
+      "v": 0,
+      "f": "Kalau untuk semua orang, tidak ada yang merasa diajak."
+     },
+     {
+      "t": "Anak muda, pokoknya yang aktif",
+      "v": 0.3,
+      "f": "Arahnya ada, tapi masih terlalu luas."
+     }
+    ]
+   },
+   {
+    "q": "Bagaimana kami tahu ini berhasil?",
+    "options": [
+     {
+      "t": "Kita hitung pendaftar dan yang benar-benar datang, lalu tanya mereka tahu dari mana",
+      "v": 1,
+      "f": "Diukur dari tujuan acaranya, bukan dari layar."
+     },
+     {
+      "t": "Dari jumlah suka",
+      "v": 0.2,
+      "f": "Suka itu menyenangkan, tapi belum tentu datang."
+     },
+     {
+      "t": "Dijamin viral",
+      "v": 0,
+      "f": "Tidak ada yang bisa menjamin itu dengan jujur."
+     }
+    ]
+   },
+   {
+    "q": "Kalau hujan di hari pertama?",
+    "options": [
+     {
+      "t": "Info perubahan sudah disiapkan dari sekarang, tinggal tayang dalam sepuluh menit",
+      "v": 1,
+      "f": "Panitia langsung kelihatan lega."
+     },
+     {
+      "t": "Kita berdoa saja",
+      "v": 0.2,
+      "f": "Boleh, tapi setelah rencananya siap."
+     },
+     {
+      "t": "Unggahannya dihapus supaya tidak ada yang komplain",
+      "v": 0,
+      "f": "Orang yang sudah di jalan malah bingung."
+     }
+    ]
+   }
+  ]
+ },
+ "cerita_jelaskan": {
+  "type": "choice",
+  "title": "Pelan-pelan, yang Ibu paham",
+  "intro": "Tenangkan Koh Hendra, sambil menjelaskan ke Ibu tanpa istilah rumit.",
+  "hint": "Bayangkan Ibu menceritakannya lagi ke Bu RT. Kata yang tidak bisa beliau ulang, ganti.",
+  "pic": "komentar",
+  "questions": [
+   {
+    "q": "\"Langkah pertamanya apa, Nak?\"",
+    "options": [
+     {
+      "t": "Cari tahu dulu apa yang sebenarnya terjadi, Bu. Sama seperti kalau ada tetangga mengeluh",
+      "v": 1,
+      "f": "Ibu mengangguk. Itu beliau paham."
+     },
+     {
+      "t": "Cek engagement rate dan sentiment-nya, Bu",
+      "v": 0.2,
+      "f": "Ibu mengira itu nama obat."
+     },
+     {
+      "t": "Hapus komentarnya, Bu",
+      "v": 0,
+      "f": "\"Lho, kalau dihapus orangnya tambah marah, dong,\" kata Ibu. Beliau benar."
+     }
+    ]
+   },
+   {
+    "q": "\"Terus dibalas apa?\"",
+    "options": [
+     {
+      "t": "Minta maaf atas pengalamannya, tanya rotinya dibeli kapan dan di mana, dan kasih nomor yang bisa dihubungi",
+      "v": 1,
+      "f": "Sopan, membantu, dan mencari tahu."
+     },
+     {
+      "t": "Bilang roti kita tidak mungkin salah",
+      "v": 0,
+      "f": "Koh Hendra senang, dua ratus orang lainnya tidak."
+     },
+     {
+      "t": "Balas pakai templat yang sama ke semua orang",
+      "v": 0.3,
+      "f": "Cepat, tapi terasa seperti mesin."
+     }
+    ]
+   },
+   {
+    "q": "\"Jadi kerjaanmu sebenarnya apa?\"",
+    "options": [
+     {
+      "t": "Bantu orang dan usahanya saling dengar, Bu. Kadang dengan gambar, kadang dengan balasan",
+      "v": 1,
+      "f": "Dika menulis itu di buku PR-nya."
+     },
+     {
+      "t": "Social media specialist, Bu",
+      "v": 0.3,
+      "f": "Benar, tapi Ibu masih menunggu lanjutannya."
+     },
+     {
+      "t": "Susah dijelaskan, Bu",
+      "v": 0,
+      "f": "Ibu tersenyum. Senyum yang kamu kenal: senyum menunggu."
+     }
+    ]
+   }
+  ]
  }
 }

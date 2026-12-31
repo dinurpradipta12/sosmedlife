@@ -1,0 +1,539 @@
+// Naskah cerita utama Sosmed Life!  Cara menulisnya ada di cerita/BACA.md
+
+=== b1_telepon | Pertanyaan Ibu | bab=1 | di=room | jam=16-24 | jika=first_income | jeda=0 | nada=telepon
+[Ibu happy] Halo, Nak! Sudah makan? Suaramu kok kecil, HP-nya kebalik, ya?
+[Ibu] Tadi Bu RT tanya, anak Ibu yang merantau itu kerja apa. Ibu jawab, "Itu lho, yang di HP." Terus Ibu bingung sendiri.
+[Ibu think] Jadi, Nak, kerjaan kamu itu sebenarnya apa?
+? Aku bantu orang jualan lewat media sosial, Bu. Baru mulai. -> jujur <<@ibu_jujur mood+3 ingat:Ibu>>
+? Kerja kantoran, Bu. Aman, kok. -> bohong <<@ibu_bohong mood-3 ingat:Ibu>>
+? Main HP, tapi dibayar. -> canda <<@ibu_canda mood+4 ingat:Ibu>>
+:jujur
+[Ibu neutral] Oh, begitu. Ibu belum paham betul, sih.
+[Ibu happy] Tapi kalau kamu bilangnya setenang itu, Ibu ikut tenang. Pelan-pelan nanti jelaskan lagi, ya.
+-> tutup
+:bohong
+[Ibu happy] Wah, kantoran! Pakai kartu yang digantung itu? Nanti Ibu bilang ke Bu RT.
+[player sad] (Kartu yang digantung. Yang ada baru jemuran yang digantung.)
+-> tutup
+:canda
+[Ibu surprised] Lho, kalau begitu Dika sudah kaya raya dari dulu!
+[Ibu happy] Ya sudah. Yang penting halal, dan makannya jangan mi terus.
+-> tutup
+:tutup
+[Ibu] Ayahmu titip salam. Orangnya di sebelah, pura-pura nonton TV. TV-nya mati.
+[player happy] Salam balik buat Ayah, Bu. Nanti aku telepon lagi. <<social+12 mood+4>>
+.
+
+=== b1_rangga | Teman wisuda | bab=1 | di=gang | jam=9-18 | jika=s_b1_telepon | jeda=8
+[rangga surprised] Eh, {name}? Serius ini kamu? Kita satu barisan waktu wisuda! Rangga, yang topinya jatuh pas dipanggil.
+[player happy] Rangga! Ya ampun. Kamu di Bahari juga?
+[rangga happy] Dua bulan. Aku pegang akun sendiri sekarang, sudah lumayan ramai. Kemarin baru pulang dari undangan hotel. Kamu gimana?
+? Baru dapat satu klien. Kue bolu. -> rendah <<@rangga_hangat rangga+4>>
+? Lagi bangun portofolio. Pelan, tapi jalan. -> tegak <<@rangga_hangat rangga+3 xp+5>>
+? Sibuk. Banyak proyek besar. -> gengsi <<@rangga_gengsi rangga-1>>
+:rendah
+[rangga wink] Semua orang mulai dari bolu. Enak, nggak?
+[player happy] Enak banget. Itu yang bikin captionnya gampang.
+-> tutup
+:tegak
+[rangga think] Pelan tapi jalan. Hm. Aku lupa rasanya pelan.
+-> tutup
+:gengsi
+[rangga neutral] Oh, mantap. Sama kalau begitu.
+[player think] (Dua orang dewasa saling membesar-besarkan hidup di depan warung. Hebat.)
+-> tutup
+:tutup
+[rangga happy] Saling ikuti di Lifagram, ya. Aku duluan, ada syuting. <<@kenal_rangga social+6>>
+[player] (Pengikutnya 80 ribu. Pengikutku 40, dua di antaranya akun Ibu.)
+.
+
+=== b2_raka | Satu poster untuk Raka | bab=2 | di=gang | jam=8-17 | jika=s_b1_rangga | jeda=10
+[raka sad] {name}, boleh minta tolong? Toko sepi. Yang punya toko bilang kalau bulan ini begini lagi, jam jagaku dipotong.
+[raka] Aku butuh satu poster promo. Malam ini. Aku tahu kamu lagi banyak kerjaan. Bayarnya, aku cuma bisa mi instan dua dus.
+? Sini, aku bantu. Dua dus, ya, bukan satu. -> bantu <<@raka_ditolong raka+10 energi-12 waktu+50 ingat:Raka xp+10>>
+? Malam ini nggak bisa. Tapi Sabtu pagi aku bantu sampai beres. -> tunda <<@raka_ditunda raka+4 ingat:Raka xp+6>>
+? Maaf, aku nggak kerja gratis lagi. -> tolak <<@raka_ditolak raka-8 mood-3 ingat:Raka>>
+:bantu
+[raka surprised] Serius? Ini jauh lebih bagus dari poster yang punya toko. Dia pakai huruf tujuh jenis.
+[raka happy] Aku nggak akan lupa ini. Mi-nya kuantar sekarang juga.
+.
+:tunda
+[raka think] Sabtu, ya. Oke, malam ini kutulis tangan dulu.
+[raka happy] Makasih sudah bilang jujur. Lebih enak begitu daripada "iya nanti" terus hilang.
+.
+:tolak
+[raka neutral] Oh. Iya, benar juga. Itu kan kerjaanmu.
+[raka sad] Ya sudah, aku tulis tangan saja. Semangat, ya.
+[player think] (Batas itu perlu. Tapi yang barusan rasanya bukan batas. Rasanya pintu.)
+.
+
+=== b2_harga | Lebih murah separuh | bab=2 | di=cafe | jam=10-20 | jika=kopi_deal,s_b2_raka | jeda=12
+[laras think] {name}, aku mau jujur. Kemarin ada yang nawarin jasa juga. Setengah harga darimu. Teman seangkatanmu katanya, yang pengikutnya banyak itu.
+[player surprised] Rangga?
+[laras] Iya. Dia bilang bisa bikin kafe ini viral dalam seminggu. Aku belum jawab. Menurutmu gimana?
+? Aku nggak janji viral. Aku janji orang sekitar sini tahu Kakak buka. -> isi <<@laras_percaya laras+8 rep+1 ingat:Kak_Laras>>
+? Kalau begitu hargaku kuturunkan juga. -> turun <<@laras_murah laras+2 mood-5>>
+? Silakan pilih dia kalau Kakak lebih cocok. -> lepas <<@laras_percaya laras+5 ingat:Kak_Laras>>
+:isi
+[laras surprised] Hm. Yang datang minum kopi memang bukan orang viral, ya. Orang gang sini.
+[laras happy] Oke. Aku tetap sama kamu. Tapi kalau dia lewat, aku kasih kopi juga. Kasihan, matanya cekung.
+.
+:turun
+[laras neutral] Lho, aku nggak minta turun harga. Aku minta alasan.
+[laras] Harganya tetap yang kemarin. Lain kali, jawab dulu nilainya, baru angkanya.
+.
+:lepas
+[laras surprised] Eh, jangan galak begitu dong.
+[laras happy] Justru yang berani bilang begitu biasanya yang kerjanya benar. Lanjut, ya, kita berdua.
+.
+
+=== b3_tiga | Tiga klien, satu hari | bab=3 | jam=9-20 | jika=s_b1_telepon | jeda=6 | kartu=Bab 3
+[tari] Nak, hari Jumat besok ada bazar sekolah. Kontennya bisa jadi Kamis, kan? Ibu sudah telanjur pesan tepung dua karung.
+[hendra] Saya juga Kamis. Toko cabang buka Jumat. Kalau telat, spanduk saya sendirian di jalan.
+[Kak Selly happy] Hai! Brand kami tayang Jumat. Fee-nya tiga kali yang lain, tapi Kamis harus final. Bisa, kan?
+[player surprised] (Tiga pesan. Tiga klien. Satu hari Kamis. Satu aku.)
+[player think] (Siapa yang kudahulukan?)
+? Bu Tari. Beliau yang pertama percaya padaku. -> tari <<@pilih_tari tari+10 ingat:Bu_Tari>>
+? Koh Hendra. Taruhannya satu cabang toko. -> hendra <<@pilih_hendra hendra+10 ingat:Koh_Hendra>>
+? Kak Selly. Tiga kali lipat itu sewa dua bulan. -> selly <<@pilih_selly ingat:Kak_Selly>>
+? Semuanya. Aku pasti kuat. -> semua <<@pilih_semua mood-4>>
+:tari
+[tari happy] Kamu memang anak baik. Nanti Ibu antar bolu, ya.
+[player think] (Dua yang lain kubalas "saya usahakan". Kalimat paling berbahaya di pekerjaan ini.)
+-> tutup
+:hendra
+[hendra happy] Bagus. Saya suka orang yang jawabnya pendek.
+[player think] (Bu Tari kubalas "saya usahakan, ya, Bu". Beliau membalas emoji hati. Rasanya nggak enak.)
+-> tutup
+:selly
+[Kak Selly happy] Cakep! Revisinya paling cuma sedikit, kok. Paling tujuh.
+[player think] (Bu Tari kubalas "saya usahakan, ya, Bu". Beliau membalas emoji hati. Rasanya nggak enak.)
+-> tutup
+:semua
+[player happy] (Tidur itu cuma kebiasaan. Kebiasaan bisa diubah.)
+[player think] (Kalimat barusan terdengar seperti awal dari masalah.)
+-> tutup
+:tutup
+[player] (Oke. Malam ini lembur di kamar.) <<@bab3_mulai xp+10>>
+.
+
+=== b3_malam | Lembur | bab=3 | di=room | jam=20-24 | jika=bab3_mulai | jeda=3
+[player sleepy] (File ketujuh. final_banget_beneran. Jam segini semua huruf kelihatan miring.)
+[player surprised] (HP bergetar. Ibu.)
+? Angkat. -> angkat <<@ibu_diangkat mood+8 social+10 waktu+20 ingat:Ibu>>
+? Balas pesan saja: "lagi kerja, Bu, nanti ya". -> nanti <<@ibu_nanti mood-4 ingat:Ibu>>
+:angkat
+[Ibu] Belum tidur? Ibu cuma mau dengar suaramu. Kerjakan saja, Ibu diam. Ditaruh saja HP-nya di meja.
+[player happy] (Dua puluh menit nggak ada yang bicara. Cuma suara Ibu melipat baju. Kerjaanku malah selesai satu.)
+-> tutup
+:nanti
+[Ibu] Iya, Nak. Jangan malam-malam. Ibu cuma kangen, bukan penting.
+[player sad] (Bukan penting. Aku membaca itu tiga kali, lalu lanjut mengetik.)
+-> tutup
+:tutup
+[rangga] Belum tidur juga? Titik hijaumu nyala terus.
+[player] Kamu juga.
+[rangga] Aku memang nggak pernah matikan. Kalau mati sebentar, angkanya turun. <<rangga+3>>
+[player sleepy] (Jam tiga. Dahiku panas. Mungkin laptopnya. Mungkin aku.) <<energi-45 mood-6 waktu+90 @lembur>>
+.
+
+=== b3_tumbang | Tumbang | bab=3 | di=room | jam=6-20 | jika=lembur | jeda=6
+[player sleepy] (Lampu kamar terlalu terang. Padahal lampunya mati.) <<energi-30 sakit+20>>
+[Dika surprised] Kak? Kok teleponku diangkat tapi yang jawab cuma suara napas? Kak!
+[Dika] Aku telepon Kak Raka, ya. Nomornya ada di story Kakak.
+[raka surprised ?raka_ditolong] Astaga, panas banget! Diam di situ. Kamu dulu begadang buat posterku, sekarang giliranku.
+[raka surprised ?raka_ditolak] Panas banget. ... Iya, aku masih agak kesal soal poster itu. Tapi kesal sama orang demam itu nggak seru.
+[raka surprised] Astaga, panas banget! Kenapa nggak bilang dari kemarin?
+[raka] Kata dokter klinik, kamu kelelahan berat. Obatnya cuma satu yang susah: tidur. Laptopnya aku sita.
+? Tapi klien... -> klien
+? Makasih, Ka. Beneran. -> makasih <<raka+6>>
+:klien
+[raka angry] Klienmu tiga. Badanmu satu. Coba hitung sendiri mana yang nggak ada cadangannya.
+-> bubur
+:makasih
+[raka happy] Simpan tenagamu. Berterima kasihnya nanti saja, pakai poster.
+-> bubur
+:bubur
+[raka] Ini bubur. Ada yang titip salam juga, katanya nanti sore mau mampir. Atasanmu itu. <<energi+15 hunger+35 waktu+180 @tumbang>>
+.
+
+=== b3_dinur | Delapan belas klien | bab=3 | di=room | jam=15-22 | jika=tumbang | jeda=3
+[dinur] Permisi. Aku bawa jeruk. Tenang, bukan mau bahas kerjaan.
+[dinur think] Bohong, sih. Sedikit mau bahas kerjaan. Berapa klien yang kamu pegang?
+[player sleepy] Tiga. Tapi harinya bareng.
+[dinur neutral] Waktu pertama jadi social media specialist, aku pegang delapan belas.
+[player surprised] Delapan belas?!
+[dinur] Delapan belas klien, kurang lebih lima puluh konten sehari. Aku bangga banget. Merasa paling tahan banting.
+[dinur sad] Terus aku kena tipes. Sembuh, kerja lagi, kena lagi. Tiap bulan. Sampai perawatnya hafal namaku, dan aku hafal motif gordennya.
+? Kenapa nggak berhenti saja? -> henti
+? Terus gimana caranya keluar? -> keluar
+:henti
+[dinur think] Karena aku kerja dari kelas dua SMA. Waktu itu orang tuaku susah, sekolahku harus kubantu sendiri. Berhenti itu kata yang nggak pernah kupelajari.
+[dinur] Jadi aku pikir, kalau capek, berarti kurang kuat. Ternyata bukan. Kurang rapi.
+-> sistem
+:keluar
+[dinur happy] Nah. Bukan vitamin, bukan motivasi. Yang menolongku itu sistem.
+-> sistem
+:sistem
+[dinur] Dulu tiap konten kumulai dari nol. Lima puluh kali sehari, lima puluh kali nol. Setelah kupilah, separuhnya ternyata bisa dibuat sekali lalu dipakai terus.
+[dinur happy] Sini, kita pilah kerjaanmu. Sambil makan jeruk. <<dinur+8 @dinur_18 energi+10>>
+[player happy] (Dia mengeluarkan spidol dari saku. Orang ini membawa spidol ke mana-mana.) <<game:cerita_sistem:b3_sistem_ok:b3_sistem_no>>
+.
+
+=== b3_sistem_ok | Sistemnya jadi | bab=3 | saat=lanjutan
+[dinur surprised] Rapi! Aku butuh setahun untuk sampai di gambar ini. Kamu satu piring jeruk.
+[dinur happy] Tempel di dinding. Kalau ada kerjaan baru, tanya dulu masuk kotak yang mana. Kalau nggak masuk mana-mana, mungkin bukan kerjaanmu. <<@punya_sistem dinur+6 xp+30 skill:strategi:12 mood+10>>
+[player happy] (Kertasnya kutempel di atas meja. Miring sedikit. Indah sekali.)
+.
+
+=== b3_sistem_no | Sistemnya setengah jadi | bab=3 | saat=lanjutan
+[dinur think] Hm, ada beberapa yang tertukar. Yang rutin jangan dibuat ulang tiap hari, nanti kamu balik ke lima puluh kali nol.
+[dinur happy] Nggak apa-apa. Punyaku yang pertama malah pakai tujuh warna dan nggak ada yang paham, termasuk aku. Ini kubetulkan, tempel di dinding. <<@punya_sistem dinur+4 xp+15 skill:strategi:6 mood+6>>
+.
+
+=== b3_baik | Bolu yang habis | bab=3 | di=gang | jam=8-18 | jika=punya_sistem,pilih_tari | jeda=14
+[tari happy] Nak! Bolunya habis jam sepuluh! Ada yang bilang datang karena videomu. Ini, Ibu simpan satu buat kamu.
+[tari neutral] Tapi Ibu dengar kamu sakit. Jangan begitu lagi, ya. Bolu bisa menunggu. Kamu jangan.
+[raka think] Koh Hendra akhirnya bikin spanduk sendiri. Hurufnya tujuh jenis. Dia nggak marah, cuma diam. Lama.
+? Aku telepon Koh Hendra dan minta maaf. -> telepon <<hendra+6 ingat:Koh_Hendra>>
+? Nggak semua orang bisa kudahulukan. -> batas <<mood+2>>
+:telepon
+[hendra neutral] Lain kali bilang "tidak bisa" dari awal. Saya lebih senang dengar tidak daripada tunggu.
+-> tutup
+:batas
+[raka] Benar. Tapi yang nggak didahulukan tetap harus dikabari, kan?
+-> tutup
+:tutup
+[player think] (Aku nggak butuh jadi lebih kuat. Aku butuh berhenti bilang "saya usahakan" kalau maksudnya "nggak bisa".) <<xp+15 mood+8 @akibat>>
+.
+
+=== b3_akibat | Oven yang libur | bab=3 | di=gang | jam=8-18 | jika=punya_sistem,!pilih_tari | jeda=14
+[raka sad] Kamu cari Bu Tari? Hari ini nggak jualan. Kontennya nggak tayang, bazarnya sepi. Dua karung tepung masih utuh. <<@tari_kecewa @tari_libur>>
+[raka] Beliau nggak marah. Itu yang bikin nggak enak. Katanya, "Anaknya lagi banyak urusan."
+? Aku datangi rumahnya sekarang. -> datang <<ingat:Bu_Tari>>
+? Aku kirim pesan maaf dulu. -> pesan <<ingat:Bu_Tari>>
+? Itu memang risikonya. -> risiko <<mood-4>>
+:datang
+[tari surprised] Lho, kamu masih pucat begitu malah ke sini.
+[tari happy] Sudah, masuk dulu. Tepungnya nggak ke mana-mana. Nanti kita pikirkan sama-sama. <<tari+8 mood+8>>
+-> tutup
+:pesan
+[tari neutral] Iya, Nak, Ibu sudah baca pesannya. Nggak apa-apa. Cepat sehat.
+[player sad] (Kalimatnya lembut. Justru itu yang berat.) <<tari+2>>
+-> tutup
+:risiko
+[raka think] Iya. Risikonya. Cuma kali ini yang bayar bukan kamu.
+-> tutup
+:tutup
+[player think] (Aku nggak butuh jadi lebih kuat. Aku butuh berhenti bilang "saya usahakan" kalau maksudnya "nggak bisa".) <<xp+15 @akibat>>
+.
+
+=== b3_ayah | Di sebelah TV yang mati | bab=3 | di=room | jam=17-24 | jika=akibat | jeda=5 | nada=telepon
+[Ibu sad] Nak. Dika cerita kamu sakit. Kok Ibu tahunya dari Dika?
+[Ibu sad ?ibu_nanti] Waktu kamu bilang "nanti ya", itu lagi demam, ya? Ibu kepikiran terus.
+[Ibu] Waktu Ibu telepon malam itu, kamu sudah panas, ya?
+? Aku takut Ibu khawatir. -> takut
+? Maaf, Bu. Aku kira aku kuat. -> maaf <<mood+3>>
+:takut
+[Ibu neutral] Ibu ini memang kerjanya khawatir, Nak. Jangan diambil, nanti Ibu menganggur.
+-> ayah
+:maaf
+[Ibu neutral] Kuat itu bukan berarti nggak bilang.
+-> ayah
+:ayah
+[Ibu think] Ibu masih belum paham kerjaanmu. Tapi tiap malam Ayahmu buka HP Ibu, cari namamu, lihat satu-satu. Terus HP-nya ditaruh lagi, pura-pura nonton TV.
+[player surprised] Ayah lihat akunku?
+[Ibu happy] Semua. Yang gambar bolu itu disimpan. Nggak tahu cara nyimpannya, jadi difoto pakai HP Dika.
+[player closed] (Aku nggak jawab lama sekali. Ibu juga nggak menutup teleponnya.) <<mood+14 social+15 xp+20 @bab3_selesai>>
+.
+
+=== tari_buka | Dua karung tepung | bab=3 | di=gang | jam=8-17 | jika=tari_kecewa,bab3_selesai | jeda=10
+[tari] Nak, untung ketemu. Tepungnya masih ada satu karung setengah. Ibu bingung, mau dijual lagi atau didiamkan.
+[player think] (Kali ini bukan "saya usahakan".)
+? Kita bikin "Bolu Jumat". Aku kerjakan hari ini, sampai tayang. -> bolu <<energi-10 waktu+60 tari+12 rep+1>>
+? Aku ganti tepungnya, Bu. -> ganti <<tari+8>>
+:bolu
+[tari happy] Bolu Jumat. Kok enak didengar, ya. Ibu bangunkan oven dulu. Oven Ibu suka ngambek kalau lama libur.
+-> tutup
+:ganti
+[tari surprised] Hus. Ibu nggak minta diganti. Ibu minta ditemani mikir.
+[tari happy] Tapi niatmu Ibu simpan. Ayo, bantu Ibu tulis papan menunya saja.
+-> tutup
+:tutup
+[raka happy] Bu Tari buka lagi? Aku orang pertama yang antre. Minggir. <<@tari_kembali hapus:tari_libur xp+20 mood+10>>
+.
+
+=== b4_kantor | Kartu yang digantung | bab=4 | jam=8-18 | jika=bab3_selesai | jeda=8 | kartu=Bab 4
+[dinur happy] Nih. Kartu akses kantor klien, buat rapat besok. Ada fotomu, sengaja kupilih yang matamu setengah merem.
+[player surprised ?ibu_bohong] (Kartu yang digantung. Persis yang dulu kubilang ke Ibu, waktu aku belum punya apa-apa.)
+[player happy] (Kartu yang digantung. Ibu pasti minta difoto.)
+[dinur] Ada tender. Festival Kota Bahari, enam bulan. Kita maju. Yang lain juga maju, termasuk satu orang yang kayaknya kamu kenal.
+[rangga] Oh. Hai, {name}. Lucu, ya. Kita bersaing. <<@bab4_mulai rangga+1 xp+10>>
+.
+
+=== b4_angka | Grafik yang terlalu lurus | bab=4 | di=cafe | jam=10-20 | jika=bab4_mulai | jeda=8
+[nadia think] {name}, lihat ini sebentar. Aku lagi riset pesaing buat tender. Ini grafik pengikut Rangga.
+[nadia] Naik sepuluh ribu dalam semalam. Diam. Naik sepuluh ribu lagi. Komentarnya "Nice pic bro" semua. Dari akun yang fotonya bunga.
+[player surprised] Beli.
+[nadia neutral] Delapan dari sepuluh, tebakanku. Kalau panitia tahu, dia langsung gugur. Mau diapakan?
+? Laporkan ke panitia. Itu bohong. -> lapor <<@rangga_dilapor rangga-15 ingat:Rangga>>
+? Aku tanya orangnya dulu. -> tanya <<@rangga_ditanya rangga+8 ingat:Rangga>>
+? Diamkan. Kita menang pakai karya saja. -> diam <<@rangga_didiamkan rangga+2>>
+:lapor
+[nadia] Oke. Benar, sih. Tapi mukamu nggak kayak orang yang menang.
+.
+:tanya
+[rangga surprised] Kamu ... tahu dari mana?
+[rangga sad] Jangan di sini. Nanti, setelah tender. Aku janji cerita.
+.
+:diam
+[nadia happy] Keren. Tapi kalau kita kalah dari bunga, aku bakal nangis.
+.
+
+=== b4_tender | Festival Kota Bahari | bab=4 | jam=9-17 | jika=s_b4_angka | jeda=14
+[vina neutral] Selamat pagi. Panitia punya tiga pertanyaan. Jawab seperti ke orang yang belum pernah buka media sosial. Karena ketua kami memang belum.
+[dinur wink] Kamu yang bicara. Aku pegang laptop. Kalau proyektornya mati, aku yang nyanyi. <<game:cerita_tender:b4_menang:b4_kalah>>
+.
+
+=== b4_menang | Kita dapat | bab=4 | saat=lanjutan
+[vina happy] Tim lain menjual angka. Kalian menjelaskan siapa yang akan datang dan kenapa. Selamat, festivalnya milik kalian.
+[dinur cheer] YES! Aku nggak jadi nyanyi! <<rep+4 xp+50 dinur+6 mood+12 uang:750000:Uang_muka_Festival_Bahari @tender_menang @tender_selesai>>
+[player think] (Di pojok ruangan, Rangga membereskan kabel. Pelan sekali.)
+.
+
+=== b4_kalah | Bukan kita | bab=4 | saat=lanjutan
+[vina neutral] Terima kasih. Presentasi kalian hangat, tapi rencananya masih kabur. Kami pilih tim lain. Bukan tim Rangga juga.
+[dinur happy] Kalah itu normal. Aku kalah sebelas kali sebelum menang yang pertama. Yang kedua belas pun kliennya salah orang. <<xp+25 dinur+4 mood-4 @tender_kalah @tender_selesai>>
+[player think] (Di pojok ruangan, Rangga membereskan kabel. Pelan sekali.)
+.
+
+=== b4_rangga | Titik hijau | bab=4 | di=pantai,taman | jam=15-23 | jika=tender_selesai | jeda=6
+[rangga sad ?rangga_dilapor] Kamu yang lapor, kan? ... Nggak apa-apa. Kalau aku di posisimu, mungkin sama.
+[rangga sad] Boleh duduk? Aku janji mau cerita.
+[rangga] Pengikutku yang asli dua belas ribu. Sisanya kubeli. Pertama cuma sekali, biar nggak malu. Terus tiap turun, kubeli lagi.
+[rangga sad] Undangan hotel itu juga kubayar sendiri. Cicilannya masih lima bulan. Ibuku kira aku sukses. Aku nggak pernah tidur nyenyak dari wisuda.
+[player think] (Aku ingat titik hijau yang nggak pernah padam itu.)
+? Aku juga bohong ke Ibuku soal kerja kantoran. -> sama <<perlu:ibu_bohong @rangga_teman rangga+18 ingat:Rangga mood+4>>
+? Dua belas ribu orang asli itu banyak, Ga. Satu stadion kecil. -> asli <<@rangga_teman rangga+15 ingat:Rangga>>
+? Aku butuh orang yang tahu rasanya jatuh. Mau kerja bareng? -> ajak <<@rangga_rekan rangga+20 ingat:Rangga>>
+? Aku kasihan, tapi kamu harus beresin sendiri. -> jauh <<@rangga_jauh rangga-6 ingat:Rangga>>
+:sama
+[rangga surprised] Kantoran? Kamu?
+[rangga happy] Ya ampun. Kita ini dua sarjana komunikasi yang nggak bisa komunikasi.
+-> tutup
+:asli
+[rangga surprised] Stadion kecil.
+[rangga happy] Nggak pernah kupikir begitu. Kupikirnya cuma "bukan delapan puluh".
+-> tutup
+:ajak
+[rangga surprised] Kamu serius? Habis semua yang kuperbuat?
+[rangga happy] Aku jago edit video. Itu yang asli dari dulu. Tapi aku mau tidur dulu dua hari, boleh?
+-> tutup
+:jauh
+[rangga neutral] Iya. Benar. Itu memang urusanku.
+[player sad] (Dia pamit. Jawabanku nggak salah. Tapi ada jawaban yang nggak salah dan tetap nggak enak dibawa pulang.)
+-> tutup
+:tutup
+[player] (Malam itu, untuk pertama kali, titik hijau Rangga padam. Semoga artinya dia tidur.) <<xp+25 social+10 @rangga_tidur>>
+.
+
+=== b4_dika | PR Dika | bab=4 | di=room | jam=16-23 | jika=s_b4_rangga | jeda=8 | nada=telepon
+[Dika] Kak, darurat. PR Bahasa Indonesia. "Ceritakan pekerjaan anggota keluargamu." Aku pilih Kakak.
+[Dika think] Aku sudah nulis: "Kakakku bekerja di HP." Gurunya pasti mengira Kakak jualan pulsa.
+? Tulis: Kakak bantu orang supaya usahanya ditemukan. -> satu <<@dika_tahu xp+5>>
+? Tulis: Kakak jualan pulsa. -> dua <<@dika_pulsa mood+5>>
+:satu
+[Dika surprised] Supaya usahanya ditemukan. Wah, itu keren. Kayak petugas kehilangan, tapi buat warung.
+-> tutup
+:dua
+[Dika angry] KAK. Ini nilainya masuk rapor.
+[player happy] Oke, oke. Tulis: Kakak bantu orang supaya usahanya ditemukan.
+-> tutup
+:tutup
+[Dika happy] Eh, ngomong-ngomong, jangan bilang aku yang bilang. Ibu lagi nyari jadwal kereta. Ke Bahari. <<@bab4_selesai mood+6 xp+20>>
+[player surprised] (Kamarku. Piringnya. Jemurannya. Ibu.)
+.
+
+=== b5_kabar | Ibu mau datang | bab=5 | di=room | jam=8-22 | jika=bab4_selesai | jeda=10 | kartu=Bab 5 | nada=telepon
+[Ibu happy] Nak! Ibu sama Dika sudah beli tiket. Dua hari saja. Ayah jaga rumah, katanya kambingnya nggak bisa ditinggal. Kita nggak punya kambing.
+[Ibu happy ?ibu_bohong] Ibu mau lihat kantormu, ya! Yang pakai kartu digantung itu. Bu RT minta fotonya.
+[Ibu happy] Ibu mau lihat kamu kerja. Duduk di pojok saja, Ibu janji diam.
+? Bu, sebelum Ibu ke sini, ada yang mau kubilang. -> jujur <<@ibu_diakui mood+4 ingat:Ibu>>
+? Datang saja, Bu. Nanti kutunjukkan semuanya. -> datang <<ingat:Ibu>>
+:jujur
+[player sad ?ibu_bohong] Dulu aku bilang kerja kantoran. Itu bohong, Bu. Waktu itu aku baru punya satu klien, dan aku malu.
+[player sad] Kadang aku kerja dari kafe, kadang dari kasur. Nggak selalu kelihatan seperti orang kerja, Bu.
+[Ibu neutral ?ibu_bohong] ...Ibu sudah tahu dari lama, Nak. Orang kantoran nggak menjemur celana jam sepuluh pagi waktu video call.
+[Ibu happy] Ibu juga kerjanya di dapur, Nak. Nggak ada yang bilang Ibu nggak kerja. Ya, kecuali Ayahmu, sekali. Sekali saja.
+-> tutup
+:datang
+[Ibu happy] Nah, begitu. Ibu bawa rendang. Jangan beli apa-apa.
+-> tutup
+:tutup
+[Ibu] Sampai ketemu besok, ya, Nak. <<@tiket social+10 xp+10>>
+.
+
+=== b5_tiba | Turun dari kereta | bab=5 | di=gang | jam=8-18 | jika=tiket | jeda=14
+[Dika cheer] KAAAK! Aku yang bawa rendangnya! Setengahnya kumakan di kereta! <<@keluarga_datang>>
+[Ibu happy] Ya ampun, kurusan. Atau pipimu yang pindah? Sini, Ibu lihat.
+[player closed] (Bau minyak telon dan rendang. Aku lupa kota ini punya bau lain selain kopi.) <<mood+20 social+25>>
+[raka happy ?raka_ditolong] Tante! Saya Raka. Anak Tante pernah begadang buat poster saya. Sampai sekarang masih saya tempel.
+[raka happy ?raka_ditolak] Tante, saya Raka. Teman satu gang. Kadang kami berantem soal poster. Tapi pas sakit, tetap saya yang antar bubur.
+[raka happy] Tante, saya Raka. Yang antar bubur waktu itu!
+[Ibu happy] Oh, ini Raka yang bubur! Sini, Nak Raka makan juga. Dika, sisa rendangnya mana? DIKA.
+.
+
+=== b5_kota | Ibu keliling kota | bab=5 | di=cafe | jam=10-19 | jika=keluarga_datang | jeda=2
+[laras surprised] Ini Ibunya {name}? Bu, duduk, Bu. Kopinya gratis seumur hidup.
+[Ibu surprised] Lho, kenapa?
+[laras] Hari pertama buka, saya takut nggak ada yang datang. Terus ada seratus empat orang. Semua bilang, "Lihat di HP." Itu kerjaan anak Ibu.
+[Ibu think] Yang ... "lihat di HP" itu?
+[tari happy ?tari_kembali] Saya juga, Bu. Tepung saya pernah nganggur dua karung. Anak Ibu datang, nggak kabur. Sekarang tiap Jumat orang antre.
+[tari happy ?pilih_tari] Saya klien pertamanya, Bu. Waktu harus pilih antara saya dan yang bayarannya tiga kali, dia pilih bolu saya.
+[tari happy] Saya klien pertamanya, Bu. Captionnya masih saya simpan. Ada kata "lembut"-nya.
+[Ibu closed] (Ibu nggak bilang apa-apa. Tangannya cuma pegang tanganku di bawah meja, erat sekali.) <<mood+10 xp+15 @kota_dilihat>>
+.
+
+=== b5_jelas | Coba jelaskan | bab=5 | di=room,cafe | jam=9-21 | jika=kota_dilihat | jeda=3
+[hendra surprised] {name}! Ada yang tulis roti saya bikin sakit perut! Sudah dibagikan dua ratus orang! Saya harus gimana?!
+[Ibu surprised] Itu ... kerjaanmu juga?
+[player] (Ibu di sebelahku. Dika sudah menyiapkan buku PR.)
+[Ibu] Kerjakan saja, Nak. Tapi sambil jelaskan ke Ibu, ya. Pelan-pelan. Yang Ibu paham. <<game:cerita_jelaskan:b5_paham:b5_bingung>>
+.
+
+=== b5_paham | Ibu mengangguk | bab=5 | saat=lanjutan
+[hendra happy] Orangnya sudah balas! Ternyata dia makan roti toko sebelah! Dia minta maaf dan malah pesan dua lusin!
+[Ibu happy] Oh. Jadi kamu itu dengarkan dulu, baru bicara. Terus pilih kata yang nggak bikin orang tambah marah.
+[Ibu think] Itu Ibu lakukan tiap hari ke Ayahmu. Nggak pernah dibayar.
+[Dika happy] AKU CATAT. <<xp+40 rep+2 mood+10 hendra+8 @dijelaskan>>
+.
+
+=== b5_bingung | Ibu mencoba paham | bab=5 | saat=lanjutan
+[Ibu think] Ibu dengar tadi ada "engagement", "crisis", sama satu lagi yang kayak nama obat.
+[hendra happy] Tapi orangnya sudah tenang! Ternyata itu roti toko sebelah. Aman, {name}!
+[Ibu happy] Nah, itu Ibu paham. Tadi Koh Hendra panik, sekarang nggak. Berarti kerjaanmu itu bikin orang nggak panik. <<xp+25 rep+1 mood+6 hendra+5 @dijelaskan>>
+.
+
+=== b5_pantai | Jawaban | bab=5 | di=pantai | jam=16-23 | jika=dijelaskan | jeda=2
+[Dika cheer] LAUTNYA GEDE BANGET! Kak, lautnya asin! AKU COBA!
+[Ibu happy] Dika! Jangan diminum!
+[Ibu neutral] ...Nak. Ibu mau minta maaf.
+[player surprised] Buat apa, Bu?
+[Ibu] Dulu tiap telepon Ibu tanya kerjaanmu apa. Kamu pasti dengarnya, "Itu bukan kerjaan, ya?" Padahal Ibu cuma ingin punya jawaban kalau ditanya orang.
+[Ibu sad ?ibu_diakui] Waktu kamu berani bilang yang sebenarnya di telepon itu, Ibu malah malu sendiri. Berarti Ibu pernah bikin kamu takut cerita.
+[Ibu] Sekarang Ibu sudah punya jawabannya.
+? Apa, Bu? -> apa
+? (Diam saja, lihat laut bareng.) -> diam <<mood+4>>
+:apa
+[Ibu happy] Anak Ibu itu bikin orang baik ketemu orang yang membutuhkannya. Lewat HP.
+-> tutup
+:diam
+[Ibu happy] Anak Ibu itu, kalau ada orang jualan baik-baik tapi nggak ada yang tahu, dia yang kasih tahu. Lewat HP.
+-> tutup
+:tutup
+[player closed] (Kalau aku yang disuruh menulis caption untuk hidupku sendiri, aku nggak akan bisa sebagus itu.) <<mood+25 social+20 xp+40 @jawaban_ibu>>
+.
+
+=== b5_pulang | Kereta sore | bab=5 | di=gang | jam=8-19 | jika=jawaban_ibu | jeda=12
+[Dika happy] Kak, PR-ku dapat sembilan puluh dua! Kurangnya karena aku nulis "Kakakku pahlawan" dan gurunya bilang berlebihan.
+[Dika think] Menurutku enggak.
+[Ibu happy] Rendangnya di wadah biru. Vitaminnya di laci. Kamarmu sudah Ibu bereskan, jangan dicari, semua sudah nggak di tempatnya.
+[player happy] Hati-hati, Bu. Kabari kalau sudah sampai.
+[Ibu] Oh iya. Ini dari Ayahmu. Titipan. Ibu disuruh kasih pas mau pulang, biar dia nggak ditanya-tanya.
+[player] (Selembar kertas. Tulisan Ayah, huruf besar semua.)
+[player closed] ("AYAH SUDAH LIHAT SEMUA. BAGUS. YANG BOLU PALING BAGUS. JANGAN TIDUR MALAM.") <<mood+30 xp+60 rep+3 @keluarga_pulang @bab5_selesai>>
+.
+
+=== b6_revisi | Revisi ke-17 | bab=6 | jam=9-19 | jika=bab5_selesai | jeda=20 | kartu=Bab 6
+[nadia sleepy] {name}, ini revisi yang ketujuh belas. Dari kamu, bukan dari klien.
+[player surprised] Dari aku?
+[nadia] Tadi pagi kamu minta judulnya digeser dua piksel. Terus dibalikin. Aku nggak marah. Aku cuma mau tahu kita lagi ngejar apa.
+? Kamu benar. Yang kemarin sudah bagus. Kita kirim. -> lepas <<@pemimpin_percaya nadia+12 mood+6 ingat:Nadia>>
+? Sekali lagi saja. Aku belum yakin. -> lagi <<@pemimpin_atur nadia-8 ingat:Nadia>>
+:lepas
+[nadia surprised] Serius? Boleh aku rekam barusan?
+[player happy] (Pak Gunawan dulu geser dua piksel juga. Aku pernah bersumpah nggak akan jadi dia.)
+.
+:lagi
+[nadia neutral] Oke. Revisi delapan belas.
+[player think] (Nadanya datar sekali. Aku kenal nada itu. Itu nadaku, dulu, ke Pak Gunawan.)
+.
+
+=== b7_dinur | Giliran jeruk | bab=7 | jam=9-20 | jika=s_b6_revisi | jeda=20 | kartu=Bab 7
+[raka surprised] {name}, Dinur nggak ke kafe dua hari. Mejanya kosong. Spidolnya masih di situ. Dia nggak pernah ninggalin spidol.
+[dinur sleepy] Aku nggak apa-apa. Cuma satu klien tambahan. Dua. Ya, empat.
+[player angry] Kamu yang dulu bilang bukan kurang kuat, tapi kurang rapi.
+[dinur sad] ...Aku bilang begitu, ya?
+? Keluarkan jeruk. "Sini, kita pilah kerjaanmu." -> jeruk <<dinur+20 ingat:Dinur @dinur_ditolong>>
+? Ambil alih dua kliennya minggu ini. -> ambil <<dinur+16 energi-15 ingat:Dinur @dinur_ditolong rep+1>>
+:jeruk
+[dinur surprised] Itu jurusku.
+[dinur happy] Ternyata enak juga, ya, jadi yang dibawakan jeruk.
+.
+:ambil
+[dinur surprised] Dua? Kamu yakin?
+[player happy] Yakin. Sudah kucek masuk kotak yang mana.
+[dinur happy] Guru macam apa aku ini. Hebat sekali.
+.
+
+=== b8_angka | Dari angka ke makna | bab=8 | jam=9-19 | jika=s_b7_dinur | jeda=24 | kartu=Bab 8
+[Kak Selly happy] Kampanye baru! Minuman pelangsing. Fee-nya sepuluh kali biasanya. Tinggal tulis "turun lima kilo dalam seminggu".
+[player think] Itu ada buktinya?
+[Kak Selly wink] Ada testimoninya. Testimoninya kita yang tulis.
+? Nggak. Ada orang yang bakal percaya. -> tolak <<@tolak_bohong rep+5 xp+40 ingat:Kak_Selly>>
+? Bisa, asal klaimnya jujur dan ada peringatannya. -> syarat <<@tolak_bohong rep+3 xp+30 ingat:Kak_Selly>>
+? Sepuluh kali, ya. Oke. -> ambil <<@ambil_bohong uang:2000000:Kampanye_pelangsing rep-12 mood-12>>
+:tolak
+[Kak Selly neutral] Yakin? Orang lain pasti ambil.
+[player happy] Iya. Tapi nanti kalau adikku baca, aku mau bisa bilang itu bukan tulisanku.
+.
+:syarat
+[Kak Selly surprised] Kalau jujur, isinya cuma "minuman rasa lemon".
+[player happy] Rasa lemon itu enak, lho. Kita jual itu saja.
+.
+:ambil
+[Dika sad] Kak, teman sekelasku beli minuman yang di iklan itu. Katanya biar kurus. Dia kelas satu SMP, Kak.
+[player sad] (Uangnya masuk jam tiga. Kututup aplikasinya. Aku nggak mau lihat angkanya.)
+.
+
+=== b9_sinta | Kelas sebelas | bab=9 | di=taman,gang,cafe | jam=14-19 | jika=s_b8_angka | jeda=24 | kartu=Bab 9
+[sinta] Kak, boleh minta kerjaan? Apa saja. Aku bisa desain sedikit.
+[player surprised] Kamu kan masih sekolah, Sin.
+[sinta sad] Kelas sebelas. Bapak lagi nggak kerja. Aku mau bantu bayar sekolahku sendiri.
+[player think] (Kelas dua SMA. Orang tua susah. Aku pernah dengar cerita ini, dari orang yang bawa jeruk.)
+? Magang setelah jam sekolah, dibayar, dan orang tuamu harus tahu. -> magang <<@sinta_magang sinta+20 rep+3 ingat:Sinta>>
+? Jangan kerja dulu. Kita cari beasiswa, aku bantu tulis suratnya. -> beasiswa <<@sinta_beasiswa sinta+18 rep+3 ingat:Sinta>>
+? Tanya Dinur dulu. -> dinur <<@sinta_magang sinta+18 dinur+10 ingat:Sinta>>
+:magang
+[sinta surprised] Dibayar? Kukira magang itu bayarannya pengalaman.
+[player happy] Pengalaman nggak bisa dipakai bayar SPP.
+-> tutup
+:beasiswa
+[sinta happy] Kakak yang tulis? Pasti diterima. Kakak kan jago bikin orang percaya.
+[player happy] Kali ini gampang. Semuanya benar.
+-> tutup
+:dinur
+[dinur closed] (Dinur lama sekali nggak menjawab. Kacamatanya dibuka, dilap, dipakai lagi.)
+[dinur happy] Sinta, dengar. Dulu aku seumur kamu waktu mulai. Bedanya, nggak ada yang bilang ke aku: jam sembilan pulang, tidur. Jadi aku yang bilang. Jam delapan, malah.
+-> tutup
+:tutup
+[player] (Ada hal yang nggak bisa kita ubah di masa lalu orang. Tapi kadang kita dapat kesempatan mengubahnya di orang berikutnya.) <<xp+60 mood+15>>
+.
+
+=== b10_baru | Kamar sebelah | bab=10 | di=gang | jam=8-19 | jika=s_b9_sinta | jeda=24 | kartu=Bab 10
+[Citra happy] {name}, ada anak kos baru! Baru lulus, baru turun dari kereta. Kopernya lebih besar dari orangnya.
+[Fajar] Halo, Kak. Kakak yang di kamar itu, ya? Kerjanya apa, Kak? Kok dari tadi pagi di gang terus?
+[player happy] (Pertanyaan itu lagi. Dulu aku menjawabnya sambil menahan napas.)
+? Aku bikin orang baik ketemu orang yang membutuhkannya. Lewat HP. -> ibu <<mood+15>>
+? Duduk dulu. Ceritanya panjang. Kamu sudah makan? -> makan <<mood+12 social+15>>
+:ibu
+[Fajar surprised] Wah. Itu ada kerjaannya?
+[player happy] Ada. Aku juga dulu nggak percaya.
+-> tutup
+:makan
+[Fajar sad] Belum, Kak. Uangku tinggal buat sewa.
+[player happy] Aku masih punya mi dua dus. Dari orang baik. Ayo.
+-> tutup
+:tutup
+[Ibu happy] Nak, tadi Bu RT tanya lagi kerjaanmu apa. Ibu jawab sampai dia ketinggalan arisan. <<xp+100 rep+5 @cerita_tamat>>
+.

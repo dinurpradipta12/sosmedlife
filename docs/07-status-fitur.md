@@ -61,6 +61,11 @@ Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
 - **HP mode POV:** bentuknya mengikuti HP asli (ramping), tangan digambar dari model 3D buatan sendiri mengikuti warna kulit dan baju pemain (`src/render/genggam.ts`). HP mode samping di layar kecil juga dirampingkan.
 - **Hemat kuota server:** laporan statistik disimpan 5 menit, dashboard menyegarkan tiap 5 menit, data anonim dikirim tiap 2 menit, dan chat Whensapp tidak lagi memindai seluruh pesan. Besar penghematannya belum diukur di Cloudflare
 - **Tombol Pulang:** di semua tempat di luar kos, di atas tombol HP (juga di kursi pantai mode POV). Langsung ke kamar: 5 menit waktu game dari gang, kafe gang, dan ruang bersama, 10 menit dari tempat lain
+- **Cerita utama Bab 1 sampai 10:** benang merahnya pertanyaan Ibu, "Kerjaan kamu itu sebenarnya apa?". Ada 34 adegan: rival bernama Rangga, tiga klien di hari yang sama, pemain tumbang karena lembur, tender Festival Kota Bahari, Ibu dan Dika datang ke kota (Bab 5), sampai penutup di Bab 10. Bab 3 sampai 5 paling lengkap, Bab 6 sampai 10 masing-masing satu adegan. Kisah nyata Dinur (kerja sejak kelas dua SMA, lulusan SMA, lima tahun jadi desainer, 18 klien dengan 50 konten sehari, tipes tiap bulan, lalu menemukan sistem) diceritakan oleh tokoh Dinur
+- **Pilihan yang diingat:** ada tulisan "akan mengingat ini", dan kalimat tokoh berubah di bab berikutnya. Bu Tari bisa berhenti jualan sampai pemain datang membantu
+- **Cerita pribadi warga:** Raka, Kak Laras, Bu Tari, Pak Bimo, dan Dinur punya tiga cerita yang terbuka seiring kedekatan. Rangga satu
+- **Momen tenang:** di kursi pantai malam hari, telepon Ibu saat hujan, dan makan bareng penghuni kos
+- **Mengubah naskah:** edit `cerita/*.txt`, jalankan `npm run cerita`, lalu `npm test`. Caranya di `cerita/BACA.md`. Aturan di `src/core/cerita.ts`
 - **Layar tetap menyala:** layar HP tidak mati selama game terbuka, bisa dimatikan di menu Jeda
 - **Popup uang masuk:** setiap pemasukan (invoice, gaji, bonus, misi, jualan) menampilkan struk berisi jumlah, asal, dan saldo. Beberapa pembayaran sekaligus digabung dalam satu popup
 - **Mimpi:** saat tidur malam. Mimpi buruk muncul kalau ada tugas lewat atau dekat tenggat, atasan micromanage, atau suasana hati di bawah 30, paling sering tiap tiga malam: usir bayangan klien dengan senter 40 detik, ambil hantu berpesan emas untuk petunjuk tugas. Mimpi indah muncul kalau tidak ada beban, paling sering tiap empat malam. Bisa dilewati, tidak pernah mengurangi uang atau tugas, dan bisa diulang di Arkade. Aturannya di `src/core/mimpi.ts`
@@ -86,7 +91,7 @@ Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
 | Video | Tanpa suara. Disimpan di browser perangkat yang dipakai, tidak ikut pindah perangkat |
 | Lamaran kerja | Bisa dikirim dan dibalas, belum ada wawancara dan jam kantor |
 | 17 NPC | Ada obrolan ringan, belum punya misi |
-| 10 bab | Yang bisa dimainkan Bab 1 dan 2 |
+| 10 bab | Bab 1 sampai 5 punya cerita lengkap. Bab 6 sampai 10 baru satu adegan cerita per bab, sisanya syarat pencapaian |
 
 ## Antrean: brief SOCIALVILLE
 

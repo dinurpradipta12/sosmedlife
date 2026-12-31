@@ -18,7 +18,7 @@ export const cond: z.ZodType<Cond> = z.lazy(() => z.discriminatedUnion('type', [
 
 export const effect = z.discriminatedUnion('type', [
   z.object({ type: z.literal('plan'), id: str, hours: num, or: opt(str), odds: opt(num) }), z.object({ type: z.literal('game'), id: str, ok: str, no: str }), z.object({ type: z.literal('viral'), id: str }), z.object({ type: z.literal('reda') }), z.object({ type: z.literal('owe'), set: opt(num), pay: opt(num) }), z.object({ type: z.literal('sewa'), do: z.enum(['bayar', 'separuh', 'tempo', 'ibu']) }), z.object({ type: z.literal('lepas'), id: str }), z.object({ type: z.literal('tim'), do: z.enum(['gaji', 'mood', 'keluar', 'semua']), add: opt(num) }),
-  z.object({ type: z.literal('flag'), flag: str }), z.object({ type: z.literal('xp'), add: num }), z.object({ type: z.literal('reputation'), add: num }), z.object({ type: z.literal('need'), need: str, add: num }),
+  z.object({ type: z.literal('hapus'), flag: str }), z.object({ type: z.literal('ingat'), who: str }), z.object({ type: z.literal('flag'), flag: str }), z.object({ type: z.literal('xp'), add: num }), z.object({ type: z.literal('reputation'), add: num }), z.object({ type: z.literal('need'), need: str, add: num }),
   z.object({ type: z.literal('rel'), npc: str, add: num }), z.object({ type: z.literal('skill'), skill: str, add: num }), z.object({ type: z.literal('message'), from: str, text: str }), z.object({ type: z.literal('task'), task: str }),
   z.object({ type: z.literal('time'), add: num }), z.object({ type: z.literal('quota'), add: num }), z.object({ type: z.literal('woe'), id: str, hours: num.positive() }), z.object({ type: z.literal('boss'), do: z.enum(['hire', 'point', 'skip', 'done']), add: opt(num) }), z.object({ type: z.literal('chapter'), to: num }), z.object({ type: z.literal('deal'), project: str, fee: num }), z.object({ type: z.literal('weather'), value: str }), z.object({ type: z.literal('money'), add: num, label: str })
 ])
@@ -47,9 +47,10 @@ export const task = z.object({
 export type TaskDef = z.infer<typeof task>
 export const project = z.object({ id: str, title: str, client: str, baseFee: num, tasks: z.array(str), scopeChange: opt(z.object({ after: str, ask: str, options: z.array(z.object({ id: str, label: str, result: str, fee: num, rel: num, hours: num, energy: opt(num), mood: opt(num), xp: z.record(str, num) })) })) })
 export const quest = z.object({ id: str, chapter: num, title: str, desc: str, auto: cond, steps: z.array(z.object({ id: str, text: str, tip: opt(str), mark: opt(str), goal: cond })).min(1), effects: z.array(effect) })
+const ganti = z.object({ by: str, text: str, mood: opt(str), anim: opt(str), effects: opt(z.array(effect)) })
 export const dialogue = z.object({
   kind: opt(str), npc: opt(str), priority: opt(num), cond: opt(cond), once: opt(z.boolean()), special: opt(str), start: str,
-  nodes: z.record(str, z.object({ by: str, text: str, mood: opt(str), anim: opt(str), next: opt(str), end: opt(z.boolean()), effects: opt(z.array(effect)), options: opt(z.array(z.object({ t: str, next: opt(str), effects: opt(z.array(effect)), require: opt(cond), locked: opt(str) }))) }))
+  nodes: z.record(str, z.object({ by: str, text: str, mood: opt(str), anim: opt(str), next: opt(str), end: opt(z.boolean()), effects: opt(z.array(effect)), /** Said instead, when this holds. */ alih: opt(z.array(z.object({ cond, ganti }))), options: opt(z.array(z.object({ t: str, next: opt(str), effects: opt(z.array(effect)), require: opt(cond), locked: opt(str) }))) }))
 }).superRefine((d, c) => {
   if (!d.nodes[d.start]) c.addIssue({ code: 'custom', message: 'Node awal tidak ada: ' + d.start })
   for (const [id, n] of Object.entries(d.nodes)) {
@@ -58,9 +59,12 @@ export const dialogue = z.object({
   }
 })
 export type Dialogue = z.infer<typeof dialogue>
+const scene = z.object({ id: str, title: str, bab: opt(num), di: opt(z.array(str)), from: num, to: num, cond: opt(cond), jeda: opt(num), saat: opt(z.enum(['kursi', 'hujan', 'makan', 'lanjutan'])), kartu: opt(str), nada: opt(str), npc: opt(str), weight: num, arc: opt(str), place: opt(str), first: opt(z.boolean()), start: str, nodes: dialogue.shape.nodes }).refine(w => dialogue.safeParse({ start: w.start, nodes: w.nodes }).success, 'Adegan tidak utuh')
+export type Scene = z.infer<typeof scene>
+export const cerita = z.object({ list: z.array(scene), warga: z.array(scene) })
 export const look = z.object({ base: z.enum(['masc', 'femme']), skin: num, hair: opt(str), hairColor: opt(str), hijab: opt(str), hijabColor: opt(str), top: str, topColor: str, bottom: str, bottomColor: str, shoes: str, shoesColor: str, acc: str, accColor: opt(str), eyes: str, brows: str, mouth: str, eyeColor: str, mustache: opt(z.boolean()), chin: opt(z.boolean()), lens: opt(str), freckles: opt(z.boolean()), body: num, innerColor: opt(str), cuffColor: opt(str), hat: opt(str), hatColor: opt(str), over: opt(str), overColor: opt(str), bag: opt(str), bagColor: opt(str), neck: opt(str), neckColor: opt(str), extras: opt(z.array(str)), cane: opt(z.boolean()), nose: opt(str), beard: opt(z.boolean()), age: opt(z.enum(['child', 'teen', 'adult', 'middle', 'elder'])), tall: opt(num), hand: opt(str), lines: opt(z.boolean()) })
 export type Look = z.infer<typeof look>
-export const npc = z.object({ id: str, name: str, role: str, pronoun: str, personality: str, style: str, competence: num, patience: num, authority: num, budget: num, expectations: num, stress: num, workload: num, startRel: num, voice: num, vibe: opt(z.enum(['ceria', 'tenang', 'sibuk', 'malu'])), look, schedule: z.array(z.object({ from: num, to: num, place: str.nullable(), spot: opt(str), act: str })) })
+export const npc = z.object({ id: str, name: str, role: str, pronoun: str, personality: str, style: str, competence: num, patience: num, authority: num, budget: num, expectations: num, stress: num, workload: num, startRel: num, voice: num, vibe: opt(z.enum(['ceria', 'tenang', 'sibuk', 'malu'])), look, /** In town only while this holds. */ cond: opt(cond), schedule: z.array(z.object({ from: num, to: num, place: str.nullable(), spot: opt(str), act: str })) })
   .refine(n => n.schedule[0].from === 0 && n.schedule.at(-1)!.to === 24 && n.schedule.every((s, i) => !i || s.from === n.schedule[i - 1].to), 'Jadwal harus menutup 0 sampai 24 tanpa celah')
 export type NpcDef = z.infer<typeof npc>
 export const item = z.object({ id: str, name: str, cat: z.enum(['alat', 'kamar', 'baju']), price: num.min(0), slot: opt(str), prop: opt(str), kind: opt(z.enum(['floor', 'flat', 'wall', 'desk'])), many: opt(z.boolean()), desc: str, subscription: opt(z.boolean()), base: opt(z.enum(['masc', 'femme'])), wear: opt(z.object({ part: z.enum(['top', 'bottom', 'shoes', 'acc', 'hat', 'bag', 'neck']), value: str })), effect: opt(z.object({ speed: opt(num), speedSkill: opt(z.record(str, num)), comfort: opt(num), sleep: opt(num), cozy: opt(num) })) })
@@ -133,7 +137,7 @@ export const laptop = z.object({ mails: z.array(z.object({ id: str, from: str, a
 export const pets = z.object({ food: z.array(z.object({ id: str, name: str, n: num.positive(), price: num.positive() })).min(1), kinds: z.array(z.object({ id: str, name: str, price: num.positive(), desc: str, appetite: num.positive(), gift: z.record(str, num), names: z.array(str).min(1), colors: z.array(z.object({ id: str, name: str, a: str, b: str, e: str })).min(1) })).min(3) })
 export const files = {
   chapters: z.array(chapter), levels, skills, economy, items: z.array(item), npcs: z.array(npc), environments: z.record(str, environment), events: z.array(event),
-  challenges: z.record(str, challenge), tasks: z.array(task), projects: z.array(project), quests: z.array(quest), dialogues: z.record(str, dialogue), smalltalk, looks: z.record(str, look), social, kos, areas: z.array(area), ruang, decor, briefs, edits, atasan, rintangan, adu, agensi, laptop, pets
+  challenges: z.record(str, challenge), tasks: z.array(task), projects: z.array(project), quests: z.array(quest), dialogues: z.record(str, dialogue), smalltalk, looks: z.record(str, look), social, kos, areas: z.array(area), ruang, decor, briefs, edits, atasan, rintangan, adu, agensi, laptop, pets, cerita
 }
 export type FileName = keyof typeof files
 export type ContentSet = { [K in FileName]: z.infer<(typeof files)[K]> }

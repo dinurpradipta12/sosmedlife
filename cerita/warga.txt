@@ -1,0 +1,197 @@
+// Cerita pribadi warga. Terbuka saat diajak bicara, kalau hubungannya sudah cukup dekat.
+
+=== raka_c1 | Bukan cuma jaga toko | npc=raka | jika=first_income,rel:raka:34
+[raka think] Aku boleh cerita yang agak memalukan? Aku pernah keterima kerja kantoran. Bulan pertama kos di sini.
+[player surprised] Terus kenapa jaga toko?
+[raka] Aku datang telat di hari pertama. Bukan sejam. Sehari. Salah baca tanggal.
+? (Tahan tawa.) -> tahan <<raka+3>>
+? Kenapa nggak coba lagi? -> coba <<raka+4>>
+:tahan
+[raka wink] Ketawa saja. Aku juga ketawa. Sekarang.
+.
+:coba
+[raka sad] Karena di toko ini nggak ada yang bisa bilang aku gagal. Nggak ada ujiannya.
+.
+
+=== raka_c2 | Map cokelat | npc=raka | jika=s_raka_c1,rel:raka:48
+[raka] Lihat ini. Map cokelat. Isinya lamaran. Sebelas. Nggak ada yang kukirim.
+? Kirim satu. Sekarang, di depanku. -> kirim <<@raka_melamar raka+8 ingat:Raka>>
+? Kamu mau apa sebenarnya, Ka? -> mau <<@raka_jujur raka+8 ingat:Raka>>
+:kirim
+[raka surprised] Sekarang?! Tunggu. Tanganku keringatan. ... Sudah. Ya ampun, sudah.
+.
+:mau
+[raka think] ...Toko sendiri. Yang raknya kususun sesukaku. Aku belum pernah bilang ini keras-keras.
+[raka happy] Aneh. Setelah diucapkan, kok kedengarannya bisa.
+.
+
+=== raka_c3 | Papan nama | npc=raka | jika=s_raka_c2,rel:raka:62
+[raka happy ?raka_melamar] Aku keterima! Terus kutolak. Dengar dulu! Pas keterima, aku baru sadar yang kumau itu toko ini. Yang punya mau menyewakannya ke aku.
+[raka happy] Yang punya toko mau pensiun. Dia tanya, siapa yang mau meneruskan. Tanganku naik sebelum otakku mikir.
+[raka] Aku butuh papan nama. Bayarannya, dua dus mi. Seperti dulu.
+[player happy] Tiga dus. Sekarang aku mahal. <<raka+10 mood+14 xp+30 @raka_punya_toko>>
+.
+
+=== laras_c1 | Kenapa kafe | npc=laras | jika=opening_done,rel:laras:28
+[laras think] Orang selalu tanya kenapa aku buka kafe. Jawaban bagusnya, suka kopi. Jawaban benarnya, aku nggak tahan rumah yang sepi.
+? Sepi kenapa, Kak? -> sepi <<laras+4>>
+? Di sini selalu ramai, kok. -> ramai <<laras+3>>
+:sepi
+[laras] Dulu berempat. Sekarang tinggal aku. Yang lain merantau, seperti kamu.
+.
+:ramai
+[laras happy] Iya. Makanya aku tutupnya selalu telat. Jangan bilang Bagas, nanti minta lembur.
+.
+
+=== laras_c2 | Buku utang | npc=laras | jika=s_laras_c1,rel:laras:42
+[laras sad] Aku mau kasih lihat sesuatu. Buku kas. Tiga bulan ini merah terus. Yang ramai itu fotonya, belum kasnya.
+? Kita lihat menu mana yang paling laku, buang sisanya. -> menu <<@laras_menu laras+9 ingat:Kak_Laras skill:analitik:6>>
+? Naikkan harga sedikit, tapi jelaskan alasannya. -> harga <<@laras_harga laras+9 ingat:Kak_Laras skill:menulis:6>>
+:menu
+[laras surprised] Dari dua puluh tiga menu, yang dipesan cuma enam? Aku beli sirup leci buat siapa selama ini?
+.
+:harga
+[laras think] Jelaskan alasannya ... jadi bukan minta maaf, tapi cerita. Oke. Itu lebih enak.
+.
+
+=== laras_c3 | Tinta hitam | npc=laras | jika=s_laras_c2,rel:laras:56
+[laras happy] Lihat! Bulan ini hitam! Tipis, tapi hitam!
+[laras ?laras_menu] Enam menu. Sirup lecinya kujadikan hadiah, nggak ada yang mau juga.
+[laras] Aku tulis di papan, "Harga naik dua ribu supaya Bagas tetap di sini." Ada yang bayar lebih. Bagas nangis di belakang mesin.
+[laras] Kamu tahu apa yang lucu? Aku sekarang tutup tepat waktu. Rumahnya masih sepi, tapi aku sudah nggak takut pulang. <<laras+10 mood+12 xp+30>>
+.
+
+=== tari_c1 | Resep yang dicoret | npc=tari | jika=first_income,rel:tari:30
+[tari think] Resep bolu ini punya ibu saya. Lihat, ada yang dicoret. Beliau nggak pernah bilang kenapa.
+? Mungkin itu rahasianya, Bu. -> rahasia <<tari+4>>
+? Ibu pernah coba yang dicoret? -> coba <<tari+5>>
+:rahasia
+[tari happy] Bisa jadi. Atau tumpahan santan. Ibu saya orangnya begitu.
+.
+:coba
+[tari surprised] Belum. Tiga puluh tahun, kok nggak kepikiran, ya.
+.
+
+=== tari_c2 | Anak yang jauh | npc=tari | jika=s_tari_c1,rel:tari:44
+[tari neutral] Anak Ibu seumur kamu. Kerja di kapal. Kalau sinyalnya ada, dia tanya, "Ibu masih bikin kue?" Ibu jawab masih. Itu saja obrolannya.
+? Kita rekam video Ibu bikin kue, buat dia. -> video <<@tari_video tari+12 ingat:Bu_Tari waktu+30>>
+? Mungkin dia kangen, tapi nggak tahu cara bilangnya. -> kangen <<@tari_kangen tari+9 ingat:Bu_Tari>>
+:video
+[tari happy] Buat dia saja? Nggak diunggah? ... Boleh. Sebentar, Ibu ganti kerudung.
+.
+:kangen
+[tari closed] Iya, ya. "Ibu masih bikin kue?" Ternyata itu artinya.
+.
+
+=== tari_c3 | Bolu yang dicoret | npc=tari | jika=s_tari_c2,rel:tari:58
+[tari happy ?tari_video] Anak Ibu telepon! Dua jam! Videonya ditonton satu kapal. Koki kapalnya minta resep.
+[tari happy] Anak Ibu telepon. Ibu bilang duluan, "Ibu kangen." Dia diam, terus nangis. Ibu juga. Pulsanya habis.
+[tari] Oh iya, yang dicoret itu sudah Ibu coba. Garam. Sejumput. Rasanya persis bolu Ibu saya dulu.
+[tari] Jadi bukan salah tulis. Beliau cuma nggak mau ada yang tahu rahasianya. Jangan bilang siapa-siapa, ya. <<tari+10 mood+14 xp+30 hunger+12>>
+.
+
+=== bimo_c1 | Dua puluh dua murid | npc=bimo | jika=class_done,rel:bimo:24
+[bimo think] Kelas pertama Ruang Sosmed dulu isinya dua puluh dua orang. Kursinya pinjam dari balai RT.
+? Sekarang mereka di mana, Pak? -> mana <<bimo+4>>
+? Kenapa Bapak mengajar? -> kenapa <<bimo+4>>
+:mana
+[bimo happy] Macam-macam. Ada yang punya agensi, ada yang jual lele. Yang jual lele kontennya paling bagus.
+.
+:kenapa
+[bimo] Karena dulu saya belajar sendirian, dan itu lama sekali.
+.
+
+=== bimo_c2 | Akun yang dihapus | npc=bimo | jika=s_bimo_c1,rel:bimo:38
+[bimo sad] Kamu pernah cari nama saya di internet? Tidak ada apa-apa, kan. Dulu ada. Dua ratus ribu pengikut. Saya hapus.
+? Kenapa dihapus, Pak? -> kenapa <<bimo+6>>
+? Bapak nggak perlu cerita kalau berat. -> pelan <<bimo+9 @bimo_dijaga ingat:Pak_Bimo>>
+:kenapa
+[bimo] Anak saya ulang tahun. Saya sibuk mencari sudut foto kuenya. Lilinnya keburu habis. Dia tanya, "Boleh ditiup sekarang, Pak?"
+.
+:pelan
+[bimo neutral] Terima kasih. Jarang ada yang bilang begitu.
+[bimo] Singkatnya, saya punya dua ratus ribu penonton di hari ulang tahun anak saya, dan satu-satunya yang nggak hadir itu saya.
+.
+
+=== bimo_c3 | Lilin kedua puluh | npc=bimo | jika=s_bimo_c2,rel:bimo:52
+[bimo happy] Anak saya kemarin dua puluh tahun. Kuenya dari Bu Tari. HP saya tinggal di rumah.
+[player happy] Nggak ada fotonya, Pak?
+[bimo wink] Tidak ada. Makanya saya ingat semuanya. Lilinnya biru. Satu miring.
+[bimo] Kamu boleh bikin konten setiap hari. Tapi simpan beberapa hari yang cuma buat kamu, ya. <<bimo+10 mood+14 xp+30 skill:strategi:8>>
+.
+
+=== dinur_c1 | Lulusan SMA | npc=dinur | jika=kerja_dinur,rel:dinur:18
+[dinur] Kamu wisuda tahun ini, ya? Fotonya bagus. Aku nggak punya foto begitu.
+[player surprised] Hilang?
+[dinur happy] Nggak pernah ada. Aku lulusan SMA. Nggak kuliah.
+? Tapi kamu jago banget. -> jago <<dinur+4>>
+? Pernah minder? -> minder <<dinur+6>>
+:jago
+[dinur] Klien nggak pernah tanya ijazahku. Mereka tanya hasilnya. Untung hasilnya bisa dipelajari.
+.
+:minder
+[dinur think] Sering. Apalagi kalau satu ruangan isinya gelar semua. Sampai suatu hari mereka diam, nunggu pendapatku. Ya sudah, aku ngomong.
+.
+
+=== dinur_c2 | Kelas dua SMA | npc=dinur | jika=s_dinur_c1,rel:dinur:34
+[dinur think] Aku mulai kerja dari kelas dua SMA. Desain grafis. Bukan karena passion, ya. Karena orang tuaku susah, dan sekolahku harus ada yang bantu bayar.
+[dinur] Pagi sekolah, malam bikin desain. Pernah spanduk orang kucetak dengan rumus kimia di pojoknya. Kebawa dari PR.
+? Orang tuamu tahu? -> tahu <<dinur+7 ingat:Dinur @dinur_orangtua>>
+? Capek, nggak? -> capek <<dinur+6 ingat:Dinur>>
+:tahu
+[dinur sad] Tahu. Ibuku selalu taruh teh di samping komputer, nggak bilang apa-apa. Kadang tehnya sudah dingin dan aku baru sadar.
+[dinur happy] Sampai sekarang aku lebih suka teh dingin.
+.
+:capek
+[dinur] Capek. Tapi waktu bayar SPP pakai uang sendiri, pulangnya aku jalan kaki sambil senyum. Orang kira aku kenapa-kenapa.
+.
+
+=== dinur_c3 | Pindah jalur | npc=dinur | jika=s_dinur_c2,rel:dinur:50
+[dinur] Lima tahun aku jadi desainer. Enak, aman. Terus aku sadar, desainku bagus, tapi nggak ada yang lihat.
+[dinur] Dari situ aku masuk digital marketing. Lalu nyangkut di media sosial, sampai sekarang.
+? Nggak takut mulai dari nol lagi? -> nol <<dinur+6>>
+? Kalau bisa ketemu dirimu yang kelas dua SMA, mau bilang apa? -> bilang <<dinur+10>>
+:nol
+[dinur happy] Nggak pernah nol. Mata desainerku ikut. Yang kamu pelajari itu nggak hilang, cuma ganti meja.
+-> tutup
+:bilang
+[dinur closed] ...Tidur.
+[dinur happy] Terus, "Tehnya diminum, nanti dingin." <<mood+10>>
+-> tutup
+:tutup
+[dinur] Kamu orang pertama di tim yang dengar versi lengkapnya. Jangan dijadikan konten. ... Ya, boleh, deh. Yang bagian spanduk saja. <<dinur+10 xp+30 mood+8 @dinur_dekat>>
+.
+
+=== rangga_c1 | Dua belas ribu | npc=rangga | jika=rangga_tidur,rel:rangga:20
+[rangga happy ?rangga_rekan] Bos! Eh, jangan panggil bos, ya? Oke. {name}. Aku tidur delapan jam semalam. Rasanya kayak curang.
+[rangga] Aku sudah hapus yang palsu. Tinggal dua belas ribu. Waktu angkanya turun, kukira aku bakal nangis. Ternyata aku ketiduran.
+? Dan yang tersisa? -> sisa <<rangga+6>>
+? Bangga sama kamu, Ga. -> bangga <<rangga+8>>
+:sisa
+[rangga surprised] Mereka komentar beneran. Pakai kalimat. Ada yang tanya kabar.
+.
+:bangga
+[rangga closed] Sudah lama nggak ada yang bilang itu ke aku, bukan ke angkanya.
+.
+
+=== ibu_kota | Ibu di Bahari | npc=ibu | jika=keluarga_datang
+[ibu happy] Kotamu ramai, ya. Tadi ada yang menyapa Ibu, "Ibunya {name}, ya?" Ibu jadi orang terkenal.
+? Mau aku tunjukkan apa lagi, Bu? -> apa <<ibu+5 social+6>>
+? Ibu capek? -> capek <<ibu+5 mood+4>>
+:apa
+[ibu] Tempat kamu biasanya duduk kalau lagi sedih. Biar Ibu tahu harus membayangkan yang mana.
+.
+:capek
+[ibu wink] Ibu ini naik kereta sebelas jam sama Dika. Setelah itu, nggak ada yang capek.
+.
+
+=== dika_kota | Dika di Bahari | npc=dika | jika=keluarga_datang
+[dika happy] Kak, di sini ada kucing gendut namanya Oyen. Aku mau pindah ke sini.
+? Sekolahmu gimana? -> sekolah <<dika+4>>
+? Tanya Ibu dulu. -> ibu <<dika+4 mood+4>>
+:sekolah
+[dika think] Oyen nggak sekolah, dan lihat, hidupnya bagus.
+.
+:ibu
+[dika sad] Ibu bilang, "Tanya Kakak." Kalian ini kerja sama, ya?
+.

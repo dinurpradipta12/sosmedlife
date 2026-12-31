@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { blip, express, feeling, play, playing, songName } from '../audio'
 import { C } from '../core/content'
 import * as W from '../core/rintangan'
+import { adegan } from '../core/cerita'
 import * as X from '../core/kasus'
 import * as E from '../core/engine'
 import type { Mood } from '../render/face'
@@ -50,7 +51,7 @@ export function ActionMenu() {
 /** Opens waiting trouble as a conversation, once the player has a free moment. */
 export function Trouble() {
   const { g, mut, set, ...s } = useStore(), id = g?.woes?.ask, game = g?.woes?.game, idle = !!game && !id && !busy({ g, mut, set, ...s } as never), free = !!id && !busy({ g, mut, set, ...s } as never) && !s.menu && !g?.rewards?.length
-  useEffect(() => { if (!free) return; const t = setTimeout(() => { if (!W.def(id!)) { mut(W.done); return } play('warn'); const tree = W.talk(useStore.getState().g!, id!); mut(x => E.apply(x, tree.nodes[tree.start].effects)); set({ talk: { id: 'woe', tree, node: tree.start } }) }, 900); return () => clearTimeout(t) }, [free, id]) // eslint-disable-line
+  useEffect(() => { if (!free) return; const t = setTimeout(() => { if (!W.def(id!)) { mut(W.done); return } const cer = adegan(id!); play(cer ? 'open' : 'warn'); const tree = W.talk(useStore.getState().g!, id!); mut(x => E.apply(x, tree.nodes[tree.start].effects)); set({ talk: { id: 'woe', tree, node: tree.start, ...(cer ? { judul: cer.title, kartu: cer.kartu, nada: cer.nada } : {}) } }) }, 900); return () => clearTimeout(t) }, [free, id]) // eslint-disable-line
   useEffect(() => { if (idle) { play('open'); set({ challenge: { kind: 'kasus', id: game!.id } }) } }, [idle, game?.id]) // eslint-disable-line
   return null
 }
@@ -65,8 +66,10 @@ export function Talk() {
   const to = (id?: string) => { if (!id) return end(); mut(x => E.apply(x, talk!.tree.nodes[id].effects)); set({ talk: { ...talk!, node: id } }) }
   const next = () => { if (!full) return setN(text.length); if (proj) { if (result) end(); return } if (node.options) return; play('tap'); node.next ? to(node.next) : end() }
   const nx = useRef(next); nx.current = next; useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.key === ' ' || e.key === 'Enter') && !(e.target as HTMLElement).closest('.replies button')) { e.preventDefault(); nx.current() } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
-  const opts = proj ? (result ? null : proj.scopeChange!.options.map(o => ({ t: o.label, ok: true, why: '', run: () => { let r = ''; mut(x => { r = E.resolveScope(x, proj.id, o.id) }); setResult(r); play('tap') } }))) : node.options?.map(o => { const ok = !o.require || E.check(g!, o.require); return { t: o.t, ok, why: o.locked ?? '', run: () => { play('tap'); mut(x => E.apply(x, o.effects)); to(o.next) } } })
+  const kepala0 = !!talk!.judul
+  const opts = proj ? (result ? null : proj.scopeChange!.options.map(o => ({ t: o.label, ok: true, why: '', run: () => { let r = ''; mut(x => { r = E.resolveScope(x, proj.id, o.id) }); setResult(r); play('tap') } }))) : node.options?.filter(o => o.locked || !kepala0 || !o.require || E.check(g!, o.require)).map(o => { const ok = !o.require || E.check(g!, o.require); return { t: o.t, ok, why: o.locked ?? '', run: () => { play('tap'); mut(x => E.apply(x, o.effects)); to(o.next) } } })
   const spoke = useRef<string | undefined>(undefined); if (npc || C.looks[by]) spoke.current = by; const other = spoke.current ?? talk!.npc ?? Object.values(talk!.tree.nodes).find(x => x.by !== 'player')?.by, look = other ? C.looks[other] : undefined, mine = by === 'player', extra = { anim: node.anim, mood: node.mood as Mood | undefined }
-  return <div className={`talk ${talk!.tree.kind ?? ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('.replies')) next() }}>{full && opts && <div className="replies">{opts.map((o, i) => <button key={i} disabled={!o.ok} onClick={o.run}>{o.t}{!o.ok && <small>{o.why}</small>}</button>)}</div>}<Suspense fallback={null}><Portraits left={look ? { look, ...(mine ? {} : extra) } : null} right={{ look: g!.look, ...(mine ? extra : {}) }} on={mine ? 'right' : 'left'} /></Suspense><div className="speech" role="dialog" aria-label={`${who} berkata`}><b className={`who ${by === 'player' ? 'me' : ''}`}>{who}</b><p aria-live="polite" aria-label={text}>{text.slice(0, n)}<span className="unsaid">{text.slice(n)}</span></p>{full && !opts && <span className="more" aria-hidden="true" />}</div></div>
+  const kepala = talk!.judul ?? (talk!.id.startsWith('s_') ? C.cerita.warga.find(s => 's_' + s.id === talk!.id)?.title : undefined)
+  return <div className={`talk ${talk!.tree.kind ?? ''} ${kepala ? 'cerita' : ''}`} onClick={e => { if (!(e.target as HTMLElement).closest('.replies')) next() }}>{talk!.kartu && talk!.node === talk!.tree.start && <div className="bab-kartu" aria-hidden="true"><b>{talk!.kartu}</b><span>{C.chapters.find(c => talk!.kartu === `Bab ${c.id}`)?.title}</span><i>{talk!.judul}</i></div>}{kepala && <div className="cerita-judul"><Icon n={talk!.nada === 'telepon' ? 'phone' : 'chat'} size={18} />{talk!.nada === 'telepon' ? `Telepon: ${kepala}` : kepala}</div>}{full && opts && <div className="replies">{opts.map((o, i) => <button key={i} disabled={!o.ok} onClick={o.run}>{o.t}{!o.ok && <small>{o.why}</small>}</button>)}</div>}<Suspense fallback={null}><Portraits left={look ? { look, ...(mine ? {} : extra) } : null} right={{ look: g!.look, ...(mine ? extra : {}) }} on={mine ? 'right' : 'left'} /></Suspense><div className="speech" role="dialog" aria-label={`${who} berkata`}><b className={`who ${by === 'player' ? 'me' : ''}`}>{who}</b><p aria-live="polite" aria-label={text}>{text.slice(0, n)}<span className="unsaid">{text.slice(n)}</span></p>{full && !opts && <span className="more" aria-hidden="true" />}</div></div>
 }
 export { busy }
