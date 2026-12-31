@@ -6,6 +6,7 @@ import * as X from '../core/kasus'
 import * as E from '../core/engine'
 import type { Mood } from '../render/face'
 import { speaking } from '../render/speaking'
+import { stage } from '../render/stage'
 import { busy, useStore } from '../store'
 import { isTouch, vh, vw } from '../rotate'
 import { Pad } from './Pad'
@@ -29,6 +30,7 @@ export function Hud() {
     <button className="gear round" onClick={() => { play('open'); open('pause') }} aria-label="Jeda dan pengaturan"><Icon n="gear" /></button><MiniMap /></>}
     {panel !== 'phone' && <button className="cam-btn round" onClick={() => { play('open'); open('kamera') }} aria-label="Buka kamera HP"><Icon n="camera" size={26} /></button>}
     {panel !== 'phone' && g!.place === 'room' && <button className="tata" onClick={() => { play('open'); open('decor') }}><Icon n="sofa" size={24} />Tata kamar</button>}
+    {!panel && g!.place !== 'room' && <button className="tata pulang" onClick={() => stage?.pulang()} aria-label="Pulang ke kos"><Icon n="home" size={24} />Pulang</button>}
     <Todo />
     {panel !== 'phone' && (W.active(g!).length > 0 || (g!.stats.debt ?? 0) > 0) && <div className="woes">{(g!.stats.debt ?? 0) > 0 && <button className="sewa-chip" onClick={() => { play('open'); open('phone', 'dompet') }}><Icon n="wallet" size={18} /><b>Sewa nunggak</b>{X.daysLeft(g!) > 1 ? `${X.daysLeft(g!)} hari lagi` : 'hari terakhir'}</button>}{W.active(g!).map(o => { const n = C.rintangan.names[o.id], h = Math.ceil((o.until - g!.minutes) / 60); return <span key={o.id} title={n.d}><Icon n={n.i} size={18} /><b>{n.t}</b>{o.id === 'ngantuk' ? 'tidur dulu, ya' : `${h} jam lagi`}</span> })}</div>}
     {!panel && isTouch() && <Pad />}
