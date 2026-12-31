@@ -6,7 +6,7 @@ import { adIn, count, loadPic, SLOTS, useSponsor, type Ad } from '../sponsor'
 import { bake, ball, box, cyl, slab } from './town/kit'
 const FRAME: Record<string, { w: number; h: number; y: number }> = { baliho: { w: 2.3, h: 2.3 * 9 / 16, y: 1.72 }, poster: { w: 0.84, h: 1.12, y: 0.98 }, kafe: { w: 0.9, h: 0.9, y: 0 } }
 /** Where the cafe sign goes: over its door in the alley, and on the wall inside. */
-const CAFE: Record<string, { x: number; y: number; z: number; s: number }> = { gang: { x: 3.46, y: 3.36, z: -1.7, s: 1.02 }, cafe: { x: -1.6, y: 1.62, z: -2.73, s: 1 } }
+const CAFE: Record<string, { x: number; y: number; z: number; s: number }> = { gang: { x: 3.46, y: 3.36, z: -6.9, s: 1.02 }, cafe: { x: -1.6, y: 1.62, z: -2.73, s: 1 } }
 const stand = (kind: string) => bake(() => { const f = FRAME[kind], b = f.y - f.h / 2
   if (kind === 'baliho') { for (const s of [-0.95, 0.95]) { cyl(s, 0, -0.03, 0.065, b + 0.2, '#6d6276'); cyl(s, 0, -0.03, 0.12, 0.1, '#4f4858') } box(0, b - 0.09, -0.03, f.w + 0.2, f.h + 0.18, 0.09, '#8a5a3c', 0.05); slab(0, f.y + f.h / 2 + 0.09, 0.02, f.w + 0.34, 0.07, 0.22, '#e98a5a'); for (const s of [-0.7, 0, 0.7]) { slab(s, f.y + f.h / 2 + 0.16, 0.12, 0.03, 0.03, 0.24, '#4f4858'); ball(s, f.y + f.h / 2 + 0.16, 0.25, 0.06, '#ffe39a') } }
   else if (kind === 'poster') { for (const s of [-0.34, 0.34]) slab(s, 0, 0, 0.07, b, 0.09, '#6d6276'); box(0, 0, 0, 0.9, 0.07, 0.26, '#4f4858', 0.03); box(0, b - 0.06, -0.02, f.w + 0.14, f.h + 0.14, 0.09, '#5b8f86', 0.05); slab(0, f.y + f.h / 2 + 0.07, 0.01, f.w + 0.24, 0.05, 0.2, '#fff6e2') }

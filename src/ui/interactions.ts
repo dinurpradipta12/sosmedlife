@@ -5,6 +5,8 @@ import * as E from '../core/engine'
 import * as A from '../core/pet'
 import * as M from '../core/mimpi'
 import * as H from '../core/pindah'
+import * as K from '../core/sampingan'
+import { mulai as antar } from '../kurir'
 import { useSponsor } from '../sponsor'
 import type { Go } from '../core/tugas'
 import type { Spot } from '../core/schema'
@@ -19,6 +21,9 @@ function sleep(nap: boolean) {
 }
 export function openComputer(tab = '') { const st = stage!; st.useSpot(st.spot('desk'), () => { st.type(true); S().mut(g => { E.setFlag(g, 'opened_laptop'); E.update(g) }); play('ketik'); if (!tab) clearDesk(); S().open('computer', tab) }) }
 export function closePanel() { play('close'); S().open(null); stage?.type(false) }
+/** Start an odd job where it happens. */
+export function kerja(k: K.Kerja) { S().open(null); stage?.phone(false); if (k === 'antar') antar(); else S().set({ challenge: { kind: 'main', id: 'shift_' + k }, menu: null }) }
+const shift = (k: K.Kerja) => (s: Spot, g: E.GameState): Item | null => { const why = K.alasan(g, k); return { label: K.KERJA[k].title, note: why ?? `Dibayar sampai ${E.rupiah(K.KERJA[k].max)}, sisa ${K.jatah(g)} kerjaan hari ini`, disabled: !!why, run: () => stage!.useSpot(s, () => kerja(k)) } }
 const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   work: () => ({ label: 'Buka laptop', note: 'Email, tugas, rencana konten', run: () => openComputer() }),
   sleep: (_, g) => { const h = E.hour(g.minutes), ok = h >= 19 || h < 5 || g.needs.energy < 45; return { label: 'Tidur sampai pagi', note: ok ? 'Bangun jam 7' : 'Belum mengantuk', disabled: !ok, run: () => sleep(false) } },
@@ -29,6 +34,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   read: s => ({ label: 'Baca buku', note: '45 menit, menambah keahlian', run: () => stage!.useSpot(s, () => { play('halaman'); setTimeout(() => play('halaman'), 1300); stage!.emote('listen', 2.4, 'happy', () => S().mut(E.read)) }) }),
   decorate: s => ({ label: 'Atur kamar', run: () => stage!.useSpot(s, () => S().open('decor')) }),
   warung: s => ({ label: 'Lihat isi toko', run: () => stage!.useSpot(s, () => S().open('warung')) }),
+  shift_toko: shift('toko'), shift_kafe: shift('kafe'), shift_antar: shift('antar'),
   map: s => ({ label: 'Lihat peta kota', note: 'Pindah ke kawasan lain', run: () => stage!.useSpot(s, () => S().open('peta')) }),
   jog: s => ({ label: 'Jogging 30 menit', note: 'Suasana hati naik, sedikit lelah', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Tiga putaran kemudian' }); setTimeout(() => { S().mut(E.jog); S().set({ fade: null }); stage!.emote('cheer', 1.6, 'happy') }, 900) }) }),
   inspire: s => ({ label: 'Cari ide di sini', note: '25 menit, menambah strategi', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.4, 'think', () => S().mut(E.inspire))) }),
@@ -55,7 +61,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   santai: s => ({ label: s.id === 'balkon' ? 'Nikmati angin sore' : 'Duduk santai', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.6, 'happy', () => S().mut(g => H.relax(g, s.id)))) }),
   loteng: s => ({ label: 'Baca di loteng', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Naik ke loteng' }); setTimeout(() => { S().set({ fade: null }); stage!.loft(() => { play('halaman'); S().mut(g => H.relax(g, 'loteng')) }) }, 500) }) }),
   mandi: s => ({ label: 'Mandi', note: '20 menit, badan segar', run: () => stage!.useSpot(s, () => { play('pintu'); S().set({ fade: 'Mandi sebentar' }); setTimeout(() => { S().mut(g => H.relax(g, 'mandi')); S().set({ fade: null }); play('tutup'); stage!.emote('cheer', 1.6, 'happy') }, 1300) }) }),
-  exit: s => ({ label: s.label === 'Pintu keluar' ? 'Keluar ke gang' : s.label.startsWith('Keluar') ? s.label : `Masuk ke ${s.label}`, run: () => stage!.useSpot(s, () => stage!.leave(s)) })
+  exit: (s, g) => { const far = C.areas.find(a => a.id === s.exit!.to && a.id !== 'gang'); if (far) { const ok = E.areaOpen(g, far.id); return { label: `Jalan kaki ke ${far.name}`, note: ok ? '5 menit' : `${far.need} dulu`, disabled: !ok, run: () => stage!.useSpot(s, () => stage!.leave(s)) } } return { label: s.label === 'Pintu keluar' ? 'Keluar ke gang' : s.label.startsWith('Keluar') ? s.label : `Masuk ke ${s.label}`, run: () => stage!.useSpot(s, () => stage!.leave(s)) } }
 }
 /** Sends the player to where a task happens: the desk, a person, a door on the way there, or the right app. */
 export function goDo(go: Go) {
@@ -64,7 +70,7 @@ export function goDo(go: Go) {
   if (!place) { S().mut(q => E.toast(q, 'Orangnya sedang istirahat. Coba lagi nanti.')); return }
   if (place === g.place) { if (k === 'npc') talkNpc(a); else if (home) openComputer(); else interact(st.spot(b), x, y); return }
   // one door at a time inside the neighbourhood, the town map for anything further
-  const door = st.env.spots.find(s => s.exit?.to === place) ?? (E.areaOf(place) === E.areaOf(g.place) || place === 'room' ? st.env.spots.find(s => s.exit?.to === 'gang') : undefined); if (door) st.useSpot(door, () => st.leave(door)); else S().open('peta')
+  const door = st.env.spots.find(s => s.exit?.to === place && (!C.areas.some(a => a.id === place) || E.areaOpen(g, place))) ?? (E.areaOf(place) === E.areaOf(g.place) || place === 'room' ? st.env.spots.find(s => s.exit?.to === 'gang') : undefined); if (door) st.useSpot(door, () => st.leave(door)); else S().open('peta')
 }
 /** Tapping your pet. */
 export function petMenu(id: string, x: number, y: number) {

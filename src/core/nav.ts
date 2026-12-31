@@ -28,7 +28,7 @@ export function nearestFree(g: Grid, x: number, z: number): P2 {
   for (let r = 1; r < Math.max(g.w, g.h) && !best; r++) for (let j = cj - r; j <= cj + r; j++) for (let i = ci - r; i <= ci + r; i++) { if (i < 0 || j < 0 || i >= g.w || j >= g.h || g.blocked[j * g.w + i]) continue; const c = center(g, i, j), d = Math.hypot(c[0] - x, c[1] - z); if (d < bd) { bd = d; best = c } }
   return best ?? [0, 0]
 }
-function clear(g: Grid, a: P2, b: P2) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / (g.cell * 0.4)); for (let i = 0; i <= n; i++) if (!isFree(g, a[0] + ((b[0] - a[0]) * i) / (n || 1), a[1] + ((b[1] - a[1]) * i) / (n || 1))) return false; return true }
+function clear(g: Grid, a: P2, b: P2) { const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / (g.cell * 0.15)); for (let i = 0; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / (n || 1), z = a[1] + ((b[1] - a[1]) * i) / (n || 1); if (!isFree(g, x, z) || (i && i < n && !(isFree(g, x + 0.015, z) && isFree(g, x - 0.015, z) && isFree(g, x, z + 0.015) && isFree(g, x, z - 0.015)))) return false } return true }
 /** A* with string pulling. Returns [] when unreachable. */
 export function findPath(g: Grid, from: P2, to: P2): P2[] {
   const s = nearestFree(g, ...from), e = nearestFree(g, ...to), [si, sj] = idx(g, ...s), [ei, ej] = idx(g, ...e), N = g.w * g.h, start = sj * g.w + si, goal = ej * g.w + ei

@@ -9,6 +9,7 @@ import { Pets } from './pets'
 import { Crowd } from './crowd'
 import { Boards } from './iklan'
 import { move, useRoom } from '../net'
+import { langkah, target } from '../kurir'
 import { buildGrid, findPath, isFree, nearestFree, type Grid, type P2 } from '../core/nav'
 import type { Environment, Spot } from '../core/schema'
 import { play, step as footstep } from '../audio'
@@ -43,6 +44,8 @@ export class Stage {
     void props().then(P => { const mk = (k: string, f: (m: THREE.Object3D) => void) => { const m = new THREE.Mesh(P.get(k)!, this.world ? (this.world.group.children.find(o => (o as THREE.Mesh).material) as THREE.Mesh).material : new THREE.MeshLambertMaterial({ vertexColors: true })); f(m); const g = new THREE.Group(); g.add(m); this.held[k] = g }; mk('phone', m => { m.position.set(0, 0.115, 0.055); m.rotation.set(0.1, Math.PI, 0) }); mk('mug', m => { m.position.set(0, 0.09, 0.05); m.scale.setScalar(1.1) }) })
   }
   get g() { return useStore.getState().g! }
+  /** Other players can be here: always in the shared living room, elsewhere once connected. */
+  get shared() { return this.envId === 'bersama' || (!!this.envId && useRoom.getState().place === this.envId) }
   // ------------------------------------------------------------ scene loading
   async sync(force = false) {
     const g = useStore.getState().g; if (!g) return; if (this.loading) { this.again = true; return }
@@ -90,7 +93,7 @@ export class Stage {
   seatBy(q: { x: number; z: number }): string | null {
     const on = (a: { x: number; z: number } | null | undefined) => !!a && Math.hypot(a.x - q.x, a.z - q.z) < 0.4
     for (const [id, n] of this.npcs) if (n.place === this.envId && (on(n.seated) || on(n.aim))) return C.npcs.find(x => x.id === id)!.name
-    if (this.envId === 'bersama') for (const o of this.crowd.list()) if (o.seated && on(o)) return o.name
+    if (this.shared) for (const o of this.crowd.list()) if (o.seated && on(o)) return o.name
     return null
   }
   private taken(q: { x: number; z: number }) { const who = this.seatBy(q); if (!who) return false; useStore.getState().mut(g => E.toast(g, `Kursi ini dipakai ${who}. Pilih kursi lain, ya.`)); return true }
@@ -119,7 +122,7 @@ export class Stage {
   type(on: boolean) { const p = this.player; if (!p.seated) return; p.idle = on ? 'typing' : 'seatedIdle'; p.c.play(p.idle) }
   leave(s: Spot) { const st = useStore.getState(); play('pintu'); setTimeout(() => play('tutup'), 620); st.set({ fade: C.environments[s.exit!.to].name }); setTimeout(() => { this.pendingSpawn = s.exit!.spot; st.mut(g => { g.place = s.exit!.to; E.pass(g, 5); E.update(g) }); this.arrive(s.exit!.to) }, 380) }
   /** Ride to another part of town. */
-  travel(to: string) { const st = useStore.getState(), a = C.areas.find(x => x.id === to)!; play('open'); st.set({ fade: a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, a.minutes); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
+  travel(to: string) { const st = useStore.getState(), a = C.areas.find(x => x.id === to) ?? { name: C.environments[to].name, minutes: 10 }; play('open'); this.phone(false); st.set({ fade: a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, a.minutes); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
   /** Lift the curtain only when the new place is really standing. */
   private arrive(to: string, tries = 0) { if (this.envId === to && !this.loading) { setTimeout(() => useStore.setState({ fade: null }), 220); return } if (!this.loading) void this.sync(); if (tries > 400) { useStore.setState({ fade: null }); return } setTimeout(() => this.arrive(to, tries + 1), 80) }
   /** Where neighbours come from: a door, or the bus stop. */
@@ -130,7 +133,7 @@ export class Stage {
   near(): { kind: 'npc'; id: string } | { kind: 'pet'; id: string; name: string } | { kind: 'guest'; id: string; name: string } | { kind: 'spot'; spot: Spot } | null {
     if (!this.ready || !this.env || this.builder.on || this.lens.on) return null; const p = this.player.pos; let best: { d: number; r: NonNullable<ReturnType<Stage['near']>> } | null = null
     for (const [id, n] of this.npcs) { if (n.place !== this.envId || !n.c.group.visible || n.spot === 'leaving') continue; const d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z) - (n.spot?.startsWith('counter') ? 0.7 : 0); if (d < 1.45 && (!best || d < best.d)) best = { d, r: { kind: 'npc', id } } }
-    if (this.envId === 'bersama') for (const q of this.crowd.list()) { const d = Math.hypot(q.x - p.x, q.z - p.z) + 0.15; if (d < 1.35 && (!best || d < best.d)) best = { d, r: { kind: 'guest', id: q.id, name: q.name } } }
+    if (this.shared) for (const q of this.crowd.list()) { const d = Math.hypot(q.x - p.x, q.z - p.z) + 0.15; if (d < 1.35 && (!best || d < best.d)) best = { d, r: { kind: 'guest', id: q.id, name: q.name } } }
     for (const s of this.env.spots) { if (s.seat && this.seatBy(s.seat)) continue; const d = Math.hypot(s.at[0] - p.x, s.at[1] - p.z) + 0.1; if (d < 1.05 && (!best || d < best.d)) best = { d, r: { kind: 'spot', spot: s } } }
     if (!best) { const q = this.pets.at(p.x, p.z, 1.15); if (q) return { kind: 'pet', id: q.id, name: q.name } }
     return best?.r ?? null
@@ -149,10 +152,12 @@ export class Stage {
   // ------------------------------------------------------------ NPCs: schedule decides where, need for company decides greetings
   /** Their usual seat, another free one when the player has it, or standing beside the table when all are full. */
   private freeSpot(g: E.GameState, id: string) {
-    const all = this.env.npcSpots!, sp = all[id], me = this.player.seated ?? this.player.aim, mine = (q: { x: number; z: number }) => !!me && Math.hypot(me.x - q.x, me.z - q.z) < 0.4; if (!sp.sit || !mine(sp)) return sp
+    const all = this.env.npcSpots!, sp = all[id], me = this.player.seated ?? this.player.aim, guests = this.shared ? this.crowd.list().filter(o => o.seated) : [], mine = (q: { x: number; z: number }) => (!!me && Math.hypot(me.x - q.x, me.z - q.z) < 0.4) || guests.some(o => Math.hypot(o.x - q.x, o.z - q.z) < 0.4); if (!sp.sit || !mine(sp)) return sp
     const due = new Set(C.npcs.map(n => E.npcAt(g, n.id)).filter(s => s.place === this.envId).map(s => s.spot)), alt = Object.entries(all).find(([k, q]) => q.sit && !due.has(k) && !mine(q) && !this.seatBy(q)); if (alt) return alt[1]
     const [x, z] = nearestFree(this.grid, ...(sp.at ?? [sp.x, sp.z])); return { ...sp, x, z, at: [x, z] as [number, number], sit: false }
   }
+  /** A neighbour gets up when another player sits on that very seat. */
+  private giveWay() { for (const o of this.crowd.list()) if (o.seated && !o.npc) for (const n of this.npcs.values()) if (n.place === this.envId && n.seated && !n.steps.length && Math.hypot(n.seated.x - o.x, n.seated.z - o.z) < 0.4) n.spot = 'pindah' }
   private placeNpcs(instant: boolean) {
     const g = useStore.getState().g; if (!g) return
     for (const def of C.npcs) {
@@ -174,7 +179,7 @@ export class Stage {
     let best: { d: number; r: NonNullable<ReturnType<Stage['pick']>> } | null = null; const hit = new V(), b = new THREE.Box3()
     const test = (d: number, r: NonNullable<ReturnType<Stage['pick']>>) => { if (!best || d < best.d) best = { d, r } }
     for (const [id, a] of this.npcs) { if (a.place !== this.envId) continue; const h = a.seated ? 1.35 : 1.62; b.min.set(a.pos.x - 0.3, 0, a.pos.z - 0.3); b.max.set(a.pos.x + 0.3, h, a.pos.z + 0.3); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.35, { kind: 'npc', id }) }
-    if (this.envId === 'bersama') for (const q of this.crowd.list()) { b.min.set(q.x - 0.3, 0, q.z - 0.3); b.max.set(q.x + 0.3, q.seated ? 1.35 : 1.62, q.z + 0.3); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.35, { kind: 'guest', id: q.id }) }
+    if (this.shared) for (const q of this.crowd.list()) { b.min.set(q.x - 0.3, 0, q.z - 0.3); b.max.set(q.x + 0.3, q.seated ? 1.35 : 1.62, q.z + 0.3); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.35, { kind: 'guest', id: q.id }) }
     for (const q of this.pets.mine()) { b.min.set(q.x - 0.26, q.y, q.z - 0.26); b.max.set(q.x + 0.26, q.y + 0.7, q.z + 0.26); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin) - 0.4, { kind: 'pet', id: q.id }) }
     for (const s of this.env.spots) { const [x, y, z, w, h, d] = s.hit; b.min.set(x - w / 2, y - h / 2, z - d / 2); b.max.set(x + w / 2, y + h / 2, z + d / 2); if (ray.intersectBox(b, hit)) test(hit.distanceTo(ray.origin), { kind: 'spot', spot: s }) }
     if (best) return (best as { r: NonNullable<ReturnType<Stage['pick']>> }).r
@@ -209,8 +214,8 @@ export class Stage {
     // hands stay on the keyboard whatever the desk or body
     if (p.idle === 'typing' && p.seated && p.c.current === 'typing' && !p.steps.length) { const w = Math.sin(this.t * 13) * 0.006, v = Math.sin(this.t * 13 + 2.2) * 0.006, s = p.seated, r = rad(s.r), fx = Math.sin(r) * 0.29, fz = Math.cos(r) * 0.29, sx = Math.cos(r) * 0.095, sz = -Math.sin(r) * 0.095; p.c.handTargets = [new V(s.x + fx + sx, 0.63 + w, s.z + fz + sz), new V(s.x + fx - sx, 0.63 + v, s.z + fz - sz)] } else p.c.handTargets = null
     this.drive(p, dt); if ((p.c.current === 'walk' || p.c.current === 'run') && (this.tread -= dt) <= 0) { const run = p.c.current === 'run', path = (this.env.paths ?? []).some(([a, b, c, d, w]) => { const l = Math.hypot(c - a, d - b) || 1, k = Math.max(0, Math.min(1, ((p.pos.x - a) * (c - a) + (p.pos.z - b) * (d - b)) / (l * l))); return Math.hypot(p.pos.x - a - (c - a) * k, p.pos.z - b - (d - b) * k) < w / 2 }); this.tread = run ? 0.27 : 0.4; footstep(this.env.indoor ? 'lantai' : this.env.ground || path ? 'tanah' : 'rumput', run) }
-    this.pets.update(dt, g, this.envId, this.grid, this.env, p.pos, p.rot); this.placeNpcs(false)
-    this.boards.update(p.pos.x, p.pos.z); const hall = this.envId === 'bersama'; this.crowd.update(dt, hall, this.grid, p.pos); if (hall) { move(p.pos.x, p.pos.z, wrap(p.rot), p.seated ? 'seatedIdle' : st.panel === 'phone' ? 'phone' : 'idle'); p.c.talking = Date.now() - (useRoom.getState().said.me?.at ?? 0) < 1200 }
+    langkah(dt, p.pos.x, p.pos.z, g.place); this.pets.update(dt, g, this.envId, this.grid, this.env, p.pos, p.rot); this.placeNpcs(false)
+    this.boards.update(p.pos.x, p.pos.z); const hall = this.shared; this.crowd.update(dt, hall, this.envId === 'bersama', this.grid, p.pos); if (hall) { this.giveWay(); move(p.pos.x, p.pos.z, wrap(p.rot), p.seated ? 'seatedIdle' : st.panel === 'phone' ? 'phone' : 'idle'); p.c.talking = Date.now() - (useRoom.getState().said.me?.at ?? 0) < 1200 }
     for (const [id, n] of this.npcs) {
       if (n.place !== this.envId) continue; const near = Math.hypot(n.pos.x - p.pos.x, n.pos.z - p.pos.z) < 2.2, on = st.talk?.npc === id
       n.c.lookAt = near || on ? new V(p.pos.x, 1.2, p.pos.z) : null
@@ -219,7 +224,7 @@ export class Stage {
       if (!on && n.idle === 'idle' && !n.steps.length && !n.path.length && (n.next -= dt) < 0) { const h = HABIT[C.npcs.find(d => d.id === id)?.vibe ?? 'tenang'], [clip, s] = h[Math.floor(Math.random() * h.length)]; n.next = 9 + Math.random() * 12; n.steps.push(() => { n.c.play(clip); return true }, this.wait(s), () => { n.c.play(n.idle); return true }) }
       this.drive(n, dt)
     }
-    if (!st.talk) { if (this.envId !== 'bersama') p.c.talking = false; p.c.lookAt = null; if (['listen', 'talk'].includes(p.c.current) && !p.steps.length) p.c.play(p.idle) }
+    if (!st.talk) { if (!this.shared) p.c.talking = false; p.c.lookAt = null; if (['listen', 'talk'].includes(p.c.current) && !p.steps.length) p.c.play(p.idle) }
     if (this.world.chair) { const c = (this.env as ReturnType<typeof R.env>).chair, a = rad(g.room.at.desk.r), fx = Math.sin(a), fz = Math.cos(a), k = p.seated?.pull ? 0.02 : this.chairPull * 0.28; if (c) this.world.chair.position.set((p.seated?.pull ? p.pos.x : c.x) + fx * k, 0, (p.seated?.pull ? p.pos.z : c.z) + fz * k) }
     this.builder.update(dt)
     this.world.cat?.update(dt, 0); if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
@@ -243,11 +248,12 @@ export class Stage {
     // with the phone open the view slides aside, so the character stays visible next to it
     this.lift += ((this.builder.on ? 1 : 0) - this.lift) * (1 - Math.exp(-dt * 6)); this.aside += ((st.panel === 'phone' && vw() > vh() ? 1 : 0) - this.aside) * (1 - Math.exp(-dt * 6)); if (this.aside > 0.002 || this.lift > 0.002) camera.setViewOffset(vw(), vh(), Math.round(this.aside * Math.min(vw() * 0.2, 230)), Math.round(this.lift * vh() * 0.07), vw(), vh()); else if (camera.view?.enabled) camera.clearViewOffset()
     camera.position.copy(c.look).addScaledVector(dir, d); const up = talk ? 0.0 : 0; camera.lookAt(c.look.x, c.look.y + up + (talk ? 0.15 : 0), c.look.z)
-    if (this.envId === 'bersama') { camera.updateMatrixWorld(); this.crowd.project(camera, this.player.pos, !!this.player.seated) }
+    if (this.shared) { camera.updateMatrixWorld(); this.crowd.project(camera, this.player.pos, !!this.player.seated) }
     if (st.tidur) { camera.updateMatrixWorld(); const q = new V(this.player.pos.x, this.player.pos.y + 0.75, this.player.pos.z).project(camera); this.dozing = [(q.x + 1) / 2, (1 - q.y) / 2] }
     for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : s === 'block' ? dir.z < -0.12 || dir.x > 0.12 : c.pitch > rad(58); w.obj.visible = !hide }
   }
   private markers(g: E.GameState) {
+    const drop = target(); if (drop && this.envId === 'gang') { const m = this.marker; m.visible = true; m.position.set(drop.x, 2 + Math.sin(this.t * 3) * 0.08, drop.z); m.userData.spin(this.t); return }
     const qs = E.activeQuest(g).filter(x => x.step?.mark), here = B.waiting(g) && this.npcs.get('dinur')?.place === this.envId, q = here ? { step: { mark: 'npc:dinur' } } : qs[0], m = this.marker; m.visible = false; const st = useStore.getState(); if (!q || busy(st) || this.lens.on) return; const [k, a, b] = q.step.mark!.split(':'); let at: THREE.Vector3 | null = null; const exitTo = (place: string | null) => { if (!place) return; const s = this.env.spots.find(x => x.exit?.to === place) ?? this.env.spots.find(x => x.exit?.to === 'gang'); if (s) at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.25, s.hit[2]) }
     if (k === 'npc') { const n = this.npcs.get(a); if (n?.place === this.envId) at = new V(n.pos.x, n.seated ? 1.62 : 1.9, n.pos.z); else exitTo(E.npcAt(g, a).place) } else if (a === this.envId) { const s = this.spot(b); at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.3, s.hit[2]) } else exitTo(a)
     if (at) { m.visible = true; m.position.copy(at); m.position.y += 0.06 + Math.sin(this.t * 3) * 0.05; m.userData.spin(this.t) }
@@ -260,7 +266,7 @@ export class Stage {
     if (st.tidur) { const n = 1 - (1 - d) * 0.42; this.sun.intensity *= n; this.sky.intensity *= n }
     const a = rad(-38 + (h - 12) * 5), t = inn ? new V(0, 0, 0) : this.player.pos; this.sun.position.set(t.x + Math.sin(a) * 7 + 2, 9, t.z + 6); this.sun.target.position.set(t.x, 0, t.z); const s = this.sun.shadow.camera, r = inn ? 5 : 8.5; if (s.right !== r) { s.left = s.bottom = -r; s.right = s.top = r; s.far = 26; s.updateProjectionMatrix() }
     this.bg.set(this.envId === 'mall' ? '#efe2d3' : inn ? '#dcebc6' : '#bfe5ee').lerp(new THREE.Color('#f7c79c'), Math.min(1, dusk) * (inn ? 0.25 : 0.55)).lerp(new THREE.Color(inn ? '#4a4560' : '#3b426b'), 1 - d).multiplyScalar(rain === 1 ? 1 : 0.9); this.fog.color.copy(this.bg)
-    const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)/.test(p.prop ?? '')).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) * (st.tidur ? 0.06 : 1) })
+    const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)/.test(p.prop ?? '')).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z)).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) * (st.tidur ? 0.06 : 1) })
   }
   dispose() { this.world?.dispose(); this.player.c.dispose(); for (const n of this.npcs.values()) n.c.dispose(); this.npcs.clear() }
 }

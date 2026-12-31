@@ -68,3 +68,13 @@ Halaman `/sponsor` hanya terbuka untuk akun Google pemilik. Sidik alamatnya ada 
 - Angka tayang berasal dari perangkat pemain, jadi cocok untuk laporan, bukan untuk tagihan per klik
 
 Uji: `node tests/e2e/sponsor.mjs` (butuh `baliho.png`, `poster.png`, dan `logo.png` di folder `GAMBAR`).
+
+## Whensapp
+
+- Server: `worker/whens.js` (Durable Object `Whens`, migrasi v5). Kode teman dihitung dari kunci perangkat, jadi tidak membuka identitas. Hanya teman yang bisa saling chat. Kunci ikut akun Google lewat `/api/kunci`
+- Bertemu di gang, kafe, taman, alun-alun, mal, dan pet shop memakai `worker/lounge.js`, 8 orang per ruang. Ukuran tempat di `worker/tempat.js` harus sama dengan `environments.json` (dijaga tes)
+- Klien: `src/whens.ts`, `src/net.ts`, layar di `src/ui/Whensapp.tsx`. Bonus bertemu di `src/core/bareng.ts`
+- Chat tokoh cerita: isi di `src/content/obrolan.json`, aturan di `src/core/obrol.ts`. Jalan tanpa internet
+- Kerja sampingan: `src/core/sampingan.ts`, `src/kurir.ts`, `src/ui/Sampingan.tsx`
+
+Uji: `node tests/e2e/whens.mjs`

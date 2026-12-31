@@ -1,0 +1,89 @@
+/** Whensapp: friends, private chat and who is online. A player is known by a short code that says nothing about their device, name or account.
+ *  Only friends can write to each other. Places are places inside the game, never where someone really is. */
+import { DurableObject } from 'cloudflare:workers'
+import { digits, refuse, tidy } from './filter.js'
+import { dress } from './lounge.js'
+const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE = /^[A-HJ-NP-Z2-9]{8}$/, PLACES = new Set(['room', 'bersama', 'gang', 'cafe', 'taman', 'kota', 'mall', 'petshop']), KINDS = new Set(['wfc', 'kolab', 'jalan'])
+const FRIENDS = 100, ASKS = 30, KEEP = 30 * 864e5, LINES = 200
+/** The public code of a player, always the same for the same key. */
+export async function codeOf(who) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kode:' + who))); return [...b.slice(0, 8)].map(x => AB[x & 31]).join('') }
+export class Whens extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS orang (code TEXT PRIMARY KEY, who TEXT, name TEXT, look TEXT, level INTEGER, tampil INTEGER, seen INTEGER);
+      CREATE TABLE IF NOT EXISTS ikatan (a TEXT, b TEXT, jenis TEXT, at INTEGER, PRIMARY KEY (a, b)); CREATE INDEX IF NOT EXISTS ikatan_b ON ikatan (b, jenis);
+      CREATE TABLE IF NOT EXISTS pesan (id INTEGER PRIMARY KEY AUTOINCREMENT, pasang TEXT, dari TEXT, isi TEXT, ajak TEXT, jawab TEXT, at INTEGER, baca INTEGER); CREATE INDEX IF NOT EXISTS pesan_p ON pesan (pasang, id); CREATE TABLE IF NOT EXISTS milik (who TEXT PRIMARY KEY, akun TEXT)`)
+  }
+  rows(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray() }
+  /** One key belongs to one account. False when somebody else's account already uses it. */
+  claim(who, akun) { const had = this.rows('SELECT akun FROM milik WHERE who = ?', who)[0]; if (had) return had.akun === akun; this.rows('INSERT INTO milik VALUES (?, ?)', who, akun); return true }
+  async fetch(r) { const [a, b] = Object.values(new WebSocketPair()), code = r.headers.get('x-code'); b.serializeAttachment({ code, who: r.headers.get('x-who'), at: Date.now() }); this.ctx.acceptWebSocket(b, [code]); return new Response(null, { status: 101, webSocket: a }) }
+  live(w) { const a = w.readyState === 1 && w.deserializeAttachment(); if (!a?.in) return null; const t = Math.max(a.at, this.ctx.getWebSocketAutoResponseTimestamp(w)?.getTime() ?? 0); return Date.now() - t < 100e3 ? a : null }
+  on(code) { for (const w of this.ctx.getWebSockets(code)) { const a = this.live(w); if (a) return a } return null }
+  to(code, m) { const s = JSON.stringify(m); for (const w of this.ctx.getWebSockets(code)) if (w.readyState === 1 && w.deserializeAttachment()?.in) try { w.send(s) } catch { /* leaving */ } }
+  bond(a, b) { return this.rows('SELECT jenis, at FROM ikatan WHERE a = ? AND b = ?', a, b)[0] }
+  tie(a, b, j) { this.rows('INSERT OR REPLACE INTO ikatan VALUES (?, ?, ?, ?)', a, b, j, Date.now()) }
+  cut(a, b) { this.rows('DELETE FROM ikatan WHERE a = ? AND b = ?', a, b) }
+  card(code) { const p = this.rows('SELECT code, name, look, level FROM orang WHERE code = ?', code)[0]; return p ? { ...p, look: JSON.parse(p.look) } : null }
+  friend(me, code) { const c = this.card(code); if (!c) return null; const o = this.on(code), k = pair(me, code), l = this.rows('SELECT isi, ajak, dari, at FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 1', k)[0]; return { ...c, on: !!o, place: o?.place ?? '', room: o?.room ?? 0, baru: this.rows('SELECT COUNT(*) n FROM pesan WHERE pasang = ? AND dari = ? AND baca = 0', k, code)[0].n, last: l ? { s: l.isi, ajak: l.ajak, me: l.dari === me, at: l.at } : null } }
+  friends(me) { return this.rows("SELECT b FROM ikatan WHERE a = ? AND jenis = 'teman'", me).map(r => r.b) }
+  /** Tells every friend who is here how this player is doing now. */
+  spread(me) { for (const f of this.friends(me)) if (this.on(f)) this.to(f, { t: 'f', f: this.friend(f, me) }) }
+  full(me) { return { t: 'all', me, friends: this.friends(me).map(f => this.friend(me, f)).filter(Boolean), asks: this.rows("SELECT a FROM ikatan WHERE b = ? AND jenis = 'minta'", me).map(r => this.card(r.a)).filter(Boolean), sent: this.rows("SELECT b FROM ikatan WHERE a = ? AND jenis = 'minta'", me).map(r => r.b), blocked: this.rows("SELECT b FROM ikatan WHERE a = ? AND jenis = 'blokir'", me).map(r => this.card(r.b)).filter(Boolean).map(({ code, name }) => ({ code, name })), show: !!this.rows('SELECT tampil FROM orang WHERE code = ?', me)[0]?.tampil } }
+  line(m, me) { return { id: m.id, me: m.dari === me, s: m.isi, ajak: m.ajak, jawab: m.jawab, at: m.at, baca: !!m.baca } }
+  /** Everything about a player goes: profile, friends, chats. */
+  wipe(who, code) { for (const f of this.friends(code)) this.to(f, { t: 'f-', code }); this.rows('DELETE FROM pesan WHERE pasang LIKE ? OR pasang LIKE ?', code + ':%', '%:' + code); this.rows('DELETE FROM ikatan WHERE a = ? OR b = ?', code, code); this.rows('DELETE FROM orang WHERE code = ?', code); this.rows('DELETE FROM milik WHERE who = ?', who); for (const w of this.ctx.getWebSockets(code)) try { w.close(4010, 'dihapus') } catch { /* gone */ } }
+  put(me, to, isi, ajak = null) { const k = pair(me, to), now = Date.now(); this.rows('INSERT INTO pesan (pasang, dari, isi, ajak, jawab, at, baca) VALUES (?, ?, ?, ?, NULL, ?, 0)', k, me, isi, ajak, now); const m = this.rows('SELECT * FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 1', k)[0]; this.rows('DELETE FROM pesan WHERE pasang = ? AND id <= (SELECT id FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 1 OFFSET ?)', k, k, LINES); this.to(me, { t: 'c', code: to, m: this.line(m, me) }); this.to(to, { t: 'c', code: me, m: this.line(m, to) }) }
+  async webSocketMessage(ws, raw) {
+    const a = ws.deserializeAttachment(); if (typeof raw !== 'string' || raw.length > 2400 || !a) return; let d; try { d = JSON.parse(raw) } catch { return } if (!d || typeof d !== 'object') return
+    const now = Date.now(), me = a.code, say = m => ws.send(JSON.stringify(m)), no = why => say({ t: 'no', why }); a.n = now - (a.from ?? 0) > 10000 ? 1 : (a.n ?? 0) + 1; if (a.n === 1) a.from = now; if (a.n > 50) { ws.close(4008, 'terlalu cepat'); return } a.at = now
+    const keep = () => ws.serializeAttachment(a), to = CODE.test(d.code) && d.code !== me ? d.code : null, place = PLACES.has(d.place) ? d.place : '', room = Number.isInteger(d.room) && d.room > 0 && d.room < 100 ? d.room : 0
+    if (d.t === 'hi' || d.t === 'aku') {
+      const look = dress(d.look); if (!look) return ws.close(4002, 'data'); let name = tidy(d.name, 18).replace(/[^\p{L}\p{N} ._-]/gu, ''); if (!name || refuse(name)) name = 'Penghuni'; const level = Math.max(1, Math.min(100, Number.isInteger(d.level) ? d.level : 1)), had = this.rows('SELECT who, tampil FROM orang WHERE code = ?', me)[0]; if (had && had.who !== a.who) return ws.close(4002, 'data')
+      this.rows('INSERT OR REPLACE INTO orang VALUES (?, ?, ?, ?, ?, ?, ?)', me, a.who, name, JSON.stringify(look), level, had ? had.tampil : 1, now); if (d.t === 'aku') { keep(); this.spread(me); return }
+      this.rows('DELETE FROM pesan WHERE at < ?', now - KEEP); Object.assign(a, { in: 1, place, room }); keep(); say(this.full(me)); this.spread(me); return
+    }
+    if (!a.in) return
+    if (d.t === 'di') { if (a.place === place && a.room === room) return keep(); a.place = place; a.room = room; keep(); this.spread(me); return }
+    if (d.t === 'tampil') { this.rows('UPDATE orang SET tampil = ? WHERE code = ?', d.on ? 1 : 0, me); keep(); return }
+    if (d.t === 'cari') {
+      if (now - (a.scan ?? 0) < 1500) { keep(); return no('pelan') } a.scan = now; keep(); const seen = new Set([me]), list = []
+      for (const w of this.ctx.getWebSockets()) { const o = this.live(w); if (!o || seen.has(o.code)) continue; seen.add(o.code); const p = this.rows('SELECT tampil FROM orang WHERE code = ?', o.code)[0]; if (!p || (!p.tampil && this.bond(me, o.code)?.jenis !== 'teman') || this.bond(me, o.code)?.jenis === 'blokir' || this.bond(o.code, me)?.jenis === 'blokir') continue; list.push({ code: o.code, place: o.place, room: o.room, near: o.place === a.place && o.place !== 'room' }); if (list.length >= 300) break }
+      list.sort((x, y) => y.near - x.near); say({ t: 'cari', list: list.slice(0, 40).map(x => ({ ...this.card(x.code), ...x })), total: seen.size - 1 }); return
+    }
+    if (d.t === 'hapus') { this.wipe(a.who, me); return }
+    if (!to) { keep(); return d.t === 'tambah' ? no('kode') : undefined }
+    const b = this.bond(me, to)?.jenis, c = this.bond(to, me)
+    if (d.t === 'tambah') {
+      const card = this.card(to); if (!card || c?.jenis === 'blokir') { keep(); return no('kode') } if (b === 'teman') { keep(); return no('sudah') }
+      if (this.friends(me).length >= FRIENDS || this.friends(to).length >= FRIENDS) { keep(); return no('penuh') }
+      if (c?.jenis === 'minta') this.accept(me, to)
+      else { a.asks = (a.asks ?? []).filter(t => t > now - 3600e3); if (a.asks.length >= 15 || this.rows("SELECT COUNT(*) n FROM ikatan WHERE b = ? AND jenis = 'minta'", to)[0].n >= ASKS) { keep(); return no('pelan') } if (b === 'tolak' && now - this.bond(me, to).at < 864e5) { keep(); return say({ t: 'sent', code: to }) } a.asks.push(now); this.tie(me, to, 'minta'); say({ t: 'sent', code: to }); this.to(to, { t: 'ask', p: this.card(me) }) }
+    } else if (d.t === 'terima') { if (c?.jenis === 'minta') { if (this.friends(me).length >= FRIENDS) { keep(); return no('penuh') } this.accept(me, to) } }
+    else if (d.t === 'tolak') { if (c?.jenis === 'minta') this.tie(to, me, 'tolak'); say({ t: 'ask-', code: to }) }
+    else if (d.t === 'putus') { if (b === 'teman') { this.cut(me, to); this.cut(to, me); this.rows('DELETE FROM pesan WHERE pasang = ?', pair(me, to)); this.to(me, { t: 'f-', code: to }); this.to(to, { t: 'f-', code: me }) } }
+    else if (d.t === 'blokir' || d.t === 'lapor') {
+      if (d.t === 'lapor' && now - (a.rep ?? 0) > 5000) { a.rep = now; const p = this.rows('SELECT who, name FROM orang WHERE code = ?', to)[0]; if (p) { const lines = this.rows('SELECT isi FROM pesan WHERE pasang = ? AND dari = ? AND ajak IS NULL ORDER BY id DESC LIMIT 6', pair(me, to), to).map(m => m.isi).reverse(); keep(); if (await this.env.STATS.get(this.env.STATS.idFromName('all')).complain({ who: p.who, by: a.who, name: p.name, lines })) for (const w of this.ctx.getWebSockets(to)) try { w.close(4003, 'blokir') } catch { /* gone */ } } }
+      this.cut(to, me); if (this.card(to)) this.tie(me, to, 'blokir'); this.rows('DELETE FROM pesan WHERE pasang = ?', pair(me, to)); this.to(to, { t: 'f-', code: me }); this.to(me, this.full(me))
+    } else if (d.t === 'buka') { if (b === 'blokir') { this.cut(me, to); this.to(me, this.full(me)) } }
+    else if (b !== 'teman') { keep(); return no('teman') }
+    else if (d.t === 'log') { this.rows('UPDATE pesan SET baca = 1 WHERE pasang = ? AND dari = ? AND baca = 0', pair(me, to), to); say({ t: 'log', code: to, list: this.rows('SELECT * FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 60', pair(me, to)).reverse().map(m => this.line(m, me)) }); this.to(to, { t: 'baca', code: me }) }
+    else if (d.t === 'baca') { this.rows('UPDATE pesan SET baca = 1 WHERE pasang = ? AND dari = ? AND baca = 0', pair(me, to), to); this.to(to, { t: 'baca', code: me }) }
+    else if (d.t === 'c') {
+      const s = tidy(d.s, 200); if (!s) return; let why = now - (a.said ?? 0) < 500 ? 'cepat' : refuse(s); const recent = this.rows('SELECT isi, at FROM pesan WHERE pasang = ? AND dari = ? AND at > ? ORDER BY id DESC LIMIT 12', pair(me, to), me, now - 60e3)
+      if (!why && recent.length >= 12) why = 'cepat'; if (!why && recent[0]?.isi === s && now - recent[0].at < 10000) why = 'ulang'; if (!why && digits(s) && digits(s) + recent.reduce((n, l) => n + digits(l.isi), 0) >= 9) why = 'pribadi'
+      if (why) { keep(); return no(why) } a.said = now; this.put(me, to, s)
+    } else if (d.t === 'ajak' && KINDS.has(d.k)) { if (now - (a.inv ?? 0) < 15000) { keep(); return no('ajak') } a.inv = now; this.rows("UPDATE pesan SET jawab = 'lewat' WHERE pasang = ? AND ajak IS NOT NULL AND jawab IS NULL", pair(me, to)); this.put(me, to, '', d.k) }
+    else if (d.t === 'jawab' && Number.isInteger(d.id)) { const m = this.rows('SELECT * FROM pesan WHERE id = ? AND pasang = ?', d.id, pair(me, to))[0]; if (m && m.ajak && !m.jawab && m.dari === to && now - m.at < 3600e3) { const j = d.ok ? 'ya' : 'nanti'; this.rows('UPDATE pesan SET jawab = ? WHERE id = ?', j, m.id); for (const [x, y] of [[me, to], [to, me]]) this.to(x, { t: 'jawab', code: y, id: m.id, jawab: j, ajak: m.ajak }) } else no('basi') }
+    keep()
+  }
+  accept(me, to) { this.tie(me, to, 'teman'); this.tie(to, me, 'teman'); this.to(me, { t: 'ask-', code: to }); this.to(me, { t: 'f', f: this.friend(me, to), fresh: 1 }); this.to(to, { t: 'f', f: this.friend(to, me), fresh: 1 }) }
+  gone(ws) { const a = ws.deserializeAttachment(); if (!a?.in) return; a.in = 0; ws.serializeAttachment(a); this.rows('UPDATE orang SET seen = ? WHERE code = ?', Date.now(), a.code); if (!this.on(a.code)) this.spread(a.code) }
+  webSocketClose(ws, code) { this.gone(ws); try { ws.close(code === 1005 || code === 1006 ? 1000 : code) } catch { /* done */ } }
+  webSocketError(ws) { this.gone(ws) }
+}
+const pair = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`)
+export const hub = env => env.WHENS.get(env.WHENS.idFromName('all'))
+export async function whens(r, env, u, hash) {
+  if (r.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 }); if (r.headers.get('origin') !== u.origin) return new Response(null, { status: 403 }); const id = u.searchParams.get('d') ?? ''; if (!/^[a-f0-9]{24}$/.test(id)) return new Response(null, { status: 400 })
+  const who = await hash('ruang:' + id); if (await env.STATS.get(env.STATS.idFromName('all')).barred(who)) return new Response(null, { status: 403 }); const h = new Headers(r.headers); h.set('x-who', who); h.set('x-code', await codeOf(who)); return hub(env).fetch(new Request(r.url, { headers: h }))
+}

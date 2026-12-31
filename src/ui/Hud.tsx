@@ -14,9 +14,11 @@ import * as S from '../core/social'
 import { Icon } from './bits'
 import { Avatar } from './Shot'
 import { MiniMap } from './CityMap'
+import { useWhens, unread as online } from '../whens'
+import * as O from '../core/obrol'
 export const NEEDS: [string, string][] = [['energy', 'Energi'], ['hunger', 'Kenyang'], ['mood', 'Suasana'], ['social', 'Sosial']]
 export function Hud() {
-  const { g, speed, set, open, panel, talk, challenge, settings, setSettings } = useStore(), unread = g!.messages.filter(m => !m.read).length, night = E.hour(g!.minutes) >= 18.5 || E.hour(g!.minutes) < 5.5
+  const { g, speed, set, open, panel, talk, challenge, settings, setSettings } = useStore(), wa = useWhens(online), unread = g!.messages.filter(m => !m.read).length + O.baru(g!) + wa, night = E.hour(g!.minutes) >= 18.5 || E.hour(g!.minutes) < 5.5
   if (talk || challenge || panel === 'computer' || panel === 'peta' || panel === 'decor' || panel === 'kamera') return null
   const cap = g!.level >= E.levelCap(g!), xp = cap ? 100 : (g!.xp / E.xpFor(g!.level)) * 100, music = settings.music > 0
   return <div className={`hud ${isTouch() ? 'touch' : ''}`}><button className="me-card" onClick={() => { play('open'); open('profil') }} aria-label={`Profil ${g!.name}, level ${g!.level}. ${NEEDS.map(([k, n]) => `${n} ${Math.round(g!.needs[k])}`).join(', ')}`}>
@@ -34,7 +36,7 @@ export function Hud() {
 }
 export function Toasts() {
   const g = useStore(s => s.g), hold = useStore(s => !!s.challenge), seen = useRef(0), [show, setShow] = useState<E.GameState['toasts']>([])
-  useEffect(() => { if (!g || hold) return; let fresh = g.toasts.filter(t => t.id > seen.current); if (!fresh.length) return; seen.current = fresh.at(-1)!.id; const jobs = fresh.filter(t => t.text.startsWith('Tugas baru:')); if (jobs.length > 1) fresh = [...fresh.filter(t => !jobs.includes(t)), { ...jobs[0], text: `${jobs.length} tugas baru di laptop` }]; if (fresh.some(f => f.kind === 'warn')) play('warn'); else if (fresh.some(f => /masuk$/.test(f.text))) play('coin'); else if (fresh.some(f => f.kind === 'good')) play('good'); setShow(s => [...s, ...fresh].slice(-4)); for (const f of fresh) setTimeout(() => setShow(s => s.filter(x => x.id !== f.id)), 4600) }, [g, hold])
+  useEffect(() => { if (!g || hold) return; let fresh = g.toasts.filter(t => t.id > seen.current); if (!fresh.length) return; seen.current = fresh.at(-1)!.id; const jobs = fresh.filter(t => t.text.startsWith('Tugas baru:')); if (jobs.length > 1) fresh = [...fresh.filter(t => !jobs.includes(t)), { ...jobs[0], text: `${jobs.length} tugas baru di laptop` }]; if (fresh.some(f => f.kind === 'warn')) play('warn'); else if (fresh.some(f => /masuk$/.test(f.text))) play('coin'); else if (fresh.some(f => f.kind === 'good')) play('good'); else if (fresh.some(f => f.text.startsWith('Whensapp,'))) play('pick'); setShow(s => [...s, ...fresh].slice(-4)); for (const f of fresh) setTimeout(() => setShow(s => s.filter(x => x.id !== f.id)), 4600) }, [g, hold])
   const up = useStore(s => !!s.talk)
   if (hold) return null
   return <div className={`toasts ${up ? 'up' : ''}`} role="status">{show.map(t => <p key={t.id} className={t.kind}>{t.text}</p>)}</div>

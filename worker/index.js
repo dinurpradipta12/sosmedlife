@@ -6,6 +6,8 @@ import { enter, Lounge } from './lounge.js'
 export { Lounge }
 import { sponsor, Sponsor } from './sponsor.js'
 export { Sponsor }
+import { codeOf, hub, whens, Whens } from './whens.js'
+export { Whens }
 
 const DAY = 86400, SESSION = 180 * DAY, MAX = 900_000, enc = new TextEncoder()
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -20,7 +22,7 @@ const home = (why, extra = [], to = '/') => { const h = new Headers({ location: 
 /** One player: profile, signed-in devices, and three save slots. */
 export class Player extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY, name TEXT, email TEXT); CREATE TABLE IF NOT EXISTS session (hash TEXT PRIMARY KEY, until INTEGER); CREATE TABLE IF NOT EXISTS save (slot INTEGER PRIMARY KEY, at INTEGER, body TEXT)')
+    super(ctx, env); ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS profile (id INTEGER PRIMARY KEY, name TEXT, email TEXT); CREATE TABLE IF NOT EXISTS session (hash TEXT PRIMARY KEY, until INTEGER); CREATE TABLE IF NOT EXISTS save (slot INTEGER PRIMARY KEY, at INTEGER, body TEXT); CREATE TABLE IF NOT EXISTS lain (k TEXT PRIMARY KEY, v TEXT)')
   }
   rows(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray() }
   signIn(name, email, h) { const now = Date.now(); this.rows('INSERT OR REPLACE INTO profile VALUES (1, ?, ?)', name, email); this.rows('DELETE FROM session WHERE until < ?', now); this.rows('INSERT INTO session VALUES (?, ?)', h, now + SESSION * 1000) }
@@ -29,6 +31,8 @@ export class Player extends DurableObject {
   saves() { return this.rows('SELECT slot, at, body FROM save').map(r => ({ slot: r.slot, savedAt: r.at, state: r.body ? JSON.parse(r.body) : null })) }
   /** Writes only on top of the version the device last saw, so two devices can never silently erase each other. An empty body marks a deleted slot. */
   put(slot, at, base, body) { const now = Date.now(); this.hits = (this.hits ?? []).filter(t => t > now - 60e3); if (this.hits.length >= 60) return { slow: true }; this.hits.push(now); const had = this.rows('SELECT at, body FROM save WHERE slot = ?', slot)[0]; if (had && had.at !== base) return { ok: false, savedAt: had.at, state: had.body ? JSON.parse(had.body) : null }; this.rows('INSERT OR REPLACE INTO save VALUES (?, ?, ?)', slot, at, body); return { ok: true, savedAt: at } }
+  /** The key this player uses in Whensapp, so friends follow to every signed-in device. */
+  key(v) { if (v) this.rows("INSERT OR REPLACE INTO lain VALUES ('kunci', ?)", v); return this.rows("SELECT v FROM lain WHERE k = 'kunci'")[0]?.v ?? null }
   async erase() { await this.ctx.storage.deleteAll() }
 }
 
@@ -105,7 +109,7 @@ async function verify(token, nonce, env) {
   } catch { return null }
 }
 const player = (env, sub) => env.PLAYER.get(env.PLAYER.idFromName('g:' + sub))
-async function session(r, env) { const m = /^(\d{1,64})\.([\w-]{43})$/.exec(cookies(r).sl_session ?? ''); if (!m) return null; const p = player(env, m[1]), h = await hash(m[2]), me = await p.who(h); return me ? { p, h, me } : null }
+async function session(r, env) { const m = /^(\d{1,64})\.([\w-]{43})$/.exec(cookies(r).sl_session ?? ''); if (!m) return null; const p = player(env, m[1]), h = await hash(m[2]), me = await p.who(h); return me ? { p, h, me, sub: m[1] } : null }
 
 export default {
   async fetch(r, env) {
@@ -113,6 +117,7 @@ export default {
     try {
       if (path === '/api/t' || path.startsWith('/api/stats')) return await statistics(r, env, u, path)
       if (path === '/api/bersama') return await enter(r, env, u, hash)
+      if (path === '/api/whensapp') return await whens(r, env, u, hash)
       if (path === '/api/me' && r.method === 'GET') { if (!on) return json({ enabled: false }); const s = await session(r, env); return json({ enabled: true, me: s?.me ?? null }) }
       if (path === '/api/sponsor' || path.startsWith('/api/sponsor/')) return await sponsor(r, env, u, path, on ? (await session(r, env))?.me ?? null : null, hash)
       if (!on) return json({ error: 'off' }, 404)
@@ -137,8 +142,11 @@ export default {
         if (d.state && !plausible(d.state)) return json({ error: 'janggal' }, 422)
         const out = await s.p.put(+slot, d.savedAt, d.base, d.state ? JSON.stringify(d.state) : null); if (out.slow) return json({ error: 'pelan' }, 429); return json(out, out.ok ? 200 : 409)
       }
+      if (path === '/api/kunci' && r.method === 'PUT') {
+        let k = await s.p.key(); if (!k) { const d = await r.json().catch(() => ({})), own = await hash('akun:' + s.sub); k = /^[a-f0-9]{24}$/.test(d.d) && (await hub(env).claim(await hash('ruang:' + d.d), own)) ? d.d : [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); await hub(env).claim(await hash('ruang:' + k), own); await s.p.key(k) } return json({ d: k })
+      }
       if (path === '/api/logout' && r.method === 'POST') { await s.p.signOut(s.h); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_session', '', 0, 'Lax') }) }
-      if (path === '/api/account' && r.method === 'DELETE') { await s.p.erase(); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_session', '', 0, 'Lax') }) }
+      if (path === '/api/account' && r.method === 'DELETE') { const k = await s.p.key(); if (k) { const w = await hash('ruang:' + k); await hub(env).wipe(w, await codeOf(w)) } await s.p.erase(); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_session', '', 0, 'Lax') }) }
       return json({ error: 'tidak ada' }, 404)
     } catch (e) { console.error(e); return json({ error: 'server' }, 500) }
   }

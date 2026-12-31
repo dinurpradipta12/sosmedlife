@@ -5,7 +5,7 @@ import { mend, watch } from './core/segel'
 import { getKV, loadSlot, saveSlot, setKV } from './db'
 export type Screen = 'menu' | 'create' | 'prolog' | 'game' | 'pulang'
 export type Panel = null | 'phone' | 'computer' | 'food' | 'warung' | 'cafe' | 'pujasera' | 'peta' | 'toko' | 'wardrobe' | 'decor' | 'kamera' | 'profil' | 'petshop' | 'pakan' | 'quests' | 'pause' | 'end'
-export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean; awake?: boolean; amb?: number; silent?: boolean; song?: string; /** The task list is folded to one line. */ lipat?: boolean; /** Said yes to being seen by others in the shared room. */ ruangOk?: boolean }
+export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean; awake?: boolean; amb?: number; silent?: boolean; song?: string; /** The task list is folded to one line. */ lipat?: boolean; /** Said yes to being seen by others in the shared room. */ ruangOk?: boolean; /** Switched Whensapp on. */ whensOk?: boolean }
 /** A night in progress: from and to in game minutes. */
 export interface Night { from: number; to: number; nap: boolean; dream: 'buruk' | 'indah' | null; why: string; day: number }
 export interface ActiveTalk { id: string; tree: Dialogue; node: string; npc?: string; scope?: string }
@@ -26,7 +26,7 @@ export const useStore = create<Store>((set, get) => ({
   setSettings: p => { const s = { ...get().settings, ...p }; set({ settings: s }); void setKV('settings', s) }
 }))
 /** Autosave whenever something meaningful changes, not on every clock tick. */
-export const sig = (g: E.GameState) => [g.money, g.level, g.chapter, g.place, g.owned.length, Object.values(g.slots).join(), JSON.stringify(g.room), g.tasks.map(t => t.status + t.clarified).join(), Object.values(g.quests).map(q => q.step).join(), Object.keys(g.flags).length, g.perks.length, g.seen.length, JSON.stringify(g.look), g.portfolio.map(p => p.note).join(), g.social.rev, g.woes?.count, g.woes?.ask, g.woes?.plan?.length, g.woes?.game?.id, g.kos.due, !!g.over, JSON.stringify(g.agency), JSON.stringify(g.plan), JSON.stringify(g.todo), JSON.stringify(g.pets), Object.keys(g.mail?.read ?? {}).length, g.mail?.box.map(m => m.pick).join(), g.goals?.week, g.goals?.done.length, g.rewards?.length, g.album?.length, g.album?.[0]?.id].join('|')
+export const sig = (g: E.GameState) => [g.money, g.level, g.chapter, g.place, g.owned.length, Object.values(g.slots).join(), JSON.stringify(g.room), g.tasks.map(t => t.status + t.clarified).join(), Object.values(g.quests).map(q => q.step).join(), Object.keys(g.flags).length, g.perks.length, g.seen.length, JSON.stringify(g.look), g.portfolio.map(p => p.note).join(), g.social.rev, g.wa?.rev, g.woes?.count, g.woes?.ask, g.woes?.plan?.length, g.woes?.game?.id, g.kos.due, !!g.over, JSON.stringify(g.agency), JSON.stringify(g.plan), JSON.stringify(g.todo), JSON.stringify(g.pets), Object.keys(g.mail?.read ?? {}).length, g.mail?.box.map(m => m.pick).join(), g.goals?.week, g.goals?.done.length, g.rewards?.length, g.album?.length, g.album?.[0]?.id].join('|')
 let timer: ReturnType<typeof setTimeout> | undefined
 function queueSave() { clearTimeout(timer); timer = setTimeout(() => void useStore.getState().save(), 400) }
 void getKV<Settings>('settings').then(s => s && useStore.setState({ settings: { ...useStore.getState().settings, ...s } }))

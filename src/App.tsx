@@ -4,6 +4,7 @@ import { onProgress } from './render/assets'
 import { stage } from './render/stage'
 import { GameCanvas } from './render/GameCanvas'
 import { onScreen, vh } from './rotate'
+import { C } from './core/content'
 import { useStore } from './store'
 import { ChallengeView } from './ui/Challenge'
 import { Desktop } from './ui/Desktop'
@@ -31,17 +32,19 @@ import { Aksi } from './ui/Aksi'
 import { PetFood, PetShop } from './ui/Hewan'
 import { IklanCard } from './ui/Iklan'
 import { Bersama } from './ui/Bersama'
+import { Kurir, Shift } from './ui/Sampingan'
+import { WhensHost } from './ui/Whensapp'
 import { Pindahan } from './ui/Kos'
 import { Pulang } from './ui/Pulang'
 const Editor = import.meta.env.DEV ? lazy(() => import('./dev/Editor')) : null
 class Boundary extends Component<{ children: ReactNode }, { e: Error | null }> { state = { e: null as Error | null }; static getDerivedStateFromError(e: Error) { return { e } } render() { return this.state.e ? <Trouble text={`Ada yang macet: ${this.state.e.message}`} /> : this.props.children } }
 const Trouble = ({ text }: { text: string }) => <div className="trouble"><h2>Sebentar, ada kendala</h2><p>{text}</p><button className="btn main" onClick={() => location.reload()}>Muat ulang</button></div>
 function Game() {
-  const { panel, talk, challenge, fade, g, tidur, pindah, silau } = useStore(), [ready, setReady] = useState(false), [p, setP] = useState(0)
+  const { panel, talk, challenge, fade, g, tidur, pindah, silau } = useStore(), whens = useStore(s => !!s.settings.whensOk), [ready, setReady] = useState(false), [p, setP] = useState(0)
   useEffect(() => onProgress(setP), []); useEffect(() => { const i = setInterval(() => { if (stage?.ready) { setReady(true); clearInterval(i) } }, 100); return () => clearInterval(i) }, [])
   useEffect(() => { if (g && 'slice_complete' in g.flags && !g.seen.includes('ending') && !panel && !talk && !challenge) { useStore.getState().mut(x => { x.seen.push('ending') }); useStore.getState().open('end') } }, [g, panel, talk, challenge])
   useEffect(() => { if (g?.over && !talk && !challenge) { void useStore.getState().save(); useStore.setState({ screen: 'pulang', panel: null, menu: null, reward: null }) } }, [g, talk, challenge])
-  return <><GameCanvas />{!ready && <div className="loading"><Chase /><span className="bar"><i style={{ width: `${Math.max(6, p * 100)}%` }} /></span></div>}{ready && <>{tidur ? <Tidur /> : pindah ? <Pindahan /> : <Hud />}{g?.place === 'bersama' && <Bersama />}<IklanCard /><div className={`silau ${silau ? 'on' : ''}`} aria-hidden="true" /><ActionMenu />{talk && <Talk />}{panel === 'phone' && <Phone />}{panel === 'computer' && !challenge && <Desktop />}{(panel === 'food' || panel === 'warung' || panel === 'cafe' || panel === 'pujasera') && <Food where={panel} />}{panel === 'wardrobe' && <Wardrobe />}{panel === 'kamera' && <Kamera />}{panel === 'decor' && <Build />}{panel === 'peta' && <CityMap />}{panel === 'toko' && <MallShop />}{panel === 'petshop' && <PetShop />}{panel === 'pakan' && <PetFood />}{panel === 'pause' && <Pause />}{panel === 'profil' && <Profile />}{panel === 'end' && <Ending />}{challenge && (isDream(challenge.id) ? <Mimpi key={challenge.id} /> : isFun(challenge.id) ? <Aksi key={challenge.id} /> : isAdu(challenge.id) ? <Adu key={challenge.id} /> : <ChallengeView key={challenge.id} />)}<Toasts /><Rewards /><Trouble2 /></>}<div className={`fade ${fade ? 'on' : ''}`} aria-hidden={!fade}><p>{fade}</p></div></>
+  return <><GameCanvas />{!ready && <div className="loading"><Chase /><span className="bar"><i style={{ width: `${Math.max(6, p * 100)}%` }} /></span></div>}{ready && <>{tidur ? <Tidur /> : pindah ? <Pindahan /> : <Hud />}<WhensHost /><Kurir />{g && (g.place === 'bersama' || (whens && g.place in C.environments && g.place !== 'room')) && <Bersama key={g.place} place={g.place} />}<IklanCard /><div className={`silau ${silau ? 'on' : ''}`} aria-hidden="true" /><ActionMenu />{talk && <Talk />}{panel === 'phone' && <Phone />}{panel === 'computer' && !challenge && <Desktop />}{(panel === 'food' || panel === 'warung' || panel === 'cafe' || panel === 'pujasera') && <Food where={panel} />}{panel === 'wardrobe' && <Wardrobe />}{panel === 'kamera' && <Kamera />}{panel === 'decor' && <Build />}{panel === 'peta' && <CityMap />}{panel === 'toko' && <MallShop />}{panel === 'petshop' && <PetShop />}{panel === 'pakan' && <PetFood />}{panel === 'pause' && <Pause />}{panel === 'profil' && <Profile />}{panel === 'end' && <Ending />}{challenge && (challenge.id.startsWith('shift_') ? <Shift key={challenge.id} /> : isDream(challenge.id) ? <Mimpi key={challenge.id} /> : isFun(challenge.id) ? <Aksi key={challenge.id} /> : isAdu(challenge.id) ? <Adu key={challenge.id} /> : <ChallengeView key={challenge.id} />)}<Toasts /><Rewards /><Trouble2 /></>}<div className={`fade ${fade ? 'on' : ''}`} aria-hidden={!fade}><p>{fade}</p></div></>
 }
 export default function App() {
   const { screen, settings, error } = useStore(), [ed, setEd] = useState(location.hash === '#editor')

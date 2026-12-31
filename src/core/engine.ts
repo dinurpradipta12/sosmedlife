@@ -1,4 +1,5 @@
 /** All game rules. Pure functions over GameState: no React, no three.js, no storage. */
+import * as O from './obrol'
 import { rule } from './segel'
 import { C } from './content'
 import { hashRoll, pickWeighted, roll } from './rng'
@@ -39,7 +40,7 @@ export interface GameState {
   owned: string[]; slots: Record<string, string | null>; room: R.Room; subs: Record<string, number>; wardrobe: { top: string[]; bottom: string[]; shoes: string[]; acc: string[]; hat: string[]; bag: string[]; neck: string[] }; bag: Record<string, number>
   npcs: Record<string, { rel: number; trust: number; met: boolean; lastChat: number; heard: string[] }>; flags: Record<string, number>; seen: string[]
   quests: Record<string, { step: number; done: boolean }>; tasks: Task[]; projects: Record<string, Project>; invoices: Invoice[]; posts: Post[]; messages: Message[]; portfolio: { task: string; stars: number; at: number; note: string }[]
-  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; pets?: { list: A.Pet[]; food: number; out?: string }
+  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; pets?: { list: A.Pet[]; food: number; out?: string }
 }
 export const VERSION = 6
 export const DAY = 1440
@@ -340,7 +341,7 @@ export function pass(g: GameState, mins: number, asleep = false) {
     if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step) / 60)
     else for (const k of ['mood', 'social']) g.needs[k] = clamp(g.needs[k] - 0.02 * step)
     for (const t of g.tasks) { if (t.status === 'client_review' && g.minutes >= t.readyAt) review(g, t); else if (t.status === 'evaluation' && g.minutes >= t.readyAt) evaluate(g, t) }
-    S.step(g); N.step(g); if (day(g.minutes) !== before) newDay(g)
+    S.step(g); N.step(g); O.step(g); if (day(g.minutes) !== before) newDay(g)
   }
 }
 function newDay(g: GameState) {

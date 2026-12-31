@@ -39,7 +39,7 @@ export class Lens {
     if (this.selfie) out.push({ key: 'me', name: 'Kamu', size: 0.8, x: 0, y: 0 })
     for (const [id, n] of this.s.npcs) if (n.place === this.s.envId && n.c.group.visible) add('npc:' + id, C.npcs.find(x => x.id === id)!.name, n.pos.x, 0.05, n.seated ? 1.35 : 1.6, n.pos.z)
     for (const s of this.s.env.spots) { const [x, y, z, w, h] = s.hit; if (s.id === 'cat') continue; add('spot:' + s.id, s.label, x, y - h / 2, y + h / 2, z, w) }
-    for (const p of this.s.env.placements) { const name = p.prop && C.briefs.names[p.prop]; if (!name) continue; const m = PROPS[p.prop!]; add('prop:' + p.prop, name, p.x, (p.y ?? 0) + m[1], (p.y ?? 0) + m[4], p.z, m[3] - m[0]) } if (this.s.envId === 'gang') add('prop:cat', C.briefs.names.cat, 1.1, 0, 0.5, 2.95, 0.4)
+    for (const p of this.s.env.placements) { const name = p.prop && C.briefs.names[p.prop]; if (!name) continue; const m = PROPS[p.prop!]; add('prop:' + p.prop, name, p.x, (p.y ?? 0) + m[1], (p.y ?? 0) + m[4], p.z, m[3] - m[0]) } if (this.s.envId === 'gang') add('prop:cat', C.briefs.names.cat, 1.1, 0, 0.5, -2.25, 0.4)
     return out.sort((a, b) => weight(b) - weight(a)).filter((s, i, l) => l.findIndex(t => t.name === s.name) === i || s.key.startsWith('spot:')).slice(0, 8)
   }
   /** Big buildings hide what stands behind them. */

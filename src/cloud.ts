@@ -3,6 +3,8 @@ import { loadSlot, onDelete, onSave, SLOTS, writeSlot } from './db'
 import { migrate, type SaveFile } from './core/save'
 import { toast, type GameState } from './core/engine'
 import { sig, useStore } from './store'
+import { adopt, device } from './net'
+import { reconnect } from './whens'
 /** Cloud saves for players who sign in with Google. The game never waits for this: everything is saved on the device first and copied up afterwards. */
 export interface Clash { slot: number; here: SaveFile; there: SaveFile }
 interface Cloud { enabled: boolean; me: { name: string; email: string } | null; state: 'idle' | 'busy' | 'ok' | 'offline'; at: number; clash: Clash[]; note: string }
@@ -51,13 +53,15 @@ export async function settle(c: Clash, keep: 'here' | 'there') {
   try { if (keep === 'there') { await writeSlot(c.there); base(c.slot, c.there.savedAt, c.there.state) } else { const now = (await loadSlot(c.slot)).file ?? c.here; await push(c.slot, now.savedAt, now.state, c.there.savedAt) } set({ state: 'ok', at: Date.now() }) } catch { set({ state: 'offline' }) } changed.forEach(f => f())
 }
 export const signIn = () => { location.href = '/api/auth/google' }
-export async function signOut() { try { await call('logout', 'POST') } catch { /* the cookie runs out by itself */ } out() }
-export async function erase(): Promise<boolean> { try { const r = await call('account', 'DELETE'); if (!r.ok) return false; out(); return true } catch { return false } }
+/** Friends belong to the account: the same Whensapp on every device that signs in, and gone from this one after signing out. */
+async function key() { try { const r = await call('kunci', 'PUT', { d: device() }); if (!r.ok) return; const { d } = (await r.json()) as { d: string }; if (/^[a-f0-9]{24}$/.test(d) && d !== device()) { adopt(d); reconnect() } } catch { /* next start */ } }
+export async function signOut() { try { await call('logout', 'POST') } catch { /* the cookie runs out by itself */ } out(); adopt(null); reconnect() }
+export async function erase(): Promise<boolean> { try { const r = await call('account', 'DELETE'); if (!r.ok) return false; out(); adopt(null); reconnect(); return true } catch { return false } }
 const late: Record<number, ReturnType<typeof setTimeout>> = {}, wait: Record<number, () => void> = {}
 function later(slot: number, job: () => Promise<boolean>, ms: number) { clearTimeout(late[slot]); const go = () => { clearTimeout(late[slot]); delete wait[slot]; void job().then(ok => ok && get().me && set({ state: 'ok', at: Date.now() }), () => set({ state: 'offline' })) }; wait[slot] = go; if (ms) late[slot] = setTimeout(go, ms); else go() }
 export async function startCloud() {
   if (self !== top) return; const q = new URLSearchParams(location.search), why = q.get('masuk'); if (why) history.replaceState(null, '', location.pathname)
   onSave(f => { if (get().me && !get().clash.some(c => c.slot === f.slot)) later(f.slot, () => push(f.slot, f.savedAt, f.state), document.hidden ? 0 : 6000) }); onDelete(slot => { if (get().me && bases()[slot]) later(slot, () => push(slot, Date.now(), null), 300) })
   document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(() => Object.values(wait).forEach(f => f()), 60); else if (get().me) void sync() }); addEventListener('online', () => void sync())
-  try { const r = await call('me'); if (!r.ok || !/json/.test(r.headers.get('content-type') ?? '')) return; const d = (await r.json()) as { enabled: boolean; me: Cloud['me'] }; set({ enabled: d.enabled, me: d.me ?? null, note: why === 'gagal' ? 'Login belum berhasil. Coba sekali lagi.' : why === 'ok' && !d.me ? 'Login tidak tersimpan. Izinkan cookie untuk situs ini, lalu coba lagi.' : '' }); if (d.me) await sync() } catch { /* offline, or hosted without the server part */ }
+  try { const r = await call('me'); if (!r.ok || !/json/.test(r.headers.get('content-type') ?? '')) return; const d = (await r.json()) as { enabled: boolean; me: Cloud['me'] }; set({ enabled: d.enabled, me: d.me ?? null, note: why === 'gagal' ? 'Login belum berhasil. Coba sekali lagi.' : why === 'ok' && !d.me ? 'Login tidak tersimpan. Izinkan cookie untuk situs ini, lalu coba lagi.' : '' }); if (d.me) { void key(); await sync() } } catch { /* offline, or hosted without the server part */ }
 }

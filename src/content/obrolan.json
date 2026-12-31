@@ -1,0 +1,1397 @@
+{
+ "kontak": [
+  {
+   "id": "ibu",
+   "name": "Ibu",
+   "look": "Ibu",
+   "bio": "Hanya bisa huruf besar kalau marah"
+  },
+  {
+   "id": "adek",
+   "name": "Dika (adek)",
+   "look": "Joni",
+   "bio": "jangan lupa jajan"
+  },
+  {
+   "id": "kos",
+   "name": "",
+   "look": "",
+   "bio": "Bayar sewa tepat waktu itu indah"
+  },
+  {
+   "id": "dinur",
+   "name": "Dinur",
+   "look": "dinur",
+   "bio": "Kerja cerdas, tidur cukup"
+  },
+  {
+   "id": "raka",
+   "name": "Raka",
+   "look": "raka",
+   "bio": "Toko buka tiap hari"
+  },
+  {
+   "id": "reno",
+   "name": "Reno SMA",
+   "look": "Hasan",
+   "bio": "Sibuk"
+  },
+  {
+   "id": "tipu",
+   "name": "Nomor tidak dikenal",
+   "look": "",
+   "bio": ""
+  }
+ ],
+ "scenes": [
+  {
+   "id": "adek_jajan",
+   "who": "adek",
+   "lines": [
+    [
+     "Kakkk",
+     "lagi apa?",
+     "minta uang jajan dong {uang}, uangku habis"
+    ],
+    [
+     "Kak kak kak",
+     "temanku pada beli es boba",
+     "aku cuma lihatin",
+     "{uang} aja kak"
+    ],
+    [
+     "Kak, tahu nggak hari ini hari apa?",
+     "hari kakak transfer aku {uang}",
+     "hehe"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Kirim {uang}",
+     "back": [
+      "MAKASIH KAK!!",
+      "Kakak paling baik sedunia, nanti aku bilang Ibu"
+     ],
+     "uang": -1,
+     "mood": 4,
+     "hati": {
+      "adek": 8
+     },
+     "next": [
+      "ibu_senang",
+      90
+     ]
+    },
+    {
+     "t": "Separuh dulu, ya",
+     "back": [
+      "Yahh",
+      "iya deh, makasih kak"
+     ],
+     "uang": -0.5,
+     "mood": 2,
+     "hati": {
+      "adek": 3
+     }
+    },
+    {
+     "t": "Kakak lagi bokek, Dik",
+     "back": [
+      "Bohong",
+      "kemarin aku lihat story kakak di kafe"
+     ],
+     "mood": -1,
+     "hati": {
+      "adek": -6
+     },
+     "next": [
+      "ngadu",
+      70
+     ]
+    },
+    {
+     "t": "Baru minggu lalu, lho",
+     "back": [
+      "Itu kan minggu lalu",
+      "ya udah"
+     ],
+     "mood": -1,
+     "hati": {
+      "adek": -6
+     },
+     "next": [
+      "ngadu",
+      70
+     ]
+    }
+   ],
+   "n": [
+    15000,
+    20000,
+    25000,
+    30000
+   ],
+   "diam": {
+    "jam": 5,
+    "lines": [
+     "Dibaca doang nih?",
+     "Ya udah aku bilang Ibu"
+    ],
+    "hati": {
+     "adek": -6
+    },
+    "next": [
+     "ngadu",
+     50
+    ]
+   },
+   "gap": 2,
+   "bobot": 4
+  },
+  {
+   "id": "adek_buku",
+   "who": "adek",
+   "lines": [
+    [
+     "Kak, disuruh beli buku sama guru",
+     "{uang}, besok terakhir"
+    ],
+    [
+     "Kak ada iuran kelas {uang}",
+     "kalau nggak bayar namaku ditulis di papan"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Kirim {uang}",
+     "back": [
+      "MAKASIH KAK!!",
+      "Kakak paling baik sedunia, nanti aku bilang Ibu"
+     ],
+     "uang": -1,
+     "mood": 4,
+     "hati": {
+      "adek": 8
+     },
+     "next": [
+      "ibu_senang",
+      90
+     ]
+    },
+    {
+     "t": "Coba Kakak tanya Ibu dulu",
+     "back": [
+      "EH JANGAN",
+      "nggak jadi kak",
+      "ternyata bukunya bisa pinjam"
+     ],
+     "mood": 5,
+     "xp": 3,
+     "hati": {
+      "adek": -1,
+      "ibu": 3
+     }
+    },
+    {
+     "t": "Foto dulu surat dari sekolah",
+     "back": [
+      "...",
+      "suratnya dimakan kucing"
+     ],
+     "mood": 4,
+     "xp": 3
+    },
+    {
+     "t": "Minta ke Ibu saja, ya",
+     "back": [
+      "Ibu bilang minta ke kakak",
+      "kakak bilang minta ke Ibu",
+      "aku ini bola pingpong?"
+     ],
+     "mood": -1,
+     "hati": {
+      "adek": -6
+     },
+     "next": [
+      "ngadu",
+      70
+     ]
+    }
+   ],
+   "n": [
+    40000,
+    50000,
+    60000
+   ],
+   "diam": {
+    "jam": 5,
+    "lines": [
+     "Dibaca doang nih?",
+     "Ya udah aku bilang Ibu"
+    ],
+    "hati": {
+     "adek": -6
+    },
+    "next": [
+     "ngadu",
+     50
+    ]
+   },
+   "gap": 5,
+   "bobot": 2
+  },
+  {
+   "id": "adek_game",
+   "who": "adek",
+   "lines": [
+    [
+     "Kak",
+     "ada skin diskon tinggal 2 jam",
+     "cuma {uang}",
+     "habis ini aku nggak minta lagi sumpah"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Kirim {uang}",
+     "back": [
+      "MAKASIH KAK!!",
+      "Kakak paling baik sedunia, nanti aku bilang Ibu"
+     ],
+     "uang": -1,
+     "mood": 4,
+     "hati": {
+      "adek": 8
+     },
+     "next": [
+      "ibu_senang",
+      90
+     ]
+    },
+    {
+     "t": "Bantu Kakak dulu, baru dibayar",
+     "back": [
+      "Bantu apa kak?",
+      "oke aku yang potong klip videonya, 10 menit jadi",
+      "ternyata seru juga kerjaan kakak"
+     ],
+     "uang": -1,
+     "mood": 6,
+     "xp": 8,
+     "hati": {
+      "adek": 12
+     }
+    },
+    {
+     "t": "Skin game bukan kebutuhan, Dik",
+     "back": [
+      "Buat kakak bukan",
+      "buat aku itu harga diri"
+     ],
+     "mood": -1,
+     "hati": {
+      "adek": -6
+     },
+     "next": [
+      "ngadu",
+      70
+     ]
+    }
+   ],
+   "n": [
+    35000,
+    45000
+   ],
+   "diam": {
+    "jam": 5,
+    "lines": [
+     "Dibaca doang nih?",
+     "Ya udah aku bilang Ibu"
+    ],
+    "hati": {
+     "adek": -6
+    },
+    "next": [
+     "ngadu",
+     50
+    ]
+   },
+   "gap": 6,
+   "bobot": 2
+  },
+  {
+   "id": "adek_baik",
+   "who": "adek",
+   "lines": [
+    [
+     "Kak",
+     "aku tadi dapat nilai 90",
+     "Ibu yang suruh lapor"
+    ],
+    [
+     "Kak, temanku nonton kontenmu",
+     "aku bilang itu kakakku",
+     "dia nggak percaya"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Kakak bangga sama kamu!",
+     "back": [
+      "hehe",
+      "berarti boleh dong minta...",
+      "bercanda"
+     ],
+     "mood": 9,
+     "hati": {
+      "adek": 6
+     }
+    },
+    {
+     "t": "Mantap. Pertahankan, ya",
+     "back": [
+      "siap bos"
+     ],
+     "mood": 6,
+     "hati": {
+      "adek": 3
+     }
+    }
+   ],
+   "gap": 6,
+   "bobot": 1,
+   "hati": [
+    "adek",
+    50,
+    101
+   ]
+  },
+  {
+   "id": "ngadu",
+   "who": "ibu",
+   "lines": [
+    [
+     "Kamu di sana sudah lupa rumah, ya?",
+     "Kata Dika kamu tiap hari makan di mal, tapi adikmu minta jajan dibilang tidak punya uang."
+    ],
+    [
+     "Nak, Ibu mau tanya.",
+     "Dika nangis. Katanya kamu bilang dia bukan adikmu lagi. Benar begitu?"
+    ],
+    [
+     "Dika cerita kamu sekarang pacaran terus sampai lupa kirim kabar.",
+     "Ibu jadi tidak bisa tidur."
+    ],
+    [
+     "Kata adikmu kamu begadang tiap malam main HP, badanmu tinggal tulang.",
+     "Kerjaanmu itu sebenarnya apa, Nak?"
+    ],
+    [
+     "Dika bilang kamu beli HP baru tiga biji.",
+     "Uangnya dari mana?"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Bu, itu dilebih-lebihkan. Aku ceritakan yang sebenarnya, ya",
+     "back": [
+      "Oalah, begitu ceritanya.",
+      "Dika ini memang. Nanti Ibu bicara sama dia.",
+      "Kamu jaga kesehatan."
+     ],
+     "mood": 3,
+     "hati": {
+      "ibu": 5,
+      "adek": -2
+     },
+     "next": [
+      "adek_kapok",
+      120
+     ]
+    },
+    {
+     "t": "Kirim {uang} buat rumah",
+     "back": [
+      "Lho, Ibu bukan minta uang.",
+      "Tapi terima kasih, Nak. Buat beli beras."
+     ],
+     "uang": -1,
+     "mood": 5,
+     "hati": {
+      "ibu": 10,
+      "adek": 2
+     }
+    },
+    {
+     "t": "Ibu selalu percaya Dika!",
+     "back": [
+      "Ibu cuma tanya, Nak. Kok nadanya begitu.",
+      "Ya sudah."
+     ],
+     "mood": -9,
+     "hati": {
+      "ibu": -12
+     }
+    },
+    {
+     "t": "Maaf, Bu. Aku memang jarang memberi kabar",
+     "back": [
+      "Tidak apa-apa. Yang penting kamu sehat.",
+      "Sesekali telepon, ya."
+     ],
+     "mood": 2,
+     "hati": {
+      "ibu": 8
+     }
+    }
+   ],
+   "n": [
+    50000,
+    75000
+   ],
+   "diam": {
+    "jam": 8,
+    "lines": [
+     "Dibaca saja tidak apa-apa.",
+     "Ibu mengerti kamu sibuk."
+    ],
+    "mood": -6,
+    "hati": {
+     "ibu": -8
+    }
+   },
+   "rantai": true
+  },
+  {
+   "id": "ibu_senang",
+   "who": "ibu",
+   "lines": [
+    [
+     "Nak, Dika bilang kamu kirim uang jajan.",
+     "Terima kasih, ya. Jangan lupa dirimu sendiri."
+    ],
+    [
+     "Adikmu pamer ke tetangga, katanya kakaknya orang sukses.",
+     "Ibu ikut senang."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Sama-sama, Bu",
+     "back": [
+      "Sudah makan belum?"
+     ],
+     "mood": 5,
+     "hati": {
+      "ibu": 4
+     }
+    },
+    {
+     "t": "Doakan aku ya, Bu",
+     "back": [
+      "Tiap malam, Nak."
+     ],
+     "mood": 8,
+     "hati": {
+      "ibu": 5
+     }
+    }
+   ],
+   "rantai": true
+  },
+  {
+   "id": "adek_kapok",
+   "who": "adek",
+   "lines": [
+    [
+     "kak",
+     "aku dimarahin Ibu",
+     "kakak cepu"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Yang mulai siapa?",
+     "back": [
+      "iya iya",
+      "maaf ya kak",
+      "tapi es krimnya jadi kan?"
+     ],
+     "mood": 5,
+     "hati": {
+      "adek": 4
+     }
+    },
+    {
+     "t": "Lain kali bilang jujur, pasti Kakak bantu",
+     "back": [
+      "beneran?",
+      "oke janji"
+     ],
+     "mood": 5,
+     "hati": {
+      "adek": 9
+     }
+    }
+   ],
+   "rantai": true
+  },
+  {
+   "id": "ibu_kabar",
+   "who": "ibu",
+   "lines": [
+    [
+     "Nak, sudah makan?",
+     "Ibu masak sayur asem, jadi ingat kamu."
+    ],
+    [
+     "Selamat pagi, Nak.",
+     "Ibu kirim gambar bunga, tidak tahu cara kirimnya. Bayangkan saja."
+    ],
+    [
+     "Nak, tetangga tanya kamu kerja apa.",
+     "Ibu jawab main HP tapi dibayar. Benar kan?"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Sudah, Bu. Ibu juga jaga kesehatan",
+     "back": [
+      "Iya. Ibu lega."
+     ],
+     "mood": 8,
+     "social": 6,
+     "hati": {
+      "ibu": 6
+     }
+    },
+    {
+     "t": "Belum sempat, Bu",
+     "back": [
+      "Kerja boleh, sakit jangan.",
+      "Makan sekarang, ya."
+     ],
+     "mood": 3,
+     "hati": {
+      "ibu": 2
+     }
+    },
+    {
+     "t": "Aku kelola media sosial usaha orang, Bu",
+     "back": [
+      "Oh, jadi pengiklan.",
+      "Bagus. Nanti ajari Ibu jualan keripik."
+     ],
+     "mood": 7,
+     "xp": 3,
+     "hati": {
+      "ibu": 7
+     }
+    }
+   ],
+   "diam": {
+    "jam": 12,
+    "lines": [
+     "Kalau sudah longgar, kabari Ibu."
+    ],
+    "hati": {
+     "ibu": -4
+    }
+   },
+   "gap": 3,
+   "bobot": 3
+  },
+  {
+   "id": "ibu_bantu",
+   "who": "ibu",
+   "lines": [
+    [
+     "Nak, perasaan Ibu tidak enak dari tadi.",
+     "Uangmu masih cukup? Jangan bohong sama Ibu."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Lagi seret, Bu",
+     "back": [
+      "Ibu ada sedikit simpanan. Ini {uang}.",
+      "Tidak usah dipikir. Pakai buat makan."
+     ],
+     "uang": 1,
+     "mood": 7,
+     "hati": {
+      "ibu": 4
+     }
+    },
+    {
+     "t": "Cukup kok, Bu. Simpan saja",
+     "back": [
+      "Kamu ini. Ya sudah.",
+      "Kalau susah, pulang juga tidak apa-apa."
+     ],
+     "mood": 6,
+     "xp": 4,
+     "hati": {
+      "ibu": 8
+     }
+    }
+   ],
+   "n": [
+    60000,
+    80000
+   ],
+   "gap": 8,
+   "bobot": 9,
+   "maks": 70000
+  },
+  {
+   "id": "kos_poster",
+   "who": "kos",
+   "lines": [
+    [
+     "Nak, bisa bantu?",
+     "Kamar sebelah kosong. Bikinkan gambar buat disebar di grup, yang bagus.",
+     "Nanti Ibu kasih {uang}."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Siap, malam ini jadi",
+     "back": [
+      "Wah cepat. Hurufnya besar-besar, ya.",
+      "Sudah Ibu transfer."
+     ],
+     "uang": 1,
+     "energy": -10,
+     "mood": 2,
+     "xp": 5
+    },
+    {
+     "t": "Maaf, lagi penuh kerjaan",
+     "back": [
+      "Oh ya sudah. Nanti Ibu pakai foto lama saja."
+     ],
+     "mood": 0
+    }
+   ],
+   "n": [
+    40000,
+    55000
+   ],
+   "gap": 7,
+   "bobot": 2
+  },
+  {
+   "id": "kos_aturan",
+   "who": "kos",
+   "lines": [
+    [
+     "Pengumuman untuk semua anak kos.",
+     "Yang jemurannya di pagar, tolong diangkat. Ibu bukan juru angkat jemuran."
+    ],
+    [
+     "Siapa yang pakai air jam 2 pagi?",
+     "Ibu tidak menuduh. Ibu cuma mengirim ini ke kamu."
+    ],
+    [
+     "Galon di dapur kosong lagi.",
+     "Yang terakhir minum, mengaku saja."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Baik, maaf ya. Aku bereskan",
+     "back": [
+      "Nah begitu. Kamu memang paling rajin."
+     ],
+     "mood": 1,
+     "energy": -3
+    },
+    {
+     "t": "Bukan aku, tapi aku bantu",
+     "back": [
+      "Ibu tahu bukan kamu. Terima kasih, ya."
+     ],
+     "mood": 4,
+     "social": 5,
+     "energy": -4
+    },
+    {
+     "t": "Kirim stiker jempol",
+     "back": [
+      "Ibu tidak mengerti gambarnya, tapi ya sudah."
+     ],
+     "mood": 3
+    }
+   ],
+   "gap": 4,
+   "bobot": 2
+  },
+  {
+   "id": "kos_makan",
+   "who": "kos",
+   "lines": [
+    [
+     "Ada kue lebih dari arisan.",
+     "Ibu taruh di meja depan. Cepat, sebelum habis."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Terima kasih banyak, Bu kos!",
+     "back": [
+      "Sama-sama. Piringnya dikembalikan, ya."
+     ],
+     "mood": 6,
+     "hunger": 22
+    },
+    {
+     "t": "Buat yang lain saja, aku kenyang",
+     "back": [
+      "Anak baik."
+     ],
+     "mood": 4,
+     "social": 4
+    }
+   ],
+   "gap": 5,
+   "bobot": 2
+  },
+  {
+   "id": "dinur_progres",
+   "who": "dinur",
+   "lines": [
+    [
+     "Halo, sampai mana kontennya?",
+     "Cuma mau tahu, bukan ngejar. Ngejar dikit sih."
+    ],
+    [
+     "Pagi. Hari ini fokusnya apa?",
+     "Satu saja yang penting, jangan sepuluh."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Jujur, belum mulai",
+     "back": [
+      "Oke, makasih sudah jujur.",
+      "Pecah jadi tiga langkah kecil, kerjakan yang pertama 20 menit."
+     ],
+     "mood": 3,
+     "xp": 5
+    },
+    {
+     "t": "Sudah setengah jalan",
+     "back": [
+      "Mantap. Kirim yang setengah itu, biar masukan masuk lebih awal."
+     ],
+     "mood": 4,
+     "xp": 4
+    },
+    {
+     "t": "Aman, Kak. Tinggal upload (padahal belum)",
+     "back": [
+      "Sip, kirim linknya ya.",
+      "...",
+      "Belum ada kan? Haha. Lain kali bilang saja."
+     ],
+     "mood": -6
+    }
+   ],
+   "gap": 3,
+   "bobot": 3,
+   "bab": 2
+  },
+  {
+   "id": "dinur_tips",
+   "who": "dinur",
+   "lines": [
+    [
+     "Aku baru cek akun klien. Jangkauan naik, tapi komentarnya sepi.",
+     "Menurutmu kurang apa?"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Ajakan di captionnya kurang jelas",
+     "back": [
+      "Nah, itu juga yang kulihat.",
+      "Satu pertanyaan mudah di akhir biasanya cukup."
+     ],
+     "mood": 5,
+     "xp": 8
+    },
+    {
+     "t": "Kurang banyak tagar",
+     "back": [
+      "Tagar membantu orang menemukan, bukan mengajak bicara.",
+      "Coba lihat kalimat akhirnya."
+     ],
+     "mood": 0,
+     "xp": 4
+    },
+    {
+     "t": "Algoritmanya lagi jelek",
+     "back": [
+      "Haha, jawaban andalan kita semua.",
+      "Cek dulu yang bisa kita ubah sendiri, baru salahkan algoritma."
+     ],
+     "mood": 3,
+     "xp": 3
+    }
+   ],
+   "gap": 5,
+   "bobot": 2,
+   "bab": 2
+  },
+  {
+   "id": "dinur_libur",
+   "who": "dinur",
+   "lines": [
+    [
+     "Hari ini kerjanya cukup.",
+     "Tutup laptop, jalan ke taman gang. Ini perintah."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Siap, bos!",
+     "back": [
+      "Nah gitu. Ide bagus suka datang waktu tidak dicari."
+     ],
+     "mood": 9,
+     "energy": 4
+    },
+    {
+     "t": "Tanggung, satu revisi lagi",
+     "back": [
+      "Kalimat itu yang bikin aku begadang sampai umur 30."
+     ],
+     "mood": 2,
+     "energy": -4,
+     "xp": 4
+    }
+   ],
+   "gap": 6,
+   "bobot": 1,
+   "bab": 2
+  },
+  {
+   "id": "reno_pinjam",
+   "who": "reno",
+   "lines": [
+    [
+     "Bro, apa kabar? Lama nggak ngobrol!",
+     "Sehat?",
+     "Eh ngomong-ngomong, boleh pinjam {uang}? Lusa balik, sumpah."
+    ],
+    [
+     "P",
+     "P",
+     "Gawat, motorku mogok. Pinjam {uang} dulu bisa?"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Oke, lusa ya",
+     "back": [
+      "Kamu memang teman sejati!",
+      "Aman, aku catat."
+     ],
+     "uang": -1,
+     "mood": -1,
+     "utang": true
+    },
+    {
+     "t": "Aku bisa bantu separuh, tidak usah dikembalikan",
+     "back": [
+      "Serius? Makasih banget.",
+      "Kamu baik, aku jadi malu."
+     ],
+     "uang": -0.5,
+     "mood": 5,
+     "social": 6
+    },
+    {
+     "t": "Maaf, aku nggak bisa meminjamkan",
+     "back": [
+      "Oh. Oke.",
+      "Segitunya, ya."
+     ],
+     "mood": -3
+    },
+    {
+     "t": "Yang bulan lalu saja belum balik",
+     "back": [
+      "Lho, itu kan... eh iya ya.",
+      "Oke lain kali."
+     ],
+     "mood": 4,
+     "xp": 3
+    }
+   ],
+   "n": [
+    75000,
+    100000,
+    150000
+   ],
+   "diam": {
+    "jam": 6,
+    "lines": [
+     "Online tapi nggak balas. Catat."
+    ],
+    "mood": -2
+   },
+   "gap": 8,
+   "bobot": 2,
+   "lunas": true
+  },
+  {
+   "id": "reno_balik",
+   "who": "reno",
+   "lines": [
+    [
+     "Nih, aku balikin {uang}.",
+     "Kaget, kan? Aku juga."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Makasih, sudah menepati janji",
+     "back": [
+      "Tenang, namaku harus tetap bersih."
+     ],
+     "uang": 1,
+     "mood": 8,
+     "tutup": true
+    }
+   ],
+   "rantai": true
+  },
+  {
+   "id": "reno_alasan",
+   "who": "reno",
+   "lines": [
+    [
+     "Bro soal yang kemarin, sabar ya.",
+     "Gajian mundur, terus kucingku ulang tahun."
+    ],
+    [
+     "Aku lihat pesanmu kok.",
+     "Cuma lagi cari waktu yang pas buat bahas."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Butuh kepastian. Tanggal berapa, dan boleh dicicil",
+     "back": [
+      "Kamu serius ya.",
+      "Oke, lusa. Beneran."
+     ],
+     "mood": 2,
+     "xp": 6,
+     "next": [
+      "reno_balik",
+      2880
+     ]
+    },
+    {
+     "t": "Ya sudah, santai saja",
+     "back": [
+      "Kamu the best!"
+     ],
+     "mood": -4,
+     "next": [
+      "reno_hilang",
+      2880
+     ]
+    },
+    {
+     "t": "Ikhlaskan, anggap pelajaran",
+     "back": [
+      "Hah? Serius? Wah, rezeki anak baik."
+     ],
+     "mood": 3,
+     "xp": 4,
+     "tutup": true
+    }
+   ],
+   "rantai": true
+  },
+  {
+   "id": "reno_hilang",
+   "who": "reno",
+   "lines": [
+    [
+     "(Foto profil Reno menghilang)",
+     "(Pesanmu cuma centang satu)"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Catat: pinjamkan hanya yang siap hilang",
+     "back": [
+      "(Kamu mengarsipkan obrolan ini)"
+     ],
+     "mood": -3,
+     "xp": 8,
+     "tutup": true
+    }
+   ],
+   "rantai": true
+  },
+  {
+   "id": "tipu_paket",
+   "who": "tipu",
+   "lines": [
+    [
+     "Selamat siang kak, saya kurir.",
+     "Paket kakak tertahan. Mohon buka file foto-paket.apk untuk cek alamat."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Buka filenya",
+     "back": [
+      "Terima kasih kak, datanya sudah kami terima :)"
+     ],
+     "uang": -1,
+     "mood": -14,
+     "ajar": "File .apk dari orang asing bisa membajak HP dan menguras rekening. Kurir tidak pernah mengirim aplikasi."
+    },
+    {
+     "t": "Aku tidak pesan paket. Blokir",
+     "back": [
+      "(Nomor diblokir dan dilaporkan)"
+     ],
+     "mood": 4,
+     "xp": 8,
+     "lapor": true,
+     "ajar": "Benar. Foto paket tidak pernah berbentuk file .apk."
+    },
+    {
+     "t": "Nomor resinya berapa?",
+     "back": [
+      "Buka saja filenya kak, nanti hangus",
+      "kak?",
+      "kak"
+     ],
+     "mood": 2,
+     "xp": 5,
+     "ajar": "Bertanya balik itu bagus. Penipu biasanya cuma bisa mendesak."
+    }
+   ],
+   "n": [
+    120000,
+    180000
+   ],
+   "nama": "Kurir Kilat",
+   "gap": 6,
+   "bobot": 2
+  },
+  {
+   "id": "tipu_nomor",
+   "who": "tipu",
+   "lines": [
+    [
+     "Halo, ini Raka. Nomorku ganti, simpan ya.",
+     "Eh boleh minta tolong transfer {uang}? Buat restok, nanti sore aku ganti."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Oke, aku transfer",
+     "back": [
+      "Makasih bro",
+      "(Nomor ini tidak aktif lagi)"
+     ],
+     "uang": -1,
+     "mood": -14,
+     "ajar": "Raka asli tidak pernah ganti nomor. Selalu telepon atau temui orangnya sebelum mengirim uang."
+    },
+    {
+     "t": "Aku ke tokomu sekarang, ya",
+     "back": [
+      "Eh nggak usah",
+      "(Nomor ini memblokirmu)"
+     ],
+     "mood": 4,
+     "xp": 8,
+     "lapor": true,
+     "ajar": "Memastikan lewat jalur lain adalah cara paling ampuh."
+    },
+    {
+     "t": "Kucing di gang kita namanya siapa?",
+     "back": [
+      "...",
+      "kucing",
+      "(Nomor ini memblokirmu)"
+     ],
+     "mood": 4,
+     "xp": 8,
+     "lapor": true,
+     "ajar": "Pertanyaan yang cuma diketahui teman asli. Cerdas."
+    }
+   ],
+   "n": [
+    100000,
+    150000
+   ],
+   "nama": "Raka (nomor baru)",
+   "foto": "raka",
+   "gap": 6,
+   "bobot": 2
+  },
+  {
+   "id": "tipu_kerja",
+   "who": "tipu",
+   "lines": [
+    [
+     "Halo Kak! Lowongan like dan follow, 5 menit dibayar Rp30.000.",
+     "Cukup deposit {uang} untuk aktivasi akun. Kuota tinggal 2!"
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Deposit sekarang",
+     "back": [
+      "Selamat! Untuk tarik komisi, deposit lagi 2x lipat ya kak"
+     ],
+     "uang": -1,
+     "mood": -14,
+     "ajar": "Kerja sungguhan tidak pernah meminta kamu membayar lebih dulu."
+    },
+    {
+     "t": "Kerja kok malah bayar? Laporkan",
+     "back": [
+      "(Nomor diblokir dan dilaporkan)"
+     ],
+     "mood": 4,
+     "xp": 8,
+     "lapor": true,
+     "ajar": "Tepat. Deposit di depan adalah tanda paling jelas."
+    }
+   ],
+   "n": [
+    90000,
+    140000
+   ],
+   "nama": "HRD Kerja Santuy",
+   "gap": 6,
+   "bobot": 2
+  },
+  {
+   "id": "tipu_kode",
+   "who": "tipu",
+   "lines": [
+    [
+     "Yth. nasabah, akun dompet Anda akan diblokir.",
+     "Sebutkan 6 angka kode yang masuk ke HP Anda untuk verifikasi."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Kodenya 481 920",
+     "back": [
+      "Terima kasih. Saldo Anda sedang kami amankan."
+     ],
+     "uang": -1,
+     "mood": -14,
+     "ajar": "Kode sekali pakai sama dengan kunci rumah. Petugas asli tidak akan pernah memintanya."
+    },
+    {
+     "t": "Aku hubungi layanan resminya sendiri",
+     "back": [
+      "Jangan kak, nanti hangus",
+      "(Nomor diblokir dan dilaporkan)"
+     ],
+     "mood": 4,
+     "xp": 8,
+     "lapor": true,
+     "ajar": "Benar. Cari nomor resmi sendiri, jangan pakai nomor dari si pengirim."
+    }
+   ],
+   "n": [
+    150000,
+    220000
+   ],
+   "nama": "CS Dompet Resmi",
+   "gap": 6,
+   "bobot": 2
+  },
+  {
+   "id": "tipu_klien",
+   "who": "tipu",
+   "lines": [
+    [
+     "Halo kak, saya dari brand skincare besar.",
+     "Kami mau kontrak kakak Rp5.000.000! Mohon biaya administrasi {uang} hari ini, ya."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Wah mau! Aku bayar adminnya",
+     "back": [
+      "Baik kak, kontrak menyusul",
+      "(Pesan tidak terkirim)"
+     ],
+     "uang": -1,
+     "mood": -14,
+     "ajar": "Klien membayar kamu, bukan sebaliknya. Minta email kantor dan kontrak tertulis dulu."
+    },
+    {
+     "t": "Boleh kirim kontrak dan email kantornya?",
+     "back": [
+      "Nanti menyusul setelah admin kak",
+      "(Kamu menutup obrolan ini)"
+     ],
+     "mood": 4,
+     "xp": 8,
+     "lapor": true,
+     "ajar": "Klien asli senang ditanya soal kontrak. Yang palsu langsung menghilang."
+    }
+   ],
+   "n": [
+    100000,
+    175000
+   ],
+   "nama": "Kak Vivi Brand Deal",
+   "gap": 6,
+   "bobot": 2,
+   "bab": 2
+  },
+  {
+   "id": "raka_shift",
+   "who": "raka",
+   "lines": [
+    [
+     "Bro, tokoku lagi ramai.",
+     "Kalau butuh tambahan, sini jaga toko. Dibayar hari itu juga."
+    ],
+    [
+     "Lagi seret nggak?",
+     "Aku butuh orang buat antar paket keliling gang. Lumayan buat makan."
+    ]
+   ],
+   "opts": [
+    {
+     "t": "Wah boleh, aku lihat dulu",
+     "back": [
+      "Buka tab Kerja di Whensapp, ya. Aku tunggu."
+     ],
+     "mood": 4,
+     "buka": "kerja"
+    },
+    {
+     "t": "Lagi aman, makasih ya",
+     "back": [
+      "Sip. Kapan saja bilang."
+     ],
+     "mood": 2,
+     "social": 3
+    }
+   ],
+   "gap": 3,
+   "bobot": 5,
+   "maks": 250000
+  }
+ ],
+ "topik": {
+  "ibu": [
+   {
+    "t": "Kabari Ibu",
+    "me": "Bu, aku baik-baik saja di sini.",
+    "back": [
+     "Alhamdulillah. Ibu tenang jadinya.",
+     "Makan yang teratur, ya."
+    ],
+    "mood": 6,
+    "hati": {
+     "ibu": 5
+    }
+   },
+   {
+    "t": "Curhat soal kerjaan",
+    "me": "Bu, hari ini kerjaannya berat.",
+    "back": [
+     "Pelan-pelan saja, Nak. Dulu Ibu juga begitu.",
+     "Istirahat dulu. Besok dicoba lagi."
+    ],
+    "mood": 9,
+    "hati": {
+     "ibu": 4
+    }
+   }
+  ],
+  "adek": [
+   {
+    "t": "Kirim jajan Rp20.000",
+    "me": "Dik, ini buat jajan.",
+    "back": [
+     "HAH SERIUS",
+     "kakak kesurupan apa",
+     "makasih kakkk"
+    ],
+    "uang": -20000,
+    "mood": 7,
+    "hati": {
+     "adek": 10
+    }
+   },
+   {
+    "t": "Tanya sekolah",
+    "me": "Gimana sekolahnya?",
+    "back": [
+     "biasa",
+     "PR banyak, uang jajan sedikit"
+    ],
+    "mood": 3,
+    "hati": {
+     "adek": 3
+    }
+   }
+  ],
+  "dinur": [
+   {
+    "t": "Minta tips",
+    "me": "Kak, ada tips buat hari ini?",
+    "back": [
+     "Tulis kalimat pertama paling akhir. Setelah isinya jadi, pembukanya lebih gampang.",
+     "Simpan ide di satu tempat saja."
+    ],
+    "xp": 3,
+    "mood": 3
+   }
+  ],
+  "kos": [
+   {
+    "t": "Tanya soal sewa",
+    "me": "Sewaku kapan jatuh temponya, ya?",
+    "back": [
+     "Tanggalnya ada di Kalender HP-mu, Nak.",
+     "Kalau mau dibayar sekarang juga Ibu tidak menolak."
+    ],
+    "mood": 1
+   }
+  ],
+  "raka": [
+   {
+    "t": "Tanya kerja sampingan",
+    "me": "Ka, ada kerjaan tambahan?",
+    "back": [
+     "Ada terus. Buka tab Kerja, pilih yang cocok."
+    ],
+    "mood": 2,
+    "buka": "kerja"
+   }
+  ],
+  "reno": [
+   {
+    "t": "Tagih baik-baik",
+    "me": "Ren, uang yang kemarin gimana?",
+    "back": [],
+    "tagih": true
+   }
+  ]
+ }
+}

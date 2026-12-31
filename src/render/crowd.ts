@@ -22,12 +22,12 @@ export class Crowd {
   where(id: string) { const b = this.at.get(id); return b ? { x: b.x, z: b.z } : null }
   who(id: string) { return this.at.get(id)?.p }
   list() { return [...this.at.values()].map(b => ({ id: b.p.id, name: b.p.name, npc: !!b.p.npc, x: b.x, z: b.z, seated: b.p.a === 'seatedIdle' })) }
-  update(dt: number, here: boolean, grid: Grid, me: THREE.Vector3) {
+  update(dt: number, here: boolean, hall: boolean, grid: Grid, me: THREE.Vector3) {
     if (!here) { if (this.on) { for (const id of [...this.at.keys()]) this.drop(id); this.on = false; this.heads = {} } return } this.on = true
-    const people = useRoom.getState().people, real = Object.values(people), want = new Set([...real.map(p => p.id), ...(real.length < 7 ? HOME.map(h => h.id) : [])]); for (const id of [...this.at.keys()]) if (!want.has(id)) this.drop(id)
+    const people = useRoom.getState().people, real = Object.values(people), want = new Set([...real.map(p => p.id), ...(hall && real.length < 7 ? HOME.map(h => h.id) : [])]); for (const id of [...this.at.keys()]) if (!want.has(id)) this.drop(id)
     for (const p of real) { const b = this.at.get(p.id) ?? this.add(p); if (b.p !== p) { b.p = p; if (JSON.stringify(p.look) !== b.look) this.dress(b) } this.follow(b, dt) }
-    if (real.length < 7) for (const h of HOME) this.wander(this.at.get(h.id) ?? this.add({ id: h.id, name: h.name, look: C.looks[h.look] as Look, x: h.x, z: h.z, r: Math.random() * 6, a: 'idle', npc: true }), dt, grid, me)
-    if ((this.talk -= dt) < 0) { this.talk = 11 + Math.random() * 12; if (real.length < 7) { const h = HOME[Math.floor(Math.random() * HOME.length)]; if (!document.hidden) speak(h.id, { t: h.lines[Math.floor(Math.random() * h.lines.length)], at: Date.now() }) } }
+    if (hall && real.length < 7) for (const h of HOME) this.wander(this.at.get(h.id) ?? this.add({ id: h.id, name: h.name, look: C.looks[h.look] as Look, x: h.x, z: h.z, r: Math.random() * 6, a: 'idle', npc: true }), dt, grid, me)
+    if (hall && (this.talk -= dt) < 0) { this.talk = 11 + Math.random() * 12; if (real.length < 7) { const h = HOME[Math.floor(Math.random() * HOME.length)]; if (!document.hidden) speak(h.id, { t: h.lines[Math.floor(Math.random() * h.lines.length)], at: Date.now() }) } }
     for (const b of this.at.values()) { b.c.group.position.set(b.x, 0, b.z); b.c.group.rotation.y = b.r; const n = Math.hypot(me.x - b.x, me.z - b.z) < 2.4; b.c.lookAt = n ? new THREE.Vector3(me.x, 1.2, me.z) : null; b.c.talking = Date.now() - (useRoom.getState().said[b.p.id]?.at ?? 0) < 1400; b.c.update(dt) }
   }
   /** Walks to where the server last saw them. Far away means we missed something, so step straight there. */
