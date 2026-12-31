@@ -14,11 +14,14 @@ export interface Line { id: number; me: boolean; s: string; ajak: Ajak | null; j
 export interface Near extends Card { place: string; room: number; near: boolean }
 /** Someone to meet: set when an invitation is accepted. */
 export interface Janji { code: string; name: string; k: Ajak; at: number }
-interface W { state: 'off' | 'join' | 'on' | 'gone' | 'barred'; me: string; friends: Record<string, Friend>; asks: Card[]; sent: string[]; blocked: { code: string; name: string }[]; show: boolean; logs: Record<string, Line[]>; open: string | null; list: Near[] | null; scanning: boolean; note: string; janji: Janji | null; secs: number }
-export const useWhens = create<W>(() => ({ state: 'off', me: '', friends: {}, asks: [], sent: [], blocked: [], show: true, logs: {}, open: null, list: null, scanning: false, note: '', janji: null, secs: 0 }))
+/** One line in the group: from a player, or from a resident of the town. */
+export interface GLine { id: number; me: boolean; code: string | null; npc: string | null; s: string; at: number }
+export interface Grup { in: boolean; n: number; on: number; baru: number; last: { s: string; npc: string | null; name: string; at: number } | null; list: GLine[] | null; orang: Record<string, Card> }
+interface W { grup: Grup | null; gbuka: boolean; state: 'off' | 'join' | 'on' | 'gone' | 'barred'; me: string; friends: Record<string, Friend>; asks: Card[]; sent: string[]; blocked: { code: string; name: string }[]; show: boolean; logs: Record<string, Line[]>; open: string | null; list: Near[] | null; scanning: boolean; note: string; janji: Janji | null; secs: number }
+export const useWhens = create<W>(() => ({ grup: null, gbuka: false, state: 'off', me: '', friends: {}, asks: [], sent: [], blocked: [], show: true, logs: {}, open: null, list: null, scanning: false, note: '', janji: null, secs: 0 }))
 const set = useWhens.setState, get = useWhens.getState
 let ws: WebSocket | null = null, want = false, tries = 0, retry: ReturnType<typeof setTimeout> | undefined, beat: ReturnType<typeof setInterval> | undefined, noteT: ReturnType<typeof setTimeout> | undefined
-const WHY: Record<string, string> = { kasar: 'Belum terkirim. Pakai kata yang lebih enak dibaca, ya.', pribadi: 'Jangan bagikan link, nomor HP, atau akun di sini.', cepat: 'Pelan-pelan, tunggu sebentar.', ulang: 'Pesan yang sama sudah terkirim.', kode: 'Kode itu tidak ditemukan. Cek lagi hurufnya.', sudah: 'Kalian sudah berteman.', penuh: 'Daftar temannya sudah penuh.', pelan: 'Tunggu sebentar sebelum coba lagi.', ajak: 'Tunggu sebentar sebelum mengajak lagi.', teman: 'Kalian belum berteman.', basi: 'Ajakan ini sudah lewat.' }
+const WHY: Record<string, string> = { kasar: 'Belum terkirim. Pakai kata yang lebih enak dibaca, ya.', pribadi: 'Jangan bagikan link, nomor HP, atau akun di sini.', cepat: 'Pelan-pelan, tunggu sebentar.', ulang: 'Pesan yang sama sudah terkirim.', kode: 'Kode itu tidak ditemukan. Cek lagi hurufnya.', sudah: 'Kalian sudah berteman.', penuh: 'Daftar temannya sudah penuh.', pelan: 'Tunggu sebentar sebelum coba lagi.', ajak: 'Tunggu sebentar sebelum mengajak lagi.', teman: 'Kalian belum berteman.', basi: 'Ajakan ini sudah lewat.', level: 'Levelmu belum cukup untuk bergabung.', grup: 'Gabung dulu ke grupnya.' }
 export const say = (t: string) => { set({ note: t }); clearTimeout(noteT); noteT = setTimeout(() => set({ note: '' }), 4000) }
 const send = (m: unknown) => { if (ws?.readyState === 1) { ws.send(JSON.stringify(m)); return true } return false }
 const card = <T extends Card>(p: T): T => { const l = lookZ.safeParse(p.look); return { ...p, name: String(p.name).slice(0, 18), look: l.success ? l.data : (C.looks.player_f as Look) } }
@@ -26,8 +29,8 @@ const toast = (t: string, kind: 'good' | 'info' = 'info') => useStore.getState()
 const where = () => { const g = useStore.getState().g, r = useRoom.getState(); return { place: g?.place ?? '', room: r.place === g?.place ? r.n : 0 } }
 const mine = () => { const g = useStore.getState().g!; return { name: g.name.split(' ')[0], look: g.look, level: g.level } }
 /** Is this chat on screen right now? */
-const reading = (code: string) => { const s = useStore.getState(); return get().open === code && s.panel === 'phone' && s.tab === 'whensapp' && !document.hidden }
-export const unread = (s: W) => Object.values(s.friends).reduce((n, f) => n + f.baru, 0) + s.asks.length
+const reading = (code: string) => { const s = useStore.getState(); return get().open === code && (s.panel === 'phone' ? s.tab === 'whensapp' : s.panel === 'computer') && !document.hidden }
+export const unread = (s: W) => Object.values(s.friends).reduce((n, f) => n + f.baru, 0) + s.asks.length + (s.grup?.baru ?? 0)
 export const tag = (code: string) => `${code.slice(0, 4)}-${code.slice(4)}`
 const meet = (code: string, k: Ajak) => { const f = get().friends[code]; if (f) set({ janji: { code, name: f.name, k, at: Date.now() }, secs: 0 }) }
 export function start() {
@@ -35,7 +38,9 @@ export function start() {
   s.onopen = () => { if (!useStore.getState().g) { s.close(1000); return } send({ t: 'hi', ...mine(), ...where() }); clearInterval(beat); beat = setInterval(() => { if (ws?.readyState === 1) ws.send('ping') }, 30000) }
   s.onmessage = e => {
     if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data) } catch { return } const o = get()
-    if (m.t === 'all') { ok = true; tries = 0; const friends = Object.fromEntries((m.friends as Friend[]).map(f => [f.code, card(f)])); set({ state: 'on', me: m.me, friends, asks: (m.asks as Card[]).map(card), sent: m.sent, blocked: m.blocked, show: m.show, logs: {}, open: o.open && friends[o.open] ? o.open : null }); if (get().open) send({ t: 'log', code: get().open }) }
+    if (m.t === 'all') { ok = true; tries = 0; const friends = Object.fromEntries((m.friends as Friend[]).map(f => [f.code, card(f)])); set({ state: 'on', grup: { on: 0, list: null, orang: {}, ...m.grup }, me: m.me, friends, asks: (m.asks as Card[]).map(card), sent: m.sent, blocked: m.blocked, show: m.show, logs: {}, open: o.open && friends[o.open] ? o.open : null }); if (get().open) send({ t: 'log', code: get().open }); if (get().gbuka && m.grup?.in) send({ t: 'g' }) }
+    else if (m.t === 'g') set({ grup: { in: m.in, n: m.n, on: m.on, baru: get().gbuka ? 0 : m.baru, last: m.last, list: m.list, orang: Object.fromEntries((m.orang as Card[]).map(p => [p.code, card(p)])) } })
+    else if (m.t === 'gc') { const q = o.grup; if (!q) return; const l = m.m as GLine, p = m.p ? card(m.p as Card) : null, now = o.gbuka && !document.hidden; set({ grup: { ...q, list: q.list ? [...q.list, l].slice(-60) : q.list, orang: p ? { ...q.orang, [p.code]: p } : q.orang, baru: now || l.me ? 0 : q.baru + 1, last: { s: l.s, npc: l.npc, name: p?.name ?? '', at: l.at } } }); if (now && !l.me) { send({ t: 'gbaca' }); blip('a', 0, 420) } }
     else if (m.t === 'f') { const f = card(m.f as Friend), had = o.friends[f.code]; set({ friends: { ...o.friends, [f.code]: f }, sent: o.sent.filter(c => c !== f.code) }); if (m.fresh) { play('good'); toast(`Kamu dan ${f.name} sekarang berteman`, 'good') } else if (had && !had.on && f.on) toast(`${f.name} online`) }
     else if (m.t === 'f-') { const friends = { ...o.friends }, logs = { ...o.logs }; delete friends[m.code]; delete logs[m.code]; set({ friends, logs, open: o.open === m.code ? null : o.open, janji: o.janji?.code === m.code ? null : o.janji }) }
     else if (m.t === 'ask') { const p = card(m.p as Card); set({ asks: [...o.asks.filter(a => a.code !== p.code), p] }); play('good'); toast(`${p.name} ingin berteman denganmu. Buka Whensapp.`) }
@@ -50,7 +55,7 @@ export function start() {
   }
   s.onclose = e => { clearInterval(beat); if (ws !== s) return; ws = null; if (e.code === 4010) { adopt(null); stop(); return } if (!want) return; if (e.code === 4003) { set({ state: 'barred' }); return } if (!ok && ++tries > 3) { set({ state: 'gone' }); return } set({ state: 'join' }); retry = setTimeout(() => want && start(), Math.min(20000, 1500 * 2 ** tries)) }
 }
-export function stop() { want = false; tries = 0; clearTimeout(retry); clearInterval(beat); const s = ws; ws = null; s?.close(1000); set({ state: 'off', me: '', friends: {}, asks: [], sent: [], blocked: [], logs: {}, open: null, list: null, janji: null, secs: 0 }) }
+export function stop() { want = false; tries = 0; clearTimeout(retry); clearInterval(beat); const s = ws; ws = null; s?.close(1000); set({ state: 'off', grup: null, me: '', friends: {}, asks: [], sent: [], blocked: [], logs: {}, open: null, list: null, janji: null, secs: 0 }) }
 /** The key changed: come back as whoever this is now. */
 export function reconnect() { if (!want) return; stop(); start() }
 export const again = () => { tries = 0; start() }
@@ -63,6 +68,8 @@ export const act = (t: 'putus' | 'blokir' | 'lapor' | 'buka', code: string) => s
 export const setShow = (on: boolean) => { if (send({ t: 'tampil', on })) set({ show: on }) }
 export const wipe = () => send({ t: 'hapus' })
 export const chat = (code: string, s: string) => send({ t: 'c', code, s: s.trim() })
+/** The group. Opening it asks for the latest lines. */
+export const grup = { gabung: () => { refresh(); return send({ t: 'g+' }) }, keluar: () => send({ t: 'g-' }), kirim: (s: string) => send({ t: 'gc', s: s.trim() }), lapor: (id: number) => send({ t: 'glapor', id }), buka: (on: boolean) => { set(o => ({ gbuka: on, grup: on && o.grup ? { ...o.grup, baru: 0 } : o.grup })); if (on && get().grup?.in) send({ t: 'g' }) } }
 export const invite = (code: string, k: Ajak) => send({ t: 'ajak', code, k })
 export const reply = (code: string, id: number, ok: boolean) => send({ t: 'jawab', code, id, ok })
 function seen(code: string) { set(o => (o.friends[code]?.baru ? { friends: { ...o.friends, [code]: { ...o.friends[code], baru: 0 } } } : {})) }
