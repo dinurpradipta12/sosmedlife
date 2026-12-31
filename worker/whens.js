@@ -12,7 +12,7 @@ export class Whens extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS orang (code TEXT PRIMARY KEY, who TEXT, name TEXT, look TEXT, level INTEGER, tampil INTEGER, seen INTEGER);
       CREATE TABLE IF NOT EXISTS ikatan (a TEXT, b TEXT, jenis TEXT, at INTEGER, PRIMARY KEY (a, b)); CREATE INDEX IF NOT EXISTS ikatan_b ON ikatan (b, jenis);
-      CREATE TABLE IF NOT EXISTS pesan (id INTEGER PRIMARY KEY AUTOINCREMENT, pasang TEXT, dari TEXT, isi TEXT, ajak TEXT, jawab TEXT, at INTEGER, baca INTEGER); CREATE INDEX IF NOT EXISTS pesan_p ON pesan (pasang, id); CREATE TABLE IF NOT EXISTS milik (who TEXT PRIMARY KEY, akun TEXT);
+      CREATE TABLE IF NOT EXISTS pesan (id INTEGER PRIMARY KEY AUTOINCREMENT, pasang TEXT, dari TEXT, isi TEXT, ajak TEXT, jawab TEXT, at INTEGER, baca INTEGER); CREATE INDEX IF NOT EXISTS pesan_p ON pesan (pasang, id); CREATE INDEX IF NOT EXISTS pesan_b ON pesan (pasang, baca, dari); CREATE TABLE IF NOT EXISTS milik (who TEXT PRIMARY KEY, akun TEXT);
       CREATE TABLE IF NOT EXISTS anggota (code TEXT PRIMARY KEY, baca INTEGER, at INTEGER); CREATE TABLE IF NOT EXISTS grup (id INTEGER PRIMARY KEY AUTOINCREMENT, dari TEXT, npc TEXT, isi TEXT, at INTEGER)`)
   }
   rows(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray() }
@@ -34,26 +34,28 @@ export class Whens extends DurableObject {
   line(m, me) { return { id: m.id, me: m.dari === me, s: m.isi, ajak: m.ajak, jawab: m.jawab, at: m.at, baca: !!m.baca } }
   /** Everything about a player goes: profile, friends, chats. */
   wipe(who, code) { for (const f of this.friends(code)) this.to(f, { t: 'f-', code }); this.rows('DELETE FROM pesan WHERE pasang LIKE ? OR pasang LIKE ?', code + ':%', '%:' + code); this.rows('DELETE FROM ikatan WHERE a = ? OR b = ?', code, code); this.rows('DELETE FROM orang WHERE code = ?', code); this.rows('DELETE FROM milik WHERE who = ?', who); this.rows('DELETE FROM grup WHERE dari = ?', code); this.rows('DELETE FROM anggota WHERE code = ?', code); for (const w of this.ctx.getWebSockets(code)) try { w.close(4010, 'dihapus') } catch { /* gone */ } }
-  put(me, to, isi, ajak = null) { const k = pair(me, to), now = Date.now(); this.rows('INSERT INTO pesan (pasang, dari, isi, ajak, jawab, at, baca) VALUES (?, ?, ?, ?, NULL, ?, 0)', k, me, isi, ajak, now); const m = this.rows('SELECT * FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 1', k)[0]; this.rows('DELETE FROM pesan WHERE pasang = ? AND id <= (SELECT id FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 1 OFFSET ?)', k, k, LINES); this.to(me, { t: 'c', code: to, m: this.line(m, me) }); this.to(to, { t: 'c', code: me, m: this.line(m, to) }) }
+  put(me, to, isi, ajak = null) { const k = pair(me, to), now = Date.now(); this.rows('INSERT INTO pesan (pasang, dari, isi, ajak, jawab, at, baca) VALUES (?, ?, ?, ?, NULL, ?, 0)', k, me, isi, ajak, now); const m = this.rows('SELECT * FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 1', k)[0]; if (m.id % 25 === 0) this.rows('DELETE FROM pesan WHERE pasang = ? AND id <= (SELECT id FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 1 OFFSET ?)', k, k, LINES); this.to(me, { t: 'c', code: to, m: this.line(m, me) }); this.to(to, { t: 'c', code: me, m: this.line(m, to) }) }
   // ---------------------------------------------------------------- Circle Sosmed, the one group everybody of a certain level may join
   gin(code) { return this.rows('SELECT baca FROM anggota WHERE code = ?', code)[0] }
   gorang(code) { const c = this.card(code); return c && { code: c.code, name: c.name, look: c.look, level: c.level } }
   gline(m, me) { return { id: m.id, me: m.dari === me, code: m.dari, npc: m.npc, s: m.isi, at: m.at } }
-  gsum(me) { const a = this.gin(me), l = this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 1')[0]; return { in: !!a, n: this.rows('SELECT COUNT(*) n FROM anggota')[0].n, baru: a ? Math.min(99, this.rows('SELECT COUNT(*) n FROM grup WHERE id > ? AND dari IS NOT ?', a.baca, me)[0].n) : 0, last: l ? { s: l.isi, npc: l.npc, name: l.dari ? this.card(l.dari)?.name ?? '' : '', at: l.at } : null } }
+  /** Members, counted at most once a minute. */
+  jumlah(fresh) { const now = Date.now(); if (fresh || !this.anggota || now - this.anggota.at > 60e3) this.anggota = { at: now, n: this.rows("SELECT COUNT(*) n FROM anggota WHERE code <> '-sapu'")[0].n }; return this.anggota.n }
+  gsum(me) { const a = this.gin(me), l = this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 1')[0]; return { in: !!a, n: this.jumlah(), baru: a ? Math.min(99, this.rows('SELECT COUNT(*) n FROM grup WHERE id > ? AND dari IS NOT ?', a.baca, me)[0].n) : 0, last: l ? { s: l.isi, npc: l.npc, name: l.dari ? this.card(l.dari)?.name ?? '' : '', at: l.at } : null } }
   /** The chat as this player may see it: nothing from people they blocked. */
   glog(me) { const no = new Set(this.rows("SELECT b FROM ikatan WHERE a = ? AND jenis = 'blokir'", me).map(r => r.b)), l = this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 60').reverse().filter(m => !no.has(m.dari)); this.gread(me); return { t: 'g', ...this.gsum(me), on: this.gon().length, list: l.map(m => this.gline(m, me)), orang: [...new Set(l.map(m => m.dari).filter(Boolean))].map(c => this.gorang(c)).filter(Boolean) } }
   gread(me) { this.rows('UPDATE anggota SET baca = (SELECT COALESCE(MAX(id), 0) FROM grup) WHERE code = ?', me) }
   /** Members who are playing right now. */
   gon() { const seen = new Set(); for (const w of this.ctx.getWebSockets()) { const a = this.live(w); if (a) seen.add(a.code) } return [...seen].filter(c => this.gin(c)) }
-  gput(dari, npc, isi) { this.rows('INSERT INTO grup (dari, npc, isi, at) VALUES (?, ?, ?, ?)', dari, npc, isi, Date.now()); const m = this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 1')[0], p = dari && this.gorang(dari); this.rows('DELETE FROM grup WHERE id <= ? OR at < ?', m.id - 300, Date.now() - KEEP); for (const c of this.gon()) if (!dari || this.bond(c, dari)?.jenis !== 'blokir') this.to(c, { t: 'gc', m: this.gline(m, c), p }) }
+  gput(dari, npc, isi) { this.rows('INSERT INTO grup (dari, npc, isi, at) VALUES (?, ?, ?, ?)', dari, npc, isi, Date.now()); const m = this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 1')[0], p = dari && this.gorang(dari); this.rows('DELETE FROM grup WHERE id <= ?', m.id - 300); for (const c of this.gon()) if (!dari || this.bond(c, dari)?.jenis !== 'blokir') this.to(c, { t: 'gc', m: this.gline(m, c), p }) }
   /** Residents speak only when the group is quiet, and only while somebody is there to read it. */
-  async gsepi() { const now = Date.now(), n = giliran(now, this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 200').reverse().map(m => ({ npc: m.npc, code: m.dari, s: m.isi, at: m.at }))); if (n) this.gput(null, n.npc, n.s); if (this.gon().length && !(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(now + 95e3) }
+  async gsepi() { const now = Date.now(), n = giliran(now, this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 80').reverse().map(m => ({ npc: m.npc, code: m.dari, s: m.isi, at: m.at }))); if (n) this.gput(null, n.npc, n.s); if (this.gon().length && !(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(now + 185e3) }
   async alarm() { if (this.gon().length) await this.gsepi() }
   async group(d, a, say, no) {
     const me = a.code, now = Date.now()
-    if (d.t === 'g+') { if ((this.card(me)?.level ?? 1) < LEVEL) return no('level'); if (!this.gin(me)) this.rows('INSERT INTO anggota VALUES (?, 0, ?)', me, now); await this.gsepi(); return say(this.glog(me)) }
+    if (d.t === 'g+') { if ((this.card(me)?.level ?? 1) < LEVEL) return no('level'); if (!this.gin(me)) { this.rows('INSERT INTO anggota VALUES (?, 0, ?)', me, now); this.jumlah(true) } await this.gsepi(); return say(this.glog(me)) }
     if (!this.gin(me)) return no('grup')
-    if (d.t === 'g-') { this.rows('DELETE FROM anggota WHERE code = ?', me); return say({ t: 'g', ...this.gsum(me), on: 0, list: null, orang: [] }) }
+    if (d.t === 'g-') { this.rows('DELETE FROM anggota WHERE code = ?', me); this.jumlah(true); return say({ t: 'g', ...this.gsum(me), on: 0, list: null, orang: [] }) }
     if (d.t === 'g') { await this.gsepi(); return say(this.glog(me)) }
     if (d.t === 'gbaca') return this.gread(me)
     if (d.t === 'glapor' && Number.isInteger(d.id)) {
@@ -62,7 +64,7 @@ export class Whens extends DurableObject {
       this.to(me, this.full(me)); return say(this.glog(me))
     }
     if (d.t === 'gc') {
-      const s = tidy(d.s, 240); if (!s) return; const recent = this.rows('SELECT isi, at FROM grup WHERE dari = ? AND at > ? ORDER BY id DESC LIMIT 8', me, now - 60e3); let why = refuse(s)
+      const s = tidy(d.s, 240); if (!s) return; const recent = this.rows('SELECT dari, isi, at FROM grup ORDER BY id DESC LIMIT 40').filter(m => m.dari === me && m.at > now - 60e3).slice(0, 8); let why = refuse(s)
       if (!why && ((recent[0] && now - recent[0].at < 2000) || recent.length >= 8)) why = 'cepat'; if (!why && recent[0]?.isi === s) why = 'ulang'; if (!why && digits(s) && digits(s) + recent.reduce((n, l) => n + digits(l.isi), 0) >= 9) why = 'pribadi'
       if (why) return no(why); this.gput(me, null, s); this.gread(me); if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(now + 190e3)
     }
@@ -74,7 +76,7 @@ export class Whens extends DurableObject {
     if (d.t === 'hi' || d.t === 'aku') {
       const look = dress(d.look); if (!look) return ws.close(4002, 'data'); let name = tidy(d.name, 18).replace(/[^\p{L}\p{N} ._-]/gu, ''); if (!name || refuse(name)) name = 'Penghuni'; const level = Math.max(1, Math.min(100, Number.isInteger(d.level) ? d.level : 1)), had = this.rows('SELECT who, tampil FROM orang WHERE code = ?', me)[0]; if (had && had.who !== a.who) return ws.close(4002, 'data')
       this.rows('INSERT OR REPLACE INTO orang VALUES (?, ?, ?, ?, ?, ?, ?)', me, a.who, name, JSON.stringify(look), level, had ? had.tampil : 1, now); if (d.t === 'aku') { keep(); this.spread(me); return }
-      this.rows('DELETE FROM pesan WHERE at < ?', now - KEEP); Object.assign(a, { in: 1, place, room }); keep(); say(this.full(me)); this.spread(me); return
+      if (now - (this.sapu ?? 0) > 6 * 3600e3 && now - (this.rows("SELECT at FROM anggota WHERE code = '-sapu'")[0]?.at ?? 0) > 864e5) { this.sapu = now; this.rows("INSERT OR REPLACE INTO anggota VALUES ('-sapu', 0, ?)", now); this.rows('DELETE FROM pesan WHERE at < ?', now - KEEP); this.rows('DELETE FROM grup WHERE at < ?', now - KEEP) } Object.assign(a, { in: 1, place, room }); keep(); say(this.full(me)); this.spread(me); return
     }
     if (!a.in) return
     if (d.t === 'di') { if (a.place === place && a.room === room) return keep(); a.place = place; a.room = room; keep(); this.spread(me); return }
@@ -104,7 +106,7 @@ export class Whens extends DurableObject {
     else if (d.t === 'log') { this.rows('UPDATE pesan SET baca = 1 WHERE pasang = ? AND dari = ? AND baca = 0', pair(me, to), to); say({ t: 'log', code: to, list: this.rows('SELECT * FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 60', pair(me, to)).reverse().map(m => this.line(m, me)) }); this.to(to, { t: 'baca', code: me }) }
     else if (d.t === 'baca') { this.rows('UPDATE pesan SET baca = 1 WHERE pasang = ? AND dari = ? AND baca = 0', pair(me, to), to); this.to(to, { t: 'baca', code: me }) }
     else if (d.t === 'c') {
-      const s = tidy(d.s, 200); if (!s) return; let why = now - (a.said ?? 0) < 500 ? 'cepat' : refuse(s); const recent = this.rows('SELECT isi, at FROM pesan WHERE pasang = ? AND dari = ? AND at > ? ORDER BY id DESC LIMIT 12', pair(me, to), me, now - 60e3)
+      const s = tidy(d.s, 200); if (!s) return; let why = now - (a.said ?? 0) < 500 ? 'cepat' : refuse(s); const recent = this.rows('SELECT dari, isi, at FROM pesan WHERE pasang = ? ORDER BY id DESC LIMIT 30', pair(me, to)).filter(m => m.dari === me && m.at > now - 60e3).slice(0, 12)
       if (!why && recent.length >= 12) why = 'cepat'; if (!why && recent[0]?.isi === s && now - recent[0].at < 10000) why = 'ulang'; if (!why && digits(s) && digits(s) + recent.reduce((n, l) => n + digits(l.isi), 0) >= 9) why = 'pribadi'
       if (why) { keep(); return no(why) } a.said = now; this.put(me, to, s)
     } else if (d.t === 'ajak' && KINDS.has(d.k)) { if (now - (a.inv ?? 0) < 15000) { keep(); return no('ajak') } a.inv = now; this.rows("UPDATE pesan SET jawab = 'lewat' WHERE pasang = ? AND ajak IS NOT NULL AND jawab IS NULL", pair(me, to)); this.put(me, to, '', d.k) }
