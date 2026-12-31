@@ -443,3 +443,9 @@ html.tall,html.tall body{overflow:visible}html.tall #root{position:absolute;inse
 @container app (orientation:portrait){.cp-in{grid-template-columns:minmax(0,1fr)}}
 
 .bubble[role=menu]{overflow-y:auto}.bubble.many{grid-template-columns:1fr 1fr}.bubble.many h3{grid-column:1/-1}
+
+/* Island map: a calm sheet along the bottom, over the sea, so no place is ever covered */
+.citymap{background:#7cc4d6}.cm-card{right:auto;left:50%;translate:-50% 0;width:min(780px,calc(100% - 32px));grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px;padding:14px 18px 14px 22px}.cm-text{display:grid;gap:7px;min-width:0}.cm-card .btn{min-width:170px}.cm-card:not(:has(>.btn)){grid-template-columns:minmax(0,1fr)}.pin{z-index:1}.pin.on{z-index:2}
+@container app (max-height:540px) and (orientation:landscape){.cm-card{width:min(600px,calc(100% - 28px));padding:8px 12px 8px 16px}.cm-card ul,.cm-card .cm-folk{display:none}.cm-card .btn{min-width:130px;min-height:42px}.cm-text{gap:3px}}
+@container app (orientation:portrait){.cm-card{grid-template-columns:minmax(0,1fr)}}
+.cm-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 18px}
