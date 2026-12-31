@@ -25,7 +25,8 @@ import { Character, HOLD_CLIP } from './character'
 import type { Mood } from './face'
 import * as R from '../core/room'
 import { Builder } from './builder'
-import { bingkai, FOV, Genggam, Meja, type Kotak, type Sikap } from './meja'
+import { bingkai, FOV, Meja, type Kotak, type Sikap } from './meja'
+import { useWfc } from '../wfc'
 import { isKafe, KAFE } from '../core/kafe'
 import { adIn } from '../sponsor'
 import { potongan, pulih } from '../muat'
@@ -35,7 +36,7 @@ import { LIFT } from './mall'
 import { buildWorld, occluders, type BuiltWorld } from './world'
 
 const rad = (d: number) => (d * Math.PI) / 180, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vector3
-const WALK = 1.25, RUN = 2.75, STAND = 0.265, SILA = -0.36, REBAH = -0.28
+const WALK = 1.25, RUN = 2.75, STAND = 0.265, SILA = -0.36, REBAH = -0.28, SENDER = 0.52
 type Step = (dt: number) => boolean
 /** Where people gather to look up: how far left and right, and how far back. */
 const NONTON: Record<string, [number, number]> = { pantai: [9, -3.2], bukit: [6, -3.6], taman: [6, 3.2], kota: [5, 4.6], gang: [5, 3] }
@@ -83,7 +84,7 @@ export class Stage {
   private gagal = 0
   private enter(first: boolean) {
     if (this.meja) this.pov(false); if (this.hp) this.povHp(false)
-    const e = this.env, s = this.pendingSpawn ? e.spots.find(x => x.id === this.pendingSpawn) : null; this.pendingSpawn = null; this.lifting = false; this.held3 = null; const p = this.player; p.path = []; p.steps = []; p.seated = null; this.chairPull = 0; this.santai = null; p.c.selonjor = false; if (p.idle === 'sleep' || p.idle === 'seatedIdle') p.idle = 'idle'
+    const e = this.env, s = this.pendingSpawn ? e.spots.find(x => x.id === this.pendingSpawn) : null; this.pendingSpawn = null; this.lifting = false; this.held3 = null; const p = this.player; p.path = []; p.steps = []; p.seated = null; this.chairPull = 0; this.santai = null; if (this.world) this.kursi(null); p.c.selonjor = false; p.c.sandar = 0; if (p.idle === 'sleep' || p.idle === 'seatedIdle') p.idle = 'idle'
     const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0)
     const c = this.cam, k = e.camera; c.tYaw = c.yaw = rad(k.yaw); c.tPitch = c.pitch = rad(k.pitch); c.tDist = c.dist = k.dist * (vw() < vh() ? 1.25 : isPhone() || vw() / vh() < 1.55 ? 1.18 : 1); this.focus(c.look, 1)
     this.fog.near = e.up ? 24 : e.indoor ? 15 : 20; this.fog.far = e.up ? 52 : e.indoor ? 31 : 40
@@ -129,14 +130,19 @@ export class Stage {
   spot(id: string) { return this.env.spots.find(s => s.id === id)! }
   emote(anim: string, secs: number, mood: Mood = 'neutral', then?: () => void) { const p = this.player; p.steps.push(() => { p.c.play(anim); p.mood = mood; return true }, this.wait(secs), () => { p.mood = 'neutral'; p.c.play(p.idle); then?.(); return true }) }
   /** Sitting on the sand or lying down: where they were standing before, and how they rest. */
-  santai: { kind: 'selonjor' | 'rebah'; at: P2 } | null = null
+  santai: { kind: 'selonjor' | 'rebah' | 'sender'; at: P2 } | null = null
   /** Stretch out right here, or on this mat. Facing the water unless told otherwise. */
-  rest(kind: 'selonjor' | 'rebah', l?: { x: number; z: number; y: number; r: number }) {
+  rest(kind: 'selonjor' | 'rebah' | 'sender', l?: { x: number; z: number; y: number; r: number }) {
     const p = this.player; if (this.env.indoor || this.lifting) return; const at: P2 = this.santai?.at ?? [p.pos.x, p.pos.z], q = l ?? { x: p.pos.x, z: p.pos.z, y: 0, r: 180 }; if (p.seated) { p.seated = null; p.aim = null } p.path = []; p.steps = []; this.santai = { kind, at }; const a = rad(q.r), back = kind === 'rebah' ? REBAH : 0
-    p.pos.set(q.x + Math.sin(a) * -back, q.y + (kind === 'selonjor' ? SILA : 0), q.z + Math.cos(a) * -back); p.rot = a; p.c.selonjor = kind === 'selonjor'; p.idle = kind === 'rebah' ? 'sleep' : 'seatedIdle'; p.c.play(p.idle, 0.25); p.mood = 'neutral'
+    p.pos.set(q.x + Math.sin(a) * -back, q.y + (kind === 'selonjor' ? SILA : 0), q.z + Math.cos(a) * -back); p.rot = a; p.c.selonjor = kind !== 'rebah'; p.c.sandar = kind === 'sender' ? SENDER : 0; p.idle = kind === 'rebah' ? 'sleep' : 'seatedIdle'; p.c.play(p.idle, 0.25); p.mood = 'neutral'; this.kursi(kind === 'sender' ? 'pov' : null)
   }
+  /** On a beach chair: through your own eyes, or looking at yourself. */
+  kursi(k: 'pov' | 'badan' | null) { const on = k === 'pov', p = this.player; if (useWfc.getState().kursi !== k) useWfc.setState({ kursi: k }); if (this.sandaran === on && !(k === null && this.kamLama)) return; this.sandaran = on; p.c.mataSendiri = on; this.diri(on); p.c.group.visible = true; const c = this.cam
+    if (k === 'badan') { const x = p.pos.x, m = this.env.placements.filter(q => q.prop?.startsWith('payung')).sort((q, w) => Math.abs(q.x - x) - Math.abs(w.x - x))[0]; this.kamLama ??= [c.tYaw, c.tPitch, c.tDist]; c.tYaw = c.yaw + wrap(p.rot + (m && m.x > x ? 1.15 : -1.15) - c.yaw); c.tPitch = 0.3; c.tDist = 5.2 } else if (this.kamLama) { const [y, t, d] = this.kamLama; this.kamLama = null; c.yaw = c.tYaw = y; c.pitch = c.tPitch = t; c.dist = c.tDist = d }
+  }
+  private kamLama: [number, number, number] | null = null; private sandaran = false
   /** Up again, on the nearest free bit of ground. */
-  bangun() { const s = this.santai, p = this.player; if (!s) return; this.santai = null; p.c.selonjor = false; const f = nearestFree(this.grid, ...s.at); p.pos.set(f[0], 0, f[1]); p.idle = 'idle'; p.mood = 'neutral'; p.c.play('idle', 0.2) }
+  bangun() { const s = this.santai, p = this.player; if (!s) return; this.santai = null; this.kursi(null); p.c.selonjor = false; p.c.sandar = 0; const f = nearestFree(this.grid, ...s.at); p.pos.set(f[0], 0, f[1]); p.idle = 'idle'; p.mood = 'neutral'; p.c.play('idle', 0.2) }
   eatAt(done: () => void) { const go = () => { const p = this.player; void props().then(P => { this.bowl = new THREE.Mesh(P.get('bowl')!, (this.world!.group.children.find(o => o === this.world!.chair) as THREE.Mesh)?.material ?? new THREE.MeshLambertMaterial({ vertexColors: true })); const d = this.g.room.at.desk, a = rad(d.r); this.bowl.position.set(d.x + Math.sin(a) * 0.25, 0.565, d.z + Math.cos(a) * 0.25); this.scene.add(this.bowl) }); this.emote('eat', 4.8, 'happy', () => { this.bowl?.removeFromParent(); this.bowl = null; done() }); void p }; this.useSpot(this.spot('desk'), go) }
   lie(done: () => void) { const p = this.player, l = this.spot('bed').lie!; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.idle = 'sleep'; p.c.play('sleep', 0); p.mood = 'closed'; return true }, this.wait(1), () => { done(); return true }) }
   /** On the bed, phone held up over the face. */
@@ -144,7 +150,7 @@ export class Stage {
   /** Up on the roof of the bathroom, book in hand, then down the ladder again. */
   loft(done: () => void) { const p = this.player, b = (this.env as R.Shell).plan.block; if (!b) { done(); return } const [x0, , , z1] = b.rect, back = [p.pos.x, p.pos.z]; p.path = []; p.steps = [() => { p.pos.set(x0 + 0.72, b.h - 0.02, z1 - 0.42); p.rot = rad(10); p.idle = 'seatedIdle'; p.c.play('seatedIdle', 0); p.mood = 'happy'; return true }, this.wait(4.2), () => { p.pos.set(back[0], 0, back[1]); p.idle = 'idle'; p.mood = 'neutral'; p.c.play('idle', 0); done(); return true }] }
   /** The phone panel is open or closed: hold the phone while it is, put it away and stand up after. */
-  phone(on: boolean) { const p = this.player; if (on) { if (p.idle !== 'scroll' && !p.seated) { this.cancel(); void p.c.equip('phone') } return } void p.c.equip(undefined); if (p.idle === 'scroll') { p.idle = 'idle'; this.rise() } }
+  phone(on: boolean) { const p = this.player; if (on) { if (p.idle !== 'scroll' && !p.seated && !this.santai) { this.cancel(); void p.c.equip('phone') } return } void p.c.equip(undefined); if (p.idle === 'scroll') { p.idle = 'idle'; this.rise() } }
   /** Morning: open the eyes first, look about, then climb out and stretch. */
   wakeUp(nap: boolean, done: () => void) { const p = this.player; p.steps = [this.wait(0.7), () => { p.mood = 'sleepy'; return true }, this.wait(0.35), () => { p.mood = 'neutral'; return true }, this.wait(0.3), () => { p.mood = 'sleepy'; return true }, this.wait(0.45), () => { play('kain2'); useStore.setState({ silau: true }); return true }, this.wait(0.42), () => { const keep: Step[] = p.steps; this.rise(); p.steps = keep; p.mood = 'neutral'; useStore.setState({ silau: false }); return true }, this.wait(0.35), () => { p.c.play('cheer', 0.3); p.mood = nap ? 'neutral' : 'happy'; done(); return true }, this.wait(1.5), () => { p.mood = 'neutral'; p.c.play('idle', 0.3); return true }] }
   rise() { const p = this.player, s = this.spot('bed'); p.idle = 'idle'; p.steps = []; const f = nearestFree(this.grid, ...s.at); p.pos.set(f[0], 0, f[1]); p.rot = rad(90); p.mood = 'neutral'; p.c.play('idle', 0) }
@@ -344,9 +350,9 @@ export class Stage {
   // ------------------------------------------------------------ working from a cafe
   private meja: Meja | null = null; private kotak: Kotak | null = null; private lirik = { x: 0, y: 0, tx: 0, ty: 0 }; private plafon: THREE.Mesh | null = null; sikap: Sikap = 'santai'; /** The usable screen, told where to be on every frame. */ kaca: ((r: Kotak) => void) | null = null
   get kerja() { return !!this.meja }
-  private hp: Genggam | null = null; /** Where the phone is drawn, in layout pixels. */ hpKotak: Kotak | null = null
+  private hp = false
   /** Seeing through the player's own eyes, whatever is in their hands. */
-  get mata() { return !!(this.meja || this.hp) }
+  get mata() { return !!(this.meja || this.hp || this.sandaran) }
   /** Indoors a ceiling appears, and the player's own body and chair step out of the way. */
   private diri(on: boolean) {
     this.lirik = { x: 0, y: 0, tx: 0, ty: 0 }; this.player.c.group.visible = !on; if (this.world?.chair) this.world.chair.visible = !on; if (!on || !this.env.indoor || this.world?.lift) { if (this.plafon) this.plafon.visible = false; return }
@@ -358,7 +364,7 @@ export class Stage {
     this.diri(true); this.meja = new Meja(this.g.look, k, this.g.slots.laptop === 'laptop_pro', k && adIn(k.slot)); this.scene.add(this.meja.group)
   }
   /** The same eyes, with the phone in both hands. */
-  povHp(on: boolean) { this.hp?.dispose(); this.hp = null; if (this.meja) return; this.diri(on); if (on) { this.hp = new Genggam(this.g.look); this.scene.add(this.hp.group) } }
+  povHp(on: boolean) { this.hp = on; if (this.meja) return; if (!on && this.sandaran) { this.player.c.group.visible = true; return } this.diri(on) }
   makan() { this.meja?.makan() }
   /** Eyes at chest height, turned by however far the player looks around. */
   private pandang(dt: number, camera: THREE.PerspectiveCamera, mundur: number, tunduk: number) {
@@ -368,9 +374,14 @@ export class Stage {
   ketuk() { this.meja?.ketuk() }
   gelas() { if (this.meja) this.meja.minum = true }
   toleh(dx: number, dy: number) { const l = this.lirik; l.tx = Math.max(-1.9, Math.min(1.9, l.tx + dx * 0.0045)); l.ty = Math.max(-0.5, Math.min(0.45, l.ty + dy * 0.0035)) }
+  /** Lying back on the chair: the legs stay in view, and the sky is one glance up. */
+  private bersandar(dt: number, camera: THREE.PerspectiveCamera) {
+    this.pandang(dt, camera, 0, this.langit ? 0.3 : this.hp ? 0 : -0.16); const p = this.player, e = p.c.mata(new THREE.Vector3()), a = p.rot, l = camera.getWorldDirection(new THREE.Vector3()); camera.position.set(e.x + Math.sin(a) * 0.05, e.y + 0.16, e.z + Math.cos(a) * 0.05); camera.lookAt(camera.position.clone().add(l)); p.c.group.visible = !this.hp
+  }
   private duduk(dt: number, camera: THREE.PerspectiveCamera) {
     const W = vw(), H = vh(); if (this.meja) { const to = bingkai(this.sikap, W, H); if (this.sikap === 'lihat' && this.envId === 'room') to.y = H * 1.5; if (this.sikap !== 'lihat') this.lirik.tx = this.lirik.ty = 0; const q = this.pandang(dt, camera, 0.32, -0.07); if (!this.kotak) this.kotak = { ...to, y: H * 1.02 }; const r = this.kotak; for (const k of ['x', 'y', 'w', 'h'] as const) r[k] += (to[k] - r[k]) * q; this.meja.place(dt, camera, r, W, H); this.kaca?.(r) }
-    else { this.pandang(dt, camera, 0, -0.1); if (this.hpKotak) this.hp!.place(dt, camera, this.hpKotak, W, H) }
+    else if (this.sandaran) this.bersandar(dt, camera)
+    else this.pandang(dt, camera, 0, -0.1)
     if (this.shared) { camera.updateMatrixWorld(); this.crowd.project(camera, this.player.pos, true) }
   }
   /** One frame of film: the camera move, and walls out of the way as usual. */

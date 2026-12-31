@@ -58,17 +58,3 @@ export class Meja {
   }
   dispose() { this.dead = true; for (const o of this.own) o.dispose(); this.group.removeFromParent() }
 }
-/** Both hands around the phone. The phone itself is the real, usable one drawn on top; the thumbs are drawn with it. */
-export class Genggam {
-  group = new THREE.Group(); private own: THREE.BufferGeometry[] = []; private sides: THREE.Mesh[] = []; private t = 0; private naik = 0
-  constructor(look: Look) {
-    const skin = SKINS[look.skin] ?? SKINS[2], sleeve = look.topColor, dark = '#' + new THREE.Color(sleeve).multiplyScalar(0.84).getHexString()
-    for (const side of [1, -1]) {
-      const g = bake(() => { halus(side * 0.045, -0.13, -0.04, 0.085, 0.17, 0.07, skin); halus(side * 0.05, -0.02, -0.02, 0.055, 0.11, 0.055, skin); for (let k = 0; k < 4; k++) halus(side * 0.004, 0.1 - k * 0.068, -0.005, 0.036, 0.033, 0.036, skin)
-        const arm = (key: string, r0: number, r1: number, a: number, b: number, c: string) => put(key, () => new THREE.LatheGeometry([[0, 0], [r0 * 0.75, 0], [r0, 0.02], [r1, 1]].map(q => new THREE.Vector2(q[0], q[1])), 28), c, new THREE.Matrix4().compose(new THREE.Vector3(side * (0.06 + a * 0.62), -0.22 - a * 0.78, -0.03 + a * 0.2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(side * 0.62, -0.78, 0.2).normalize()), new THREE.Vector3(1, b - a, 1))); arm('g1', 0.066, 0.074, 0, 0.2, skin); arm('g2', 0.098, 0.1, 0.12, 0.2, dark); arm('g3', 0.09, 0.15, 0.17, 1.2, sleeve) })
-      const m = new THREE.Mesh(g, matte); m.frustumCulled = false; m.renderOrder = 11; this.own.push(g); this.sides.push(m); this.group.add(m)
-    } this.sides[0].renderOrder = 10; this.sides[0].onBeforeRender = r => r.clearDepth()
-  }
-  place(dt: number, cam: THREE.PerspectiveCamera, r: Kotak, W: number, H: number) { this.t += dt; this.naik += (1 - this.naik) * (1 - Math.exp(-dt * 9)); const u = (2 * JARAK * Math.tan((FOV * Math.PI) / 360)) / H; this.group.quaternion.copy(cam.quaternion); this.group.position.copy(cam.position); for (const [i, m] of this.sides.entries()) { const s = i ? -1 : 1; m.scale.setScalar(r.h * u); m.position.set((r.x + r.w / 2 - W / 2 + s * r.w * 0.5) * u, (-(r.y + r.h / 2 - H / 2) - (1 - this.naik) * H * 0.5) * u + Math.sin(this.t * 1.4) * 0.0008, -JARAK) } }
-  dispose() { for (const o of this.own) o.dispose(); this.group.removeFromParent() }
-}

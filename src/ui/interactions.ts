@@ -69,6 +69,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   kelapa: jajan('kelapa', 'Beli es kelapa muda'), jagung: jajan('jagung', 'Beli jagung bakar'),
   warungpantai: s => ({ label: 'Pesan makanan', run: () => stage!.useSpot(s, () => S().open('pantai')) }),
   selonjor: s => ({ label: 'Duduk di tikar', note: 'Menghadap laut', disabled: terpakai(s), run: () => stage!.useSpot(s, () => stage!.rest('selonjor', s.lie)) }),
+  sender: s => ({ label: 'Bersantai', note: 'Bersandar sambil lihat laut', disabled: terpakai(s), run: () => stage!.useSpot({ ...s, seat: undefined }, () => stage!.rest('sender', s.lie)) }),
   rebah: s => ({ label: 'Rebahan', note: s.seat ? 'Di kursi pantai' : 'Lihat langit', disabled: terpakai(s), run: () => stage!.useSpot({ ...s, seat: undefined }, () => stage!.rest('rebah', s.lie)) }),
   voli: (s, g) => ({ label: 'Main voli sebentar', note: g.needs.energy < 12 ? 'Energimu kurang' : '30 menit, sosial dan suasana hati naik', disabled: g.needs.energy < 12, run: () => stage!.useSpot(s, () => stage!.emote('cheer', 2.2, 'happy', () => S().mut(x => { E.hangout(x); x.needs.energy = Math.max(0, x.needs.energy - 6) }))) }),
   wadai: (s, g) => ({ label: 'Lihat wadainya', note: Q.buka(g) ? 'Buka sampai jam 21.00' : 'Buka jam 15.00 sampai 21.00', disabled: !Q.buka(g), run: () => stage!.useSpot(s, () => S().open('wadai', s.id)) }),

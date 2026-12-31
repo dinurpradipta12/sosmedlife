@@ -43,3 +43,9 @@ export function Wfc() {
     {menu && <div className="wfc-menu" role="dialog" aria-label={kos ? 'Makan di meja' : 'Pesan ke meja'}><h3>{kos ? 'Makan di meja' : 'Pesan ke meja'}</h3><p>{hold ? 'Sedang puasa. Tunggu jam 18.00, ya.' : kos ? 'Enaknya sambil nonton. Buka aplikasi Nonton di laptop.' : w.minum ? 'Fokusmu sudah penuh. Boleh tambah lagi.' : 'Dengan pesanan di meja, tugas selesai 15% lebih cepat.'}</p>{menuku.map(f => <button key={f.id} disabled={hold || g.money < f.cost} onClick={() => order(f.id)}><b>{f.name}</b><em>{f.cost ? E.rupiah(f.cost) : 'Gratis'}</em></button>)}</div>}
   </div>
 }
+/** On a beach chair: drag to look around, get up, or see yourself lying there. */
+export function Kursi() {
+  const k = useWfc(s => s.kursi), geser = useRef<{ x: number; y: number } | null>(null), pov = k === 'pov'
+  return <div className="wfc lihat kursi">{pov && <div className="wfc-lihat" onPointerDown={e => { geser.current = { x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={e => { const p = geser.current; if (!p) return; stage!.toleh(e.clientX - p.x, e.clientY - p.y); geser.current = { x: e.clientX, y: e.clientY } }} onPointerUp={() => { geser.current = null }} onPointerCancel={() => { geser.current = null }} />}
+    <nav className={`wfc-nav ${pov ? '' : 'bawah'}`} aria-label="Kursi pantai"><button onClick={() => { play('tap'); stage!.kursi(pov ? 'badan' : 'pov') }}><i><Icon n={pov ? 'user' : 'globe'} size={24} /></i>{pov ? 'Lihat badan' : 'Mode POV'}</button>{pov && <button onClick={() => { play('open'); S().open('phone', '') }}><i><Icon n="phone" size={24} /></i>Buka HP</button>}<button className="off" onClick={() => { play('close'); stage!.bangun() }}><i><Icon n="close" size={24} /></i>Bangun</button></nav></div>
+}

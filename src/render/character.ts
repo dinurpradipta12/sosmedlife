@@ -62,7 +62,7 @@ const col = (h: string) => new THREE.Color(h), shade = (h: string, k: number) =>
 const bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true })
 
 export class Character {
-  /** Legs out on the sand instead of hanging from a chair. */ selonjor = false; readonly group = new THREE.Group(); private base!: Base; private skeleton!: THREE.Skeleton; private meshes: THREE.Mesh[] = []; mixer!: THREE.AnimationMixer; private actions = new Map<string, THREE.AnimationAction>(); current = ''
+  /** Legs out on the sand instead of hanging from a chair. */ selonjor = false; /** Leaning back against a beach chair, in radians. */ sandar = 0; /** Seen through this person's own eyes, so the head stays out of the picture. */ mataSendiri = false; readonly group = new THREE.Group(); private base!: Base; private skeleton!: THREE.Skeleton; private meshes: THREE.Mesh[] = []; mixer!: THREE.AnimationMixer; private actions = new Map<string, THREE.AnimationAction>(); current = ''
   private canvas = document.createElement('canvas'); private tex = new THREE.CanvasTexture(this.canvas); private faceMat = new THREE.MeshLambertMaterial({ map: this.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
   private face: FaceState = { mood: 'neutral', blink: false, talk: 0 }; private drawn = ''; private nextBlink = 2; look!: Look; ready = false; mood: Mood = 'neutral'; talking = false; private headYaw = 0; lookAt: THREE.Vector3 | null = null; bones = new Map<string, THREE.Bone>(); private held: THREE.Object3D | null = null; triangles = 0; private disposed = false
   /** World-space wrist targets; set while typing so hands stay on the keyboard for any body or desk. */
@@ -177,6 +177,8 @@ export class Character {
   duration(name: string) { return this.actions.get(name)?.getClip().duration ?? 1 }
   /** Walking stick: follows the right hand but always stands upright. */
   setCane(o: THREE.Object3D | null) { this.cane?.removeFromParent(); this.cane = o; if (o) this.group.add(o) }
+  /** Where the eyes are right now. */
+  mata(v: THREE.Vector3) { this.group.updateWorldMatrix(true, true); return this.bones.get('head')!.getWorldPosition(v) }
   hold(o: THREE.Object3D | null) { this.held?.removeFromParent(); this.held = o; const h = this.bones.get('handR'); if (o && h) h.add(o) }
   update(dt: number) {
     if (!this.ready) return
@@ -185,8 +187,8 @@ export class Character {
     if (this.current !== 'apose') this.mixer.update(dt)
     for (const n of ['spine', 'head']) this.pure.set(n, (this.pure.get(n) ?? new THREE.Quaternion()).copy(this.bones.get(n)!.quaternion))
     // sitting on the ground: the chair pose with the legs stretched out and the back leaning a little
-    if (this.selonjor) { for (const n of ['calfL', 'calfR', 'thighL', 'thighR']) this.pure.set(n, (this.pure.get(n) ?? new THREE.Quaternion()).copy(this.bones.get(n)!.quaternion)); for (const s of ['L', 'R']) this.bones.get('calf' + s)!.quaternion.slerp(REST, 0.86); this.bones.get('spine')!.rotateX(-0.2); this.bones.get('head')!.rotateX(-0.12) } else for (const n of ['calfL', 'calfR', 'thighL', 'thighR']) this.pure.delete(n)
-    const age = AGE[this.look.age ?? 'adult']; this.bones.get('head')!.scale.setScalar(age.head)
+    if (this.selonjor) { for (const n of ['calfL', 'calfR', 'thighL', 'thighR']) this.pure.set(n, (this.pure.get(n) ?? new THREE.Quaternion()).copy(this.bones.get(n)!.quaternion)); for (const s of ['L', 'R']) this.bones.get('calf' + s)!.quaternion.slerp(REST, this.sandar ? 1 : 0.86); if (this.sandar) for (const s of ['L', 'R']) this.bones.get('thigh' + s)!.rotateX(-0.1); this.bones.get('spine')!.rotateX(-0.2 - this.sandar); this.bones.get('head')!.rotateX(-0.12 + this.sandar * 0.75) } else for (const n of ['calfL', 'calfR', 'thighL', 'thighR']) this.pure.delete(n)
+    const age = AGE[this.look.age ?? 'adult']; this.bones.get('head')!.scale.setScalar(this.mataSendiri ? 0.001 : age.head)
     if (age.stoop && this.current !== 'apose' && this.current !== 'sleep') { this.bones.get('spine')!.rotateX(age.stoop); this.bones.get('head')!.rotateX(-age.stoop * 0.75) }
     // look-at: a gentle additive head turn
     const head = this.bones.get('head')!; let yaw = 0

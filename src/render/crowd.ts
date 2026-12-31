@@ -6,7 +6,7 @@ import type { Look } from '../core/schema'
 import { speak, useRoom, type Person } from '../net'
 import { Character } from './character'
 /** Resting poses, and how far below a chair they sit. */
-const RENDAH: Record<string, number> = { selonjor: -0.36, rebah: 0 }, duduk = (a: string) => a === 'seatedIdle' || a in RENDAH, pose = (b: Body) => { b.c.selonjor = b.p.a === 'selonjor'; b.c.play(b.p.a === 'rebah' ? 'sleep' : 'seatedIdle', 0.2) }
+const RENDAH: Record<string, number> = { selonjor: -0.36, rebah: 0, sender: 0.17 }, duduk = (a: string) => a === 'seatedIdle' || a in RENDAH, pose = (b: Body) => { b.c.selonjor = b.p.a === 'selonjor' || b.p.a === 'sender'; b.c.sandar = b.p.a === 'sender' ? 0.52 : 0; b.c.play(b.p.a === 'rebah' ? 'sleep' : 'seatedIdle', 0.2) }
 interface Body { c: Character; x: number; z: number; r: number; p: Person; play: { a: string; until: number } | null; path: P2[]; wait: number; look: string; jam?: number; /** Stopped just short of this server position because somebody stands there. */ still?: [number, number] }
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 const HOME: { id: string; look: string; name: string; x: number; z: number; lines: string[] }[] = [
