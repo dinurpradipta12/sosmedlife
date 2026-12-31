@@ -25,19 +25,27 @@ const kartu = () => bake(() => { box(0, 0, 0, 0.62, 0.06, 0.2, '#8a5a3c', 0.025)
 const uap = () => { const e = document.createElement('canvas'); e.width = e.height = 64; const c = e.getContext('2d')!, q = c.createRadialGradient(32, 32, 2, 32, 32, 30); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(e) }
 /** The house emblem, used while nobody sponsors the table. */
 function emblem(c: CanvasRenderingContext2D, S: number, k: Kafe) { c.fillStyle = { gang: '#8fae84', kota: '#4f7f7a', taman: '#7db348', pantai: '#5fa9b6' }[k.lap]; c.fillRect(0, 0, S, S); c.fillStyle = '#fffaf0'; c.beginPath(); c.arc(S / 2, S * 0.4, S * 0.25, 0, 7); c.fill(); c.fillStyle = '#6b4632'; c.beginPath(); c.roundRect(S * 0.38, S * 0.33, S * 0.21, S * 0.17, [4, 4, S * 0.08, S * 0.08]); c.fill(); c.lineWidth = S * 0.022; c.strokeStyle = '#6b4632'; c.beginPath(); c.arc(S * 0.6, S * 0.4, S * 0.045, -1.4, 1.4); c.stroke(); for (const x of [0.44, 0.52]) { c.beginPath(); c.moveTo(S * x, S * 0.3); c.quadraticCurveTo(S * (x + 0.03), S * 0.265, S * x, S * 0.225); c.stroke() } c.fillStyle = '#fffaf0'; c.textAlign = 'center'; let n = S * 0.12; do { c.font = `600 ${n}px Fredoka, sans-serif`; n -= 2 } while (c.measureText(k.own).width > S * 0.86); c.fillText(k.own, S / 2, S * 0.83) }
+/** A bowl with something warm in it, and the spoon that goes with it. */
+const mangkuk = () => bake(() => { cyl(0, 0, 0, 0.11, 0.05, '#fffaf0', 0.1, 26); cyl(0, 0.04, 0, 0.15, 0.13, '#fffaf0', 0.24, 30); cyl(0, 0.166, 0, 0.216, 0.012, '#e8b35a', 0.216, 30); for (let k = 0; k < 9; k++) ball(Math.sin(k * 2.4) * (0.05 + (k % 3) * 0.05), 0.178, Math.cos(k * 2.4) * (0.05 + (k % 3) * 0.05), 0.03, ['#7db348', '#fff1c9', '#e5675c'][k % 3], 1, 0.6, 1); ring(0, 0.172, 0, 0.232, 0.012, '#e58a6c') })
+const sendok = () => bake(() => { cyl(0, 0, -0.2, 0.012, 0.001, '#d9dbe3', 0.012, 8); box(0, -0.02, -0.17, 0.022, 0.012, 0.26, '#d9dbe3', 0.005); ball(0, -0.012, -0.33, 0.045, '#e6e8ef', 0.8, 0.35, 1.2) })
+export type Saji = 'minum' | 'makan'
 export class Meja {
-  group = new THREE.Group(); private own: { dispose(): void }[] = []; private right: THREE.Mesh; private left: THREE.Mesh; private mug = new THREE.Group(); private steam: THREE.Sprite[] = []; private logo: THREE.MeshLambertMaterial; private t = 0; private lively = 0; private dead = false; private front = new THREE.Group()
-  constructor(look: Look, kafe: Kafe, pro: boolean, ad: Ad | null) {
-    const add = (g: THREE.BufferGeometry, to: THREE.Object3D = this.front) => { const m = new THREE.Mesh(g, matte); m.frustumCulled = false; to.add(m); this.own.push(g); return m }, shell = pro ? '#c9ccd6' : '#d9cdb8', first = add(table(kafe.meja)); first.renderOrder = 10; first.onBeforeRender = r => r.clearDepth()
+  group = new THREE.Group(); private own: { dispose(): void }[] = []; private right: THREE.Mesh; private left: THREE.Mesh; private mug = new THREE.Group(); private steam: THREE.Sprite[] = []; private logo: THREE.MeshLambertMaterial; private t = 0; private lively = 0; private dead = false; private front = new THREE.Group(); private bowl!: THREE.Mesh; private spoon!: THREE.Mesh; private suap = 0
+  /** At home there is no cafe: a plain mug and no card on the table. */
+  constructor(look: Look, kafe: Kafe | null, pro: boolean, ad: Ad | null) {
+    const add = (g: THREE.BufferGeometry, to: THREE.Object3D = this.front) => { const m = new THREE.Mesh(g, matte); m.frustumCulled = false; to.add(m); this.own.push(g); return m }, shell = pro ? '#c9ccd6' : '#d9cdb8', first = add(table(kafe?.meja ?? '#c98f5c')); first.renderOrder = 10; first.onBeforeRender = r => r.clearDepth()
     add(lid(shell)); add(deck(shell, pro ? '#4d4957' : '#6b6259')); const sk = SKINS[look.skin] ?? SKINS[2], sl = look.topColor; this.right = add(hand(sk, sl, 1)); this.left = add(hand(sk, sl, -1))
     // the mug and the card on the table both carry the cafe's sponsor
     const tex = new THREE.CanvasTexture(Object.assign(document.createElement('canvas'), { width: 256, height: 256 })); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; this.logo = new THREE.MeshLambertMaterial({ map: tex }); const wrap = new THREE.CylinderGeometry(0.1665, 0.142, 0.26, 24, 1, true, -0.62, 1.24), face = new THREE.PlaneGeometry(0.5, 0.5); this.own.push(tex, this.logo, wrap, face)
     const band = new THREE.Mesh(wrap, this.logo), sign = new THREE.Mesh(face, this.logo), card = new THREE.Group(); band.position.y = 0.21; add(gelas(), this.mug); this.mug.add(band); this.mug.position.set(1.12, -0.66, -0.16); this.mug.rotation.y = -0.38; add(kartu(), card); sign.position.set(0, 0.335, 0.015); card.add(sign); card.scale.setScalar(0.8); card.position.set(-1.27, -0.66, -0.3); card.rotation.set(-0.12, 0.3, 0)
-    const st = uap(), sm = new THREE.SpriteMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.5 }); this.own.push(st, sm); for (let i = 0; i < 3; i++) { const s = new THREE.Sprite(sm); this.steam.push(s); this.mug.add(s) } this.mug.visible = false; this.front.add(this.mug, card); this.group.add(this.front); this.front.traverse(o => { if (o.renderOrder < 10) o.renderOrder = 11; o.frustumCulled = false })
-    void Promise.all([loadPic(ad), document.fonts?.load('600 40px Fredoka').catch(() => null)]).then(([i]) => { if (this.dead) return; const cv = tex.image as HTMLCanvasElement, c = cv.getContext('2d')!; if (ad && i) c.drawImage(compose('kafe', i, ad), 0, 0, 256, 256); else emblem(c, 256, ad?.rename ? { ...kafe, own: ad.brand } : kafe); tex.needsUpdate = true })
+    const st = uap(), sm = new THREE.SpriteMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.5 }); this.own.push(st, sm); for (let i = 0; i < 3; i++) { const s = new THREE.Sprite(sm); this.steam.push(s); this.mug.add(s) } this.mug.visible = false; this.bowl = add(mangkuk()); this.bowl.position.set(0.74, -0.6, 0.34); this.bowl.visible = false; this.spoon = add(sendok(), this.right); this.spoon.visible = false; card.visible = !!kafe; this.front.add(this.mug, card); this.group.add(this.front); this.front.traverse(o => { if (o.renderOrder < 10) o.renderOrder = 11; o.frustumCulled = false })
+    void Promise.all([loadPic(ad), document.fonts?.load('600 40px Fredoka').catch(() => null)]).then(([i]) => { if (this.dead) return; const cv = tex.image as HTMLCanvasElement, c = cv.getContext('2d')!; if (ad && i) c.drawImage(compose('kafe', i, ad), 0, 0, 256, 256); else if (kafe) emblem(c, 256, ad?.rename ? { ...kafe, own: ad.brand } : kafe); else { c.fillStyle = '#f6b7a4'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#fffaf0'; c.beginPath(); c.moveTo(128, 190); c.bezierCurveTo(20, 110, 70, 50, 128, 96); c.bezierCurveTo(186, 50, 236, 110, 128, 190); c.fill() } tex.needsUpdate = true })
   }
   /** A drink arrived. */
   set minum(v: boolean) { this.mug.visible = v }
+  /** Four spoonfuls, about nine seconds. */
+  makan() { this.suap = 9; this.bowl.visible = this.spoon.visible = true }
+  get kenyang() { return this.suap <= 0 }
   /** Somebody pressed something: the fingers move for a moment. */
   ketuk() { this.lively = Math.min(1.1, this.lively + 0.55) }
   /** Put everything where the screen rectangle says, in front of this camera. */
@@ -45,7 +53,22 @@ export class Meja {
     this.t += dt; this.lively = Math.max(0, this.lively - dt); const u = (2 * JARAK * Math.tan((FOV * Math.PI) / 360)) / H, s = r.h * u, on = Math.min(1, this.lively * 2.4)
     this.group.position.copy(cam.position); this.group.quaternion.copy(cam.quaternion); this.front.position.set((r.x + r.w / 2 - W / 2) * u, -(r.y + r.h / 2 - H / 2) * u, -JARAK); this.front.scale.setScalar(s)
     const hand = (m: THREE.Mesh, side: number, p: number) => { const a = Math.sin(this.t * 15 + p) * on, b = Math.sin(this.t * 6.5 + p * 2) * on; m.position.set(side * 0.36 + b * 0.035, -0.535 + Math.max(0, a) * 0.035 + Math.sin(this.t * 1.5 + p) * 0.003, 0.4 + b * 0.02); m.rotation.set(-0.06 + a * 0.05, side * 0.2, 0) }; hand(this.right, 1, 0); hand(this.left, -1, 2.3)
+    if (this.suap > 0) { this.suap -= dt; const k = (Math.max(0, this.suap) % 2.25) / 2.25, lift = Math.sin(Math.min(1, Math.max(0, (1 - k) * 1.5 - 0.35)) * Math.PI), m = this.right; m.position.set(0.86 - lift * 0.1, -0.33 + lift * 0.2, 0.62 - lift * 0.12); m.rotation.set(-0.42 + lift * 0.72, 0.32 + lift * 0.28, 0); if (this.suap <= 0) this.bowl.visible = this.spoon.visible = false }
     for (const [i, o] of this.steam.entries()) { const k = (this.t * 0.28 + i / 3) % 1; o.position.set(Math.sin(this.t + i * 2) * 0.03, 0.42 + k * 0.42, 0); o.scale.setScalar(0.12 + k * 0.22); (o.material as THREE.SpriteMaterial).opacity = 0.34 }
   }
   dispose() { this.dead = true; for (const o of this.own) o.dispose(); this.group.removeFromParent() }
+}
+/** Both hands around the phone. The phone itself is the real, usable one drawn on top; the thumbs are drawn with it. */
+export class Genggam {
+  group = new THREE.Group(); private own: THREE.BufferGeometry[] = []; private sides: THREE.Mesh[] = []; private t = 0; private naik = 0
+  constructor(look: Look) {
+    const skin = SKINS[look.skin] ?? SKINS[2], sleeve = look.topColor, dark = '#' + new THREE.Color(sleeve).multiplyScalar(0.84).getHexString()
+    for (const side of [1, -1]) {
+      const g = bake(() => { halus(side * 0.045, -0.13, -0.04, 0.085, 0.17, 0.07, skin); halus(side * 0.05, -0.02, -0.02, 0.055, 0.11, 0.055, skin); for (let k = 0; k < 4; k++) halus(side * 0.004, 0.1 - k * 0.068, -0.005, 0.036, 0.033, 0.036, skin)
+        const arm = (key: string, r0: number, r1: number, a: number, b: number, c: string) => put(key, () => new THREE.LatheGeometry([[0, 0], [r0 * 0.75, 0], [r0, 0.02], [r1, 1]].map(q => new THREE.Vector2(q[0], q[1])), 28), c, new THREE.Matrix4().compose(new THREE.Vector3(side * (0.06 + a * 0.62), -0.22 - a * 0.78, -0.03 + a * 0.2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(side * 0.62, -0.78, 0.2).normalize()), new THREE.Vector3(1, b - a, 1))); arm('g1', 0.066, 0.074, 0, 0.2, skin); arm('g2', 0.098, 0.1, 0.12, 0.2, dark); arm('g3', 0.09, 0.15, 0.17, 1.2, sleeve) })
+      const m = new THREE.Mesh(g, matte); m.frustumCulled = false; m.renderOrder = 11; this.own.push(g); this.sides.push(m); this.group.add(m)
+    } this.sides[0].renderOrder = 10; this.sides[0].onBeforeRender = r => r.clearDepth()
+  }
+  place(dt: number, cam: THREE.PerspectiveCamera, r: Kotak, W: number, H: number) { this.t += dt; this.naik += (1 - this.naik) * (1 - Math.exp(-dt * 9)); const u = (2 * JARAK * Math.tan((FOV * Math.PI) / 360)) / H; this.group.quaternion.copy(cam.quaternion); this.group.position.copy(cam.position); for (const [i, m] of this.sides.entries()) { const s = i ? -1 : 1; m.scale.setScalar(r.h * u); m.position.set((r.x + r.w / 2 - W / 2 + s * r.w * 0.5) * u, (-(r.y + r.h / 2 - H / 2) - (1 - this.naik) * H * 0.5) * u + Math.sin(this.t * 1.4) * 0.0008, -JARAK) } }
+  dispose() { for (const o of this.own) o.dispose(); this.group.removeFromParent() }
 }

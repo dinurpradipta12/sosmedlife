@@ -1,5 +1,5 @@
 // Network first for the page. Hashed assets and stamped models never change, so they are kept across releases: the game opens fast and survives a bad signal.
-const V = 'sosmed-life-v41', KEEP = 'sosmed-life-files'
+const V = 'sosmed-life-v42', KEEP = 'sosmed-life-files'
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(['./']))) })
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== KEEP).map(x => caches.delete(x)))).then(() => caches.open(KEEP)).then(async c => { const k = (await c.keys()).filter(x => /\/assets\//.test(x.url)); await Promise.all(k.slice(0, Math.max(0, k.length - 160)).map(x => c.delete(x))) }).then(() => clients.claim())))
 self.addEventListener('fetch', e => {

@@ -1,7 +1,7 @@
 import { clearDesk } from './Desktop'
 import { isKafe } from '../core/kafe'
 import { useWfc } from '../wfc'
-import { mulaiWfc, selesaiWfc } from './Wfc'
+import { duduk, mulaiWfc, selesaiWfc } from './Wfc'
 import { pet as petVoice, play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
@@ -24,7 +24,7 @@ export function talkNpc(id: string) { play('tap'); stage?.talkTo(id, () => openT
 function sleep(nap: boolean) {
   const st = stage!; st.useSpot(st.spot('bed'), () => st.lie(() => { const g = S().g!, h = E.hour(g.minutes); S().set({ menu: null, tidur: { from: g.minutes, to: g.minutes + (nap ? 60 : Math.round(((h < 5 ? 7 : 31) - h) * 60)), nap, dream: nap ? null : M.tonight(g), why: M.worry(g) ?? '', day: E.day(g.minutes) } }) }))
 }
-export function openComputer(tab = '') { const st = stage!; st.useSpot(st.spot('desk'), () => { st.type(true); S().mut(g => { E.setFlag(g, 'opened_laptop'); E.update(g) }); play('ketik'); if (!tab) clearDesk(); S().open('computer', tab) }) }
+export function openComputer(tab = '') { if (useWfc.getState().sesi) { if (tab) S().open('computer', tab); return } const st = stage!; st.useSpot(st.spot('desk'), () => { S().mut(g => { E.setFlag(g, 'opened_laptop'); E.update(g) }); play('ketik'); if (!tab) clearDesk(); duduk(); S().open('computer', tab) }) }
 export function closePanel() { if (useWfc.getState().sesi && S().panel === 'computer') { selesaiWfc(); return } play('close'); S().open(null); stage?.type(false) }
 /** Start an odd job where it happens. */
 export function kerja(k: K.Kerja) { S().open(null); stage?.phone(false); if (k === 'antar') antar(); else S().set({ challenge: { kind: 'main', id: 'shift_' + k }, menu: null }) }
