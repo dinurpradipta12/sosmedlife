@@ -220,6 +220,12 @@ export class Stage {
   }
   private lifting = false; /** Floor height while in the lift, instead of the one on the plan. */ private held3: number | null = null
   private guests: Actor[] = []; private rombong = ''
+  private penjual: Actor[] = []; private lapak = ''
+  /** The people behind the market tables. They go home when it closes. */
+  private sellers(dt: number) {
+    const l = Object.entries(this.env.npcSpots ?? {}).filter(([k]) => /^s\d/.test(k)).map(([, q]) => q), key = l.length ? this.envId : ''; if (key !== this.lapak) { this.lapak = key; for (const a of this.penjual) { a.c.dispose(); a.c.group.removeFromParent() } this.penjual = l.map((q, i) => { const a = actor(); a.pos.set(q.x, 0, q.z); a.rot = rad(q.r); a.next = 2 + i * 1.6; void a.c.setLook({ ...C.looks[['kos_melati', 'Ayu', 'Pak Toni', 'Ayu'][i % 4]], ...[{ topColor: '#e8c9a0' }, { hijabColor: '#8f7ab0', topColor: '#d9c8ea' }, { topColor: '#7fae8a' }, { hijabColor: '#c9705f', topColor: '#f3dcc0' }][i % 4] } as Parameters<Character['setLook']>[0]); this.scene.add(a.c.group); return a }) }
+    const h = E.hour(this.g.minutes), on = h >= 15 && h < 21; for (const a of this.penjual) { a.c.group.visible = on; if (!on) continue; if (!a.steps.length && (a.next -= dt) < 0) { a.next = 5 + Math.random() * 7; const clip = ['wave', 'talk', 'interact', 'happy'][Math.floor(Math.random() * 4)]; a.steps.push(() => { a.c.play(clip); return true }, this.wait(2), () => { a.c.play('idle', 0.3); return true }) } this.drive(a, dt) }
+  }
   private shoppers(dt: number) {
     const spots = Object.entries(this.env.npcSpots ?? {}).filter(([k]) => /^v\d/.test(k)).map(([, q]) => q), ramai = this.envId === 'mall' ? 7 : useAcara.getState().list.some(x => x.tempat === this.envId && jalan(x)) ? 8 : 4; if (this.rombong !== this.envId + ramai) { this.rombong = this.envId + ramai; for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } if (!spots.length) { if (this.guests.length) { for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } return }
     if (!this.guests.length) for (const [i, k] of ['Dimas', 'Putri', 'Gita', 'Hasan', 'Intan', 'Reza', 'Fajar', 'Ayu'].slice(0, Math.min(ramai, this.low ? 3 : 8)).entries()) { const a = actor(), q = spots[(i * 5 + 1) % spots.length]; a.pos.set(q.x, 0, q.z); a.rot = rad(q.r); a.next = 1 + i * 1.7; void a.c.setLook(C.looks[k] as Parameters<Character['setLook']>[0]); this.scene.add(a.c.group); this.guests.push(a) }
@@ -230,7 +236,7 @@ export class Stage {
   /** Some neighbours wear something festive. Never over a hat, a hijab or headphones, and never on the player. */
   private hatHour() {
     const t = suasana().tema ?? '', who = [...this.npcs].filter(([, n]) => n.c.group.visible && n.place === this.envId && n.c.ready).map(([k, n]) => [k, n] as const), key = t + '|' + who.map(w => w[0]).join(); if (key === this.topi) return; this.topi = key; for (const o of this.pakai) o.removeFromParent(); this.pakai = []; if (t !== 'natal' && t !== 'tahunbaru') return
-    void Promise.all([import('./town/luar'), import('./town/kit')]).then(([{ TOPI }, { bake }]) => { if (this.topi !== key) return; const g = (this.hats[t] ??= bake(TOPI[t])); for (const [id, n] of who) { const l = n.c.look; if (l.hat || l.hijab || l.acc === 'headphones' || (id.charCodeAt(0) + id.length) % 3 === 0) continue; const m = new THREE.Mesh(g, matte); m.position.set(0.04, 0.6, -0.02); m.rotation.z = -0.12; n.c.attach(m, 'head'); this.pakai.push(m) } })
+    void Promise.all([import('./town/luar'), import('./town/kit')]).then(([{ TOPI }, { bake }]) => { if (this.topi !== key) return; const g = (this.hats[t] ??= bake(TOPI[t])); for (const [id, n] of who) { const l = n.c.look; if (l.hat || l.hijab || l.acc === 'headphones' || (id.charCodeAt(0) + id.length) % 3 === 0) continue; const m = new THREE.Mesh(g, matte); m.position.set(0.04, 0.555, -0.02); m.rotation.z = -0.12; n.c.attach(m, 'head'); this.pakai.push(m) } })
   }
   private hats: Record<string, THREE.BufferGeometry> = {}
   // ------------------------------------------------------------ personal space
@@ -243,7 +249,7 @@ export class Stage {
     const one = (a: Actor, stay = false) => { const p = a.pos; if (p.y > 0.05 || (this.env.up && laneAt(this.env, p.x, p.z)) || (a.aim && !a.seated && !a.path.length)) return; const fixed = stay || !!a.seated, walk = a.path.length > 0 || ['walk', 'run'].includes(a.c.current); add({ x: p.x, z: p.z, r: a.seated ? 0.22 : 0.38, head: walk && !fixed ? a.rot : null, fixed, floor: this.fy(p.x, p.z), jam: a.jam }, b => { a.jam = b.jam; if (!fixed) { p.x = b.x; p.z = b.z; a.c.group.position.x = b.x; a.c.group.position.z = b.z } }) }
     const me = this.player; if (!this.lifting && me.idle !== 'sleep' && me.idle !== 'scroll') one(me)
     for (const n of this.npcs.values()) if (n.place === this.envId) one(n, !!n.spot?.startsWith('counter') && !n.path.length)
-    for (const a of this.guests) one(a)
+    for (const a of this.guests) one(a); for (const a of this.penjual) if (a.c.group.visible) one(a, true)
     if (this.shared) for (const b of this.crowd.bodies()) { if (this.env.up && laneAt(this.env, b.x, b.z)) continue; const sit = b.p.a === 'seatedIdle'; add({ x: b.x, z: b.z, r: sit ? 0.22 : 0.38, head: !sit && ['walk', 'run'].includes(b.c.current) ? b.r : null, fixed: sit, floor: this.fy(b.x, b.z), jam: b.jam }, q => { b.jam = q.jam; if (!sit) { b.x = q.x; b.z = q.z; b.c.group.position.x = q.x; b.c.group.position.z = q.z } }) }
     spread(all, (x, z) => isFree(this.grid, x, z), dt); all.forEach((b, i) => back[i](b)); this.pets.dodge(dt, all, this.grid)
     // still held up after a moment: stop when close enough, otherwise look for another way around
@@ -271,7 +277,7 @@ export class Stage {
     const n = st.talk?.npc ? this.npcs.get(st.talk.npc) : null; if (n && n.place === this.envId) t.set((p.x + n.pos.x) / 2, 0.55 + fl, (p.z + n.pos.z) / 2); out.lerp(t, k)
   }
   update(dt: number, camera: THREE.PerspectiveCamera) {
-    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; this.world.live?.(dt); this.shoppers(dt); const p = this.player; if (p.aim && !p.steps.length && !p.seated) p.aim = null
+    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; this.world.live?.(dt); this.shoppers(dt); this.sellers(dt); const p = this.player; if (p.aim && !p.steps.length && !p.seated) p.aim = null
     // keyboard: camera-relative
     const kx = this.pad.x + (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0), kz = this.pad.z + (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0)
     if ((kx || kz) && !busy(st) && !this.lifting) {

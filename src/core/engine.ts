@@ -17,6 +17,7 @@ import type * as P from './kamera'
 import * as R from './room'
 import * as S from './social'
 import { obrolan, suasana } from './tema'
+import * as Q from './wadai'
 import type { Cond, Dialogue, Effect, ItemDef, Look, TaskDef } from './schema'
 
 export type TaskStatus = 'assigned' | 'in_progress' | 'internal_review' | 'client_review' | 'revision' | 'approved' | 'delivered' | 'evaluation' | 'closed'
@@ -304,6 +305,7 @@ export function jog(g: GameState) { pass(g, 30); g.needs.mood = clamp(g.needs.mo
 /** Sitting somewhere nice until an idea arrives. The first time in each place counts most. */
 export function inspire(g: GameState) { pass(g, 25); g.needs.mood = clamp(g.needs.mood + 7); if (once(g, `idea:${g.place}:${day(g.minutes)}`)) { addSkill(g, 'strategi', 5); toast(g, 'Dapat satu ide konten', 'good') } if (once(g, 'visit:' + g.place)) addXp(g, 12); update(g) }
 export function eat(g: GameState, where: Eatery, id: string): boolean {
+  if (Q.menahan(g)) { toast(g, 'Sedang puasa. Tunggu jam 18.00, ya'); return false }
   const f = C.economy[where].find(x => x.id === id)!; if (f.item && !(g.bag[f.item] > 0)) return false; if (g.money < f.cost) return false
   if (f.cost) ledger(g, `eat:${g.counter++}`, f.name, -f.cost); if (f.item) g.bag[f.item]--
   pass(g, f.minutes ?? 20); g.needs.hunger = clamp(g.needs.hunger + f.hunger); g.needs.mood = clamp(g.needs.mood + f.mood); g.needs.energy = clamp(g.needs.energy + (f.energy ?? 0)); setFlag(g, 'ate'); update(g); return true
@@ -338,8 +340,8 @@ export function finishDialogue(g: GameState, npc: string | undefined, id: string
 export function pass(g: GameState, mins: number, asleep = false) {
   let left = mins
   while (left > 0) {
-    const step = Math.min(left, 15), before = day(g.minutes); left -= step; g.minutes += step
-    if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step) / 60)
+    const step = Math.min(left, 15), before = day(g.minutes), was = g.minutes; left -= step; g.minutes += step; Q.step(g, was)
+    if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step * (k === 'hunger' && Q.menahan(g) ? 0.45 : 1)) / 60)
     else for (const k of ['mood', 'social']) g.needs[k] = clamp(g.needs[k] - 0.02 * step)
     for (const t of g.tasks) { if (t.status === 'client_review' && g.minutes >= t.readyAt) review(g, t); else if (t.status === 'evaluation' && g.minutes >= t.readyAt) evaluate(g, t) }
     S.step(g); N.step(g); O.step(g); if (day(g.minutes) !== before) newDay(g)

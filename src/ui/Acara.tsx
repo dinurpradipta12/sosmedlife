@@ -4,7 +4,10 @@ import { useAcara, type Acara } from '../acara'
 import { play } from '../audio'
 import * as E from '../core/engine'
 import * as W from '../core/rintangan'
+import { suasana } from '../core/tema'
+import { ikut, MAGRIB } from '../core/wadai'
 import * as N from '../net'
+import { TanyaPuasa } from './Pasar'
 import { stage } from '../render/stage'
 import { busy, useStore } from '../store'
 import { Icon } from './bits'
@@ -25,8 +28,11 @@ export function AcaraHost() {
   const x = A.utama(t), look = buka ? A.semua(t).find(q => q.id === buka) : null, show = A.pertunjukan(t), here = !!show && show.tempat === g.place, d = show ? (show.f - t) / 1000 : 99, api = !!x && x.f > 0 && t < x.f + x.menit * 60e3
   useEffect(() => { if (!here || d > -20 || !langit) return; const k = 'nonton:' + show!.id; if (g.claimed[k]) return; s.mut(q => { q.claimed[k] = true; q.needs.mood = Math.min(100, q.needs.mood + 20); q.needs.social = Math.min(100, q.needs.social + 10); E.addXp(q, 15); E.toast(q, 'Kenangan indah. Suasana hati naik', 'good') }) }) // eslint-disable-line
   useEffect(() => { if (here && d > 0 && d < 10.5) play('tap') }, [here, Math.ceil(d)]) // eslint-disable-line
+  // the drum at sunset
+  const malam = suasana().pasar && E.hour(g.minutes) >= MAGRIB && E.hour(g.minutes) < MAGRIB + 1; useEffect(() => { if (!malam) return; const l = [0, 420, 840, 1150, 1400, 1600, 1760].map(ms => setTimeout(() => play('dug'), ms)); return () => l.forEach(clearTimeout) }, [malam])
   if (kartu) return <Undangan x={kartu.x} k={kartu.k} close={() => { A.catat(kartu.x.id, kartu.k); setKartu(null) }} />
   if (look) return <Undangan x={look} k="lihat" close={() => useAcara.setState({ buka: null })} />
+  if (free && suasana().pasar && ikut(g) === null && !A.kartu()) return <TanyaPuasa />
   const quiet = !!(s.panel || s.talk || s.challenge || s.tidur || s.pindah || s.fade), woes = W.active(g).length > 0 || (g.stats.debt ?? 0) > 0
   return <>{here && d > 0 && d <= 10.2 && <div className="ac-hitung" key={Math.ceil(d)} aria-live="assertive">{Math.ceil(d)}</div>}{here && d <= 0 && d > -9 && <div className="ac-salam" role="status">{A.salam(show!)}</div>}
     {here && !quiet && <div className="ac-tonton">{langit && <button className="btn" onClick={() => { play('good'); stage?.emote('cheer', 1.8, 'happy'); N.emote('cheer') }}><Icon n="star" size={20} />Sorak</button>}<button className="btn main" onClick={() => { play('tap'); stage?.tatap(!langit) }}>{langit ? 'Berhenti menonton' : 'Lihat langit'}</button></div>}

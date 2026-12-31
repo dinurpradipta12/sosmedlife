@@ -7,6 +7,7 @@ import * as M from '../core/mimpi'
 import * as H from '../core/pindah'
 import * as K from '../core/sampingan'
 import * as L from '../core/mal'
+import * as Q from '../core/wadai'
 import { mulai as antar } from '../kurir'
 import { useSponsor } from '../sponsor'
 import type { Go } from '../core/tugas'
@@ -27,7 +28,8 @@ export function kerja(k: K.Kerja) { S().open(null); stage?.phone(false); if (k =
 const shift = (k: K.Kerja) => (s: Spot, g: E.GameState): Item | null => { const why = K.alasan(g, k); return { label: K.KERJA[k].title, note: why ?? `Dibayar sampai ${E.rupiah(K.KERJA[k].max)}, sisa ${K.jatah(g)} kerjaan hari ini`, disabled: !!why, run: () => stage!.useSpot(s, () => kerja(k)) } }
 /** Wayfinding: every shop on the board, and how to get there. */
 const PAPAN: [string, string][] = [['fashion', 'Lantai 1'], ['gadget', 'Lantai 1'], ['buku', 'Lantai 1'], ['rumah', 'Lantai 1'], ['capit', 'Lantai 1'], ['bioskop', 'Lantai 2'], ['food', 'Lantai 2'], ['arkade', 'Lantai 2']]
-const jajan = (k: keyof typeof L.JAJAN, label: string) => (s: Spot, g: E.GameState): Item => ({ label, note: E.rupiah(L.JAJAN[k].cost), disabled: g.money < L.JAJAN[k].cost, run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, k) }); play('coin'); if (k === 'kelapa') setTimeout(() => play('sruput'), 500); stage!.emote('eat', 2.4, 'happy') }) })
+const harga = (g: E.GameState, k: keyof typeof L.JAJAN) => (Q.menahan(g) ? 'Sedang puasa, tunggu jam 18.00' : E.rupiah(L.JAJAN[k].cost))
+const jajan = (k: keyof typeof L.JAJAN, label: string) => (s: Spot, g: E.GameState): Item => ({ label, note: harga(g, k), disabled: g.money < L.JAJAN[k].cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, k) }); play('coin'); if (k === 'kelapa') setTimeout(() => play('sruput'), 500); stage!.emote('eat', 2.4, 'happy') }) })
 const menu = (title: string, items: Item[]) => S().set({ menu: { x: innerWidth / 2, y: innerHeight * 0.42, title, items } })
 const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   work: () => ({ label: 'Buka laptop', note: 'Email, tugas, rencana konten', run: () => openComputer() }),
@@ -58,9 +60,10 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   capit: s => ({ label: 'Main mesin capit', note: `${E.rupiah(L.CAPIT)} sekali main`, run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'capit' }, menu: null })) }),
   koin: (s, g) => ({ label: 'Lempar koin', note: g.money < 500 ? 'Uangmu tidak cukup' : 'Rp500 untuk satu harapan', disabled: g.money < 500, run: () => stage!.useSpot(s, () => stage!.emote('wave', 1.3, 'happy', () => { play('coin'); S().mut(x => { L.koin(x) }) })) }),
   panggung: (s, g) => ({ label: 'Tampil di panggung', note: L.sudah(g, 'panggung') ? 'Besok lagi, giliran orang lain' : g.needs.energy < 12 ? 'Energimu kurang' : '30 menit, dapat pengikut baru', disabled: L.sudah(g, 'panggung') || g.needs.energy < 12, run: () => stage!.useSpot(s, () => stage!.perform(() => { play('good'); S().mut(x => { L.tampil(x) }) })) }),
-  eskrim: (s, g) => ({ label: 'Beli es krim', note: E.rupiah(L.JAJAN.eskrim.cost), disabled: g.money < L.JAJAN.eskrim.cost, run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, 'eskrim') }); play('coin'); stage!.emote('eat', 2.6, 'happy') }) }),
-  minuman: (s, g) => ({ label: 'Beli minuman dingin', note: E.rupiah(L.JAJAN.minuman.cost), disabled: g.money < L.JAJAN.minuman.cost, run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, 'minuman') }); play('coin'); setTimeout(() => play('sruput'), 500); stage!.emote('happy', 1.4, 'happy') }) }),
+  eskrim: (s, g) => ({ label: 'Beli es krim', note: harga(g, 'eskrim'), disabled: g.money < L.JAJAN.eskrim.cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, 'eskrim') }); play('coin'); stage!.emote('eat', 2.6, 'happy') }) }),
+  minuman: (s, g) => ({ label: 'Beli minuman dingin', note: harga(g, 'minuman'), disabled: g.money < L.JAJAN.minuman.cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, 'minuman') }); play('coin'); setTimeout(() => play('sruput'), 500); stage!.emote('happy', 1.4, 'happy') }) }),
   kelapa: jajan('kelapa', 'Beli es kelapa muda'), jagung: jajan('jagung', 'Beli jagung bakar'),
+  wadai: (s, g) => ({ label: 'Lihat wadainya', note: Q.buka(g) ? 'Buka sampai jam 21.00' : 'Buka jam 15.00 sampai 21.00', disabled: !Q.buka(g), run: () => stage!.useSpot(s, () => S().open('wadai', s.id)) }),
   foodcourt: s => ({ label: 'Pesan makanan', run: () => stage!.useSpot(s, () => S().open('pujasera')) }),
   cafe: s => ({ label: 'Pesan di kasir', run: () => stage!.useSpot(s, () => S().open('cafe')) }),
   pick: (s, g) => ({ label: 'Petik mangga', note: E.mangoReady(g) ? 'Satu buah per hari' : 'Besok lagi, ya', disabled: !E.mangoReady(g), run: () => stage!.useSpot(s, () => { S().mut(E.pickMango); play('good'); stage!.emote('happy', 1.9, 'happy') }) }),
@@ -100,7 +103,7 @@ export function interact(s0: Spot, x: number, y: number) {
   S().set({ menu: { x, y, title: s.label, items } })
 }
 export function serve(where: E.Eatery, id: string) {
-  const g = S().g!, f = C.economy[where].find(x => x.id === id)!; if (g.money < f.cost || (f.item && !(g.bag[f.item] > 0))) return
+  const g = S().g!, f = C.economy[where].find(x => x.id === id)!; if (Q.menahan(g) || g.money < f.cost || (f.item && !(g.bag[f.item] > 0))) return
   if (f.cost) play('coin'); setTimeout(() => play(/teh|kopi|air|jus|susu|es |minum|latte|cokelat/i.test(f.name) ? 'sruput' : 'gelas'), f.cost ? 450 : 0); S().open(null)
   const finish = () => S().mut(x => E.eat(x, where, id)); if (where === 'food') stage!.eatAt(finish); else { finish(); stage!.emote('happy', 1.4, 'happy') }
 }

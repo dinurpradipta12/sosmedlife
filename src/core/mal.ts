@@ -1,6 +1,7 @@
 /** Things to do at Mal Bahari: films, ice cream, a wish in the fountain, five minutes on stage, and the claw machine. */
 import * as E from './engine'
 import { hashRoll } from './rng'
+import { menahan } from './wadai'
 const clamp = (v: number) => Math.max(0, Math.min(100, v)), today = (g: E.GameState) => E.day(g.minutes)
 const once = (g: E.GameState, k: string) => { const f = (g.stats['mal:' + k] ?? 0) < today(g); g.stats['mal:' + k] = today(g); return f }
 export const sudah = (g: E.GameState, k: string) => (g.stats['mal:' + k] ?? 0) >= today(g)
@@ -15,7 +16,7 @@ export function nonton(g: E.GameState, id: string): boolean {
   g.needs.mood = clamp(g.needs.mood + f.mood * k); g.needs.social = clamp(g.needs.social + f.social * k); g.needs.energy = clamp(g.needs.energy + f.energy); if (k === 1) E.addXp(g, f.xp); E.toast(g, f.after, 'good'); E.update(g); return true
 }
 export const JAJAN = { eskrim: { label: 'Es krim dua rasa', cost: 12000, mood: 9, hunger: 8, energy: 2 }, minuman: { label: 'Minuman dingin', cost: 7000, mood: 3, hunger: 3, energy: 7 }, kelapa: { label: 'Es kelapa muda', cost: 12000, mood: 8, hunger: 8, energy: 8 }, jagung: { label: 'Jagung bakar', cost: 10000, mood: 7, hunger: 20, energy: 2 } } as const
-export function jajan(g: E.GameState, k: keyof typeof JAJAN): boolean { const j = JAJAN[k]; if (!buy(g, k, j.label, j.cost)) return false; for (const n of ['mood', 'hunger', 'energy'] as const) g.needs[n] = clamp(g.needs[n] + j[n]); E.pass(g, 5); E.update(g); return true }
+export function jajan(g: E.GameState, k: keyof typeof JAJAN): boolean { const j = JAJAN[k]; if (menahan(g)) { E.toast(g, 'Sedang puasa. Tunggu jam 18.00, ya'); return false } if (!buy(g, k, j.label, j.cost)) return false; for (const n of ['mood', 'hunger', 'energy'] as const) g.needs[n] = clamp(g.needs[n] + j[n]); E.pass(g, 5); E.update(g); return true }
 const HARAP = ['Semoga revisinya cuma satu kali.', 'Semoga klien membalas sebelum Magrib.', 'Semoga invoice cair minggu ini.', 'Semoga algoritma sedang baik hati.', 'Semoga Dika lupa minta jajan.']
 export function koin(g: E.GameState): boolean { if (!buy(g, 'koin', 'Koin harapan', 500)) return false; const f = once(g, 'koin'); g.needs.mood = clamp(g.needs.mood + (f ? 7 : 1)); E.pass(g, 5); E.toast(g, HARAP[Math.floor(hashRoll(g.seed, 'koin' + g.counter) * HARAP.length)], f ? 'good' : 'info'); E.update(g); return true }
 /** Five minutes at the open mic. The crowd only follows you once a day. */
