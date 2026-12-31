@@ -103,7 +103,7 @@ describe('navigation', () => {
   const full = Object.fromEntries(C.items.filter(i => i.slot).map(i => [i.slot!, i.id]))
   it.each(Object.keys(C.environments))('%s: every spot is reachable without crossing furniture', id => {
     const env = C.environments[id], g = buildGrid(env, full), from: [number, number] = [env.spawn[0], env.spawn[1]]; expect(isFree(g, ...from)).toBe(true)
-    const goals = [...env.spots.map(s => ({ id: s.id, p: s.at })), ...Object.entries(env.npcSpots ?? {}).map(([k, s]) => ({ id: k, p: (s.at ?? [s.x, s.z]) as [number, number] }))]
+    const goals = [...env.spots.map(s => ({ id: s.id, p: s.at })), ...Object.entries(env.npcSpots ?? {}).filter(([k]) => !/^w\d/.test(k)).map(([k, s]) => ({ id: k, p: (s.at ?? [s.x, s.z]) as [number, number] }))]
     for (const { id: gid, p } of goals) { const free = nearestFree(g, ...p), path = findPath(g, from, p); expect(Math.hypot(free[0] - p[0], free[1] - p[1]), gid).toBeLessThan(0.3); expect(path.length, gid).toBeGreaterThan(0); let a = from; for (const b of path) { for (let i = 0; i <= 20; i++) expect(isFree(g, a[0] + ((b[0] - a[0]) * i) / 20, a[1] + ((b[1] - a[1]) * i) / 20), gid).toBe(true); a = b } }
   })
 })

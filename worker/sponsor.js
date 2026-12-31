@@ -33,6 +33,9 @@ export class Sponsor extends DurableObject {
   // ---------------------------------------------------------------- events
   acaras() { return this.rows('SELECT id, body FROM acara ORDER BY at DESC').map(r => ({ id: r.id, ...JSON.parse(r.body) })) }
   acaraLive() { return tampak(this.acaras()) }
+  /** Goes up with every change the owner makes, so games know when to fetch the sponsors again. */
+  versi() { return this.rows('SELECT MAX(n) n FROM riwayat')[0]?.n ?? 0 }
+  kabar() { return { list: this.acaraLive(), v: this.versi() } }
   saveAcara(id, d) {
     const a = shapeAcara(d); if (typeof a === 'string') return { error: a }; if (id && !this.rows('SELECT 1 FROM acara WHERE id = ?', id).length) return { error: 'Acara ini sudah dihapus' }; const rest = this.acaras().filter(o => o.id !== id)
     if (!id && rest.length >= 60) return { error: 'Sudah ada 60 acara. Hapus yang lama dulu.' }; const clash = a.on && bentrok(a, rest); if (clash) return { error: `Tempat dan waktunya bertabrakan dengan ${clash.nama}` }
@@ -50,9 +53,9 @@ export class Sponsor extends DurableObject {
 const json = (d, status = 200, headers = {}) => new Response(JSON.stringify(d), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } })
 export async function sponsor(r, env, u, path, me, hash) {
   const box = env.SPONSOR.get(env.SPONSOR.idFromName('semua'))
-  if (path === '/api/sponsor' && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); if (had) return had; const out = json({ list: await box.live() }, 200, { 'cache-control': 'public, max-age=60' }); await caches.default.put(key, out.clone()); return out }
+  if (path === '/api/sponsor' && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); if (had) return had; const out = json({ list: await box.live() }, 200, { 'cache-control': 'public, max-age=20' }); await caches.default.put(key, out.clone()); return out }
   // the clock is always fresh, so every player sees the first rocket at the same moment
-  if (path === '/api/sponsor/acara' && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); let list = had ? await had.json() : null; if (!list) { list = await box.acaraLive(); await caches.default.put(key, json(list, 200, { 'cache-control': 'public, max-age=30' })) } return json({ now: Date.now(), list }) }
+  if (path === '/api/sponsor/acara' && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); let k = had ? await had.json() : null; if (!k) { k = await box.kabar(); await caches.default.put(key, json(k, 200, { 'cache-control': 'public, max-age=20' })) } return json({ now: Date.now(), ...k }) }
   const img = /^\/api\/sponsor\/img\/([\w-]{22})$/.exec(path)?.[1]
   if (img && r.method === 'GET') { const key = new Request(u.origin + path), had = await caches.default.match(key); if (had) return had; const g = await box.image(img); if (!g) return json({}, 404); const out = new Response(g.data, { headers: { 'content-type': g.type, 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'content-disposition': 'inline' } }); await caches.default.put(key, out.clone()); return out }
   const own = r.headers.get('origin') === u.origin
@@ -60,7 +63,7 @@ export async function sponsor(r, env, u, path, me, hash) {
   // everything below belongs to the owner
   if (!me) return json({ error: 'masuk dulu' }, 401); if (!env.OWNER_HASH || (await hash('pemilik:' + me.email.trim().toLowerCase())) !== env.OWNER_HASH) return json({ error: 'bukan pemilik', email: me.email }, 403)
   if (path === '/api/sponsor/admin' && r.method === 'GET') return json({ ...(await box.admin()), email: me.email })
-  if (!own || r.headers.get('x-sosmed') !== '1') return json({ error: 'ditolak' }, 403); const fresh = () => caches.default.delete(new Request(u.origin + '/api/sponsor'))
+  if (!own || r.headers.get('x-sosmed') !== '1') return json({ error: 'ditolak' }, 403); const fresh = () => Promise.all(['', '/acara'].map(q => caches.default.delete(new Request(u.origin + '/api/sponsor' + q))))
   if (path === '/api/sponsor/gambar' && r.method === 'POST') { if (+(r.headers.get('content-length') ?? 0) > MAX_IMG) return json({ error: 'Gambarnya terlalu besar' }, 413); const b = new Uint8Array(await r.arrayBuffer()); if (b.length > MAX_IMG) return json({ error: 'Gambarnya terlalu besar' }, 413); const type = kindOf(b); if (!type) return json({ error: 'Hanya PNG, JPG, atau WebP' }, 415); const id = b64((await crypto.subtle.digest('SHA-256', b)).slice(0, 16)); await box.addImage(id, type, b); return json({ id }) }
   if (path === '/api/sponsor/saklar' && r.method === 'POST') { const d = await r.json().catch(() => ({})); await box.power(d.on === true); await fresh(); return json({ ok: true }) }
   const ac = /^\/api\/sponsor\/acara(?:\/([a-z0-9]{10}))?$/.exec(path)

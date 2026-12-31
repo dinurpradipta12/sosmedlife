@@ -299,7 +299,7 @@ export function wear(g: GameState, patch: Partial<Look>): boolean { for (const k
 export const cozy = (g: GameState) => active(g).reduce((a, id) => a + (itemDef(id).effect?.cozy ?? 0), 0)
 
 // ---------------------------------------------------------------- everyday actions
-export type Eatery = 'food' | 'warung' | 'cafe' | 'pujasera'
+export type Eatery = 'food' | 'warung' | 'cafe' | 'pujasera' | 'pantai'
 /** Half an hour of running: a little tired, much lighter. */
 export function jog(g: GameState) { pass(g, 30); g.needs.mood = clamp(g.needs.mood + 9); g.needs.energy = clamp(g.needs.energy - 5); g.needs.hunger = clamp(g.needs.hunger - 5); if (once(g, 'jog:' + day(g.minutes))) addXp(g, 4); update(g) }
 /** Sitting somewhere nice until an idea arrives. The first time in each place counts most. */

@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import A from './content/acara.json'
 import * as E from './core/engine'
 import { kunci, setSuasana, type Tema } from './core/tema'
+import { refresh as sponsorBaru } from './sponsor'
 import { stage } from './render/stage'
 import { useStore } from './store'
 export interface Acara { id: string; jenis: string; nama: string; tempat: string; mulai: string; selesai: string; api: string; menit: number; undangan: string; suasana: boolean; malam: boolean; zona: 'wita' | 'setempat'; /** Real moments, worked out here. */ a: number; b: number; f: number; coba?: boolean }
@@ -54,10 +55,11 @@ let coba: Acara | null = null
 /** The owner's rehearsal: the event starts now and the first rocket goes up in under a minute. Only on this device. */
 function rehearse() { try { const q = JSON.parse(localStorage.getItem('jp:coba') ?? 'null') as { at: number; x: unknown } | null; if (!q || Date.now() - q.at > 20 * 60e3) { localStorage.removeItem('jp:coba'); return } const x = read([{ ...(q.x as object), id: 'coba' + q.at }])[0]; if (!x) return; const t = q.at; coba = { ...x, id: 'coba' + t, a: t - 1000, b: t + 20 * 60e3, f: x.f ? t + 100e3 : 0, menit: Math.min(x.menit, 3), coba: true } } catch { /* nothing to rehearse */ } }
 export function selesaiCoba() { coba = null; try { localStorage.removeItem('jp:coba') } catch { /* fine */ } useAcara.setState(s => ({ list: s.list.filter(x => !x.coba) })) }
+let versi: number | null = null
 async function refresh() {
-  try { const t0 = Date.now(), r = await fetch('/api/sponsor/acara', { credentials: 'omit', cache: 'no-store' }); if (!r.ok || !/json/.test(r.headers.get('content-type') ?? '')) return; const d = (await r.json()) as { now: number; list: unknown }, t1 = Date.now(); if (Number.isFinite(d.now) && t1 - t0 < 6000) slip = Math.round(d.now - (t0 + t1) / 2); const l = read(d.list); try { localStorage.setItem(KEY, JSON.stringify(d.list)) } catch { /* asks again next time */ } useAcara.setState({ list: coba ? [coba, ...l] : l }) } catch { /* offline: what was kept still counts */ }
+  try { const t0 = Date.now(), r = await fetch('/api/sponsor/acara', { credentials: 'omit', cache: 'no-store' }); if (!r.ok || !/json/.test(r.headers.get('content-type') ?? '')) return; const d = (await r.json()) as { now: number; list: unknown; v?: number }, t1 = Date.now(); if (Number.isFinite(d.now) && t1 - t0 < 6000) slip = Math.round(d.now - (t0 + t1) / 2); if (d.v !== undefined && versi !== null && d.v !== versi) setTimeout(() => void sponsorBaru(), 400); if (d.v !== undefined) versi = d.v; const l = read(d.list); try { localStorage.setItem(KEY, JSON.stringify(d.list)) } catch { /* asks again next time */ } useAcara.setState({ list: coba ? [coba, ...l] : l }) } catch { /* offline: what was kept still counts */ }
 }
 export function startAcara() {
-  if (served()) { rehearse(); if (coba) useAcara.setState(s => ({ list: [coba!, ...s.list] })); void refresh(); let at = Date.now(); setInterval(() => { if (!document.hidden && Date.now() - at > 150e3) { at = Date.now(); void refresh() } }, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - at > 30e3) { at = Date.now(); void refresh() } }) }
+  if (served()) { rehearse(); if (coba) useAcara.setState(s => ({ list: [coba!, ...s.list] })); void refresh(); let at = Date.now(); setInterval(() => { if (!document.hidden && Date.now() - at > 60e3) { at = Date.now(); void refresh() } }, 10000); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - at > 5e3) { at = Date.now(); void refresh() } }); addEventListener('storage', e => { if (e.key === 'jp:segar') { at = Date.now(); void refresh(); void sponsorBaru() } }) }
   apply(); setInterval(() => { if (!list().length) return; apply(); useAcara.setState(s => ({ detik: s.detik + 1 })) }, 1000)
 }

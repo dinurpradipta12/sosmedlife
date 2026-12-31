@@ -18,7 +18,7 @@ import { COLORS, NAMES, Swatches } from './Creator'
 /** Buying in person at Mal Bahari: same goods and prices as the laptop shop. */
 export function MallShop() { const tab = useStore(s => s.tab); if (tab === 'ruang') return <Sheet title="Ruang Sosmed" wide onClose={closePanel} icon="learn"><Ruang /></Sheet>; return <Sheet title={tab === 'baju' ? 'Toko baju' : tab === 'kamar' ? 'Rumah Rasi' : 'Toko gadget'} wide onClose={closePanel} icon="shop"><Shop from={tab || 'alat'} /></Sheet> }
 export function Food({ where }: { where: E.Eatery }) {
-  const g = useStore(s => s.g)!, T = { food: 'Dapur mini', warung: g.place === 'gang' ? 'Toko kebutuhan Raka' : 'Gerobak teh', cafe: g.place === 'cafe' ? cafe() : 'Kios kopi', pujasera: 'Pujasera' }[where]
+  const g = useStore(s => s.g)!, T = { food: 'Dapur mini', warung: g.place === 'gang' ? 'Toko kebutuhan Raka' : 'Gerobak teh', cafe: g.place === 'cafe' ? cafe() : 'Kios kopi', pujasera: 'Pujasera', pantai: 'Warung Acil Ida' }[where]
   return <Sheet title={T} onClose={closePanel} icon="hunger"><ul className="menu-list">{C.economy[where].map(f => { const none = !!f.item && !(g.bag[f.item] > 0), poor = g.money < f.cost, hold = menahan(g); return <li key={f.id}><button disabled={none || poor || hold} onClick={() => serve(where, f.id)}><b>{f.name}</b><span>{hold ? 'Sedang puasa, tunggu jam 18.00' : none ? 'Petik dulu di pohon mangga' : [f.hunger && `Kenyang +${f.hunger}`, f.energy && `Energi +${f.energy}`, f.mood && `Suasana +${f.mood}`].filter(Boolean).join(', ')}</span><em>{f.cost ? E.rupiah(f.cost) : 'Gratis'}</em></button></li> })}</ul></Sheet>
 }
 export function Wardrobe() {

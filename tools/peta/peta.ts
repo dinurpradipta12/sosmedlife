@@ -7,7 +7,7 @@ import { ball, bake, box, cone, cyl, dome, gable, slab } from '../../src/render/
 import { need } from '../../src/render/world'
 const W = 2400, H = 1350, E = C.environments
 /** Where each walkable place lies on the island: centre and scale. */
-const AT: Record<string, [number, number, number]> = { gang: [-1, 10, 1], taman: [-38, 7, 1.18], kota: [37, 4, 1.2], pantai: [37.5, 27, 0.8], bukit: [-49, -14, 0.62] }
+const AT: Record<string, [number, number, number]> = { gang: [-1, 10, 1], taman: [-38, 7, 1.18], kota: [37, 4, 1.2], pantai: [37.5, 25.6, 0.54], bukit: [-49, -14, 0.62] }
 const SOON: Record<string, [number, number]> = { kampus: [-30, -18], kantor: [2, -20], pasar: [31, -17] }
 const BIG = /house|shop|building|front|office|hub|warung/
 const GROUND = 150, PX = 4096, S = PX / GROUND, X = (x: number) => (x + GROUND / 2) * S
@@ -26,7 +26,7 @@ function ground() {
   for (const [r, col] of [[1, '#aed57f'], [0.86, '#a3cd74'], [0.73, '#98c46a']] as const) { c.fillStyle = col; c.beginPath(); c.ellipse(X(AT.bukit[0]), X(AT.bukit[1]), 13 * r * S, 9.6 * r * S, 0, 0, 7); c.fill() }
   // each place in its own ground, exactly as it is laid out in the game
   for (const [id, [ox, oz, k]] of Object.entries(AT)) {
-    const env = E[id], [w, d] = env.size, r = 3 * S; c.fillStyle = id === 'kota' ? '#e9d4b4' : id === 'pantai' || id === 'bukit' ? 'rgba(0,0,0,0)' : '#a9cf7c'; c.beginPath(); c.roundRect(X(ox - (w / 2) * k - 0.5), X(oz - (d / 2) * k - 0.5), (w * k + 1) * S, (d * k + 1) * S, r); c.fill(); c.fillStyle = id === 'kota' ? '#f5e6cb' : id === 'pantai' ? '#f7e6bd' : '#b9dc8d'; c.beginPath(); c.roundRect(X(ox - (w / 2) * k), X(oz - (d / 2) * k), w * k * S, (id === 'pantai' ? 13.4 : d) * k * S, r * 0.9); c.fill()
+    const env = E[id], [w, d] = env.size, r = 3 * S; c.fillStyle = id === 'kota' ? '#e9d4b4' : id === 'pantai' || id === 'bukit' ? 'rgba(0,0,0,0)' : '#a9cf7c'; c.beginPath(); c.roundRect(X(ox - (w / 2) * k - 0.5), X(oz - (d / 2) * k - 0.5), (w * k + 1) * S, (d * k + 1) * S, r); c.fill(); c.fillStyle = id === 'kota' ? '#f5e6cb' : id === 'pantai' ? '#f7e6bd' : '#b9dc8d'; c.beginPath(); c.roundRect(X(ox - (w / 2) * k), X(oz - (d / 2) * k), w * k * S, (id === 'pantai' ? 20.6 : d) * k * S, r * 0.9); c.fill()
     const flip = id === 'pantai' ? -1 : 1, T = (x: number, z: number): [number, number] => [X(ox + x * k * flip), X(oz + z * k * flip)]
     if (id === 'kota') { c.save(); c.beginPath(); c.roundRect(X(ox - (w / 2) * k), X(oz - (d / 2) * k), w * k * S, d * k * S, r * 0.9); c.clip(); c.strokeStyle = 'rgba(190,150,110,.28)'; c.lineWidth = 0.06 * S; for (let i = -14; i < 15; i++) { c.beginPath(); c.moveTo(...T(i, -7)); c.lineTo(...T(i, 7)); c.stroke(); c.beginPath(); c.moveTo(...T(-14, i)); c.lineTo(...T(14, i)); c.stroke() } c.restore(); for (const [q, col] of [[3.9, '#dda98c'], [3.5, '#f7ead3'], [2.5, '#ecc9a5']] as const) { c.fillStyle = col; c.beginPath(); c.arc(...T(0, 1.7), q * k * S, 0, 7); c.fill() } }
     if (id === 'taman') { c.fillStyle = '#f4e6bd'; c.beginPath(); c.ellipse(...T(1.6, 8.3), 9.6 * k * S, 2.9 * k * S, 0, 0, 7); c.fill(); c.fillStyle = '#7fcbdb'; c.beginPath(); c.ellipse(...T(1.6, 8.4), 9 * k * S, 2.45 * k * S, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.45)'; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(...T(-5 + i * 1.7, 7.6 + (i % 3) * 0.7), 0.7 * S, 0.1 * S, 0, 0, 7); c.fill() } }

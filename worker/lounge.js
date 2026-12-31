@@ -4,7 +4,7 @@ import { digits, refuse, tidy } from './filter.js'
 import { codeOf } from './whens.js'
 import { HALVES } from './tempat.js'
 export const SEATS = 12
-const num = (v, m) => (Number.isFinite(v) ? Math.round(Math.max(-m, Math.min(m, v)) * 100) / 100 : 0), MOVES = new Set(['idle', 'walk', 'run', 'seatedIdle', 'phone']), EMOTES = new Set(['wave', 'cheer', 'happy', 'thumbsUp', 'listen'])
+const num = (v, m) => (Number.isFinite(v) ? Math.round(Math.max(-m, Math.min(m, v)) * 100) / 100 : 0), MOVES = new Set(['idle', 'walk', 'run', 'seatedIdle', 'phone', 'selonjor', 'rebah']), EMOTES = new Set(['wave', 'cheer', 'happy', 'thumbsUp', 'listen'])
 export function dress(l) { if (!l || typeof l !== 'object' || Array.isArray(l)) return null; const o = {}; for (const [k, v] of Object.entries(l).slice(0, 48)) { if (!/^[a-zA-Z]{1,14}$/.test(k)) continue; if (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v))) o[k] = v; else if (typeof v === 'string' && /^[#\w-]{0,20}$/.test(v)) o[k] = v; else if (Array.isArray(v)) o[k] = v.filter(x => typeof x === 'string' && /^[\w-]{1,20}$/.test(x)).slice(0, 6) } return JSON.stringify(o).length < 1500 ? o : null }
 export class Lounge extends DurableObject {
   constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')) }

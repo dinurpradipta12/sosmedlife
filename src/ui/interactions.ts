@@ -30,6 +30,7 @@ const shift = (k: K.Kerja) => (s: Spot, g: E.GameState): Item | null => { const 
 const PAPAN: [string, string][] = [['fashion', 'Lantai 1'], ['gadget', 'Lantai 1'], ['buku', 'Lantai 1'], ['rumah', 'Lantai 1'], ['capit', 'Lantai 1'], ['bioskop', 'Lantai 2'], ['food', 'Lantai 2'], ['arkade', 'Lantai 2']]
 const harga = (g: E.GameState, k: keyof typeof L.JAJAN) => (Q.menahan(g) ? 'Sedang puasa, tunggu jam 18.00' : E.rupiah(L.JAJAN[k].cost))
 const jajan = (k: keyof typeof L.JAJAN, label: string) => (s: Spot, g: E.GameState): Item => ({ label, note: harga(g, k), disabled: g.money < L.JAJAN[k].cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, k) }); play('coin'); if (k === 'kelapa') setTimeout(() => play('sruput'), 500); stage!.emote('eat', 2.4, 'happy') }) })
+const terpakai = (s: Spot) => !!s.lie && !!stage?.crowd.list().some(o => o.seated && Math.hypot(o.x - s.lie!.x, o.z - s.lie!.z) < 0.55)
 const menu = (title: string, items: Item[]) => S().set({ menu: { x: innerWidth / 2, y: innerHeight * 0.42, title, items } })
 const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   work: () => ({ label: 'Buka laptop', note: 'Email, tugas, rencana konten', run: () => openComputer() }),
@@ -63,6 +64,10 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   eskrim: (s, g) => ({ label: 'Beli es krim', note: harga(g, 'eskrim'), disabled: g.money < L.JAJAN.eskrim.cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, 'eskrim') }); play('coin'); stage!.emote('eat', 2.6, 'happy') }) }),
   minuman: (s, g) => ({ label: 'Beli minuman dingin', note: harga(g, 'minuman'), disabled: g.money < L.JAJAN.minuman.cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, 'minuman') }); play('coin'); setTimeout(() => play('sruput'), 500); stage!.emote('happy', 1.4, 'happy') }) }),
   kelapa: jajan('kelapa', 'Beli es kelapa muda'), jagung: jajan('jagung', 'Beli jagung bakar'),
+  warungpantai: s => ({ label: 'Pesan makanan', run: () => stage!.useSpot(s, () => S().open('pantai')) }),
+  selonjor: s => ({ label: 'Duduk di tikar', note: 'Menghadap laut', disabled: terpakai(s), run: () => stage!.useSpot(s, () => stage!.rest('selonjor', s.lie)) }),
+  rebah: s => ({ label: 'Rebahan', note: s.seat ? 'Di kursi pantai' : 'Lihat langit', disabled: terpakai(s), run: () => stage!.useSpot({ ...s, seat: undefined }, () => stage!.rest('rebah', s.lie)) }),
+  voli: (s, g) => ({ label: 'Main voli sebentar', note: g.needs.energy < 12 ? 'Energimu kurang' : '30 menit, sosial dan suasana hati naik', disabled: g.needs.energy < 12, run: () => stage!.useSpot(s, () => stage!.emote('cheer', 2.2, 'happy', () => S().mut(x => { E.hangout(x); x.needs.energy = Math.max(0, x.needs.energy - 6) }))) }),
   wadai: (s, g) => ({ label: 'Lihat wadainya', note: Q.buka(g) ? 'Buka sampai jam 21.00' : 'Buka jam 15.00 sampai 21.00', disabled: !Q.buka(g), run: () => stage!.useSpot(s, () => S().open('wadai', s.id)) }),
   foodcourt: s => ({ label: 'Pesan makanan', run: () => stage!.useSpot(s, () => S().open('pujasera')) }),
   cafe: s => ({ label: 'Pesan di kasir', run: () => stage!.useSpot(s, () => S().open('cafe')) }),

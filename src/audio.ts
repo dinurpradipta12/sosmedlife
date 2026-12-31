@@ -30,6 +30,8 @@ export function unlock() {
   void file('efek').then(b => { sprite = b }).catch(() => { /* the synth stands in */ }); void import('./ambience').then(m => m.startAmbience())
   document.addEventListener('visibilitychange', () => { if (document.hidden) { mute?.pause(); void ctx!.suspend() } else { void ctx!.resume(); media() } })
 }
+/** The game's own sound as a track for a film. */
+export function rekamSuara() { if (!ctx) return null; const d = ctx.createMediaStreamDestination(); out.connect(d); return { stream: d.stream, lepas: () => { try { out.disconnect(d) } catch { /* already off */ } } } }
 /** Dreams have no background music. */
 export function hush(on: boolean) { quiet = on; levels() }
 export function levels() { if (!ctx) return; const s = cfg(), t = ctx.currentTime; music.gain.setTargetAtTime(quiet ? 0 : s.music, t, quiet ? 0.5 : 0.25); sfx.gain.setTargetAtTime(s.sfx * 0.9, t, 0.05); amb.gain.setTargetAtTime(s.amb ?? 0.5, t, 0.2) }
