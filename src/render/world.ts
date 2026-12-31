@@ -31,7 +31,7 @@ function groundTexture(env: Environment) {
     c.fillStyle = '#f4e6bd'; c.fillRect(0, Z(7.1 + oz), PX, 0.5 * S); c.fillStyle = '#86cbd8'; c.fillRect(0, Z(7.5 + oz), PX, 2.6 * S); c.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 46; i++) { c.beginPath(); c.ellipse(rnd() * PX, Z(7.8 + rnd() * 2 + oz), 16 + rnd() * 18, 1.8, 0, 0, 7); c.fill() } c.fillStyle = '#9cc173'; c.fillRect(0, Z(10.1 + oz), PX, 9 * S)
   })
 }
-export interface BuiltWorld { group: THREE.Group; walls: { side: string; obj: THREE.Object3D }[]; chair: THREE.Object3D | null; cat: PetModel | null; fruit: THREE.Object3D | null; dispose: () => void; triangles: number }
+export interface BuiltWorld { group: THREE.Group; walls: { side: string; obj: THREE.Object3D }[]; chair: THREE.Object3D | null; cat: PetModel | null; fruit: THREE.Object3D | null; /** Moving parts, such as escalator steps. */ live?: (dt: number) => void; /** The lift cabin. */ lift?: THREE.Object3D; dispose: () => void; triangles: number }
 /** Loads the models that are baked at runtime, only when something in the list needs them. */
 export async function need(ids: string[]) {
   const P = await props(), miss = ids.filter(p => !P.has(p)); if (!miss.length) return P
@@ -46,7 +46,9 @@ export async function buildWorld(id: string, env: Environment & { plan?: KosPlan
   const [W, D] = env.size
   if (env.chair) chair = single(env.chair.prop, env.chair.x, 0, env.chair.z, env.chair.r)
   const floor = env.indoor ? new THREE.PlaneGeometry(W, D) : new THREE.PlaneGeometry(W + EXT * 2, D + EXT * 2); floor.rotateX(-Math.PI / 2); const plan = env.plan, ft = plan ? floorOf(plan.pattern, W, D, env.floor) : env.indoor ? floorTexture(env) : groundTexture(env), fm = new THREE.MeshLambertMaterial({ map: ft }), fl = new THREE.Mesh(floor, fm); fl.receiveShadow = true; group.add(fl); own.push(floor, ft, fm)
-  if (plan) {
+  let live: BuiltWorld['live'], lift: BuiltWorld['lift']
+  if (env.up) { const { buildMall } = await import('./mall'); const m = buildMall(buckets, env, fm); group.add(...m.add); own.push({ dispose: m.dispose }); live = m.live; lift = m.lift }
+  else if (plan) {
     buildRoom(buckets, plan, W, D, id === 'room' && wall ? wall : env.wall!); const z = plan.zone, gl = panes(plan, W, D); if (gl) { group.add(gl); own.push({ dispose: () => gl.children.forEach(c => ((c as THREE.Mesh).geometry.dispose(), ((c as THREE.Mesh).material as THREE.Material).dispose())) }) }
     if (z) { const [a, b, c, d] = z.rect, zg = new THREE.PlaneGeometry(c - a, d - b).rotateX(-Math.PI / 2).translate((a + c) / 2, 0.006, (b + d) / 2), zt = floorOf(z.pattern, c - a, d - b, '#c9765a'), zm = new THREE.MeshLambertMaterial({ map: zt }), m = new THREE.Mesh(zg, zm); m.receiveShadow = true; group.add(m); own.push(zg, zt, zm) }
     const up = plan.up ?? 0; buckets.main.push(box(0, -0.12, 0, W + 0.3, 0.22, D + 0.3, plan.walls === 'polos' ? '#a894b6' : plan.walls === 'cat' ? '#a59c8e' : '#b98a62'))
@@ -65,7 +67,7 @@ export async function buildWorld(id: string, env: Environment & { plan?: KosPlan
   const walls: BuiltWorld['walls'] = []
   for (const [k, gs] of Object.entries(buckets)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const g = mergeGeometries(gs)!; gs.forEach(x => x.dispose()); const m = new THREE.Mesh(g, matte); m.castShadow = k === 'main' || k === 'block'; m.receiveShadow = true; group.add(m); own.push(g); tris += g.index!.count / 3; if (k !== 'main' && k !== 'far') walls.push({ side: k, obj: m }) }
   if (env.indoor) for (const p of (await (await import('./yard')).yard(id, env.size, env.house, plan)).parts) { group.add(p.obj); if (p.side) walls.push(p) }
-  return { group, walls, chair, cat, fruit, triangles: tris, dispose: () => { own.forEach(o => o.dispose()); cat?.dispose(); group.removeFromParent() } }
+  return { group, walls, chair, cat, fruit, live, lift, triangles: tris, dispose: () => { own.forEach(o => o.dispose()); cat?.dispose(); group.removeFromParent() } }
 }
 /** Tall solids the camera must not enter. */
 export function occluders(env: Environment) { return env.indoor ? [] : env.placements.filter(p => ['house_kos', 'cafe_building', 'warung', 'player_house_bare', 'content_shop_bare', 'cafe_house_bare', 'mall_front', 'agency_office', 'creative_hub', 'waterfall', 'petshop_front'].includes(p.prop ?? '')).map(p => { const m = PROPS[p.prop!]; return { x0: p.x + m[0], x1: p.x + m[3], z0: p.z + m[2], z1: p.z + m[5], h: m[4] } }) }

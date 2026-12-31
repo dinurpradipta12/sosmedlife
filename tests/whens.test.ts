@@ -4,7 +4,7 @@ import * as E from '../src/core/engine'
 import * as K from '../src/core/sampingan'
 import * as O from '../src/core/obrol'
 import * as B from '../src/core/bareng'
-import { buildGrid, findPath, isFree } from '../src/core/nav'
+import { buildGrid, findPath, heightAt, isFree, laneAt } from '../src/core/nav'
 // @ts-expect-error plain JS shared with the worker
 import { HALVES } from '../worker/tempat.js'
 const G = (seed = 7) => { const g = E.newGame({ name: 'Tes', handle: 'tes', look: C.looks.player_f as never, seed } as never); g.flags.opening_done = 1; g.needs.energy = 90; return g }
@@ -20,3 +20,14 @@ describe('kerja sampingan', () => {
   it('semua tujuan paket bisa didatangi', () => { const g = buildGrid(C.environments.gang, {}); for (const t of K.TUJUAN) { const p = findPath(g, [-5.95, -5.2], [t.x, t.z]).at(-1)!; expect(p, t.name).toBeTruthy(); expect(Math.hypot(p[0] - t.x, p[1] - t.z), t.name).toBeLessThan(0.9); expect(isFree(g, ...p)).toBe(true) } })
 })
 it('ukuran tempat di server sama dengan di game', () => { for (const [k, [x, z]] of Object.entries(HALVES as Record<string, number[]>)) { expect([k, C.environments[k].size[0] / 2, C.environments[k].size[1] / 2]).toEqual([k, x, z]) } for (const a of Object.values(B.AJAK)) expect(a.place in HALVES).toBe(true) })
+
+it('mal: naik dan turun lewat eskalator yang benar', () => {
+  const e = C.environments.mall, g = buildGrid(e, {}), walk = (a: [number, number], b: [number, number]) => { const p = [a, ...findPath(g, a, b)], hit = new Set<number>(); for (let i = 1; i < p.length; i++) for (let k = 0; k <= 60; k++) { const l = laneAt(e, p[i - 1][0] + ((p[i][0] - p[i - 1][0]) * k) / 60, p[i - 1][1] + ((p[i][1] - p[i - 1][1]) * k) / 60); if (l) hit.add(l.dir) } return [...hit] }
+  expect(walk([0, 8], [6, -8.4])).toEqual([-1]); expect(walk([6, -8.4], [0, 8])).toEqual([1]); expect(heightAt(e, 5, -8)).toBe(3); expect(heightAt(e, 5, 4)).toBe(0); const m = heightAt(e, -0.72, -0.5); expect(m).toBeGreaterThan(1); expect(m).toBeLessThan(2.2)
+})
+
+it('mal: bioskop, panggung, dan mesin capit', async () => {
+  const L = await import('../src/core/mal'), g = G(); g.minutes = 11 * 60; const m = g.money, t = g.minutes; g.needs.mood = 40; expect(L.nonton(g, 'kolom')).toBe(true); expect(g.money).toBe(m - L.TIKET); expect(g.minutes).toBe(t + 110); expect(g.needs.mood).toBeGreaterThan(50)
+  const f = g.social.accounts[0].base; expect(L.tampil(g)).toBeGreaterThan(5); expect(L.tampil(g)).toBe(0); expect(g.social.accounts[0].base).toBeGreaterThan(f)
+  let n = 0; while (L.bayarCapit(g)) n++; expect(n).toBe(L.KALI); for (const b of L.BONEKA) expect(L.dapat(g, b.id)).toBe(true); expect(L.dapat(g, 'hantu')).toBe(false); g.money = 0; expect(L.koin(g)).toBe(false); expect(L.nonton(g, 'kos')).toBe(false)
+})

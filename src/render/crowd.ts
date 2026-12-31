@@ -13,7 +13,7 @@ const HOME: { id: string; look: string; name: string; x: number; z: number; line
   { id: 'npc:ayu', look: 'Ayu', name: 'Ayu', x: 3.9, z: 0.4, lines: ['Teras paling enak pas sore.', 'Kakiku pegal habis keliling cari properti foto.', 'Kalau butuh lampu foto, pinjam punyaku saja.', 'Jangan lupa cuci gelasnya, ya.'] }]
 const SPOTS: P2[] = [[1.2, -1.6], [-0.4, 0.6], [3.9, 0.4], [-2.2, 1.6], [-4.0, 1.4], [1.3, 2.7], [3.9, 2.6], [-0.2, -1.6], [3.0, -2.3], [-4.1, 0.3]]
 export class Crowd {
-  private at = new Map<string, Body>(); private root: THREE.Object3D; private on = false; private talk = 6; /** Where each head is on screen, 0 to 1. */ heads: Record<string, [number, number]> = {}
+  private at = new Map<string, Body>(); private root: THREE.Object3D; private on = false; private fy: (x: number, z: number) => number = () => 0; private talk = 6; /** Where each head is on screen, 0 to 1. */ heads: Record<string, [number, number]> = {}
   constructor(root: THREE.Object3D) { this.root = root }
   private add(p: Person) { const b: Body = { c: new Character(), x: p.x, z: p.z, r: p.r, p, play: null, path: [], wait: 3 + Math.random() * 8, look: '' }; this.at.set(p.id, b); this.root.add(b.c.group); this.dress(b); return b }
   private dress(b: Body) { b.look = JSON.stringify(b.p.look); void b.c.setLook(b.p.look).catch(() => b.c.setLook(C.looks.player_f as Look).catch(() => {})) }
@@ -22,13 +22,13 @@ export class Crowd {
   where(id: string) { const b = this.at.get(id); return b ? { x: b.x, z: b.z } : null }
   who(id: string) { return this.at.get(id)?.p }
   list() { return [...this.at.values()].map(b => ({ id: b.p.id, name: b.p.name, npc: !!b.p.npc, x: b.x, z: b.z, seated: b.p.a === 'seatedIdle' })) }
-  update(dt: number, here: boolean, hall: boolean, grid: Grid, me: THREE.Vector3) {
-    if (!here) { if (this.on) { for (const id of [...this.at.keys()]) this.drop(id); this.on = false; this.heads = {} } return } this.on = true
+  update(dt: number, here: boolean, hall: boolean, grid: Grid, me: THREE.Vector3, fy: (x: number, z: number) => number) {
+    this.fy = fy; if (!here) { if (this.on) { for (const id of [...this.at.keys()]) this.drop(id); this.on = false; this.heads = {} } return } this.on = true
     const people = useRoom.getState().people, real = Object.values(people), want = new Set([...real.map(p => p.id), ...(hall && real.length < 7 ? HOME.map(h => h.id) : [])]); for (const id of [...this.at.keys()]) if (!want.has(id)) this.drop(id)
     for (const p of real) { const b = this.at.get(p.id) ?? this.add(p); if (b.p !== p) { b.p = p; if (JSON.stringify(p.look) !== b.look) this.dress(b) } this.follow(b, dt) }
     if (hall && real.length < 7) for (const h of HOME) this.wander(this.at.get(h.id) ?? this.add({ id: h.id, name: h.name, look: C.looks[h.look] as Look, x: h.x, z: h.z, r: Math.random() * 6, a: 'idle', npc: true }), dt, grid, me)
     if (hall && (this.talk -= dt) < 0) { this.talk = 11 + Math.random() * 12; if (real.length < 7) { const h = HOME[Math.floor(Math.random() * HOME.length)]; if (!document.hidden) speak(h.id, { t: h.lines[Math.floor(Math.random() * h.lines.length)], at: Date.now() }) } }
-    for (const b of this.at.values()) { b.c.group.position.set(b.x, 0, b.z); b.c.group.rotation.y = b.r; const n = Math.hypot(me.x - b.x, me.z - b.z) < 2.4; b.c.lookAt = n ? new THREE.Vector3(me.x, 1.2, me.z) : null; b.c.talking = Date.now() - (useRoom.getState().said[b.p.id]?.at ?? 0) < 1400; b.c.update(dt) }
+    for (const b of this.at.values()) { b.c.group.position.set(b.x, fy(b.x, b.z), b.z); b.c.group.rotation.y = b.r; const n = Math.hypot(me.x - b.x, me.z - b.z) < 2.4; b.c.lookAt = n ? new THREE.Vector3(me.x, 1.2 + fy(me.x, me.z), me.z) : null; b.c.talking = Date.now() - (useRoom.getState().said[b.p.id]?.at ?? 0) < 1400; b.c.update(dt) }
   }
   /** Walks to where the server last saw them. Far away means we missed something, so step straight there. */
   private follow(b: Body, dt: number) {
@@ -43,5 +43,5 @@ export class Crowd {
   }
   /** Face someone and greet them. */
   greet(id: string) { const h = HOME.find(x => x.id === id), b = this.at.get(id); if (!h || !b) return; b.path = []; b.wait = 9; b.play = { a: 'wave', until: performance.now() + 1700 }; speak(id, { t: ['Halo! Baru pulang?', 'Eh, kamu. Duduk sini.', 'Hai! Sehat?'][Math.floor(Math.random() * 3)], at: Date.now() }) }
-  project(cam: THREE.Camera, me: THREE.Vector3, seated: boolean) { const v = new THREE.Vector3(), put = (id: string, x: number, z: number, s: boolean) => { v.set(x, s ? 1.42 : 1.78, z).project(cam); this.heads[id] = [(v.x + 1) / 2, (1 - v.y) / 2] }; for (const b of this.at.values()) put(b.p.id, b.x, b.z, b.p.a === 'seatedIdle'); put('me', me.x, me.z, seated) }
+  project(cam: THREE.Camera, me: THREE.Vector3, seated: boolean) { const v = new THREE.Vector3(), put = (id: string, x: number, z: number, s: boolean) => { v.set(x, (s ? 1.42 : 1.78) + this.fy(x, z), z).project(cam); this.heads[id] = [(v.x + 1) / 2, (1 - v.y) / 2] }; for (const b of this.at.values()) put(b.p.id, b.x, b.z, b.p.a === 'seatedIdle'); put('me', me.x, me.z, seated) }
 }

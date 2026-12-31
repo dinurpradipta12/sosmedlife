@@ -20,7 +20,7 @@ const SCENE: Record<string, Put[]> = {
   petshop: [
     ['tree_pink', -5, -6.4, 0, 'n', 0.9], ['tree_green', 0.6, -7, 40, 'n', 0.95], ['tree_pine', 5.4, -6.6, 0, 'n', 0.9], ['hedge_planter', -2.4, -3.7, 0], ['hedge_planter', 1.6, -3.7, 0], ['tree_green', 8, -2.6, 0, 'e', 0.9], ['tree_pink', 9.4, 3, 30, 'e', 0.9], ['picnic_table', 5.8, 0.2, 90], ['lamp_globe', 5.4, 2.6, 0], ['bike_stand', 6, 4.6, -20],
     ['tree_apple', -8, -2.6, 0, 'w', 0.9], ['tree_green', -9.4, 2.4, 0, 'w', 0.95], ['bush_white', -5, -1.4, 0], ['bush_pink', -5.2, 0.4, 0], ['hydrangea', -4.6, 3.2, 0], ['tree_pink', 8, 9.6, 0, 's', 0.9], ['tree_green', -6, 9.4, 0, 's', 0.9], ['bench_wood', -1.6, 4.2, 180], ['tulips', 1.4, 4.1, 0], ['flower_purple', 2.6, 4.3, 0]],
-  mall: [['hedge_planter', -3, -6, 0], ['hedge_planter', 3, -6, 0], ['monstera', 8, -4, 0], ['monstera', -8, -4, 0], ['monstera', -8, 4, 0], ['monstera', 8, 4, 0], ['bench', 0, 7, 180], ['cart_icecream', 9, 1, -90], ['vending', -9, 1, 90, 'w']]
+  mall: []
 }
 const made = new Map<string, Promise<Yard>>()
 export const yard = (id: string, size: readonly number[], house = '', plan?: KosPlan) => { const k = id + house; return made.get(k) ?? (made.set(k, make(id, size, plan, house)), made.get(k)!) }
@@ -54,7 +54,6 @@ async function make(id: string, [W, D]: readonly number[], plan?: KosPlan, house
     for (const x of [-3.4, -0.9]) B.low.push(box(x, 0.65, 4 + gz, 0.06, 1.5, 0.06, '#8a5a3c')); B.low.push(box(-2.15, 1.36, 4 + gz, 2.5, 0.015, 0.015, '#fff6e2')); ['#e8a3a3', '#6fa3ad', '#f0c35a', '#fbefd9'].forEach((c, i) => B.low.push(box(-3 + i * 0.56, 1.1, 4 + gz, 0.4, 0.5, 0.03, c), box(-3 + i * 0.56, 1.28, 4 + gz, 0.58, 0.14, 0.03, c)))
     for (const [x, z, c] of [[2.95, 1.2, '#4a6078'], [2.95, 1.36, '#4a6078'], [3.2, 1.75, '#c4574a'], [3.2, 1.9, '#c4574a']] as const) B.low.push(box(x + gx, -0.06, z, 0.26, 0.05, 0.1, c))
   }
-  if (id === 'mall') for (const [s, x, z, w, d, c, a] of [['n', -7, -9, 6, 1.4, '#f2dfe2', '#d58bc0'], ['n', 0, -9, 6.4, 1.4, '#dfe9ee', '#5a7ba6'], ['n', 7, -9, 6, 1.4, '#eee3cd', '#e9803a'], ['w', -12, -4, 1.4, 6.4, '#e3ecd9', '#6f9470'], ['w', -12, 4, 1.4, 6.4, '#f2dfe2', '#c4574a'], ['e', 12, -4, 1.4, 6.4, '#eee3cd', '#7d6189'], ['e', 12, 4, 1.4, 6.4, '#dfe9ee', '#f0c35a'], ['s', -5, 11, 7, 1.4, '#e3ecd9', '#6fa3ad'], ['s', 5, 11, 7, 1.4, '#f2dfe2', '#e9803a']] as const) { const ew = w < d, k = s === 'w' || s === 'n' ? 1 : -1; B[s].push(box(x, 1.6, z, w, 3.4, d, c), box(ew ? x + k * 0.75 : x, 2.6, ew ? z : z + k * 0.75, ew ? 0.2 : w * 0.8, 0.6, ew ? d * 0.8 : 0.2, a), box(ew ? x + k * 0.72 : x, 1.05, ew ? z : z + k * 0.72, ew ? 0.06 : w * 0.7, 1.7, ew ? d * 0.7 : 0.06, '#b9d8e0')) }
   for (const [k, gs] of Object.entries(B)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const m = new THREE.Mesh(mergeGeometries(gs)!, matte); gs.forEach(g => g.dispose()); m.receiveShadow = true; m.castShadow = k === 'low'; parts.push({ side: k === 'low' ? '' : k, obj: m }) }
   return { parts }
 }

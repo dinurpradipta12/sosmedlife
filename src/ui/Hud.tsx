@@ -42,8 +42,8 @@ export function Toasts() {
   return <div className={`toasts ${up ? 'up' : ''}`} role="status">{show.map(t => <p key={t.id} className={t.kind}>{t.text}</p>)}</div>
 }
 export function ActionMenu() {
-  const m = useStore(s => s.menu), set = useStore(s => s.set); const ref = useRef<HTMLDivElement>(null); useEffect(() => { ref.current?.querySelector('button')?.focus({ preventScroll: true }) }, [m]); if (!m) return null; const w = 260, x = Math.max(12, Math.min(vw() - w - 12, m.x - w / 2)), h = 60 + m.items.length * 62, y = Math.max(12, Math.min(vh() - h - 12, m.y - h - 14))
-  return <div ref={ref} className="bubble" role="menu" aria-label={m.title} style={{ left: x, top: y, width: w }} onKeyDown={e => e.key === 'Escape' && set({ menu: null })}><h3>{m.title}</h3>{m.items.map(i => <button key={i.label} role="menuitem" disabled={i.disabled} onClick={() => { play('tap'); set({ menu: null }); i.run() }}><b>{i.label}</b>{i.note && <span>{i.note}</span>}</button>)}</div>
+  const m = useStore(s => s.menu), set = useStore(s => s.set); const ref = useRef<HTMLDivElement>(null); useEffect(() => { ref.current?.querySelector('button')?.focus({ preventScroll: true }) }, [m]); if (!m) return null; const many = m.items.length > 5, w = many ? 440 : 260, x = Math.max(12, Math.min(vw() - w - 12, m.x - w / 2)), h = Math.min(vh() - 24, 60 + Math.ceil(m.items.length / (many ? 2 : 1)) * 62), y = Math.max(12, Math.min(vh() - h - 12, m.y - h - 14))
+  return <div ref={ref} className={`bubble ${many ? 'many' : ''}`} role="menu" aria-label={m.title} style={{ left: x, top: y, width: w, maxHeight: vh() - y - 10 }} onKeyDown={e => e.key === 'Escape' && set({ menu: null })}><h3>{m.title}</h3>{m.items.map(i => <button key={i.label} role="menuitem" disabled={i.disabled} onClick={() => { play('tap'); set({ menu: null }); i.run() }}><b>{i.label}</b>{i.note && <span>{i.note}</span>}</button>)}</div>
 }
 /** Opens waiting trouble as a conversation, once the player has a free moment. */
 export function Trouble() {
