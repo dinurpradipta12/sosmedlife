@@ -27,7 +27,7 @@ export function startStat() {
   }
   const alive = () => { touched = Date.now(); if (!begun) { begun = true; step('buka'); setTimeout(flush, 1500) } }; addEventListener('pointerdown', alive, true); addEventListener('keydown', alive, true)
   // only time with the game in view and somebody at the controls counts
-  setInterval(() => { if (!document.hidden && Date.now() - touched < 120000) secs += 5 }, 5000); setInterval(flush, 120000); document.addEventListener('visibilitychange', () => { if (document.hidden) flush() })
+  setInterval(() => { if (!document.hidden && Date.now() - touched < 120000) secs += 5 }, 5000); setInterval(flush, 300000); document.addEventListener('visibilitychange', () => { if (document.hidden) flush() })
   const see = (s: Store, p?: Store) => {
     if (s.screen === 'create') step('karakter'); if (s.screen === 'prolog') step('cerita'); if (s.g) { step('kos'); for (const f of STEPS) if (f in s.g.flags) step(f) }
     if (!p) return; if (s.panel && (s.panel !== p.panel || s.tab !== p.tab)) use((s.panel === 'phone' || s.panel === 'computer') && s.tab ? `${s.panel === 'phone' ? 'hp' : 'laptop'}:${s.tab.replace(/[^a-z]/g, '')}` : 'buka:' + s.panel)

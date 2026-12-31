@@ -39,9 +39,9 @@ export class Whens extends DurableObject {
   gin(code) { return this.rows('SELECT baca FROM anggota WHERE code = ?', code)[0] }
   gorang(code) { const c = this.card(code); return c && { code: c.code, name: c.name, look: c.look, level: c.level } }
   gline(m, me) { return { id: m.id, me: m.dari === me, code: m.dari, npc: m.npc, s: m.isi, at: m.at } }
-  /** Members, counted at most once a minute. */
-  jumlah(fresh) { const now = Date.now(); if (fresh || !this.anggota || now - this.anggota.at > 60e3) this.anggota = { at: now, n: this.rows("SELECT COUNT(*) n FROM anggota WHERE code <> '-sapu'")[0].n }; return this.anggota.n }
-  gsum(me) { const a = this.gin(me), l = this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 1')[0]; return { in: !!a, n: this.jumlah(), baru: a ? Math.min(99, this.rows('SELECT COUNT(*) n FROM grup WHERE id > ? AND dari IS NOT ?', a.baca, me)[0].n) : 0, last: l ? { s: l.isi, npc: l.npc, name: l.dari ? this.card(l.dari)?.name ?? '' : '', at: l.at } : null } }
+  /** Members, counted at most every ten minutes. */
+  jumlah(fresh) { const now = Date.now(); if (fresh || !this.anggota || now - this.anggota.at > 600e3) this.anggota = { at: now, n: this.rows("SELECT COUNT(*) n FROM anggota WHERE code <> '-sapu'")[0].n }; return this.anggota.n }
+  gsum(me) { const a = this.gin(me), l = this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 1')[0]; return { in: !!a, n: this.jumlah(), baru: a ? Math.min(99, this.rows('SELECT COUNT(*) n FROM (SELECT 1 FROM grup WHERE id > ? AND dari IS NOT ? LIMIT 99)', a.baca, me)[0].n) : 0, last: l ? { s: l.isi, npc: l.npc, name: l.dari ? this.card(l.dari)?.name ?? '' : '', at: l.at } : null } }
   /** The chat as this player may see it: nothing from people they blocked. */
   glog(me) { const no = new Set(this.rows("SELECT b FROM ikatan WHERE a = ? AND jenis = 'blokir'", me).map(r => r.b)), l = this.rows('SELECT * FROM grup ORDER BY id DESC LIMIT 60').reverse().filter(m => !no.has(m.dari)); this.gread(me); return { t: 'g', ...this.gsum(me), on: this.gon().length, list: l.map(m => this.gline(m, me)), orang: [...new Set(l.map(m => m.dari).filter(Boolean))].map(c => this.gorang(c)).filter(Boolean) } }
   gread(me) { this.rows('UPDATE anggota SET baca = (SELECT COALESCE(MAX(id), 0) FROM grup) WHERE code = ?', me) }
@@ -122,5 +122,5 @@ const pair = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`)
 export const hub = env => env.WHENS.get(env.WHENS.idFromName('all'))
 export async function whens(r, env, u, hash) {
   if (r.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 }); if (r.headers.get('origin') !== u.origin) return new Response(null, { status: 403 }); const id = u.searchParams.get('d') ?? ''; if (!/^[a-f0-9]{24}$/.test(id)) return new Response(null, { status: 400 })
-  const who = await hash('ruang:' + id); if (await env.STATS.get(env.STATS.idFromName('all')).barred(who)) return new Response(null, { status: 403 }); const h = new Headers(r.headers); h.set('x-who', who); h.set('x-code', await codeOf(who)); return hub(env).fetch(new Request(r.url, { headers: h }))
+  const who = await hash('ruang:' + id); if (await env.STATS.get(env.STATS.idFromName('all')).barred(who).catch(() => false)) return new Response(null, { status: 403 }); const h = new Headers(r.headers); h.set('x-who', who); h.set('x-code', await codeOf(who)); return hub(env).fetch(new Request(r.url, { headers: h }))
 }

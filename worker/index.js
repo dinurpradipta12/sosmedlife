@@ -43,14 +43,14 @@ export class Stats extends DurableObject {
     super(ctx, env); this.fresh = []; ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS player (id TEXT PRIMARY KEY, first INTEGER, last INTEGER, at INTEGER, secs INTEGER, sessions INTEGER, land TEXT, region TEXT, dev TEXT, app INTEGER, level INTEGER, gday INTEGER, kos TEXT, base TEXT);
       CREATE TABLE IF NOT EXISTS active (day INTEGER, id TEXT, secs INTEGER, sessions INTEGER, PRIMARY KEY (day, id)); CREATE TABLE IF NOT EXISTS hour (day INTEGER, hour INTEGER, id TEXT, PRIMARY KEY (day, hour, id)); CREATE TABLE IF NOT EXISTS step (id TEXT, name TEXT, day INTEGER, PRIMARY KEY (id, name));
       CREATE TABLE IF NOT EXISTS used (day INTEGER, name TEXT, id TEXT, n INTEGER, PRIMARY KEY (day, name, id)); CREATE TABLE IF NOT EXISTS fault (msg TEXT PRIMARY KEY, n INTEGER, at INTEGER, dev TEXT, build TEXT); CREATE TABLE IF NOT EXISTS session (hash TEXT PRIMARY KEY, until INTEGER);
-      CREATE TABLE IF NOT EXISTS lapor (id INTEGER PRIMARY KEY, at INTEGER, who TEXT, by TEXT, name TEXT, body TEXT); CREATE TABLE IF NOT EXISTS blokir (who TEXT PRIMARY KEY, until INTEGER)`)
+      CREATE TABLE IF NOT EXISTS lapor (id INTEGER PRIMARY KEY, at INTEGER, who TEXT, by TEXT, name TEXT, body TEXT); CREATE TABLE IF NOT EXISTS blokir (who TEXT PRIMARY KEY, until INTEGER); CREATE TABLE IF NOT EXISTS ringkas (k TEXT PRIMARY KEY, at INTEGER, biaya INTEGER, isi TEXT)`)
   }
   rows(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray() }
   hit(d, geo) {
     const now = Date.now(), day = today(now), had = this.rows('SELECT at FROM player WHERE id = ?', d.id)[0]
     if (!had) { this.fresh = this.fresh.filter(t => t > now - 60e3); if (this.fresh.length >= 200) return; this.fresh.push(now); this.rows('INSERT INTO player VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?, 0, 1, 1, NULL, NULL)', d.id, day, day, now, geo.land, geo.region, d.dev) }
     // playing time can never run faster than the clock
-    const secs = had ? Math.min(d.secs, Math.max(0, Math.round((now - had.at) / 1000) + 5), 180) : Math.min(d.secs, 90), s = d.start ? 1 : 0
+    const secs = had ? Math.min(d.secs, Math.max(0, Math.round((now - had.at) / 1000) + 5), 360) : Math.min(d.secs, 90), s = d.start ? 1 : 0
     this.rows('UPDATE player SET last = ?, at = ?, secs = secs + ?, sessions = sessions + ?, dev = ?, app = MAX(app, ?), level = MAX(level, ?), gday = MAX(gday, ?), kos = COALESCE(?, kos), base = COALESCE(?, base) WHERE id = ?', day, now, secs, s, d.dev, d.app, d.level, d.gday, d.kos, d.base, d.id)
     this.rows('INSERT INTO active VALUES (?, ?, ?, ?) ON CONFLICT (day, id) DO UPDATE SET secs = secs + excluded.secs, sessions = sessions + excluded.sessions', day, d.id, secs, s); this.rows('INSERT OR IGNORE INTO hour VALUES (?, ?, ?)', day, Math.floor(((now + WITA) % 864e5) / 36e5), d.id)
     for (const n of d.steps) this.rows('INSERT OR IGNORE INTO step VALUES (?, ?, ?)', d.id, n, day); for (const [n, k] of d.uses) this.rows('INSERT INTO used VALUES (?, ?, ?, ?) ON CONFLICT (day, name, id) DO UPDATE SET n = n + excluded.n', day, n, d.id, k)
@@ -62,27 +62,46 @@ export class Stats extends DurableObject {
   block(who, days) { if (days) this.rows('INSERT INTO blokir VALUES (?, ?) ON CONFLICT (who) DO UPDATE SET until = MAX(until, excluded.until)', who, Date.now() + days * 864e5); else this.rows('DELETE FROM blokir WHERE who = ?', who) }
   complaints() { const m = new Map(); for (const r of this.rows('SELECT l.at, l.who, l.name, l.body, l.by, b.until FROM lapor l LEFT JOIN blokir b ON b.who = l.who ORDER BY l.at DESC LIMIT 200')) { const o = m.get(r.who) ?? m.set(r.who, { who: r.who, name: r.name, at: r.at, n: 0, until: r.until > Date.now() ? r.until : 0, lines: [] }).get(r.who); o.n++; for (const s of JSON.parse(r.body)) if (!o.lines.includes(s) && o.lines.length < 8) o.lines.push(s) } return [...m.values()].slice(0, 30) }
   clear(who) { this.rows('DELETE FROM lapor WHERE who = ?', who) }
-  forget(id) { for (const t of ['player', 'active', 'hour', 'step', 'used']) this.rows(`DELETE FROM ${t} WHERE id = ?`, id) }
+  forget(id) { for (const t of ['player', 'active', 'hour', 'step', 'used']) this.rows(`DELETE FROM ${t} WHERE id = ?`, id); this.rows('DELETE FROM ringkas'); this.kept = {}; this.awal = undefined }
   open(h) { this.rows('DELETE FROM session WHERE until < ?', Date.now()); this.rows('INSERT INTO session VALUES (?, ?)', h, Date.now() + SESSION * 1000) }
   close(h) { this.rows('DELETE FROM session WHERE hash = ?', h) }
   allowed(h) { return this.rows('SELECT 1 FROM session WHERE hash = ? AND until > ?', h, Date.now()).length > 0 }
-  /** The dashboard reads whole tables, so one answer serves everybody who asks within five minutes. */
-  report(span) { const now = Date.now(), k = String(span); this.kept ??= {}; if (this.kept[k] && now - this.kept[k].now < 295e3) return this.kept[k]; return (this.kept[k] = this.hitung(span)) }
-  hitung(span) {
-    const now = Date.now(), t = today(now), start = this.rows('SELECT MIN(first) d FROM player')[0].d ?? t, from = span ? t - span + 1 : start, one = (q, ...a) => Object.values(this.rows(q, ...a)[0])[0] ?? 0, group = (c, extra = '') => this.rows(`SELECT ${c} k, COUNT(*) n FROM player WHERE last >= ? ${extra} GROUP BY k ORDER BY n DESC LIMIT 12`, from)
-    const daily = this.rows('SELECT a.day, COUNT(*) players, SUM(CASE WHEN p.first = a.day THEN 1 ELSE 0 END) fresh, SUM(a.secs) secs, SUM(a.sessions) sessions FROM active a JOIN player p ON p.id = a.id WHERE a.day >= ? GROUP BY a.day ORDER BY a.day', from)
-    const keep = n => { const able = one('SELECT COUNT(*) FROM player WHERE first BETWEEN ? AND ?', from, t - n); return { n, able, back: able ? one('SELECT COUNT(*) FROM player p WHERE first BETWEEN ? AND ? AND EXISTS (SELECT 1 FROM active a WHERE a.id = p.id AND a.day = p.first + ?)', from, t - n, n) : 0 } }
-    return { now, today: t, from, start, total: one('SELECT COUNT(*) FROM player'), online: one('SELECT COUNT(*) FROM player WHERE at > ?', now - 270e3), players: one('SELECT COUNT(DISTINCT id) FROM active WHERE day >= ?', from), before: span && start < from ? one('SELECT COUNT(DISTINCT id) FROM active WHERE day BETWEEN ? AND ?', from - span, from - 1) : null,
-      app: one('SELECT COUNT(*) FROM player WHERE last >= ? AND app = 1', from), daily, hours: this.rows('SELECT (day + 3) % 7 wd, hour, COUNT(*) n FROM hour WHERE day >= ? GROUP BY wd, hour', from), cohort: one('SELECT COUNT(*) FROM player WHERE first >= ?', from),
-      steps: this.rows('SELECT s.name, COUNT(*) n FROM step s JOIN player p ON p.id = s.id WHERE p.first >= ? GROUP BY s.name', from), keep: [1, 3, 7].map(keep), used: this.rows('SELECT name, COUNT(DISTINCT id) players, SUM(n) n FROM used WHERE day >= ? GROUP BY name ORDER BY players DESC, n DESC LIMIT 60', from),
-      land: group('land'), region: group('region', "AND region <> ''"), dev: group('dev'), kos: group('kos', 'AND kos IS NOT NULL'), base: group('base', 'AND base IS NOT NULL'), level: this.rows('SELECT level k, COUNT(*) n FROM player WHERE last >= ? GROUP BY level ORDER BY level', from), faults: this.rows('SELECT msg, n, at, dev, build FROM fault WHERE at > ? ORDER BY at DESC LIMIT 12', now - 14 * 864e5) }
+  /** What the dashboard may cost. Each part is worked out again only when its share of the day's reading allows it, however long the page stays open, and the last answer outlives a restart. */
+  sedia(k, jatah, make) {
+    const now = Date.now(), had = (this.kept ??= {})[k] ?? (() => { const r = this.rows('SELECT at, biaya, isi FROM ringkas WHERE k = ?', k)[0]; return r ? { at: r.at, biaya: r.biaya, isi: JSON.parse(r.isi) } : null })()
+    if (had && now - had.at < Math.max(295e3, (had.biaya / jatah) * 864e5)) return (this.kept[k] = had)
+    this.dibaca = 0; const isi = make(), o = { at: now, biaya: this.dibaca, isi }; this.rows('INSERT OR REPLACE INTO ringkas VALUES (?, ?, ?, ?)', k, now, o.biaya, JSON.stringify(isi)); this.rows('DELETE FROM ringkas WHERE at < ?', now - 2 * 864e5); return (this.kept[k] = o)
+  }
+  /** A read that is counted, so its real cost is known. */
+  baca(q, ...a) { const c = this.ctx.storage.sql.exec(q, ...a), r = c.toArray(); this.dibaca = (this.dibaca ?? 0) + c.rowsRead; return r }
+  report(span) {
+    const now = Date.now(), t = today(now); this.awal ??= this.rows('SELECT MIN(day) d FROM active')[0].d; const start = this.awal ?? t, from = Math.max(span ? t - span + 1 : start, start), before = span && t - span + 1 > start
+    const a = this.sedia(`cepat:${from}:${before ? span : 0}`, 5e5, () => this.cepat(t, from, start, before ? span : 0)), b = this.sedia(`dalam:${from}`, 7e5, () => this.dalam(from)); return { now: a.at, dalam: b.at, today: t, from, start, ...a.isi, ...b.isi }
+  }
+  /** Players and days: one pass over each table, counted here instead of with a dozen queries. */
+  cepat(t, from, start, span) {
+    const now = Date.now(), P = new Map(), top = f => { const m = new Map(); for (const p of P.values()) { const k = p.last >= from ? f(p) : null; if (k !== null && k !== undefined && k !== '') m.set(k, (m.get(k) ?? 0) + 1) } return [...m].map(([k, n]) => ({ k, n })).sort((x, y) => y.n - x.n) }
+    for (const p of this.baca('SELECT id, first, last, at, land, region, dev, app, level, kos, base FROM player')) P.set(p.id, p)
+    const D = new Map(), kini = new Set(), lama = new Set(), balik = { 1: new Set(), 3: new Set(), 7: new Set() }
+    for (const r of this.baca('SELECT day, id, secs, sessions FROM active WHERE day >= ?', from - span)) { if (r.day < from) { lama.add(r.id); continue } kini.add(r.id); const f = P.get(r.id)?.first, d = D.get(r.day) ?? D.set(r.day, { day: r.day, players: 0, fresh: 0, secs: 0, sessions: 0 }).get(r.day); d.players++; d.secs += r.secs; d.sessions += r.sessions; if (f === r.day) d.fresh++; if (f !== undefined) balik[r.day - f]?.add(r.id) }
+    const all = [...P.values()], keep = n => { const able = all.filter(p => p.first >= from && p.first <= t - n); return { n, able: able.length, back: able.filter(p => balik[n].has(p.id)).length } }
+    return { total: all.length, online: all.filter(p => p.at > now - 660e3).length, players: kini.size, before: span ? lama.size : null, app: all.filter(p => p.last >= from && p.app).length, cohort: all.filter(p => p.first >= from).length, daily: [...D.values()].sort((x, y) => x.day - y.day), keep: [1, 3, 7].map(keep),
+      land: top(p => p.land).slice(0, 12), region: top(p => p.region).slice(0, 12), dev: top(p => p.dev).slice(0, 12), kos: top(p => p.kos).slice(0, 12), base: top(p => p.base).slice(0, 12), level: top(p => p.level).sort((x, y) => x.k - y.k), faults: this.baca('SELECT msg, n, at, dev, build FROM fault WHERE at > ? ORDER BY at DESC LIMIT 12', now - 14 * 864e5) }
+  }
+  /** Hours, steps and what gets opened: the big tables, so these are refreshed less often. */
+  dalam(from) {
+    const H = new Map(), S = new Map(), U = new Map(), baru = new Set(this.baca('SELECT id FROM player WHERE first >= ?', from).map(p => p.id))
+    for (const r of this.baca('SELECT day, hour FROM hour WHERE day >= ?', from)) { const k = ((r.day + 3) % 7) * 24 + r.hour; H.set(k, (H.get(k) ?? 0) + 1) }
+    for (const r of this.baca('SELECT id, name FROM step')) if (baru.has(r.id)) S.set(r.name, (S.get(r.name) ?? 0) + 1)
+    for (const r of this.baca('SELECT name, id, n FROM used WHERE day >= ?', from)) { const u = U.get(r.name) ?? U.set(r.name, { ids: new Set(), n: 0 }).get(r.name); u.ids.add(r.id); u.n += r.n }
+    return { hours: [...H].map(([k, n]) => ({ wd: Math.floor(k / 24), hour: k % 24, n })), steps: [...S].map(([name, n]) => ({ name, n })), used: [...U].map(([name, u]) => ({ name, players: u.ids.size, n: u.n })).sort((x, y) => y.players - x.players || y.n - x.n).slice(0, 60) }
   }
 }
 const word = (v, n = 32) => (typeof v === 'string' && v.length <= n && /^[a-z0-9_:]+$/.test(v) ? v : null), whole = (v, max) => (Number.isInteger(v) && v >= 0 ? Math.min(v, max) : 0)
 /** Keeps only the fields the game is known to send, in the shapes it sends them. */
 function clean(d) {
   if (!d || typeof d !== 'object' || !/^[a-f0-9]{24}$/.test(d.id)) return null; const list = (v, n) => (Array.isArray(v) ? v.slice(0, n) : [])
-  return { id: d.id, secs: whole(d.secs, 180), start: d.start === true, dev: ['iPhone', 'iPad', 'Android', 'Komputer'].includes(d.dev) ? d.dev : 'Lainnya', app: d.app === true ? 1 : 0, level: Math.max(1, whole(d.level, 100)), gday: Math.max(1, whole(d.gday, 9999)), kos: word(d.kos), base: ['masc', 'femme'].includes(d.base) ? d.base : null, build: word(d.build, 20) ?? '',
+  return { id: d.id, secs: whole(d.secs, 360), start: d.start === true, dev: ['iPhone', 'iPad', 'Android', 'Komputer'].includes(d.dev) ? d.dev : 'Lainnya', app: d.app === true ? 1 : 0, level: Math.max(1, whole(d.level, 100)), gday: Math.max(1, whole(d.gday, 9999)), kos: word(d.kos), base: ['masc', 'femme'].includes(d.base) ? d.base : null, build: word(d.build, 20) ?? '',
     steps: list(d.steps, 20).map(x => word(x)).filter(Boolean), uses: Object.entries(d.uses && typeof d.uses === 'object' ? d.uses : {}).slice(0, 40).filter(([k]) => word(k)).map(([k, n]) => [k, Math.max(1, whole(n, 200))]), faults: list(d.faults, 3).filter(x => typeof x === 'string').map(x => x.slice(0, 160)) }
 }
 async function statistics(r, env, u, path) {
