@@ -1,7 +1,7 @@
 /** One shared place, the living room or a corner of town: who is there, where they walk, what they say. Nothing is written down. A reported player's last few lines go to the owner's page. */
 import { DurableObject } from 'cloudflare:workers'
 import { digits, refuse, tidy } from './filter.js'
-import { codeOf } from './whens.js'
+import { codeOf, hub } from './whens.js'
 import { HALVES } from './tempat.js'
 export const SEATS = 12
 const num = (v, m) => (Number.isFinite(v) ? Math.round(Math.max(-m, Math.min(m, v)) * 100) / 100 : 0), MOVES = new Set(['idle', 'walk', 'run', 'seatedIdle', 'phone', 'selonjor', 'rebah', 'sender']), EMOTES = new Set(['wave', 'cheer', 'happy', 'thumbsUp', 'listen'])
@@ -38,6 +38,8 @@ export class Lounge extends DurableObject {
     }
     ws.serializeAttachment(a)
   }
+  /** The owner closed the gate, or is no longer friends with this one. Without a code everyone but the owner goes. */
+  usir(tuan, code) { for (const w of this.all()) { const c = w.deserializeAttachment()?.code; if (c !== tuan && (!code || c === code)) try { w.close(4004, 'tutup') } catch { /* already gone */ } } }
   bye(ws) { const a = ws.deserializeAttachment(); if (a?.p) this.tell({ t: 'out', id: a.p.id }, ws) }
   webSocketClose(ws, code) { this.bye(ws); try { ws.close(code === 1005 || code === 1006 ? 1000 : code) } catch { /* done */ } }
   webSocketError(ws) { this.bye(ws) }
@@ -46,6 +48,9 @@ export class Lounge extends DurableObject {
 export async function enter(r, env, u, hash) {
   if (r.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 }); if (r.headers.get('origin') !== u.origin) return new Response(null, { status: 403 }); const id = u.searchParams.get('d') ?? ''; if (!/^[a-f0-9]{24}$/.test(id)) return new Response(null, { status: 400 })
   const who = await hash('ruang:' + id); /* a storage outage must not close every room; reported players are checked again as soon as it is back */ if (await env.STATS.get(env.STATS.idFromName('all')).barred(who).catch(() => false)) return new Response(null, { status: 403 })
-  const t = u.searchParams.get('t') ?? 'bersama'; if (!(t in HALVES)) return new Response(null, { status: 400 }); const first = +(u.searchParams.get('n') ?? 0), code = await codeOf(who)
+  const t = u.searchParams.get('t') ?? 'bersama'; if (!(t in HALVES)) return new Response(null, { status: 400 })
+  // somebody's own plot: one room per owner, and the owner's list of friends decides who gets in
+  if (t === 'lahan') { const tuan = u.searchParams.get('c') ?? '', me = await codeOf(who); if (!/^[A-Z2-9]{8}$/.test(tuan) || (tuan !== me && !(await hub(env).boleh(me, tuan)))) return new Response(null, { status: 403 }); const h = new Headers(r.headers); h.set('x-who', who); h.set('x-code', me); h.set('x-place', t); h.set('x-n', '0'); return env.LOUNGE.get(env.LOUNGE.idFromName('lahan-' + tuan)).fetch(new Request(r.url, { headers: h })) }
+  const first = +(u.searchParams.get('n') ?? 0), code = await codeOf(who)
   for (const n of [...(Number.isInteger(first) && first > 0 && first <= 20 ? [first] : []), ...Array.from({ length: 20 }, (_, i) => i + 1)]) { const h = new Headers(r.headers); h.set('x-who', who); h.set('x-code', code); h.set('x-place', t); h.set('x-n', String(n)); const x = await env.LOUNGE.get(env.LOUNGE.idFromName((t === 'bersama' ? 'ruang' : t) + '-' + n)).fetch(new Request(r.url, { headers: h })); if (x.status !== 409) return x } return new Response(null, { status: 409 })
 }

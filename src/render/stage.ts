@@ -29,6 +29,7 @@ import * as Kdr from '../core/kendaraan'
 import * as Jln from '../core/perjalanan'
 import * as R from '../core/room'
 import { Builder } from './builder'
+import * as Lhn from '../core/lahan'
 import { Lahan } from './lahan'
 import { bingkai, FOV, Meja, type Kotak, type Sikap } from './meja'
 import { momen } from '../core/cerita'
@@ -117,7 +118,7 @@ export class Stage {
   private enter(first: boolean) {
     if (this.meja) this.pov(false); if (this.hp) this.povHp(false)
     const e = this.env, s = this.pendingSpawn ? e.spots.find(x => x.id === this.pendingSpawn) : null; this.pendingSpawn = null; this.lifting = false; this.held3 = null; const p = this.player; p.path = []; p.steps = []; p.seated = null; this.chairPull = 0; this.santai = null; if (this.world) this.kursi(null); p.c.selonjor = false; p.c.sandar = 0; if (p.idle === 'sleep' || p.idle === 'seatedIdle') p.idle = 'idle'
-    const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0)
+    const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0); if (Lhn.tamu(this.g)) p.pos.x -= 0.7
     const c = this.cam, k = e.camera; c.tYaw = c.yaw = rad(k.yaw); c.tPitch = c.pitch = rad(k.pitch); c.tDist = c.dist = k.dist * (vw() < vh() ? 1.25 : isPhone() || vw() / vh() < 1.55 ? 1.18 : 1); this.focus(c.look, 1)
     this.kabut()
   }
@@ -189,7 +190,7 @@ export class Stage {
   /** After furnishing: stand somewhere that is still floor. */
   stepOut() { const p = this.player, f = nearestFree(this.grid, p.pos.x, p.pos.z); p.steps = []; p.path = []; this.chairPull = 0; p.pos.set(f[0], 0, f[1]) }
   type(on: boolean) { const p = this.player; if (!p.seated) return; p.idle = on ? 'typing' : 'seatedIdle'; p.c.play(p.idle) }
-  leave(s: Spot) { const st = useStore.getState(); play('pintu'); setTimeout(() => play('tutup'), 620); st.set({ fade: C.environments[s.exit!.to].name }); setTimeout(() => { this.pendingSpawn = s.exit!.spot; st.mut(g => { g.place = s.exit!.to; E.pass(g, 5); E.update(g) }); this.arrive(s.exit!.to) }, 380) }
+  leave(s: Spot) { const st = useStore.getState(); play('pintu'); setTimeout(() => play('tutup'), 620); st.set({ fade: C.environments[s.exit!.to].name }); setTimeout(() => { this.pendingSpawn = s.exit!.spot; Lhn.bertamu(null); st.mut(g => { g.place = s.exit!.to; E.pass(g, 5); E.update(g) }); this.arrive(s.exit!.to) }, 380) }
   /** Ride to another part of town. */
   /** Straight home from anywhere: on foot from next door, by ride from farther away. */
   pulang() { const st = useStore.getState(), from = st.g!.place; if (from === 'room' || this.lifting || st.fade) return; this.cancel(); st.set({ menu: null }); this.berangkat('room', ['gang', 'bersama', 'cafe', 'lahan'].includes(from) ? 5 : 15) }
@@ -202,8 +203,13 @@ export class Stage {
   }
   /** Aboard: the scenery starts to roll, and behind it the next place is put up. */
   naik() { const st = useStore.getState(), j = st.jalan; if (!j?.moda || st.fade) return; st.set({ jalan: { ...j, tahap: 'naik' } }); this.travel(j.ke, j.menit, j.moda, j.sopir) }
-  travel(to: string, minutes?: number, moda?: Jln.Moda, sopir?: Jln.Sopir) { const st = useStore.getState(), a = C.areas.find(x => x.id === to) ?? { name: C.environments[to].name, minutes: 10 }, menit = minutes ?? a.minutes; if (!moda) play('open'); this.phone(false); st.set({ fade: a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, (moda ? Jln.jalan(g, to, menit, moda, sopir) : null) ?? menit); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
+  travel(to: string, minutes?: number, moda?: Jln.Moda, sopir?: Jln.Sopir) { const st = useStore.getState(), a = C.areas.find(x => x.id === to) ?? { name: C.environments[to].name, minutes: 10 }, menit = minutes ?? a.minutes; if (!moda) play('open'); this.phone(false); st.set({ fade: a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; Lhn.bertamu(null); st.mut(g => { g.place = to; E.pass(g, (moda ? Jln.jalan(g, to, menit, moda, sopir) : null) ?? menit); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
   /** Lift the curtain only when the new place is really standing. */
+  /** To a friend's plot. Nothing there belongs to the player, so only looking, using and watering are possible. */
+  kunjungi(k: Lhn.Kunjungan) {
+    const st = useStore.getState(); if (!st.g || st.fade || this.lifting) return; if (this.lahan.peg) this.lahan.lepas(true); this.cancel(); this.phone(false); play('open'); st.set({ fade: `Lahan ${k.name}`, panel: null, menu: null })
+    setTimeout(() => { const sama = st.g!.place === 'lahan' && this.envId === 'lahan'; Lhn.bertamu(k); this.pendingSpawn = 'kegang'; st.mut(g => { const jauh = E.areaOf(g.place) !== 'gang'; g.place = 'lahan'; E.pass(g, jauh ? 30 : 10); E.update(g) }); if (!sama) { this.arrive('lahan'); return } this.pendingSpawn = null; this.lahan.ulang(); const q = this.env!.spots.find(s => s.id === 'kegang')!, p = this.player; p.path = []; p.steps = []; p.seated = null; p.pos.set(q.at[0] - 0.7, 0, q.at[1]); p.rot = 0; setTimeout(() => useStore.setState({ fade: null }), 320) }, 420)
+  }
   private arrive(to: string, tries = 0) { if (this.envId === to && !this.loading) { setTimeout(() => useStore.setState({ fade: null }), 220); return } if (!this.loading) void this.sync(); if (tries > 400) { useStore.setState({ fade: null }); return } setTimeout(() => this.arrive(to, tries + 1), 80) }
   /** Where neighbours come from: a door, or the bus stop. */
   private wayIn() { return this.env.spots.find(x => x.exit) ?? this.env.spots.find(x => x.id === 'halte') ?? this.env.spots[0] }

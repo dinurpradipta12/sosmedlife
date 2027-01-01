@@ -25,8 +25,11 @@ export function adopt(id: string | null) { try { if (id) localStorage.setItem(KE
 export const served = () => self === top && /^https?:$/.test(location.protocol) && !document.querySelector('meta[name="jp-models"][content="json"]')
 /** Ends up in the same copy of a place as a friend who is already there. */
 let prefer: (place: string) => number = () => 0; export const setPrefer = (f: typeof prefer) => { prefer = f }
-export function join(place = get().place || 'bersama') {
-  want = true; if (ws && get().place !== place) { const s = ws; ws = null; s.close(1000); set({ people: {}, said: {}, n: 0 }) } set({ place }); if (ws || !useStore.getState().g) return; if (!served()) { set({ state: 'gone' }); return } set({ state: 'join' }); clearTimeout(retry); const g = useStore.getState().g!, s = (ws = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/api/bersama?d=${device()}&t=${place}&n=${prefer(place)}`)); let ok = false
+/** Whose plot this is about, when the place is a plot. */
+let tuan = ''
+export function join(place = get().place || 'bersama', code?: string) {
+  if (code) tuan = code
+  want = true; if (ws && get().place !== place) { const s = ws; ws = null; s.close(1000); set({ people: {}, said: {}, n: 0 }) } set({ place }); if (ws || !useStore.getState().g) return; if (!served()) { set({ state: 'gone' }); return } set({ state: 'join' }); clearTimeout(retry); const g = useStore.getState().g!, s = (ws = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/api/bersama?d=${device()}&t=${place}&n=${prefer(place)}${place === 'lahan' ? '&c=' + tuan : ''}`)); let ok = false
   s.onopen = () => { const p = stage?.player.pos; send({ t: 'hi', name: g.name.split(' ')[0], look: g.look, x: p?.x ?? 0, z: p?.z ?? 0, r: stage?.player.rot ?? 0 }); clearInterval(beat); beat = setInterval(() => { if (ws?.readyState === 1) ws.send('ping') }, 30000) }
   s.onmessage = e => {
     if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data) } catch { return } const o = get()
@@ -35,7 +38,7 @@ export function join(place = get().place || 'bersama') {
     else if (m.t === 'm' && o.people[m.id]) { const p = o.people[m.id]; Object.assign(p, { x: m.x, z: m.z, r: m.r, a: m.a }) } // read every frame, no need to redraw the page
     else if (m.t === 'c' && !o.muted[m.id]) speak(m.id === o.me ? 'me' : m.id, { t: String(m.s), at: Date.now() }); else if (m.t === 'e' && !o.muted[m.id]) stage?.crowd.emote(m.id, m.e); else if (m.t === 'kursi') stage?.yieldSeat(); else if (m.t === 'no') say(WHY[m.why] ?? 'Pesanmu belum terkirim.')
   }
-  s.onclose = e => { clearInterval(beat); if (ws !== s) return; ws = null; if (!want) return; set({ people: {}, n: 0 }); if (e.code === 4003) { set({ state: 'barred' }); return } if (!ok && ++tries > 2) { set({ state: 'gone' }); return } set({ state: 'join' }); retry = setTimeout(() => want && join(), Math.min(15000, 1500 * 2 ** tries)) }
+  s.onclose = e => { clearInterval(beat); if (ws !== s) return; ws = null; if (!want) return; set({ people: {}, n: 0 }); if (e.code === 4003) { set({ state: 'barred' }); return } if (e.code === 4004) { want = false; set({ state: 'off' }); return } if (!ok && ++tries > 2) { set({ state: 'gone' }); return } set({ state: 'join' }); retry = setTimeout(() => want && join(), Math.min(15000, 1500 * 2 ** tries)) }
 }
 export function leave() { want = false; tries = 0; clearTimeout(retry); clearInterval(beat); const s = ws; ws = null; s?.close(1000); set({ place: '', n: 0, state: 'off', people: {}, said: {}, me: '', note: '' }) }
 /** Move to the copy of this place where a friend is. */

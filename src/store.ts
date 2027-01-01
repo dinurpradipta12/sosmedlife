@@ -1,3 +1,4 @@
+import * as Lhn from './core/lahan'
 import { create } from 'zustand'
 import * as E from './core/engine'
 import type { Dialogue, Look } from './core/schema'
@@ -6,7 +7,7 @@ import { mend, watch } from './core/segel'
 import { getKV, loadSlot, saveSlot, setKV } from './db'
 export type Screen = 'menu' | 'create' | 'prolog' | 'game' | 'pulang'
 export type Panel = 'pantai' | 'sinema' | 'wadai' | null | 'phone' | 'computer' | 'food' | 'warung' | 'cafe' | 'pujasera' | 'peta' | 'toko' | 'wardrobe' | 'decor' | 'kamera' | 'profil' | 'petshop' | 'pakan' | 'rs' | 'loket' | 'apotek' | 'quests' | 'daya' | 'masukan' | 'gaya' | 'pause' | 'end'
-export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean; awake?: boolean; amb?: number; silent?: boolean; song?: string; /** The task list is folded to one line. */ lipat?: boolean; /** Said yes to being seen by others in the shared room. */ ruangOk?: boolean; /** Hold the phone up in both hands instead of beside the scene. */ hpPov?: boolean; /** Switched Whensapp on. */ whensOk?: boolean }
+export interface Settings { quality: 'auto' | 'low' | 'high'; music: number; sfx: number; textScale: number; reduceMotion: boolean; contrast: boolean; awake?: boolean; amb?: number; silent?: boolean; song?: string; /** The task list is folded to one line. */ lipat?: boolean; /** Said yes to being seen by others in the shared room. */ ruangOk?: boolean; /** Friends may not visit the plot. */ lahanTutup?: boolean; /** Hold the phone up in both hands instead of beside the scene. */ hpPov?: boolean; /** Switched Whensapp on. */ whensOk?: boolean }
 /** A night in progress: from and to in game minutes. */
 export interface Night { from: number; to: number; nap: boolean; dream: 'buruk' | 'indah' | null; why: string; day: number }
 export interface Trip { ke: string; menit: number; tahap: 'pilih' | 'pesan' | 'naik'; moda?: Moda; rupa?: Rupa; sopir?: Sopir; dari: string; lama?: number }
@@ -22,7 +23,7 @@ export const useStore = create<Store>((set, get) => ({
   settings: { quality: 'auto', music: 0.35, sfx: 0.6, textScale: 1, reduceMotion: false, contrast: false },
   mut: f => { const g = get().g; if (!g) return; mend(g); const mark = sig(g); f(g); mend(g); set({ g: watch({ ...g }) }); if (sig(g) !== mark) queueSave() },
   set: p => set(p), open: (panel, tab) => set({ panel, tab: tab ?? '', menu: null }),
-  start: (g, slot) => { set({ g: watch(g), slot, screen: g.over ? 'pulang' : 'game', panel: null, talk: null, menu: null, challenge: null, pindah: null, jalan: null, kartu: null, tidur: null, reward: null, speed: 1 }); void get().save() },
+  start: (g, slot) => { Lhn.bertamu(null); set({ g: watch(g), slot, screen: g.over ? 'pulang' : 'game', panel: null, talk: null, menu: null, challenge: null, pindah: null, jalan: null, kartu: null, tidur: null, reward: null, speed: 1 }); void get().save() },
   load: async slot => { const r = await loadSlot(slot); if (!r.file) return r.error ?? 'Slot ini kosong'; get().start(r.file.state, slot); return null },
   save: async () => { const { g, slot } = get(); if (g) mend(g); if (g) await saveSlot(slot, g) },
   setSettings: p => { const s = { ...get().settings, ...p }; set({ settings: s }); void setKV('settings', s) }

@@ -4,12 +4,15 @@ import { blip, play } from './audio'
 import { AJAK, type Ajak } from './core/bareng'
 import { C } from './core/content'
 import * as E from './core/engine'
+import * as L from './core/lahan'
 import { look as lookZ, type Look } from './core/schema'
 import { adopt, device, rejoin, served, setPrefer, useRoom } from './net'
 import { stage } from './render/stage'
 import { useStore } from './store'
 export interface Card { code: string; name: string; look: Look; level: number }
-export interface Friend extends Card { on: boolean; place: string; room: number; baru: number; last: { s: string; ajak: Ajak | null; me: boolean; at: number } | null }
+/** One line in a guest book, or a visit that did something. */
+export interface Catatan { id: number; code: string; name: string; jenis: 'buku' | 'siram'; s: string; at: number; me?: boolean }
+export interface Friend extends Card { /** Their plot is open to friends. */ lahan?: boolean; on: boolean; place: string; room: number; baru: number; last: { s: string; ajak: Ajak | null; me: boolean; at: number } | null }
 export interface Line { id: number; me: boolean; s: string; ajak: Ajak | null; jawab: 'ya' | 'nanti' | 'lewat' | null; at: number; baca: boolean }
 export interface Near extends Card { place: string; room: number; near: boolean }
 /** Someone to meet: set when an invitation is accepted. */
@@ -17,16 +20,16 @@ export interface Janji { code: string; name: string; k: Ajak; at: number }
 /** One line in the group: from a player, or from a resident of the town. */
 export interface GLine { id: number; me: boolean; code: string | null; npc: string | null; s: string; at: number }
 export interface Grup { in: boolean; n: number; on: number; baru: number; last: { s: string; npc: string | null; name: string; at: number } | null; list: GLine[] | null; orang: Record<string, Card> }
-interface W { grup: Grup | null; gbuka: boolean; state: 'off' | 'join' | 'on' | 'gone' | 'barred'; me: string; friends: Record<string, Friend>; asks: Card[]; sent: string[]; blocked: { code: string; name: string }[]; show: boolean; logs: Record<string, Line[]>; open: string | null; list: Near[] | null; scanning: boolean; note: string; janji: Janji | null; secs: number }
-export const useWhens = create<W>(() => ({ grup: null, gbuka: false, state: 'off', me: '', friends: {}, asks: [], sent: [], blocked: [], show: true, logs: {}, open: null, list: null, scanning: false, note: '', janji: null, secs: 0 }))
+interface W { /** The guest book on screen: one's own or a friend's. */ buku: { code: string; list: Catatan[] } | null; grup: Grup | null; gbuka: boolean; state: 'off' | 'join' | 'on' | 'gone' | 'barred'; me: string; friends: Record<string, Friend>; asks: Card[]; sent: string[]; blocked: { code: string; name: string }[]; show: boolean; logs: Record<string, Line[]>; open: string | null; list: Near[] | null; scanning: boolean; note: string; janji: Janji | null; secs: number }
+export const useWhens = create<W>(() => ({ buku: null, grup: null, gbuka: false, state: 'off', me: '', friends: {}, asks: [], sent: [], blocked: [], show: true, logs: {}, open: null, list: null, scanning: false, note: '', janji: null, secs: 0 }))
 const set = useWhens.setState, get = useWhens.getState
 let ws: WebSocket | null = null, want = false, tries = 0, retry: ReturnType<typeof setTimeout> | undefined, beat: ReturnType<typeof setInterval> | undefined, noteT: ReturnType<typeof setTimeout> | undefined
-const WHY: Record<string, string> = { kasar: 'Belum terkirim. Pakai kata yang lebih enak dibaca, ya.', pribadi: 'Jangan bagikan link, nomor HP, atau akun di sini.', cepat: 'Pelan-pelan, tunggu sebentar.', ulang: 'Pesan yang sama sudah terkirim.', kode: 'Kode itu tidak ditemukan. Cek lagi hurufnya.', sudah: 'Kalian sudah berteman.', penuh: 'Daftar temannya sudah penuh.', pelan: 'Tunggu sebentar sebelum coba lagi.', ajak: 'Tunggu sebentar sebelum mengajak lagi.', teman: 'Kalian belum berteman.', basi: 'Ajakan ini sudah lewat.', level: 'Levelmu belum cukup untuk bergabung.', grup: 'Gabung dulu ke grupnya.' }
+const WHY: Record<string, string> = { kasar: 'Belum terkirim. Pakai kata yang lebih enak dibaca, ya.', pribadi: 'Jangan bagikan link, nomor HP, atau akun di sini.', cepat: 'Pelan-pelan, tunggu sebentar.', ulang: 'Pesan yang sama sudah terkirim.', kode: 'Kode itu tidak ditemukan. Cek lagi hurufnya.', sudah: 'Kalian sudah berteman.', penuh: 'Daftar temannya sudah penuh.', pelan: 'Tunggu sebentar sebelum coba lagi.', ajak: 'Tunggu sebentar sebelum mengajak lagi.', teman: 'Kalian belum berteman.', basi: 'Ajakan ini sudah lewat.', level: 'Levelmu belum cukup untuk bergabung.', grup: 'Gabung dulu ke grupnya.', tutup: 'Lahannya sedang ditutup.', kosong: 'Temanmu belum membuka lahannya.', buku: 'Tunggu semenit sebelum menulis lagi.' }
 export const say = (t: string) => { set({ note: t }); clearTimeout(noteT); noteT = setTimeout(() => set({ note: '' }), 4000) }
 const send = (m: unknown) => { if (ws?.readyState === 1) { ws.send(JSON.stringify(m)); return true } return false }
 const card = <T extends Card>(p: T): T => { const l = lookZ.safeParse(p.look); return { ...p, name: String(p.name).slice(0, 18), look: l.success ? l.data : (C.looks.player_f as Look) } }
 const toast = (t: string, kind: 'good' | 'info' = 'info') => useStore.getState().mut(g => E.toast(g, t, kind))
-const where = () => { const g = useStore.getState().g, r = useRoom.getState(); return { place: g?.place === 'lahan' ? 'room' : g?.place ?? '', room: r.place === g?.place ? r.n : 0 } }
+const where = () => { const g = useStore.getState().g, r = useRoom.getState(); return { place: g?.place ?? '', room: r.place === g?.place ? r.n : 0 } }
 const mine = () => { const g = useStore.getState().g!; return { name: g.name.split(' ')[0], look: g.look, level: g.level } }
 /** Is this chat on screen right now? */
 const reading = (code: string) => { const s = useStore.getState(); return get().open === code && (s.panel === 'phone' ? s.tab === 'whensapp' : s.panel === 'computer') && !document.hidden }
@@ -38,11 +41,17 @@ export function start() {
   s.onopen = () => { if (!useStore.getState().g) { s.close(1000); return } send({ t: 'hi', ...mine(), ...where() }); clearInterval(beat); beat = setInterval(() => { if (ws?.readyState === 1) ws.send('ping') }, 30000) }
   s.onmessage = e => {
     if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data) } catch { return } const o = get()
-    if (m.t === 'all') { ok = true; tries = 0; const friends = Object.fromEntries((m.friends as Friend[]).map(f => [f.code, card(f)])); set({ state: 'on', grup: { on: 0, list: null, orang: {}, ...m.grup }, me: m.me, friends, asks: (m.asks as Card[]).map(card), sent: m.sent, blocked: m.blocked, show: m.show, logs: {}, open: o.open && friends[o.open] ? o.open : null }); if (get().open) send({ t: 'log', code: get().open }); if (get().gbuka && m.grup?.in) send({ t: 'g' }) }
+    if (m.t === 'all') { ok = true; tries = 0; const friends = Object.fromEntries((m.friends as Friend[]).map(f => [f.code, card(f)])); set({ state: 'on', grup: { on: 0, list: null, orang: {}, ...m.grup }, me: m.me, friends, asks: (m.asks as Card[]).map(card), sent: m.sent, blocked: m.blocked, show: m.show, logs: {}, open: o.open && friends[o.open] ? o.open : null }); if (get().open) send({ t: 'log', code: get().open }); if (get().gbuka && m.grup?.in) send({ t: 'g' }); kirim = ''; kabar(m.kabar ?? []) }
+    else if (m.t === 'kabar') kabar(m.list)
+    else if (m.t === 'buku') set({ buku: { code: m.code, list: m.list } })
+    else if (m.t === 'lihat') { const f = o.friends[m.code], g = useStore.getState().g; if (f && g && tuju === m.code) { tuju = ''; set({ buku: { code: m.code, list: m.buku } }); stage?.kunjungi({ code: m.code, name: f.name, lahan: L.terima(m.isi, E.day(g.minutes)) }) } }
+    else if (m.t === 'lahan') { const g = useStore.getState().g, k = g && L.tamu(g); if (g && k?.code === m.code) { const baru = L.terima(m.isi, E.day(g.minutes)); useStore.getState().mut(() => { k!.lahan = baru }) } }
+    else if (m.t === 'tutup') diantar(m.code)
+    else if (m.t === 'datang') { const f = o.friends[m.code]; if (f) { play('good'); toast(`${f.name} sedang berkunjung ke lahanmu`, 'good') } }
     else if (m.t === 'g') set({ grup: { in: m.in, n: m.n, on: m.on, baru: get().gbuka ? 0 : m.baru, last: m.last, list: m.list, orang: Object.fromEntries((m.orang as Card[]).map(p => [p.code, card(p)])) } })
     else if (m.t === 'gc') { const q = o.grup; if (!q) return; const l = m.m as GLine, p = m.p ? card(m.p as Card) : null, now = o.gbuka && !document.hidden; set({ grup: { ...q, list: q.list ? [...q.list, l].slice(-60) : q.list, orang: p ? { ...q.orang, [p.code]: p } : q.orang, baru: now || l.me ? 0 : q.baru + 1, last: { s: l.s, npc: l.npc, name: p?.name ?? '', at: l.at } } }); if (now && !l.me) { send({ t: 'gbaca' }); blip('a', 0, 420) } }
     else if (m.t === 'f') { const f = card(m.f as Friend), had = o.friends[f.code]; set({ friends: { ...o.friends, [f.code]: f }, sent: o.sent.filter(c => c !== f.code) }); if (m.fresh) { play('good'); toast(`Kamu dan ${f.name} sekarang berteman`, 'good') } else if (had && !had.on && f.on) toast(`${f.name} online`) }
-    else if (m.t === 'f-') { const friends = { ...o.friends }, logs = { ...o.logs }; delete friends[m.code]; delete logs[m.code]; set({ friends, logs, open: o.open === m.code ? null : o.open, janji: o.janji?.code === m.code ? null : o.janji }) }
+    else if (m.t === 'f-') { diantar(m.code); const friends = { ...o.friends }, logs = { ...o.logs }; delete friends[m.code]; delete logs[m.code]; set({ friends, logs, open: o.open === m.code ? null : o.open, janji: o.janji?.code === m.code ? null : o.janji }) }
     else if (m.t === 'ask') { const p = card(m.p as Card); set({ asks: [...o.asks.filter(a => a.code !== p.code), p] }); play('good'); toast(`${p.name} ingin berteman denganmu. Buka Whensapp.`) }
     else if (m.t === 'ask-') set({ asks: o.asks.filter(a => a.code !== m.code) }); else if (m.t === 'sent') set({ sent: [...new Set([...o.sent, m.code as string])] })
     else if (m.t === 'cari') set({ list: (m.list as Near[]).map(card), scanning: false }); else if (m.t === 'log') { set({ logs: { ...o.logs, [m.code]: m.list } }); seen(m.code) }
@@ -55,7 +64,20 @@ export function start() {
   }
   s.onclose = e => { clearInterval(beat); if (ws !== s) return; ws = null; if (e.code === 4010) { adopt(null); stop(); return } if (!want) return; if (e.code === 4003) { set({ state: 'barred' }); return } if (!ok && ++tries > 3) { set({ state: 'gone' }); return } set({ state: 'join' }); retry = setTimeout(() => want && start(), Math.min(20000, 1500 * 2 ** tries)) }
 }
-export function stop() { want = false; tries = 0; clearTimeout(retry); clearInterval(beat); const s = ws; ws = null; s?.close(1000); set({ state: 'off', grup: null, me: '', friends: {}, asks: [], sent: [], blocked: [], logs: {}, open: null, list: null, janji: null, secs: 0 }) }
+// ------------------------------------------------------------ plots
+let tuju = '', kirim = ''
+/** The layout goes up when it changed, and only when friends may see it. Once it has been up, closing it goes up too. */
+export function titip() { const g = useStore.getState().g, buka = useStore.getState().settings.lahanTutup !== true; if (!g || get().state !== 'on') return; const isi = buka ? L.salin(g) : null; if (buka && !isi) return; const s = JSON.stringify({ t: 'lahan', isi, buka }); if (s !== kirim && send(JSON.parse(s))) kirim = s }
+export const kunjungi = (code: string) => { tuju = code; if (!send({ t: 'lihat', code })) say('Belum tersambung. Coba lagi sebentar.') }
+export const siramTeman = () => { const g = useStore.getState().g, k = g && L.tamu(g); if (k) send({ t: 'siram', code: k.code }) }
+export const bukuku = () => { send({ t: 'buku' }) }
+export const tulis = (code: string, s: string) => send({ t: 'tulis', code, s: s.trim() })
+export const hapusBuku = (id: number) => send({ t: 'buku-', id })
+/** What guests did since last time. */
+function kabar(list: Catatan[]) { if (!list.length) return; useStore.getState().mut(g => { const siram = [...new Set(list.filter(k => k.jenis === 'siram').map(k => k.name))]; if (siram.length) L.disiram(g, siram.join(' dan ')); for (const k of list.filter(k => k.jenis === 'buku').slice(-3)) E.toast(g, `${k.name} menulis di buku tamumu: ${k.s.length > 50 ? k.s.slice(0, 48) + '...' : k.s}`, 'good') }); play('good'); send({ t: 'kabar' }); if (get().buku?.code === get().me) bukuku() }
+/** The gate closed while standing inside. */
+function diantar(code: string) { const g = useStore.getState().g; if (g && L.tamu(g)?.code === code) { toast('Lahannya baru saja ditutup. Kamu kembali ke gang.'); stage?.travel('gang', 1) } }
+export function stop() { want = false; tries = 0; clearTimeout(retry); clearInterval(beat); const s = ws; ws = null; s?.close(1000); set({ state: 'off', grup: null, me: '', friends: {}, asks: [], sent: [], blocked: [], logs: {}, open: null, list: null, janji: null, secs: 0, buku: null }) }
 /** The key changed: come back as whoever this is now. */
 export function reconnect() { if (!want) return; stop(); start() }
 export const again = () => { tries = 0; start() }

@@ -31,12 +31,33 @@ export interface Lahan { at: Record<string, Taruh>; tas: Record<string, number>;
 export const PETAK = 30, CAP = 40000, MAKS = 70
 const baru = (): Lahan => ({ at: {}, tas: { kursi: 1, meja: 1, pagar: 6 }, bibit: { tulip_merah: 3, tulip_kuning: 3, tomat: 2 }, kebun: [], panen: {} })
 export const state = (g: E.GameState): Lahan => (g.lahan ??= baru())
-export const lihat = (g: E.GameState): Lahan => g.lahan ?? baru()
-export const sig = (g: E.GameState) => JSON.stringify([g.lahan?.at, g.lahan?.kebun, E.day(g.minutes)])
+/** A friend's plot while standing on it. Lives outside the save: nothing here is the player's own. */
+export interface Kunjungan { code: string; name: string; lahan: Lahan }
+let kunjungan: Kunjungan | null = null
+export const bertamu = (k: Kunjungan | null) => { kunjungan = k }
+export const tamu = (g: E.GameState): Kunjungan | null => (g.place === 'lahan' ? kunjungan : null)
+/** What lies here now: one's own plot, or the friend's while visiting. Changes always go through `state`, which is only ever one's own. */
+export const lihat = (g: E.GameState): Lahan => tamu(g)?.lahan ?? g.lahan ?? baru()
+/** The layout as it goes to the server: nothing but what stands where, and which plants are thirsty. */
+export type Salinan = { at: [string, number, number, number, number][]; kebun: [string, number, number, number, number, 0 | 1][] }
+export const salin = (g: E.GameState): Salinan | null => g.lahan ? { at: Object.entries(g.lahan.at).slice(0, MAKS).map(([k, t]) => [t.b, +k.split(':')[1] || 0, t.x, t.z, t.r]), kebun: g.lahan.kebun.slice(0, PETAK).map(p => [p.j, p.n, p.x, p.z, p.tahap, p.tahap < 3 && p.siram < E.day(g.minutes) ? 1 : 0]) } : null
+export const salinSig = (g: E.GameState) => JSON.stringify([g.lahan?.at, g.lahan?.kebun, E.day(g.minutes)])
+/** And back again. Whatever this version does not know is left out. */
+export function terima(s: unknown, hari: number): Lahan {
+  const d = s as Salinan, n = (v: unknown, m: number) => typeof v === 'number' && Math.abs(v) <= m, at: Lahan['at'] = {}, kebun: Kebun[] = []
+  for (const t of Array.isArray(d?.at) ? d.at.slice(0, MAKS) : []) if (Array.isArray(t) && barang(t[0]) && n(t[2], 11) && n(t[3], 7.5)) at[`${t[0]}:${t[1]}`] = rapi({ b: t[0], x: t[2], z: t[3], r: +t[4] || 0 })
+  for (const t of Array.isArray(d?.kebun) ? d.kebun.slice(0, PETAK) : []) if (Array.isArray(t) && tanaman(t[0]) && n(t[2], 11) && n(t[3], 7.5) && !kebun.some(p => p.n === t[1])) kebun.push({ j: t[0], n: t[1], x: t[2], z: t[3], tahap: Math.max(0, Math.min(3, Math.round(+t[4] || 0))), siram: t[5] ? 0 : hari })
+  return { at, kebun, tas: {}, bibit: {}, panen: {} }
+}
+/** A guest waters the whole garden in one go. True the first time today, which is also when it does the guest good. */
+export function siramTeman(g: E.GameState): boolean { const k = tamu(g); if (!k) return false; const d = E.day(g.minutes), c = `siram_teman:${k.code}:${d}`; k.lahan = { ...k.lahan, kebun: k.lahan.kebun.map(p => (p.tahap < 3 ? { ...p, siram: d } : p)) }; E.pass(g, 5); const baru1 = !g.claimed[c]; g.claimed[c] = true; if (baru1) { g.needs.mood = Math.min(100, g.needs.mood + 6); g.needs.social = Math.min(100, g.needs.social + 8); E.addXp(g, 5) } E.toast(g, `Seluruh kebun ${k.name} sudah kamu siram`, 'good'); E.update(g); return baru1 }
+/** And what the owner finds: wet soil. */
+export function disiram(g: E.GameState, siapa: string) { const L = g.lahan; if (!L?.kebun.length) return; const d = E.day(g.minutes); g.lahan = { ...L, kebun: L.kebun.map(p => (p.tahap < 3 ? { ...p, siram: d } : p)) }; E.toast(g, `${siapa} menyiram seluruh kebunmu`, 'good') }
+export const sig = (g: E.GameState) => JSON.stringify([tamu(g)?.code, lihat(g).at, lihat(g).kebun, E.day(g.minutes)])
 const dasar = () => C.environments.lahan
 /** The place as it stands now. Own things carry `lepas`, so the scenery leaves drawing them to the plot. */
 let memo: { s: string; e: Environment } | null = null
-export function env(g: E.GameState, tanpa?: string): Environment { const s = JSON.stringify(g.lahan?.at) + (tanpa ?? ''); if (memo?.s === s) return memo.e; const e = { ...dasar(), placements: [...dasar().placements, ...Object.entries(g.lahan?.at ?? {}).filter(([k]) => k !== tanpa).map(([, t]) => tempat(t))] }; memo = { s, e }; return e }
+export function env(g: E.GameState, tanpa?: string): Environment { const at = lihat(g).at, k0 = tamu(g), s = (k0 ? k0.code + k0.name : '') + JSON.stringify(at) + (tanpa ?? ''); if (memo?.s === s) return memo.e; const e = { ...dasar(), ...(k0 ? { name: `Lahan ${k0.name}` } : {}), placements: [...dasar().placements, ...Object.entries(at).filter(([k]) => k !== tanpa).map(([, t]) => tempat(t))] }; memo = { s, e }; return e }
 const tempat = (t: Taruh) => { const b = barang(t.b); return { prop: b.prop, x: t.x, z: t.z, r: t.r, lepas: true, ...(b.trunk ? { trunk: b.trunk } : {}), ...(datar(t.b) ? { collide: false } : {}) } as Environment['placements'][number] }
 export const datar = (id: string) => id === 'tikar' || id === 'batu'
 export const grid = (g: E.GameState, tanpa?: string): Grid => buildGrid(env(g, tanpa), {})
@@ -54,13 +75,13 @@ export function halang(g: E.GameState, key: string, t: Taruh): string | null {
   if (!datar(t.b) || t.b === 'batu') for (const p of L.kebun) if (kena(k, [p.x - 0.2, p.z - 0.2, p.x + 0.2, p.z + 0.2])) return 'Ada tanaman di situ'
   return null
 }
-export function pindah(g: E.GameState, key: string, t: Taruh): boolean { const q = rapi(t); if (!(key in state(g).at) || halang(g, key, q)) return false; g.lahan = { ...state(g), at: { ...state(g).at, [key]: q } }; return true }
+export function pindah(g: E.GameState, key: string, t: Taruh): boolean { const q = rapi(t); if (tamu(g) || !(key in state(g).at) || halang(g, key, q)) return false; g.lahan = { ...state(g), at: { ...state(g).at, [key]: q } }; return true }
 /** Out of the bag and onto the ground near this point, turned to face the player. */
 export function taruh(g: E.GameState, id: string, dekat: P2, arah: number): string | null {
-  const L = state(g); if (!(L.tas[id] > 0) || Object.keys(L.at).length >= MAKS) return null; const key = `${id}:${g.counter}`, r = Math.round(arah / 90) * 90
+  const L = state(g); if (tamu(g) || !(L.tas[id] > 0) || Object.keys(L.at).length >= MAKS) return null; const key = `${id}:${g.counter}`, r = Math.round(arah / 90) * 90
   for (let ring = 0; ring <= 12; ring++) for (let a = 0; a < (ring ? 16 : 1); a++) { const t = rapi({ b: id, x: dekat[0] + Math.sin(a * 0.3927) * ring * 0.25, z: dekat[1] + Math.cos(a * 0.3927) * ring * 0.25, r }); if (halang(g, key, t)) continue; g.counter++; g.lahan = { ...L, tas: { ...L.tas, [id]: L.tas[id] - 1 }, at: { ...L.at, [key]: t } }; return key } return null
 }
-export function simpan(g: E.GameState, key: string): boolean { const L = state(g), t = L.at[key]; if (!t) return false; const at = { ...L.at }; delete at[key]; g.lahan = { ...L, at, tas: { ...L.tas, [t.b]: (L.tas[t.b] ?? 0) + 1 } }; return true }
+export function simpan(g: E.GameState, key: string): boolean { const L = state(g), t = L.at[key]; if (!t || tamu(g)) return false; const at = { ...L.at }; delete at[key]; g.lahan = { ...L, at, tas: { ...L.tas, [t.b]: (L.tas[t.b] ?? 0) + 1 } }; return true }
 export function beli(g: E.GameState, id: string): boolean { const b = barang(id); if (!b || !E.ledger(g, `lahan:${id}:${g.counter++}`, b.name, -b.price)) return false; const L = state(g); g.lahan = { ...L, tas: { ...L.tas, [id]: (L.tas[id] ?? 0) + 1 } }; return true }
 export function beliBibit(g: E.GameState, id: string, n = 1): boolean { const t = tanaman(id); if (!t || !E.ledger(g, `bibit:${id}:${g.counter++}`, `Bibit ${t.name.toLowerCase()}`, -t.bibit * n)) return false; const L = state(g); g.lahan = { ...L, bibit: { ...L.bibit, [id]: (L.bibit[id] ?? 0) + n } }; return true }
 export const jualHarga = (id: string) => Math.round((barang(id).price * 0.5) / 1000) * 1000
@@ -69,12 +90,12 @@ export function jual(g: E.GameState, id: string): boolean { const L = state(g); 
 export const bisaGali = (g: E.GameState, x: number, z: number): string | null => { const L = lihat(g), q = [x - 0.2, z - 0.2, x + 0.2, z + 0.2], [W, D] = dasar().size; if (L.kebun.length >= PETAK) return `Kebunmu sudah penuh, ${PETAK} tanaman`; if (Math.abs(x) > W / 2 - 0.5 || Math.abs(z) > D / 2 - 0.5) return 'Terlalu di pinggir'; if (L.kebun.some(p => Math.hypot(p.x - x, p.z - z) < 0.44)) return 'Terlalu dekat tanaman lain'; if (Object.values(L.at).some(t => kena(q, kotak(t.b, t)))) return 'Terhalang barang'; for (const p of dasar().placements) if (p.prop && p.collide !== false) { const [cx, cz, hx, hz] = footprint(p.prop, p.x, p.z, p.r, p.trunk), m = Math.max(hx, hz); if (Math.hypot(cx - x, cz - z) < Math.min(m, 0.5) + 0.2) return 'Terhalang' } const s = dasar().spots.find(k => k.exit)!; return Math.hypot(s.at[0] - x, s.at[1] - z) < 0.9 ? 'Ini jalan masuk' : null }
 /** Plants line up by themselves, so a row is a row. */
 export const baris = (x: number, z: number): P2 => [Math.round(x / 0.5) * 0.5, Math.round(z / 0.5) * 0.5]
-export function tanam(g: E.GameState, id: string, x: number, z: number): boolean { const L = state(g); if (!(L.bibit[id] > 0) || bisaGali(g, x, z)) return false; g.lahan = { ...L, bibit: { ...L.bibit, [id]: L.bibit[id] - 1 }, kebun: [...L.kebun, { n: g.counter++, j: id, x, z, tahap: 0, siram: 0 }] }; g.needs.energy = Math.max(3, g.needs.energy - 0.6); E.pass(g, 4); g.stats.tanam = (g.stats.tanam ?? 0) + 1; return true }
+export function tanam(g: E.GameState, id: string, x: number, z: number): boolean { const L = state(g); if (tamu(g) || !(L.bibit[id] > 0) || bisaGali(g, x, z)) return false; g.lahan = { ...L, bibit: { ...L.bibit, [id]: L.bibit[id] - 1 }, kebun: [...L.kebun, { n: g.counter++, j: id, x, z, tahap: 0, siram: 0 }] }; g.needs.energy = Math.max(3, g.needs.energy - 0.6); E.pass(g, 4); g.stats.tanam = (g.stats.tanam ?? 0) + 1; return true }
 export const haus = (g: E.GameState, p: Kebun) => p.tahap < 3 && p.siram < E.day(g.minutes) && g.weather !== 'rain'
 /** Everything within reach gets water at once. */
-export function siram(g: E.GameState, x: number, z: number): number { const L = state(g), d = E.day(g.minutes); let n = 0; const kebun = L.kebun.map(p => (Math.hypot(p.x - x, p.z - z) < 1.25 && haus(g, p) ? (n++, { ...p, siram: d }) : p)); if (n) { g.lahan = { ...L, kebun }; E.pass(g, 2) } return n }
+export function siram(g: E.GameState, x: number, z: number): number { if (tamu(g)) return 0; const L = state(g), d = E.day(g.minutes); let n = 0; const kebun = L.kebun.map(p => (Math.hypot(p.x - x, p.z - z) < 1.25 && haus(g, p) ? (n++, { ...p, siram: d }) : p)); if (n) { g.lahan = { ...L, kebun }; E.pass(g, 2) } return n }
 export function petik(g: E.GameState, n: number): Jenis | null {
-  const L = state(g), p = L.kebun.find(q => q.n === n); if (!p || p.tahap < 3) return null; const t = tanaman(p.j), buah = ['tomat', 'cabai', 'stroberi'].includes(t.bentuk); g.lahan = { ...L, kebun: buah ? L.kebun.map(q => (q === p ? { ...q, tahap: 1, siram: 0 } : q)) : L.kebun.filter(q => q !== p), panen: { ...L.panen, [t.id]: (L.panen[t.id] ?? 0) + 1 } }; g.stats.petik = (g.stats.petik ?? 0) + 1; E.pass(g, 2); return t
+  const L = state(g), p = L.kebun.find(q => q.n === n); if (!p || p.tahap < 3 || tamu(g)) return null; const t = tanaman(p.j), buah = ['tomat', 'cabai', 'stroberi'].includes(t.bentuk); g.lahan = { ...L, kebun: buah ? L.kebun.map(q => (q === p ? { ...q, tahap: 1, siram: 0 } : q)) : L.kebun.filter(q => q !== p), panen: { ...L.panen, [t.id]: (L.panen[t.id] ?? 0) + 1 } }; g.stats.petik = (g.stats.petik ?? 0) + 1; E.pass(g, 2); return t
 }
 export const nilaiPanen = (g: E.GameState) => Object.entries(lihat(g).panen).reduce((s, [k, n]) => s + tanaman(k).jual * n, 0)
 /** Sold to the neighbours, up to what they can use in a day. The rest stays in the basket. */
