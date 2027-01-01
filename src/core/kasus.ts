@@ -7,6 +7,7 @@ import type { Item } from './social'
 import * as W from './rintangan'
 import * as A from './agensi'
 import * as R from './room'
+import * as U from './rumah'
 export interface Plan { id: string; at: number; now?: boolean }
 /** One run of a story: who it is about, how big the sums are, what is still owed, and when it may come back. */
 export interface Arc { n: number; k: number; owe: number; on: boolean; at: number }
@@ -63,7 +64,7 @@ export function late(g: E.GameState) { g.kos.due ??= g.minutes + GRACE * E.DAY; 
 function warn(g: E.GameState) { const w = W.state(g); w.plan = (w.plan ?? []).filter(p => p.id !== 'sewa_akhir'); plan(g, 'sewa_akhir', Math.max(1, (g.kos.due! - g.minutes) / 60 - 30)) }
 export function pay(g: E.GameState, what: 'bayar' | 'separuh' | 'tempo' | 'ibu'): boolean {
   const debt = g.stats.debt ?? 0, clear = () => { g.stats.debt = 0; g.kos.due = undefined; const w = W.state(g); w.plan = (w.plan ?? []).filter(p => W.def(p.id)?.arc !== SEWA) }
-  if (!debt) { if (what !== 'bayar') return false; return E.ledger(g, 'rent:' + nextRent(g), `Sewa ${E.kosHouse(g).name}, dibayar awal`, -g.kos.rent) }
+  if (!debt) { if (what !== 'bayar' || !g.kos.rent) return false; return E.ledger(g, 'rent:' + nextRent(g), `Sewa ${E.kosHouse(g).name}, dibayar awal`, -g.kos.rent) }
   if (what === 'ibu') { E.ledger(g, 'ibu:' + g.counter++, 'Kiriman Ibu dari kampung', debt); what = 'bayar' }
   if (what === 'bayar') { if (!E.ledger(g, 'debt:' + g.counter++, 'Pelunasan sewa kos', -debt)) return false; clear(); E.toast(g, 'Sewa kos lunas', 'good'); return true }
   if (what === 'separuh') { const n = Math.ceil(debt / 2); if (!E.ledger(g, 'debt:' + g.counter++, 'Cicilan sewa kos', -n)) return false; g.stats.debt = debt - n }
@@ -72,6 +73,7 @@ export function pay(g: E.GameState, what: 'bayar' | 'separuh' | 'tempo' | 'ibu')
 /** Checked while awake: when the last day has passed, the room is gone and the story ends. */
 export function evict(g: E.GameState) {
   if (!(g.stats.debt ?? 0)) return; if (g.kos.due === undefined) { late(g); return } if (g.over || g.minutes < g.kos.due || W.state(g).ask || W.state(g).game) return
+  if (g.rumah?.jadi) { U.mengungsi(g); return }
   g.over = { at: g.minutes, days: E.day(g.minutes), earned: g.ledger.reduce((a, l) => a + (l.amount > 0 && l.key !== 'start' ? l.amount : 0), 0), jobs: g.stats.closed ?? 0 }
 }
 export const FRESH = 400000
@@ -79,6 +81,7 @@ export const FRESH = 400000
 export function comeback(g: E.GameState) {
   const from = g.minutes, d = E.day(g.minutes), days = 14 + ((8 - (((d - 1) % 7) + 1)) % 7); g.minutes = (d - 1 + days) * E.DAY + 8 * 60; const gap = g.minutes - from
   for (const t of g.tasks) { t.deadline += gap; if (t.readyAt > from) t.readyAt += gap } for (const k of Object.keys(g.subs)) delete g.subs[k]
+  if (g.rumah?.kredit) g.rumah.kredit.hari += days; if (g.rumah?.siap) g.rumah.siap += days; if (g.keluarga) g.keluarga.temu = g.minutes
   g.stats.debt = 0; g.stats.rantau = (g.stats.rantau ?? 1) + 1; g.over = undefined; g.viral = []; g.reputation = Math.round(g.reputation * 0.7); delete g.flags.kirim_ibu; if (g.boss) { g.boss.id = null; g.boss.done = false }
   if (g.agency) { g.agency = undefined; E.message(g, 'Dinur', 'Agensimu tutup dulu, ya. Timmu sudah kutitipkan ke tempat baik. Nanti kita bangun lagi.') }
   const w = W.state(g); Object.assign(w, { plan: (w.plan ?? []).filter(p => W.def(p.id)?.arc === 'cerita'), on: [], ask: null, game: w.game?.id.startsWith('cerita_') ? w.game : null, next: g.minutes + 20 * 60 }); for (const a of Object.values(w.arcs ?? {})) a.on = false

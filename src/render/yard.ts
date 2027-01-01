@@ -27,7 +27,7 @@ const SCENE: Record<string, Put[]> = {
   mall: []
 }
 const made = new Map<string, Promise<Yard>>()
-export const yard = (id: string, size: readonly number[], house = '', plan?: KosPlan) => { const k = id + house; return made.get(k) ?? (made.set(k, make(id, size, plan, house)), made.get(k)!.catch(() => { made.delete(k) }), made.get(k)!) }
+export const yard = (id: string, size: readonly number[], house = '', plan?: KosPlan) => { const k = id + house; if (house.startsWith('rumah:')) for (const o of made.keys()) if (o !== k && o.startsWith(id + 'rumah:')) made.delete(o); return made.get(k) ?? (made.set(k, make(id, size, plan, house)), made.get(k)!.catch(() => { made.delete(k) }), made.get(k)!) }
 /** Things that belong to the neighbour's open room, and things too close to a house without one. */
 const NEXT = new Set(['bed', 'desk', 'chair', 'fan', 'rug_batik'])
 async function make(id: string, [W, D]: readonly number[], plan?: KosPlan, house = ''): Promise<Yard> {

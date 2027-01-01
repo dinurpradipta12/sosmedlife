@@ -1,601 +1,673 @@
 {
- "raka": [
-  {
-   "t": "Tadi Oyen tidur di atas helm orang. Sudah tiga jam.",
-   "mood": "happy"
-  },
-  {
-   "t": "Aku latihan wawancara di depan cermin. Cerminnya nggak nanya balik."
-  },
-  {
-   "t": "Toko ini jual nasi campur titipan Bu Tari, empat belas ribu. Itu informasi penting.",
-   "mood": "happy"
-  },
-  {
-   "t": "Kalau kamu butuh jeda, duduk saja di depan toko. Nggak usah ngapa-ngapain.",
-   "cond": {
-    "type": "needBelow",
-    "need": "energy",
-    "lt": 35
-   }
-  },
-  {
-   "t": "Feed-ku isinya kontenmu semua sekarang. Lumayan, daripada mantan.",
-   "cond": {
-    "type": "portfolio",
-    "gte": 2
-   },
-   "mood": "happy"
-  },
-  {
-   "t": "Malam-malam begini enaknya di kafe, ya. Colokannya banyak.",
-   "cond": {
-    "type": "time",
-    "from": 17,
-    "to": 21
-   }
-  },
-  {
-   "t": "Pohon mangga itu boleh dipetik, kok. Sehari satu saja, kata ibu kos."
-  },
-  {
-   "t": "Sampai 104 orang? Aku orang ke-105, kehabisan gelas.",
-   "cond": {
-    "type": "flag",
-    "flag": "opening_day"
-   },
-   "mood": "surprised"
-  }
- ],
- "bimo": [
-  {
-   "t": "Saya sedang merapikan laporan. Isinya tiga angka saja, tapi tiga-tiganya berguna."
-  },
-  {
-   "t": "Kalau brief-nya kabur, jangan ditebak. Tanyakan."
-  },
-  {
-   "t": "Kamu kelihatan lelah. Pekerjaan bisa dijadwal ulang, badanmu tidak.",
-   "cond": {
-    "type": "needBelow",
-    "need": "energy",
-    "lt": 35
-   }
-  },
-  {
-   "t": "Coba perhatikan komentar, bukan cuma jumlah sukanya."
-  },
-  {
-   "t": "Revisi itu biasa. Yang tidak biasa itu revisi tanpa alasan.",
-   "cond": {
-    "type": "flag",
-    "flag": "kopi_deal"
-   }
-  },
-  {
-   "t": "Portofoliomu mulai punya cerita. Tulis juga alasanmu, bukan cuma hasilnya.",
-   "cond": {
-    "type": "portfolio",
-    "gte": 2
-   },
-   "mood": "happy"
-  },
-  {
-   "t": "Tadi antar anak sekolah dulu. Pagi yang rapi bikin kerjaan ikut rapi.",
-   "cond": {
-    "type": "time",
-    "from": 9,
-    "to": 10
-   }
-  },
-  {
-   "t": "Anak saya tanya, kerjaan Bapak apa. Saya jawab, bikin orang saling paham."
-  }
- ],
- "laras": [
-  {
-   "t": "Mesin espresonya bekas, tapi suaranya gagah.",
-   "mood": "happy"
-  },
-  {
-   "t": "Ibuku bilang jangan nambah menu lagi. Aku sudah nambah dua."
-  },
-  {
-   "t": "Kalau capek, minum dulu. Kerjaan nggak ke mana-mana.",
-   "cond": {
-    "type": "needBelow",
-    "need": "energy",
-    "lt": 35
-   }
-  },
-  {
-   "t": "Kukira tinggal foto, terus unggah. Ternyata ada petanya segala.",
-   "cond": {
-    "type": "task",
-    "task": "kopi_strategy",
-    "in": [
-     "delivered",
-     "evaluation",
-     "closed"
-    ]
-   }
-  },
-  {
-   "t": "Sabtu makin dekat. Tadi malam aku mimpi gelasnya kurang.",
-   "cond": {
-    "type": "all",
-    "of": [
-     {
-      "type": "flag",
-      "flag": "kopi_deal"
-     },
-     {
-      "type": "notFlag",
-      "flag": "opening_day"
-     }
-    ]
-   }
-  },
-  {
-   "t": "Sekarang tiap pagi ada saja yang mampir. Terima kasih, ya.",
-   "cond": {
-    "type": "flag",
-    "flag": "opening_done"
-   },
-   "mood": "happy"
-  }
- ],
- "tari": [
-  {
-   "t": "Bolu pandan Ibu baru matang. Wanginya sampai ke jalan, ya?",
-   "mood": "happy"
-  },
-  {
-   "t": "Kamu sudah makan? Jangan cuma minum kopi."
-  },
-  {
-   "t": "Sejak ada captionmu, yang pesan nggak perlu tanya harga lagi. Ibu tinggal catat.",
-   "cond": {
-    "type": "flag",
-    "flag": "first_income"
-   },
-   "mood": "happy"
-  },
-  {
-   "t": "Nasi campur Ibu titip di tokonya Raka. Dia yang jaga, dia juga yang makan duluan."
-  },
-  {
-   "t": "Mukamu pucat. Istirahat dulu, Nak. Kerjaan bisa nunggu.",
-   "cond": {
-    "type": "needBelow",
-    "need": "energy",
-    "lt": 35
-   }
-  },
-  {
-   "t": "Anak Ibu bilang, sekarang orang cari kue lewat ponsel. Untung ada kamu."
-  },
-  {
-   "t": "Kafenya Laras ramai sekali kemarin. Ibu ikut antre, lho.",
-   "cond": {
-    "type": "flag",
-    "flag": "opening_day"
-   },
-   "mood": "happy"
-  }
- ],
- "kakek": [
-  {
-   "t": "Kakek duduk di sini sejak pohon mangga itu setinggi lutut."
-  },
-  {
-   "t": "Pelan-pelan saja, Nak. Yang buru-buru sering balik lagi mengambil yang tertinggal.",
-   "mood": "happy"
-  },
-  {
-   "t": "Dulu kabar menyebar lewat kentongan. Bedanya, kentongan tidak minta disukai."
-  },
-  {
-   "t": "Kalau jawabannya sulit, coba periksa dulu pertanyaannya."
-  },
-  {
-   "t": "Istirahat itu bagian dari kerja. Sawah saja ada masa beranya.",
-   "cond": {
-    "type": "needBelow",
-    "need": "energy",
-    "lt": 35
-   }
-  },
-  {
-   "t": "Sore begini anginnya enak. Duduklah sebentar.",
-   "cond": {
-    "type": "time",
-    "from": 15,
-    "to": 18
-   }
-  },
-  {
-   "t": "Kemarin gang ini ramai sekali. Kakek senang mendengarnya.",
-   "cond": {
-    "type": "flag",
-    "flag": "opening_day"
-   },
-   "mood": "happy"
-  }
- ],
- "nenek": [
-  {
-   "t": "Kemangi ini boleh dipetik. Asal bilang permisi, sama tanamannya juga.",
-   "mood": "happy"
-  },
-  {
-   "t": "Oyen itu sudah makan tiga kali. Jangan percaya mukanya."
-  },
-  {
-   "t": "Kamu yang kerjanya di ponsel, ya? Cucu Nenek juga, tapi dia main gim."
-  },
-  {
-   "t": "Tanaman kalau tiap hari dicabut buat dilihat akarnya, ya nggak tumbuh-tumbuh."
-  },
-  {
-   "t": "Sini, Nenek punya teh jahe. Badanmu butuh yang hangat.",
-   "cond": {
-    "type": "needBelow",
-    "need": "energy",
-    "lt": 35
-   }
-  },
-  {
-   "t": "Pagi-pagi sudah rapi. Mau ketemu siapa?",
-   "cond": {
-    "type": "time",
-    "from": 7,
-    "to": 10
-   }
-  },
-  {
-   "t": "Kalau hujan turun, Nenek libur menyiram. Kamu juga boleh libur sesekali."
-  }
- ],
- "mila": [
-  {
-   "t": "Kak, kerjanya main HP ya? Aku juga bisa!"
-  },
-  {
-   "t": "Guruku bilang tulisanku bagus. Mau lihat?"
-  },
-  {
-   "t": "Permenku tinggal separuh. Nggak boleh minta."
-  }
- ],
- "gilang": [
-  {
-   "t": "Oyen lebih cepat dari aku. Tapi cuma sedikit."
-  },
-  {
-   "t": "Kak, bikinin video aku lari dong."
-  },
-  {
-   "t": "PR-ku sudah selesai. Hampir."
-  }
- ],
- "sinta": [
-  {
-   "t": "Aku punya akun gambar, tapi belum ada yang tahu."
-  },
-  {
-   "t": "Kalau unggahan pertama jelek, boleh dihapus nggak?"
-  },
-  {
-   "t": "Playlist hari ini khusus lagu hujan."
-  }
- ],
- "yusuf": [
-  {
-   "t": "Skripsiku soal komentar netizen. Bacaannya berat."
-  },
-  {
-   "t": "Kakak pakai kerangka apa waktu riset audiens?"
-  },
-  {
-   "t": "Nasi campur Bu Tari itu beasiswa versi perut."
-  }
- ],
- "arga": [
-  {
-   "t": "Paketmu? Belum ada. Tapi semangatmu sudah sampai."
-  },
-  {
-   "t": "Gang ini alamatnya gampang. Tinggal ikut bau kopi."
-  },
-  {
-   "t": "Istirahat lima menit itu rahasia kurir panjang umur."
-  }
- ],
- "nadia": [
-  {
-   "t": "Aku simpan 40 draf. Yang tayang tiga. Itu normal."
-  },
-  {
-   "t": "Coba cek jam aktif pengikutmu, bukan jam aktifmu."
-  },
-  {
-   "t": "Balas komentar itu bagian dari konten juga, lho."
-  }
- ],
- "kevin": [
-  {
-   "t": "Tunggu, cahayanya bagus. Jangan gerak dulu."
-  },
-  {
-   "t": "Videoku yang paling ramai justru yang paling asal."
-  },
-  {
-   "t": "Rasa itu susah difoto. Makanya aku ngomongnya banyak."
-  }
- ],
- "bagas": [
-  {
-   "t": "Satu lagi, ya. Yang ini gambarnya daun beneran."
-  },
-  {
-   "t": "Kopi enak itu soal sabar, bukan soal mesin."
-  },
-  {
-   "t": "Kak Laras tambah menu lagi. Aku yang menghafal."
-  }
- ],
- "ujang": [
-  {
-   "t": "Cilok hangat! Lima ribu dapat senyum juga."
-  },
-  {
-   "t": "Mamang belum punya akun. Tapi pelanggan Mamang punya semua."
-  },
-  {
-   "t": "Kalau hujan, jualan bubar. Kalau panas, jualan laris."
-  }
- ],
- "joko": [
-  {
-   "t": "Aman terkendali. Kecuali Oyen, itu di luar wewenang saya."
-  },
-  {
-   "t": "Pulang malam hati-hati. Lampu ujung sudah saya nyalakan."
-  },
-  {
-   "t": "Tamu wajib lapor. Kucing tidak."
-  }
- ],
- "ratna": [
-  {
-   "t": "Caption yang baik itu bisa dibaca dalam satu tarikan napas."
-  },
-  {
-   "t": "Tanda baca itu rem. Tanpa rem, pembaca menabrak."
-  },
-  {
-   "t": "Murid saya ada yang jadi penulis. Kamu contohnya nanti."
-  }
- ],
- "dion": [
-  {
-   "t": "Rapat hari ini bisa jadi satu pesan. Tapi tetap satu jam."
-  },
-  {
-   "t": "Aku iri sama yang bisa kerja dari kafe. Eh, ini aku di kafe."
-  },
-  {
-   "t": "Dasi ini hadiah. Dari diriku sendiri."
-  }
- ],
- "vina": [
-  {
-   "t": "Portofolio itu bukan galeri. Itu cara kamu mengambil keputusan."
-  },
-  {
-   "t": "Saya suka orang yang berani bilang belum tahu."
-  },
-  {
-   "t": "Tim yang bagus itu yang pulangnya masih bisa bercanda."
-  }
- ],
- "hendra": [
-  {
-   "t": "Roti saya enak. Masalahnya, yang tahu cuma tetangga."
-  },
-  {
-   "t": "Promosi itu seperti ragi. Sedikit, tapi harus hidup."
-  },
-  {
-   "t": "Nanti mampir. Saya kasih yang baru keluar oven."
-  }
- ],
- "maya": [
-  {
-   "t": "Kliennya bilang 'terserah'. Itu kata paling mahal di dunia."
-  },
-  {
-   "t": "Aku kerja dari mana saja, asal ada colokan."
-  },
-  {
-   "t": "Revisi ketiga itu biasanya balik ke versi pertama."
-  }
- ],
- "lilis": [
-  {
-   "t": "Iuran bulan ini sudah? Ibu cuma tanya, bukan menagih."
-  },
-  {
-   "t": "Pengumuman warga sekarang lewat grup. Yang baca tetap tiga orang."
-  },
-  {
-   "t": "Bajumu bagus. Beli di mana? Berapa? Mahal, ya?"
-  }
- ],
- "karel": [
-  {
-   "t": "Dulu satu rol isinya 36. Kamu jadi memilih sebelum memotret."
-  },
-  {
-   "t": "Foto yang baik membuat orang ingin tahu nama di dalamnya."
-  },
-  {
-   "t": "Lampu gang ini cantik jam lima sore. Percayalah."
-  }
- ],
- "dinur": [
-  {
-   "t": "Palugada itu singkatan: apa lu mau, gua ada. Bukan jurusan kuliah, sayangnya.",
-   "mood": "happy"
-  },
-  {
-   "t": "Kalau klien bilang 'bebas, terserah', siapkan tiga opsi. Biasanya mereka baru tahu maunya setelah lihat."
-  },
-  {
-   "t": "Jangan kirim laporan isinya angka semua. Tulis juga artinya apa dan habis ini kita ngapain."
-  },
-  {
-   "t": "Kamu kelihatan capek. Pulang saja dulu, revisi bisa besok. Serius.",
-   "cond": {
-    "type": "needBelow",
-    "need": "energy",
-    "lt": 35
-   }
-  },
-  {
-   "t": "Colokan di meja ini cuma satu. Itu sebabnya aku datang jam sembilan.",
-   "mood": "happy"
-  },
-  {
-   "t": "Portofoliomu makin rapi. Kalau pitching berikutnya, kamu yang buka, ya.",
-   "cond": {
-    "type": "portfolio",
-    "gte": 3
-   },
-   "mood": "happy"
-  },
-  {
-   "t": "Kopi pertama buat bangun. Kopi kedua buat balas grup klien.",
-   "cond": {
-    "type": "time",
-    "from": 9,
-    "to": 12
-   }
-  },
-  {
-   "t": "Yang penting klien paham kenapa, bukan cuma lihat hasilnya."
-  }
- ],
- "rani": [
-  {
-   "t": "Yang di pojok itu belum punya nama. Dia menunggu orang yang tepat."
-  },
-  {
-   "t": "Hewan tidak butuh kamar besar. Mereka butuh kamu pulang.",
-   "mood": "happy"
-  },
-  {
-   "t": "Jangan lupa isi mangkuknya, ya. Mereka tidak bisa kirim pesan pengingat."
-  },
-  {
-   "t": "Hamster itu lari di roda tiap jam dua pagi. Mirip kamu waktu dikejar tenggat.",
-   "mood": "happy"
-  },
-  {
-   "t": "Kalau dielus sebentar tapi sering, mereka cepat akrab."
-  }
- ],
- "rangga": [
-  {
-   "t": "Aku lagi cari cahaya. Bukan makna hidup, ya. Cahaya buat foto."
-  },
-  {
-   "t": "Kamu pernah nggak, buka HP, lupa mau ngapain, terus dua jam hilang?",
-   "mood": "think"
-  },
-  {
-   "t": "Kopi keempat. Jangan ditiru."
-  },
-  {
-   "t": "Kemarin aku syuting senyum sampai pipiku kram.",
-   "mood": "happy"
-  }
- ],
- "ibu": [
-  {
-   "t": "Kamu sudah makan? Jawab yang jujur."
-  },
-  {
-   "t": "Kopi di sini harganya bisa buat beli beras, ya, Nak.",
-   "mood": "surprised"
-  },
-  {
-   "t": "Kamar mandimu sudah Ibu sikat. Tadinya warnanya apa, sih?",
-   "mood": "think"
-  }
- ],
- "dika": [
-  {
-   "t": "Kak, minta uang jajan. Kan lagi liburan.",
-   "mood": "happy"
-  },
-  {
-   "t": "Aku sudah dapat tiga teman baru. Satu kucing."
-  },
-  {
-   "t": "Oyen gendutnya kebangetan. Aku suka.",
-   "mood": "happy"
-  }
- ],
- "arum": [
-  {
-   "t": "Obat paling murah itu tidur. Paling susah juga, katanya."
-  },
-  {
-   "t": "Kalau perut perih, lihat jam makanmu dulu sebelum lihat internet.",
-   "mood": "think"
-  },
-  {
-   "t": "Pasien favorit saya itu yang datang sebelum parah.",
-   "mood": "happy"
-  }
- ],
- "wening": [
-  {
-   "t": "Kemarin ada pasien kabur demi rapat. Rapatnya batal. Dia balik lagi, malu.",
-   "mood": "happy"
-  },
-  {
-   "t": "Sudah minum air putih hari ini? Es kopi susu nggak dihitung."
-  },
-  {
-   "t": "Kursi nomor tiga goyang. Itu bukan pusingmu."
-  }
- ],
- "galih": [
-  {
-   "t": "Antibiotik harus dihabiskan sesuai resep. Beda sama drama Korea, itu boleh berhenti di tengah."
-  },
-  {
-   "t": "Vitamin itu pelengkap. Yang dilengkapi tetap nasi, sayur, dan tidur."
-  },
-  {
-   "t": "Tulisan dokter sekarang diketik. Aku kangen tebak-tebakannya.",
-   "mood": "think"
-  }
- ],
- "tika": [
-  {
-   "t": "Tiga serangkai klaim: kwitansi asli, resume medis, dan kartu peserta. Selfie nggak usah.",
-   "mood": "happy"
-  },
-  {
-   "t": "Asuransi itu dibeli waktu sehat. Kalau sudah sakit, masa tunggunya keburu panjang."
-  },
-  {
-   "t": "Baca batasnya dulu, baru tanda tangan. Saya petugasnya, dan saya tetap bilang begitu.",
-   "mood": "wink"
-  }
- ]
+  "raka": [
+    {
+      "t": "Tadi Oyen tidur di atas helm orang. Sudah tiga jam.",
+      "mood": "happy"
+    },
+    {
+      "t": "Aku latihan wawancara di depan cermin. Cerminnya nggak nanya balik."
+    },
+    {
+      "t": "Toko ini jual nasi campur titipan Bu Tari, empat belas ribu. Itu informasi penting.",
+      "mood": "happy"
+    },
+    {
+      "t": "Kalau kamu butuh jeda, duduk saja di depan toko. Nggak usah ngapa-ngapain.",
+      "cond": {
+        "type": "needBelow",
+        "need": "energy",
+        "lt": 35
+      }
+    },
+    {
+      "t": "Feed-ku isinya kontenmu semua sekarang. Lumayan, daripada mantan.",
+      "cond": {
+        "type": "portfolio",
+        "gte": 2
+      },
+      "mood": "happy"
+    },
+    {
+      "t": "Malam-malam begini enaknya di kafe, ya. Colokannya banyak.",
+      "cond": {
+        "type": "time",
+        "from": 17,
+        "to": 21
+      }
+    },
+    {
+      "t": "Pohon mangga itu boleh dipetik, kok. Sehari satu saja, kata ibu kos."
+    },
+    {
+      "t": "Sampai 104 orang? Aku orang ke-105, kehabisan gelas.",
+      "cond": {
+        "type": "flag",
+        "flag": "opening_day"
+      },
+      "mood": "surprised"
+    }
+  ],
+  "bimo": [
+    {
+      "t": "Saya sedang merapikan laporan. Isinya tiga angka saja, tapi tiga-tiganya berguna."
+    },
+    {
+      "t": "Kalau brief-nya kabur, jangan ditebak. Tanyakan."
+    },
+    {
+      "t": "Kamu kelihatan lelah. Pekerjaan bisa dijadwal ulang, badanmu tidak.",
+      "cond": {
+        "type": "needBelow",
+        "need": "energy",
+        "lt": 35
+      }
+    },
+    {
+      "t": "Coba perhatikan komentar, bukan cuma jumlah sukanya."
+    },
+    {
+      "t": "Revisi itu biasa. Yang tidak biasa itu revisi tanpa alasan.",
+      "cond": {
+        "type": "flag",
+        "flag": "kopi_deal"
+      }
+    },
+    {
+      "t": "Portofoliomu mulai punya cerita. Tulis juga alasanmu, bukan cuma hasilnya.",
+      "cond": {
+        "type": "portfolio",
+        "gte": 2
+      },
+      "mood": "happy"
+    },
+    {
+      "t": "Tadi antar anak sekolah dulu. Pagi yang rapi bikin kerjaan ikut rapi.",
+      "cond": {
+        "type": "time",
+        "from": 9,
+        "to": 10
+      }
+    },
+    {
+      "t": "Anak saya tanya, kerjaan Bapak apa. Saya jawab, bikin orang saling paham."
+    }
+  ],
+  "laras": [
+    {
+      "t": "Mesin espresonya bekas, tapi suaranya gagah.",
+      "mood": "happy"
+    },
+    {
+      "t": "Ibuku bilang jangan nambah menu lagi. Aku sudah nambah dua."
+    },
+    {
+      "t": "Kalau capek, minum dulu. Kerjaan nggak ke mana-mana.",
+      "cond": {
+        "type": "needBelow",
+        "need": "energy",
+        "lt": 35
+      }
+    },
+    {
+      "t": "Kukira tinggal foto, terus unggah. Ternyata ada petanya segala.",
+      "cond": {
+        "type": "task",
+        "task": "kopi_strategy",
+        "in": [
+          "delivered",
+          "evaluation",
+          "closed"
+        ]
+      }
+    },
+    {
+      "t": "Sabtu makin dekat. Tadi malam aku mimpi gelasnya kurang.",
+      "cond": {
+        "type": "all",
+        "of": [
+          {
+            "type": "flag",
+            "flag": "kopi_deal"
+          },
+          {
+            "type": "notFlag",
+            "flag": "opening_day"
+          }
+        ]
+      }
+    },
+    {
+      "t": "Sekarang tiap pagi ada saja yang mampir. Terima kasih, ya.",
+      "cond": {
+        "type": "flag",
+        "flag": "opening_done"
+      },
+      "mood": "happy"
+    }
+  ],
+  "tari": [
+    {
+      "t": "Bolu pandan Ibu baru matang. Wanginya sampai ke jalan, ya?",
+      "mood": "happy"
+    },
+    {
+      "t": "Kamu sudah makan? Jangan cuma minum kopi."
+    },
+    {
+      "t": "Sejak ada captionmu, yang pesan nggak perlu tanya harga lagi. Ibu tinggal catat.",
+      "cond": {
+        "type": "flag",
+        "flag": "first_income"
+      },
+      "mood": "happy"
+    },
+    {
+      "t": "Nasi campur Ibu titip di tokonya Raka. Dia yang jaga, dia juga yang makan duluan."
+    },
+    {
+      "t": "Mukamu pucat. Istirahat dulu, Nak. Kerjaan bisa nunggu.",
+      "cond": {
+        "type": "needBelow",
+        "need": "energy",
+        "lt": 35
+      }
+    },
+    {
+      "t": "Anak Ibu bilang, sekarang orang cari kue lewat ponsel. Untung ada kamu."
+    },
+    {
+      "t": "Kafenya Laras ramai sekali kemarin. Ibu ikut antre, lho.",
+      "cond": {
+        "type": "flag",
+        "flag": "opening_day"
+      },
+      "mood": "happy"
+    }
+  ],
+  "kakek": [
+    {
+      "t": "Kakek duduk di sini sejak pohon mangga itu setinggi lutut."
+    },
+    {
+      "t": "Pelan-pelan saja, Nak. Yang buru-buru sering balik lagi mengambil yang tertinggal.",
+      "mood": "happy"
+    },
+    {
+      "t": "Dulu kabar menyebar lewat kentongan. Bedanya, kentongan tidak minta disukai."
+    },
+    {
+      "t": "Kalau jawabannya sulit, coba periksa dulu pertanyaannya."
+    },
+    {
+      "t": "Istirahat itu bagian dari kerja. Sawah saja ada masa beranya.",
+      "cond": {
+        "type": "needBelow",
+        "need": "energy",
+        "lt": 35
+      }
+    },
+    {
+      "t": "Sore begini anginnya enak. Duduklah sebentar.",
+      "cond": {
+        "type": "time",
+        "from": 15,
+        "to": 18
+      }
+    },
+    {
+      "t": "Kemarin gang ini ramai sekali. Kakek senang mendengarnya.",
+      "cond": {
+        "type": "flag",
+        "flag": "opening_day"
+      },
+      "mood": "happy"
+    }
+  ],
+  "nenek": [
+    {
+      "t": "Kemangi ini boleh dipetik. Asal bilang permisi, sama tanamannya juga.",
+      "mood": "happy"
+    },
+    {
+      "t": "Oyen itu sudah makan tiga kali. Jangan percaya mukanya."
+    },
+    {
+      "t": "Kamu yang kerjanya di ponsel, ya? Cucu Nenek juga, tapi dia main gim."
+    },
+    {
+      "t": "Tanaman kalau tiap hari dicabut buat dilihat akarnya, ya nggak tumbuh-tumbuh."
+    },
+    {
+      "t": "Sini, Nenek punya teh jahe. Badanmu butuh yang hangat.",
+      "cond": {
+        "type": "needBelow",
+        "need": "energy",
+        "lt": 35
+      }
+    },
+    {
+      "t": "Pagi-pagi sudah rapi. Mau ketemu siapa?",
+      "cond": {
+        "type": "time",
+        "from": 7,
+        "to": 10
+      }
+    },
+    {
+      "t": "Kalau hujan turun, Nenek libur menyiram. Kamu juga boleh libur sesekali."
+    }
+  ],
+  "mila": [
+    {
+      "t": "Kak, kerjanya main HP ya? Aku juga bisa!"
+    },
+    {
+      "t": "Guruku bilang tulisanku bagus. Mau lihat?"
+    },
+    {
+      "t": "Permenku tinggal separuh. Nggak boleh minta."
+    }
+  ],
+  "gilang": [
+    {
+      "t": "Oyen lebih cepat dari aku. Tapi cuma sedikit."
+    },
+    {
+      "t": "Kak, bikinin video aku lari dong."
+    },
+    {
+      "t": "PR-ku sudah selesai. Hampir."
+    }
+  ],
+  "sinta": [
+    {
+      "t": "Aku punya akun gambar, tapi belum ada yang tahu."
+    },
+    {
+      "t": "Kalau unggahan pertama jelek, boleh dihapus nggak?"
+    },
+    {
+      "t": "Playlist hari ini khusus lagu hujan."
+    }
+  ],
+  "yusuf": [
+    {
+      "t": "Skripsiku soal komentar netizen. Bacaannya berat."
+    },
+    {
+      "t": "Kakak pakai kerangka apa waktu riset audiens?"
+    },
+    {
+      "t": "Nasi campur Bu Tari itu beasiswa versi perut."
+    }
+  ],
+  "arga": [
+    {
+      "t": "Paketmu? Belum ada. Tapi semangatmu sudah sampai."
+    },
+    {
+      "t": "Gang ini alamatnya gampang. Tinggal ikut bau kopi."
+    },
+    {
+      "t": "Istirahat lima menit itu rahasia kurir panjang umur."
+    }
+  ],
+  "nadia": [
+    {
+      "t": "Aku simpan 40 draf. Yang tayang tiga. Itu normal."
+    },
+    {
+      "t": "Coba cek jam aktif pengikutmu, bukan jam aktifmu."
+    },
+    {
+      "t": "Balas komentar itu bagian dari konten juga, lho."
+    }
+  ],
+  "kevin": [
+    {
+      "t": "Tunggu, cahayanya bagus. Jangan gerak dulu."
+    },
+    {
+      "t": "Videoku yang paling ramai justru yang paling asal."
+    },
+    {
+      "t": "Rasa itu susah difoto. Makanya aku ngomongnya banyak."
+    }
+  ],
+  "bagas": [
+    {
+      "t": "Satu lagi, ya. Yang ini gambarnya daun beneran."
+    },
+    {
+      "t": "Kopi enak itu soal sabar, bukan soal mesin."
+    },
+    {
+      "t": "Kak Laras tambah menu lagi. Aku yang menghafal."
+    }
+  ],
+  "ujang": [
+    {
+      "t": "Cilok hangat! Lima ribu dapat senyum juga."
+    },
+    {
+      "t": "Mamang belum punya akun. Tapi pelanggan Mamang punya semua."
+    },
+    {
+      "t": "Kalau hujan, jualan bubar. Kalau panas, jualan laris."
+    }
+  ],
+  "joko": [
+    {
+      "t": "Aman terkendali. Kecuali Oyen, itu di luar wewenang saya."
+    },
+    {
+      "t": "Pulang malam hati-hati. Lampu ujung sudah saya nyalakan."
+    },
+    {
+      "t": "Tamu wajib lapor. Kucing tidak."
+    }
+  ],
+  "ratna": [
+    {
+      "t": "Caption yang baik itu bisa dibaca dalam satu tarikan napas."
+    },
+    {
+      "t": "Tanda baca itu rem. Tanpa rem, pembaca menabrak."
+    },
+    {
+      "t": "Murid saya ada yang jadi penulis. Kamu contohnya nanti."
+    }
+  ],
+  "dion": [
+    {
+      "t": "Rapat hari ini bisa jadi satu pesan. Tapi tetap satu jam."
+    },
+    {
+      "t": "Aku iri sama yang bisa kerja dari kafe. Eh, ini aku di kafe."
+    },
+    {
+      "t": "Dasi ini hadiah. Dari diriku sendiri."
+    }
+  ],
+  "vina": [
+    {
+      "t": "Portofolio itu bukan galeri. Itu cara kamu mengambil keputusan."
+    },
+    {
+      "t": "Saya suka orang yang berani bilang belum tahu."
+    },
+    {
+      "t": "Tim yang bagus itu yang pulangnya masih bisa bercanda."
+    }
+  ],
+  "hendra": [
+    {
+      "t": "Roti saya enak. Masalahnya, yang tahu cuma tetangga."
+    },
+    {
+      "t": "Promosi itu seperti ragi. Sedikit, tapi harus hidup."
+    },
+    {
+      "t": "Nanti mampir. Saya kasih yang baru keluar oven."
+    }
+  ],
+  "maya": [
+    {
+      "t": "Kliennya bilang 'terserah'. Itu kata paling mahal di dunia."
+    },
+    {
+      "t": "Aku kerja dari mana saja, asal ada colokan."
+    },
+    {
+      "t": "Revisi ketiga itu biasanya balik ke versi pertama."
+    }
+  ],
+  "lilis": [
+    {
+      "t": "Iuran bulan ini sudah? Ibu cuma tanya, bukan menagih."
+    },
+    {
+      "t": "Pengumuman warga sekarang lewat grup. Yang baca tetap tiga orang."
+    },
+    {
+      "t": "Bajumu bagus. Beli di mana? Berapa? Mahal, ya?"
+    }
+  ],
+  "karel": [
+    {
+      "t": "Dulu satu rol isinya 36. Kamu jadi memilih sebelum memotret."
+    },
+    {
+      "t": "Foto yang baik membuat orang ingin tahu nama di dalamnya."
+    },
+    {
+      "t": "Lampu gang ini cantik jam lima sore. Percayalah."
+    }
+  ],
+  "dinur": [
+    {
+      "t": "Palugada itu singkatan: apa lu mau, gua ada. Bukan jurusan kuliah, sayangnya.",
+      "mood": "happy"
+    },
+    {
+      "t": "Kalau klien bilang 'bebas, terserah', siapkan tiga opsi. Biasanya mereka baru tahu maunya setelah lihat."
+    },
+    {
+      "t": "Jangan kirim laporan isinya angka semua. Tulis juga artinya apa dan habis ini kita ngapain."
+    },
+    {
+      "t": "Kamu kelihatan capek. Pulang saja dulu, revisi bisa besok. Serius.",
+      "cond": {
+        "type": "needBelow",
+        "need": "energy",
+        "lt": 35
+      }
+    },
+    {
+      "t": "Colokan di meja ini cuma satu. Itu sebabnya aku datang jam sembilan.",
+      "mood": "happy"
+    },
+    {
+      "t": "Portofoliomu makin rapi. Kalau pitching berikutnya, kamu yang buka, ya.",
+      "cond": {
+        "type": "portfolio",
+        "gte": 3
+      },
+      "mood": "happy"
+    },
+    {
+      "t": "Kopi pertama buat bangun. Kopi kedua buat balas grup klien.",
+      "cond": {
+        "type": "time",
+        "from": 9,
+        "to": 12
+      }
+    },
+    {
+      "t": "Yang penting klien paham kenapa, bukan cuma lihat hasilnya."
+    }
+  ],
+  "rani": [
+    {
+      "t": "Yang di pojok itu belum punya nama. Dia menunggu orang yang tepat."
+    },
+    {
+      "t": "Hewan tidak butuh kamar besar. Mereka butuh kamu pulang.",
+      "mood": "happy"
+    },
+    {
+      "t": "Jangan lupa isi mangkuknya, ya. Mereka tidak bisa kirim pesan pengingat."
+    },
+    {
+      "t": "Hamster itu lari di roda tiap jam dua pagi. Mirip kamu waktu dikejar tenggat.",
+      "mood": "happy"
+    },
+    {
+      "t": "Kalau dielus sebentar tapi sering, mereka cepat akrab."
+    }
+  ],
+  "rangga": [
+    {
+      "t": "Aku lagi cari cahaya. Bukan makna hidup, ya. Cahaya buat foto."
+    },
+    {
+      "t": "Kamu pernah nggak, buka HP, lupa mau ngapain, terus dua jam hilang?",
+      "mood": "think"
+    },
+    {
+      "t": "Kopi keempat. Jangan ditiru."
+    },
+    {
+      "t": "Kemarin aku syuting senyum sampai pipiku kram.",
+      "mood": "happy"
+    }
+  ],
+  "ibu": [
+    {
+      "t": "Kamu sudah makan? Jawab yang jujur."
+    },
+    {
+      "t": "Kopi di sini harganya bisa buat beli beras, ya, Nak.",
+      "mood": "surprised"
+    },
+    {
+      "t": "Kamar mandimu sudah Ibu sikat. Tadinya warnanya apa, sih?",
+      "mood": "think"
+    }
+  ],
+  "dika": [
+    {
+      "t": "Kak, minta uang jajan. Kan lagi liburan.",
+      "mood": "happy"
+    },
+    {
+      "t": "Aku sudah dapat tiga teman baru. Satu kucing."
+    },
+    {
+      "t": "Oyen gendutnya kebangetan. Aku suka.",
+      "mood": "happy"
+    }
+  ],
+  "arum": [
+    {
+      "t": "Obat paling murah itu tidur. Paling susah juga, katanya."
+    },
+    {
+      "t": "Kalau perut perih, lihat jam makanmu dulu sebelum lihat internet.",
+      "mood": "think"
+    },
+    {
+      "t": "Pasien favorit saya itu yang datang sebelum parah.",
+      "mood": "happy"
+    }
+  ],
+  "wening": [
+    {
+      "t": "Kemarin ada pasien kabur demi rapat. Rapatnya batal. Dia balik lagi, malu.",
+      "mood": "happy"
+    },
+    {
+      "t": "Sudah minum air putih hari ini? Es kopi susu nggak dihitung."
+    },
+    {
+      "t": "Kursi nomor tiga goyang. Itu bukan pusingmu."
+    }
+  ],
+  "galih": [
+    {
+      "t": "Antibiotik harus dihabiskan sesuai resep. Beda sama drama Korea, itu boleh berhenti di tengah."
+    },
+    {
+      "t": "Vitamin itu pelengkap. Yang dilengkapi tetap nasi, sayur, dan tidur."
+    },
+    {
+      "t": "Tulisan dokter sekarang diketik. Aku kangen tebak-tebakannya.",
+      "mood": "think"
+    }
+  ],
+  "tika": [
+    {
+      "t": "Tiga serangkai klaim: kwitansi asli, resume medis, dan kartu peserta. Selfie nggak usah.",
+      "mood": "happy"
+    },
+    {
+      "t": "Asuransi itu dibeli waktu sehat. Kalau sudah sakit, masa tunggunya keburu panjang."
+    },
+    {
+      "t": "Baca batasnya dulu, baru tanda tangan. Saya petugasnya, dan saya tetap bilang begitu.",
+      "mood": "wink"
+    }
+  ],
+  "kirana": [
+    {
+      "t": "Aku lagi menggambar bebek. Bebeknya minta royalti.",
+      "mood": "happy"
+    },
+    {
+      "t": "Editorku bilang mataharinya kurang bahagia. Bagaimana caranya?",
+      "mood": "think"
+    },
+    {
+      "t": "Pensil paling enak itu yang tinggal separuh."
+    },
+    {
+      "t": "Kamu kelihatan capek. Duduk, lima menit saja.",
+      "cond": {
+        "type": "needBelow",
+        "need": "energy",
+        "lt": 35
+      }
+    },
+    {
+      "t": "Tadi ada anak tanya, kenapa awan nggak jatuh. Aku masih mikir.",
+      "mood": "surprised"
+    }
+  ],
+  "satria": [
+    {
+      "t": "Hari ini tiga murid berani lompat ke kolam. Satu lompat dua kali.",
+      "mood": "happy"
+    },
+    {
+      "t": "Peluit ini sudah kupakai enam tahun. Jangan dicoba.",
+      "mood": "wink"
+    },
+    {
+      "t": "Anak-anak tanya kamu kerja apa. Kubilang, main HP tapi dibayar. Maaf.",
+      "mood": "happy"
+    },
+    {
+      "t": "Kalau pusing, tarik napas empat hitungan. Trik kolam renang.",
+      "cond": {
+        "type": "needBelow",
+        "need": "mood",
+        "lt": 40
+      }
+    },
+    {
+      "t": "Tugas muridku judulnya Cita-cita. Ada yang tulis: jadi kucing.",
+      "mood": "think"
+    }
+  ],
+  "senja": [
+    {
+      "t": "Aku tadi lari sampai tiang itu. Dua kali! Kamu lihat nggak?",
+      "mood": "happy"
+    },
+    {
+      "t": "Kenapa orang dewasa suka bilang sebentar tapi lama?",
+      "mood": "think"
+    },
+    {
+      "t": "Aku gambar rumah kita. Kucingnya belum punya, jadi kugambar dulu.",
+      "mood": "happy"
+    },
+    {
+      "t": "Nanti kalau aku besar, aku mau jadi yang punya es krim."
+    },
+    {
+      "t": "Laptopmu tidur belum? Kalau sudah, main, yuk.",
+      "mood": "wink"
+    }
+  ]
 }

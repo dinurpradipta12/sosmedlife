@@ -18,7 +18,7 @@ const roll = (g: E.GameState, k: string) => hashRoll(g.seed, k + (g.wa?.rev ?? 0
 const clamp = (v: number) => Math.max(0, Math.min(100, v))
 /** Name and face shown for a contact. Strangers show whatever they claim to be. */
 export function siapa(g: E.GameState, id: string): { name: string; look: string; bio: string } {
-  const k = KONTAK.find(x => x.id === id)!, c = g.wa?.chats[id]; if (id === 'kos') { const m = E.kosHouse(g).mom; return { ...k, name: `${m.name} (kos)`, look: m.look } } return id === 'tipu' ? { ...k, name: c?.nama ?? k.name, look: c?.foto ?? '' } : k
+  const k = KONTAK.find(x => x.id === id)!, c = g.wa?.chats[id]; if (id === 'kos') { const m = E.kosHouse(g).mom; return { ...k, name: `${m.name} (${g.kos.id === 'rumah' ? 'RT' : 'kos'})`, look: m.look } } return id === 'tipu' ? { ...k, name: c?.nama ?? k.name, look: c?.foto ?? '' } : k
 }
 const chat = (g: E.GameState, id: string) => (wa(g).chats[id] ??= { m: [], baru: 0 })
 function write(g: E.GameState, id: string, t: string, me = false, sys = false) { const c = chat(g, id); c.m = [...c.m, { t, at: g.minutes, ...(me ? { me } : {}), ...(sys ? { sys } : {}) }].slice(-60); if (!me && !sys) c.baru++; wa(g).rev++ }

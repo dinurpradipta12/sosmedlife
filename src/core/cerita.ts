@@ -22,4 +22,4 @@ export function susun<T extends Dialogue>(g: E.GameState, d: T): T {
   return { ...d, nodes: Object.fromEntries(Object.entries(d.nodes).map(([k, n]) => { const a = n.alih?.find(x => E.check(g, x.cond)); return [k, a ? { ...n, mood: undefined, anim: undefined, ...a.ganti } : n] })) }
 }
 /** Personal stories of the residents, told when they are close enough. */
-export const pribadi = (npc: string): [string, Dialogue][] => C.cerita.warga.filter(s => s.npc === npc).map(s => ['s_' + s.id, { npc, priority: 45, once: true, cond: s.cond, start: s.start, nodes: s.nodes }])
+export const pribadi = (npc: string, di?: string): [string, Dialogue][] => C.cerita.warga.filter(s => s.npc === npc && (!di || !s.di || s.di.includes(di))).map(s => ['s_' + s.id, { npc, priority: 45, once: true, cond: s.cond, start: s.start, nodes: s.nodes }])

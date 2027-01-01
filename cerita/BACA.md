@@ -1,6 +1,6 @@
 # Cara menulis naskah cerita
 
-`utama.txt` cerita utama, `warga.txt` cerita pribadi warga, `tenang.txt` momen tenang, `sehat.txt` saat sakit. Setelah mengubah, jalankan `npm run cerita`, lalu `npm test`.
+`utama.txt` cerita utama, `warga.txt` cerita pribadi warga, `tenang.txt` momen tenang, `sehat.txt` saat sakit, `keluarga.txt` rumah dan keluarga (`{p}` dan `{P}` disusun untuk Kirana dan Satria). Setelah mengubah, jalankan `npm run cerita`, lalu `npm test`.
 
     === id | Judul | bab=3 | di=room,cafe | jam=20-24 | jika=flag,!flag,rel:raka:30 | jeda=6 | saat=kursi | kartu=Bab 3 | nada=telepon
     [raka happy] Kalimat Raka. <<raka+3 mood+5>>

@@ -24,6 +24,8 @@ import { busy, useStore } from '../store'
 import { props } from './assets'
 import { Character, HOLD_CLIP } from './character'
 import type { Mood } from './face'
+import * as U from '../core/rumah'
+import * as Kdr from '../core/kendaraan'
 import * as R from '../core/room'
 import { Builder } from './builder'
 import { bingkai, FOV, Meja, type Kotak, type Sikap } from './meja'
@@ -35,7 +37,7 @@ import { potongan, pulih } from '../muat'
 import { Lens } from './lens'
 import { beacon } from './beacon'
 import { LIFT } from './mall'
-import { buildWorld, occluders, type BuiltWorld } from './world'
+import { need, buildWorld, occluders, type BuiltWorld } from './world'
 
 const rad = (d: number) => (d * Math.PI) / 180, wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vector3
 const WALK = 1.25, RUN = 2.75, STAND = 0.265, SILA = -0.36, REBAH = -0.28, SENDER = 0.52
@@ -64,6 +66,28 @@ export class Stage {
     void props().then(P => { const mk = (k: string, f: (m: THREE.Object3D) => void) => { const m = new THREE.Mesh(P.get(k)!, this.world ? (this.world.group.children.find(o => (o as THREE.Mesh).material) as THREE.Mesh).material : new THREE.MeshLambertMaterial({ vertexColors: true })); f(m); const g = new THREE.Group(); g.add(m); this.held[k] = g }; mk('phone', m => { m.position.set(0, 0.115, 0.055); m.rotation.set(0.1, Math.PI, 0) }); mk('mug', m => { m.position.set(0, 0.09, 0.05); m.scale.setScalar(1.1) }) })
   }
   get g() { return useStore.getState().g! }
+  /** Big houses are looked at from further away, so the haze starts later too. */
+  private kabut() { const e = this.env, k = e.indoor && !e.up ? Math.max(1, e.camera.dist / 10.5) : 1; this.fog.near = e.up ? 24 : e.indoor ? 15 * k * k : 20; this.fog.far = e.up ? 52 : e.indoor ? 31 * k * k : 40 }
+  private denah = ''
+  private parkiran: THREE.Mesh | null = null
+  /** The player's own vehicle, standing by the road near where they arrived. At home it waits in front of the house, or in the carport when there is one. */
+  private parkir() {
+    this.parkiran?.removeFromParent(); this.parkiran = null; const g = this.g, u = Kdr.aktif(g), at = this.envId === 'room' || g.place === 'room' ? 'room' : g.place; if (!u) return
+    const rumah = at === 'room' || at === 'gang', di = g.garasi!.di ?? 'room'; if (rumah ? di !== 'room' && di !== 'gang' : di !== at) return; if (at === 'room' && U.serumah(g) && U.punya(g, 'garasi')) return
+    const prop = U.PROP[u.id], world = this.world; void need([prop]).then(P => {
+      if (this.world !== world || !world) return; const m = new THREE.Mesh(P.get(prop)!, matte), b = P.get(prop)!; b.computeBoundingBox(); const hx = b.boundingBox!.max.x + 0.1, hz = b.boundingBox!.max.z + 0.1
+      if (this.env.indoor) { if (at !== 'room') return; const [W, D] = this.env.size, up = (this.env as R.Shell).plan?.up ?? 0; m.position.set(W / 2 + 1.6, -0.1 - up, D / 2 + 1.5); m.rotation.y = rad(12) }
+      else { const s = this.env.spots.find(q => q.id === (at === 'gang' ? 'kosdoor' : 'halte')) ?? this.env.spots.find(q => q.exit) ?? this.env.spots[0], [sx, sz] = s.at; let best: [number, number, number, number] | null = null
+        const G = this.grid, luas = () => { const [fx, fz] = nearestFree(G, sx, sz), i0 = Math.floor((fx - G.x0) / G.cell) + Math.floor((fz - G.z0) / G.cell) * G.w, seen = new Uint8Array(G.w * G.h), q = [i0]; seen[i0] = 1; let n = 0; while (q.length) { const k = q.pop()!, i = k % G.w; n++; for (const t of [i ? k - 1 : -1, i < G.w - 1 ? k + 1 : -1, k - G.w, k + G.w]) if (t >= 0 && t < seen.length && !seen[t] && !G.blocked[t]) { seen[t] = 1; q.push(t) } } return n }, semula = luas(), dulu = G.blocked.slice()
+        for (let d = 2.1; d < 6.5 && !best; d += 0.35) for (let a = 0; a < 16 && !best; a++) for (const r of [0, 90]) {
+          const x = sx + Math.cos(a * 0.3927) * d, z = sz + Math.sin(a * 0.3927) * d, ex = r ? hz : hx, ez = r ? hx : hz; let ok = true; for (let i = -2; i <= 2 && ok; i++) for (let j = -2; j <= 2 && ok; j++) if (!isFree(G, x + (i / 2) * ex, z + (j / 2) * ez)) ok = false; if (!ok || this.env.spots.some(q => Math.abs(q.at[0] - x) < ex + 0.45 && Math.abs(q.at[1] - z) < ez + 0.45)) continue
+          // it may stand in the way a little, but never close off a path
+          let tutup = 0; for (let j = 0; j < G.h; j++) for (let i = 0; i < G.w; i++) { const cx = G.x0 + (i + 0.5) * G.cell, cz = G.z0 + (j + 0.5) * G.cell, k = j * G.w + i; if (!G.blocked[k] && Math.abs(cx - x) < ex + 0.1 && Math.abs(cz - z) < ez + 0.1) { G.blocked[k] = 1; tutup++ } }
+          if (luas() >= semula - tutup - 12) { best = [x, z, r, 0]; break } G.blocked.set(dulu) }
+        if (!best) return; m.position.set(best[0], 0, best[1]); m.rotation.y = rad(best[2]) }
+      m.castShadow = m.receiveShadow = true; world.group.add(m); this.parkiran = m
+    })
+  }
   /** Height of the floor here: 0 nearly everywhere, more upstairs in the mall. */
   fy(x: number, z: number) { return this.env?.up ? heightAt(this.env, x, z) : 0 }
   /** Other players can be here: always in the shared living room, elsewhere once connected. */
@@ -71,15 +95,17 @@ export class Stage {
   // ------------------------------------------------------------ scene loading
   async sync(force = false) {
     const g = useStore.getState().g; if (!g) return; if (this.loading) { this.again = true; return }
-    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags) + '|' + kunci(), look = JSON.stringify(g.look), changed = g.place !== this.envId || (room && (this.env as R.Shell | undefined)?.house !== g.kos.id) || (room && (this.env as R.Shell).house !== g.kos.id)
+    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags) + '|' + kunci(), look = JSON.stringify(g.look), changed = g.place !== this.envId || (room && (this.env as R.Shell | undefined)?.house?.split(':')[0] !== g.kos.id)
     if (!force && !changed && slots === this.slots && look === this.look) return
     this.loading = true
     try {
       if (look !== this.look) { await this.player.c.setLook(g.look); this.look = look }
       if (changed || force || (skip && this.slots.startsWith('~') ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots) !== this.slots) {
-        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : R.placeEnv(g), view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...R.fixtures(g)], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.grid = buildGrid(this.env, g.slots); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
+        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : R.placeEnv(g), view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...R.fixtures(g)], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.grid = buildGrid(this.env, g.slots); this.parkir(); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
         if (changed) { const first = !this.envId; this.envId = g.place; this.enter(first); this.placeNpcs(true); this.boards.show(g.place, this.env) }
       }
+      // the house itself was rebuilt around them: nobody is left standing in a wall
+      const denah = (this.env as R.Shell).house ?? ''; if (!changed && this.denah !== denah && denah.startsWith('rumah:')) { if (!this.player.seated) this.stepOut(); this.placeNpcs(true); this.kabut() } this.denah = denah
       this.ready = true; this.onReady?.()
       this.gagal = 0
     } catch (e) { if (potongan(e) && (await pulih())) return; if (this.gagal++ < 3) { await new Promise(ok => setTimeout(ok, 1200 * this.gagal)); this.again = true; return } useStore.setState({ error: 'Aset 3D gagal dimuat. Periksa koneksi lalu coba lagi. (' + (e as Error).message + ')' }) } finally { this.loading = false; if (this.again) { this.again = false; void this.sync() } }
@@ -91,7 +117,7 @@ export class Stage {
     const e = this.env, s = this.pendingSpawn ? e.spots.find(x => x.id === this.pendingSpawn) : null; this.pendingSpawn = null; this.lifting = false; this.held3 = null; const p = this.player; p.path = []; p.steps = []; p.seated = null; this.chairPull = 0; this.santai = null; if (this.world) this.kursi(null); p.c.selonjor = false; p.c.sandar = 0; if (p.idle === 'sleep' || p.idle === 'seatedIdle') p.idle = 'idle'
     const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0)
     const c = this.cam, k = e.camera; c.tYaw = c.yaw = rad(k.yaw); c.tPitch = c.pitch = rad(k.pitch); c.tDist = c.dist = k.dist * (vw() < vh() ? 1.25 : isPhone() || vw() / vh() < 1.55 ? 1.18 : 1); this.focus(c.look, 1)
-    this.fog.near = e.up ? 24 : e.indoor ? 15 : 20; this.fog.far = e.up ? 52 : e.indoor ? 31 : 40
+    this.kabut()
   }
   // ------------------------------------------------------------ player commands
   cancel() { const p = this.player; if (this.lifting) return; this.bangun(); p.aim = null; p.path = []; p.steps = []; this.bowl?.removeFromParent(); this.bowl = null; if (p.idle !== 'idle' && !p.seated) p.idle = 'idle' }
@@ -165,7 +191,7 @@ export class Stage {
   /** Ride to another part of town. */
   /** Straight home from anywhere: on foot from next door, by ride from farther away. */
   pulang() { const st = useStore.getState(), from = st.g!.place; if (from === 'room' || this.lifting || st.fade) return; this.cancel(); st.set({ menu: null }); this.travel('room', ['gang', 'bersama', 'cafe'].includes(from) ? 5 : 10) }
-  travel(to: string, minutes?: number) { const st = useStore.getState(), a = C.areas.find(x => x.id === to) ?? { name: C.environments[to].name, minutes: 10 }; play('open'); this.phone(false); st.set({ fade: a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, minutes ?? a.minutes); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
+  travel(to: string, minutes?: number) { const st = useStore.getState(), a = C.areas.find(x => x.id === to) ?? { name: C.environments[to].name, minutes: 10 }; play('open'); this.phone(false); const naik = Kdr.tempuh(st.g!, minutes ?? a.minutes).unit; st.set({ fade: naik ? `${Kdr.jenis(naik.id).name} ke ${a.name}` : a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, Kdr.pergi(g, minutes ?? a.minutes, to)); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
   /** Lift the curtain only when the new place is really standing. */
   private arrive(to: string, tries = 0) { if (this.envId === to && !this.loading) { setTimeout(() => useStore.setState({ fade: null }), 220); return } if (!this.loading) void this.sync(); if (tries > 400) { useStore.setState({ fade: null }); return } setTimeout(() => this.arrive(to, tries + 1), 80) }
   /** Where neighbours come from: a door, or the bus stop. */

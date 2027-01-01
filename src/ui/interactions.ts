@@ -7,6 +7,7 @@ import { C } from '../core/content'
 import * as E from '../core/engine'
 import * as A from '../core/pet'
 import * as M from '../core/mimpi'
+import * as U from '../core/rumah'
 import * as H from '../core/pindah'
 import * as K from '../core/sampingan'
 import * as L from '../core/mal'
@@ -36,6 +37,8 @@ const harga = (g: E.GameState, k: keyof typeof L.JAJAN) => (Q.menahan(g) ? 'Seda
 const jajan = (k: keyof typeof L.JAJAN, label: string) => (s: Spot, g: E.GameState): Item => ({ label, note: harga(g, k), disabled: g.money < L.JAJAN[k].cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, k) }); play('coin'); if (k === 'kelapa') setTimeout(() => play('sruput'), 500); stage!.emote('eat', 2.4, 'happy') }) })
 const terpakai = (s: Spot) => !!s.lie && !!stage?.crowd.list().some(o => o.seated && Math.hypot(o.x - s.lie!.x, o.z - s.lie!.z) < 0.55)
 const menu = (title: string, items: Item[]) => S().set({ menu: { x: innerWidth / 2, y: innerHeight * 0.42, title, items } })
+/** A quiet half hour in one of the rooms of your own house. */
+const ruang = (s: Spot, act: string, fade: string) => stage!.useSpot(s, () => { S().set({ fade }); setTimeout(() => { S().mut(g => { U.pakai(g, act) }); S().set({ fade: null }); play('good'); stage!.emote('cheer', 1.5, 'happy') }, 1200) })
 const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   work: () => ({ label: 'Buka laptop', note: 'Email, tugas, rencana konten', run: () => openComputer() }),
   sleep: (_, g) => { const h = E.hour(g.minutes), ok = h >= 19 || h < 5 || g.needs.energy < 45; return { label: 'Tidur sampai pagi', note: ok ? 'Bangun jam 7' : 'Belum mengantuk', disabled: !ok, run: () => sleep(false) } },
@@ -93,6 +96,13 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   duduk: s => ({ label: 'Duduk', run: () => stage!.useSpot(s, () => {}) }),
   santai: s => ({ label: s.id === 'balkon' ? 'Nikmati angin sore' : 'Duduk santai', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.6, 'happy', () => S().mut(g => H.relax(g, s.id)))) }),
   loteng: s => ({ label: 'Baca di loteng', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Naik ke loteng' }); setTimeout(() => { S().set({ fade: null }); stage!.loft(() => { play('halaman'); S().mut(g => H.relax(g, 'loteng')) }) }, 500) }) }),
+  masak: (_s, g) => { const d = g.claimed[`ruang:masak:${E.day(g.minutes)}`]; return { label: 'Masak besar', note: d ? 'Hari ini sudah masak' : 'Rp25.000, 45 menit, kenyang dan senang', disabled: !!d || g.money < 25000, run: () => ruang(_s, 'masak', 'Memasak sesuatu yang harum') } },
+  nonton: s => ({ label: 'Nonton di sofa', note: '45 menit, suasana hati naik', run: () => ruang(s, 'nonton', 'Satu episode lagi') }),
+  rencana: s => ({ label: 'Susun rencana', note: '30 menit, sedikit XP sekali sehari', run: () => ruang(s, 'rencana', 'Menyusun rencana') }),
+  baca: s => ({ label: 'Baca buku', note: '30 menit, sedikit XP sekali sehari', run: () => ruang(s, 'baca', 'Baca beberapa halaman') }),
+  anak: (s, g) => ({ label: g.keluarga?.anak?.ada && !('anak_besar' in g.flags) ? 'Timang Senja' : g.keluarga?.anak?.ada ? 'Bereskan mainan' : 'Duduk sebentar', note: '30 menit, suasana hati naik', run: () => ruang(s, 'anak', g.keluarga?.anak?.ada ? 'Nina bobo' : 'Kamar yang sunyi') }),
+  undang: (s, g) => { const sisa = Math.ceil(((g.stats.undang ?? -1e9) + 14 * E.DAY - g.minutes) / E.DAY), di = (g.rumah?.tamu ?? 0) > g.minutes; return { label: 'Undang Ibu dan Dika', note: di ? 'Mereka sedang menginap' : sisa > 0 ? `Bisa lagi ${sisa} hari lagi` : 'Menginap dua hari', disabled: di || sisa > 0, run: () => stage!.useSpot(s, () => { play('good'); S().mut(g => { U.pakai(g, 'undang') }) }) } },
+  garasi: s => ({ label: 'Cek kendaraan', note: 'Bensin, servis, dan dealer', run: () => stage!.useSpot(s, () => S().open('phone', 'garasi')) }),
   mandi: s => ({ label: 'Mandi', note: '20 menit, badan segar', run: () => stage!.useSpot(s, () => { play('pintu'); S().set({ fade: 'Mandi sebentar' }); setTimeout(() => { S().mut(g => H.relax(g, 'mandi')); S().set({ fade: null }); play('tutup'); stage!.emote('cheer', 1.6, 'happy') }, 1300) }) }),
   exit: (s, g) => { const far = C.areas.find(a => a.id === s.exit!.to && a.id !== 'gang'); if (far) { const ok = E.areaOpen(g, far.id); return { label: `Jalan kaki ke ${far.name}`, note: ok ? '5 menit' : `${far.need} dulu`, disabled: !ok, run: () => stage!.useSpot(s, () => stage!.leave(s)) } } return { label: s.label === 'Pintu keluar' ? 'Keluar ke gang' : s.label.startsWith('Keluar') ? s.label : `Masuk ke ${s.label}`, run: () => stage!.useSpot(s, () => stage!.leave(s)) } }
 }

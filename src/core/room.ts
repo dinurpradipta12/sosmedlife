@@ -1,6 +1,7 @@
 /** The player's room as a layout: every piece has a place, and the walkable floor, the interaction spots and the minimap all follow from it. */
 import { C, PROPS } from './content'
 import * as E from './engine'
+import * as U from './rumah'
 import { buildGrid, findPath, footprint, isFree, nearestFree, type Grid, type P2 } from './nav'
 import { hias } from './tema'
 import type { Environment, KosPlan, Spot } from './schema'
@@ -24,27 +25,34 @@ export function partition(z: NonNullable<KosPlan['zone']>, [W, D]: readonly numb
   const run = (ax: 'x' | 'z', at: number, a: number, b: number) => { if (g !== ax) { out.push({ ax, at, a, b }); return } if (c - w / 2 - a > 0.05) out.push({ ax, at, a, b: c - w / 2 }); if (b - c - w / 2 > 0.05) out.push({ ax, at, a: c + w / 2, b }) }
   if (!near(x1, W / 2)) run('x', x1, z0, z1); if (!near(x0, -W / 2)) run('x', x0, z0, z1); if (!near(z0, -D / 2)) run('z', z0, x0, x1); if (!near(z1, D / 2)) run('z', z1, x0, x1); return out
 }
-export function shell(id: string): Shell {
-  const had = shells.get(id); if (had) return had; const h = C.kos.houses.find(x => x.id === id) ?? C.kos.houses[0], p = h.plan, e = C.environments.room, [W, D] = p.size, k = Math.max(W / 5.2, D / 4.6)
+export const shell = (id: string): Shell => shells.get(id) ?? susun(C.kos.houses.find(x => x.id === id) ?? C.kos.houses[0], id)
+function susun(h: U.House, id: string): Shell {
+  const p = h.plan, e = C.environments.room, [W, D] = p.size, k = Math.max(W / 5.2, D / 4.6)
   const key = (q: Environment['placements'][number]) => q.slot === 'bed' || q.slot === 'desk' ? q.slot : Object.entries(FIXED).find(([, f]) => f.prop === q.prop)?.[0]
   const onSide = (side: 'n' | 'e', along: number, y: number, prop: string, r = side === 'n' ? 0 : -90) => ({ prop, x: side === 'n' ? along : W / 2 - 0.01, z: side === 'n' ? -D / 2 + 0.01 : along, y, r, wall: side, collide: false as const })
   const own = e.placements.filter(q => q.prop !== 'window' && q.prop !== 'door').map(q => { const n = key(q), t = n ? p.place[n] : undefined; if (!t) return q; return typeof t[0] === 'string' ? { ...onSide(t[0], t[1], t[2], q.prop!), ...(t[0] === 'n' ? { z: -D / 2 + 0.02 } : { x: W / 2 - 0.02 }) } : { ...q, x: t[0], z: t[1], r: t[2] } })
   const [ds, da] = p.door, fix: Environment['placements'] = [...p.windows.map(([s, a, y]) => onSide(s, a, y, 'window')), { ...onSide(ds, da, 0, 'door'), y: undefined }, ...p.extra]
   const door: Spot = { ...e.spots.find(s => s.id === 'door')!, ...(ds === 'e' ? { at: [W / 2 - 0.45, da], face: 90, actions: ['exit', 'bersama'], hit: [W / 2 - 0.05, 0.75, da, 0.25, 1.5, 0.9] } : { at: [da, -D / 2 + 0.45], face: 180, actions: ['exit', 'bersama'], hit: [da, 0.75, -D / 2 + 0.05, 0.9, 1.5, 0.25] }) }
-  const solids: Solid[] = p.zone ? partition(p.zone, p.size).map(s => s.ax === 'x' ? [s.at, (s.a + s.b) / 2, T, (s.b - s.a) / 2] : [(s.a + s.b) / 2, s.at, (s.b - s.a) / 2, T]) : []; if (p.block) { const [a, b, c, d] = p.block.rect; solids.push([(a + c) / 2, (b + d) / 2, (c - a) / 2, (d - b) / 2]) }
-  const s: Shell = { ...e, name: h.name, size: [W, D], floor: p.floor, camera: { ...e.camera, yaw: p.yaw, dist: e.camera.dist * (0.35 + 0.65 * k), max: e.camera.max * k }, spawn: [door.at[0] * 0.62, ds === 'e' ? da * 0.8 : door.at[1] * 0.55, ds === 'e' ? 200 : 20], placements: [...own, ...fix], spots: [...e.spots.map(x => (x.id === 'door' ? door : x)), ...p.spots], solids, fix, clear: ds === 'e' ? [W / 2 - 0.75, da - 0.35, W / 2, da + 0.35] : [da - 0.35, -D / 2, da + 0.35, -D / 2 + 0.75], plan: p, house: h.id }
-  shells.set(id, s); return s
+  const solids: Solid[] = p.zone ? partition(p.zone, p.size).map(s => s.ax === 'x' ? [s.at, (s.a + s.b) / 2, T, (s.b - s.a) / 2] : [(s.a + s.b) / 2, s.at, (s.b - s.a) / 2, T]) : []; if (p.block) { const [a, b, c, d] = p.block.rect; solids.push([(a + c) / 2, (b + d) / 2, (c - a) / 2, (d - b) / 2]) }; if (p.petak) for (const q of p.petak.sekat) solids.push(q.ax === 'x' ? [q.at, (q.a + q.b) / 2, T, (q.b - q.a) / 2] : [(q.a + q.b) / 2, q.at, (q.b - q.a) / 2, T])
+  const s: Shell = { ...e, name: h.name, size: [W, D], floor: p.floor, camera: { ...e.camera, yaw: p.yaw, dist: e.camera.dist * (0.35 + 0.65 * k), max: e.camera.max * k }, spawn: [door.at[0] * 0.62, ds === 'e' ? da * 0.8 : door.at[1] * 0.55, ds === 'e' ? 200 : 20], placements: [...own, ...fix], spots: [...e.spots.map(x => (x.id === 'door' ? door : x)), ...p.spots], solids, fix, clear: ds === 'e' ? [W / 2 - 0.75, da - 0.35, W / 2, da + 0.35] : [da - 0.35, -D / 2, da + 0.35, -D / 2 + 0.75], plan: p, house: id, ...(p.petak ? { npcSpots: orang(W, D) } : {}) }
+  if (id !== 'rumah?') { if (id.startsWith('rumah:')) for (const k of shells.keys()) if (k.startsWith('rumah:')) shells.delete(k); shells.set(id, s) } return s
 }
+/** Where the people who live here like to be: by the kitchen, in the middle of the room, near the bed. */
+const orang = (W: number, D: number): Environment['npcSpots'] => ({ pasangan: { x: W / 2 - 1.15, z: -D / 2 + 1.75, r: 60 }, anak: { x: W / 2 - 3.9, z: -D / 2 + 3.5, r: 20 }, tamu1: { x: W / 2 - 5.9, z: -D / 2 + 3.6, r: 60 }, tamu2: { x: W / 2 - 5.1, z: -D / 2 + 4.1, r: -20 } })
+/** Names the building the player lives in, and its exact layout when it is their own. */
+export const rumahKini = (g: E.GameState) => (g.kos.id === 'rumah' && g.rumah ? U.kunci(g) : g.kos.id)
+/** Whether every room of a house plan can be walked to. Returns what is closed off, or null. */
+export function buntu(h: U.House): string | null { const s = susun(h, 'rumah?'), grid = buildGrid({ ...s, placements: s.fix }, {}), from = s.spots.find(x => x.id === 'door')!.at; if (!isFree(grid, ...from)) return 'Pintu depannya jadi tertutup'; for (const q of s.plan.spots) if (!reach(grid, from, q.at)) return `Jalan ke ${q.label.toLowerCase()} jadi tertutup`; return null }
 let hall: (Environment & { solids: Solid[]; plan: KosPlan; house: string }) | null = null
 /** The living room every house shares, built with the same walls and terrace as the rooms. */
 export function lounge() { if (hall) return hall; const e = C.environments.bersama, plan: KosPlan = { size: e.size, yaw: e.camera.yaw, floor: e.floor, pattern: 'herring', walls: 'bata', next: false, door: ['e', 2.3], windows: [], zone: { rect: [-5.5, -3.5, -3.3, 3.5], name: 'Teras', pattern: 'dek', open: ['w', 'n', 's'], glass: false, gap: ['x', -0.2, 2.4] }, place: {}, extra: [], spots: [] }; return (hall = { ...e, plan, house: 'bersama', solids: partition(plan.zone!, plan.size).map(s => [s.at, (s.a + s.b) / 2, T, (s.b - s.a) / 2] as Solid) }) }
 /** Any place, ready to walk in. */
 export const placeEnv = (g: E.GameState): Environment => (g.place === 'room' ? env(g) : g.place === 'bersama' ? lounge() : hias(g.place, C.environments[g.place]))
-const base = (g: E.GameState) => shell(g.kos.id)
+const base = (g: E.GameState): Shell => { if (g.kos.id !== 'rumah' || !g.rumah) return shell(g.kos.id); const k = U.kunci(g); return shells.get(k) ?? susun(U.house(g), k) }
 export const sizeOf = (g: E.GameState) => base(g).size
 /** The part of a side that is railing or hidden behind a closed corner: nothing can hang there. */
 function bare(s: Shell, side: Side): [number, number][] {
-  const out: [number, number][] = [], z = s.plan.zone, b = s.plan.block?.rect; if (z?.open.includes(side)) out.push(side === 'n' || side === 's' ? [z.rect[0], z.rect[2]] : [z.rect[1], z.rect[3]]); if (b && side === 'n') out.push([b[0], b[2]]); if (b && side === 'e') out.push([b[1], b[3]]); return out
+  const out: [number, number][] = [], z = s.plan.zone, b = s.plan.block?.rect; if (z?.open.includes(side)) out.push(side === 'n' || side === 's' ? [z.rect[0], z.rect[2]] : [z.rect[1], z.rect[3]]); if (b && side === 'n') out.push([b[0], b[2]]); if (b && side === 'e') out.push([b[1], b[3]]); for (const q of s.plan.petak?.pagar ?? []) if (q.side === side) out.push([q.a, q.b]); return out
 }
 export const itemOf = (key: string) => key.split('#')[0]
 const isRole = (k: string) => k === 'desk' || k === 'bed'
@@ -69,7 +77,7 @@ const chairAt = (desk: Piece): Piece => { const [x, z] = local(desk, 0, 0.62); r
 
 type Live = Environment & { chair?: { prop: string; x: number; z: number; r: number } }
 let memo: { sig: string; env: Live } | null = null
-export const sig = (g: E.GameState) => JSON.stringify([g.room.at, g.room.wall, g.room.floor, g.slots.desk, g.slots.bed, g.slots.chair, g.slots.laptop, g.slots.monitor, g.slots.mic, g.kos.id])
+export const sig = (g: E.GameState) => JSON.stringify([g.room.at, g.room.wall, g.room.floor, g.slots.desk, g.slots.bed, g.slots.chair, g.slots.laptop, g.slots.monitor, g.slots.mic, rumahKini(g)])
 /** Everything standing in the room, as ordinary placements. `only` keeps one piece, `skip` leaves one out. */
 export function placements(g: E.GameState, o: { only?: string; skip?: string | null } = {}) {
   const out: Environment['placements'] = [], put = (key: string, p: Piece) => { const prop = propOf(g, key), k = kindOf(key); out.push({ prop, x: p.x, z: p.z, r: p.r, ...(p.y !== undefined ? { y: p.y } : {}), ...(k === 'wall' ? { wall: p.wall ?? 'n', collide: false } : k === 'flat' ? { collide: false } : {}) }) }
@@ -119,11 +127,11 @@ export function problem(g: E.GameState, key: string, p: Piece): string | null {
     return null
   }
   const me = boxAt(prop, p, kind === 'flat' ? 0.9 : soft(prop)); if (me[0] < -W / 2 || me[2] > W / 2 || me[1] < -D / 2 || me[3] > D / 2) return 'Keluar dari kamar'
-  if (B.solids.some(([x, z, hx, hz]) => hits(me, [x - hx, z - hz, x + hx, z + hz]))) return B.plan.block ? 'Menabrak sekat kamar' : `Menabrak batas ${B.plan.zone!.name.toLowerCase()}`
+  if (B.solids.some(([x, z, hx, hz]) => hits(me, [x - hx, z - hz, x + hx, z + hz]))) return B.plan.block || B.plan.petak ? 'Menabrak sekat kamar' : `Menabrak batas ${B.plan.zone!.name.toLowerCase()}`
   if (kind === 'flat') return null
   const mine: Box[] = [me], chair = E.itemDef(g.slots.chair!).prop!; if (key === 'desk') { const c = boxAt(chair, chairAt(p), 0.8); if (c[0] < -W / 2 || c[2] > W / 2 || c[1] < -D / 2 || c[3] > D / 2) return 'Tidak ada ruang untuk kursi'; mine.push(c) }
   if (mine.some(m => hits(m, B.clear))) return 'Menghalangi pintu'
-  for (const q of B.plan.extra) if (q.prop && mine.some(m => hits(m, boxAt(q.prop!, q as Piece, soft(q.prop!))))) return 'Menabrak barang bawaan kos'
+  for (const q of B.plan.extra) if (q.prop && mine.some(m => hits(m, boxAt(q.prop!, q as Piece, soft(q.prop!))))) return B.plan.petak ? 'Menabrak isi ruangan' : 'Menabrak barang bawaan kos'
   if (key === 'desk' && B.solids.some(([x, z, hx, hz]) => hits(mine[1], [x - hx, z - hz, x + hx, z + hz]))) return 'Tidak ada ruang untuk kursi'
   for (const [k, q] of Object.entries(g.room.at)) { if (k === key || kindOf(k) !== 'floor') continue; const pr = propOf(g, k), b = boxAt(pr, q, soft(pr)); if (mine.some(m => hits(m, b))) return `Menabrak ${nameOf(g, k).toLowerCase()}`; if (k === 'desk' && hits(me, boxAt(chair, chairAt(q), 0.8))) return 'Menabrak kursi' }
   // everyone still has to be able to walk to the things they use

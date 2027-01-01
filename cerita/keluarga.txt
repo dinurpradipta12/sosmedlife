@@ -1,0 +1,280 @@
+// Rumah, pasangan, dan anak. Semuanya pilihan: tidak ada yang wajib.
+// Adegan dengan {p} dan {P} disusun dua kali, untuk Kirana dan Satria. Baris berawalan {kirana} atau {satria} hanya ada di versi itu.
+// `jika=langsung` berarti adegannya dipanggil oleh permainan, bukan muncul sendiri.
+
+=== rumah_kunci | Kunci pertama | di=room | jam=6-21 | jika=rumah_ditempati | jeda=0
+[Dika cheer] KAAAK! Ini beneran? Nggak ada ibu kosnya? Kita boleh teriak?
+[Ibu] Tidak boleh. Ada tetangga.
+[Ibu think] Dindingnya sudah Ibu ketuk. Bagus bunyinya. Keran nyala. Jendela bisa dibuka. ... Ini rumahmu, ya?
+? Rumah kita, Bu. -> kita <<@rumah_kita mood+10 ingat:Ibu>>
+? Masih nyicil sih, Bu. -> cicil <<mood+6>>
+? Ibu kok matanya merah? -> mata <<@ibu_haru mood+8 ingat:Ibu>>
+:kita
+[Ibu sad] Jangan begitu ngomongnya. Nanti rendangnya keasinan kena air mata.
+-> dika
+:cicil
+[Ibu happy] Semua rumah juga dulunya nyicil. Rumah kita di kampung, Ibu bayar pakai kue cucur. Delapan tahun.
+-> dika
+:mata
+[Ibu closed] Debu. Rumah baru kan berdebu. ... Ayahmu titip ini. Paku sama palu. Katanya, rumah harus punya palu.
+-> dika
+:dika
+[Dika happy] Aku tidur di mana? Aku pilih duluan! Ibu juga boleh pilih, tapi setelah aku.
+[player happy] (Malam itu kamu bangun sekali. Lampu dapur menyala. Ibu sedang mengelap meja yang sudah bersih.) <<mood+10 xp+20>>
+.
+
+=== rumah_hujan | Atap sendiri | di=room | jam=18-24 | jika=s_rumah_kunci | jeda=30 | saat=hujan
+[player think] (Hujan. Kamu hafal suara hujan di kos: seng, ember, lalu orang sebelah mengeluh.)
+[player] (Di sini bunyinya lain. Lebih pelan. Atau mungkin kamu yang lebih pelan.)
+[player closed] (Tidak ada yang bocor. Kamu cek dua kali, lalu duduk di lantai sampai reda.) <<mood+12 energi+5>>
+.
+
+=== {p}_kenal | Kenalan | npc={p}
+{kirana}[kirana surprised] Jangan gerak! ... Oke, sudah. Maaf. Kamu berdiri pas banget di sebelah pohon yang lagi kugambar.
+{kirana}[player] Aku masuk gambar?
+{kirana}[kirana happy] Jadi semak. Semak yang baik. Aku Kirana, tukang gambar buku anak.
+{satria}[satria surprised] Maaf! Lihat anak setinggi ini lewat? Bajunya merah, larinya kencang, belum selesai cuci tangan.
+{satria}[player] Yang sembunyi di belakang tiang itu?
+{satria}[satria wink] Ssst. Aku sudah lihat. Biar dia merasa menang dulu. Aku Satria, guru SD di ujung jalan.
+? Aku kerja di media sosial. -> kerja <<@kenal_{p} {p}+5>>
+? Kerjaanmu kelihatan seru. -> seru <<@kenal_{p} {p}+7>>
+:kerja
+{kirana}[kirana think] Oh! Berarti kita sama. Sama-sama bikin sesuatu, terus deg-degan nunggu orang bilang apa.
+{satria}[satria happy] Murid-muridku mau semua jadi itu. Nanti kutanya kamu, ya, apa jawaban jujurnya.
+.
+:seru
+{kirana}[kirana happy] Serunya sejam. Sisanya menghapus. Sampai ketemu lagi, ya.
+{satria}[satria happy] Seru, kalau suaraku masih ada. Biasanya habis di hari Rabu. Sampai ketemu!
+.
+
+=== {p}_c1 | Yang tidak dipasang | npc={p} | jika=kenal_{p},rel:{p}:20
+{kirana}[kirana] Mau lihat yang nggak pernah kutunjukkan ke editor?
+{kirana}[player surprised] Ini... jalanan gang kita? Malam-malam?
+{kirana}[kirana closed] Semua orang minta gambar yang terang. Aku juga suka terang. Tapi kadang aku kepengin menggambar orang yang lagi pulang, capek, dan nggak apa-apa.
+{satria}[satria think] Kamu tahu nggak, aku dulu atlet. Renang. Sampai lututku bilang cukup.
+{satria}[player surprised] Kamu nggak pernah cerita.
+{satria}[satria] Orang suka langsung pasang muka kasihan. Padahal yang kusuka dari renang itu bukan menangnya. Airnya. Anak-anak itu mengingatkanku.
+? Kamu harus menunjukkan ini ke lebih banyak orang. -> tunjuk <<@{p}_didorong {p}+7 ingat:{P}>>
+? Terima kasih sudah cerita ke aku. -> simpan <<@{p}_dijaga {p}+8 ingat:{P}>>
+:tunjuk
+[{p} surprised] Kamu bilang begitu seolah gampang. ... Nanti kupikirkan. Sungguh.
+.
+:simpan
+[{p} happy] Nah. Itu. Kamu nggak langsung kasih saran. Jarang, lho.
+.
+
+=== {p}_c2 | Hujan dan satu payung | npc={p} | jika=s_{p}_c1,rel:{p}:34,!punya_pacar,!mantan_{p}
+[{p}] Aku mau ngomong sesuatu, tapi kamu jangan lihat ke sini dulu.
+[player surprised] Oke. Aku lihat tiang listrik.
+[{p} closed] Beberapa hari ini aku lewat jalan yang lebih jauh. Supaya lewat depan tempatmu. Itu saja. Silakan pura-pura nggak dengar.
+? Aku juga sering sengaja lewat sini. -> ya <<@pacar_{p} @punya_pacar {p}+12 mood+18>>
+? Aku senang kita berteman. Begini saja, ya? -> teman <<@teman_{p} {p}+2>>
+? Boleh aku pikir dulu? -> pikir <<{p}+1>>
+:ya
+[{p} surprised] Serius? Terus kenapa kita berdua capek jalan muter?!
+[player happy] Besok jalannya bareng saja. Lebih dekat.
+{kirana}[kirana happy] Aku mau menggambar tiang listrik itu. Dia saksi.
+{satria}[satria happy] Oke. Aku mau niup peluit, tapi nanti satu gang keluar.
+.
+:teman
+[{p} happy] Boleh. Lega malah. Yang penting jangan jadi aneh, ya. Kalau aneh, kutraktir es.
+.
+:pikir
+[{p}] Boleh. Aku nggak ke mana-mana. Kecuali jam lima, aku harus pulang.
+.
+
+=== {p}_c2b | Jawabannya | npc={p} | jika=s_{p}_c2,rel:{p}:42,!punya_pacar,!teman_{p},!mantan_{p}
+[{p}] Aku nggak nagih, lho. Cuma lewat. Lewat yang kebetulan berhenti.
+? Aku sudah mikir. Jawabannya iya. -> ya <<@pacar_{p} @punya_pacar {p}+10 mood+16>>
+? Kita berteman saja, ya. -> teman <<@teman_{p} {p}+2>>
+:ya
+[{p} cheer] Iya yang mana?! Yang itu?! Oke. Oke! Aku biasa saja. Aku sangat biasa saja.
+.
+:teman
+[{p}] Oke. Terima kasih sudah jawab. Banyak orang milih menghilang.
+.
+
+=== {p}_d1 | Dua jam telat | npc={p} | jika=pacar_{p},rel:{p}:48
+[{p} sad] Kemarin aku nunggu dua jam. Di bangku yang itu. Kamu bilang, "lima menit lagi, tinggal revisi."
+[player surprised] Aku...
+[{p}] Aku nggak marah soal kerjanya. Aku suka kamu serius. Aku cuma mau tahu, lima menitmu itu berapa jam.
+? Aku salah. Harusnya aku bilang jujur sejak awal. -> jujur <<@{p}_jujur {p}+9 mood-3 ingat:{P}>>
+? Kliennya lagi genting, aku nggak punya pilihan. -> alasan <<@{p}_alasan {p}-5 ingat:{P}>>
+? Mulai sekarang, jam tujuh malam laptopku tutup. -> janji <<@{p}_janji {p}+7 ingat:{P}>>
+:jujur
+[{p}] Nah. Kalau kamu bilang "dua jam", aku bisa pulang dulu, makan, terus balik lagi. Yang bikin capek itu nunggu yang nggak jelas.
+[{p} happy] Jadi berapa? Jangan bilang lima menit.
+.
+:alasan
+[{p} closed] Mungkin iya. Mungkin minggu depan juga iya. ... Aku pulang dulu, ya. Bukan marah. Cuma pulang.
+.
+:janji
+[{p} think] Jam tujuh. Kucatat. Kalau lewat, kamu traktir martabak. Yang telurnya tiga.
+.
+
+=== {p}_d2 | Meja makan mereka | npc={p} | jika=s_{p}_d1,rel:{p}:58
+[{p} think] Ibuku mau ketemu. Ayahku juga, tapi Ayah bilangnya, "kalau kebetulan lewat". Dia sudah beli ikan.
+? Aku ikut. Aku bawa apa? -> ikut <<@kenal_keluarga_{p} {p}+10 waktu+120 mood+8>>
+? Aku gugup. Temani aku terus, ya. -> gugup <<@kenal_keluarga_{p} {p}+11 waktu+120 mood+6>>
+:ikut
+[player] (Kamu membawa jeruk. Ibunya memotongkan semuanya, lalu menaruhnya kembali di piringmu.)
+-> tanya
+:gugup
+[player] (Tangannya tidak lepas dari lenganmu sampai sendok kedua.)
+-> tanya
+:tanya
+{kirana}[player] (Ayahnya bertanya, "Kerjamu apa?" Kirana yang menjawab lebih dulu: "Dia bikin orang kecil kelihatan." Kamu belum pernah mendengar pekerjaanmu disebut begitu.)
+{satria}[player] (Ayahnya bertanya, "Kerjamu apa?" Satria yang menjawab lebih dulu: "Yang bikin warung Ibu rame kemarin itu, Yah." Ayahnya berhenti mengunyah. Lalu menambah ikanmu.)
+[{p} happy] Mereka suka kamu. Ayah kasih kamu kepala ikan. Aku saja baru dapat umur dua puluh.
+.
+
+=== {p}_d3 | Tawaran jauh | npc={p} | jika=s_{p}_d2,rel:{p}:66
+{kirana}[kirana surprised] Ada penerbit yang mau semua gambar malamku. Semuanya. Tapi kantornya di kota lain. Enam bulan.
+{satria}[satria surprised] Aku ditawari melatih tim daerah. Tim daerah! Tapi kotanya jauh. Enam bulan.
+[{p} think] Aku belum jawab. Aku mau dengar kamu dulu. Yang jujur, bukan yang sopan.
+? Ambil. Aku tunggu, dan aku akan sering datang. -> ambil <<@{p}_pergi {p}+10 ingat:{P}>>
+? Aku takut kehilangan kamu. Tapi itu bukan alasan buat menolak. -> takut <<@{p}_pergi {p}+13 ingat:{P}>>
+? Jangan pergi. Di sini juga bisa. -> jangan <<@{p}_tinggal {p}-3 ingat:{P}>>
+:ambil
+[{p} happy] Aku minta dikerjakan dari sini, sebulan sekali ke sana. Mereka setuju! Aku cuma pengin tahu dulu kamu bakal bilang apa.
+.
+:takut
+[{p} sad] ...Itu jawaban paling jujur yang pernah kudengar hari ini.
+[{p} happy] Aku sudah nego. Sebulan sekali saja ke sana. Jadi kamu takutnya sebulan sekali.
+.
+:jangan
+[{p} closed] Aku tolak, ya. Mungkin nanti ada lagi. ... Lain kali, tanyakan dulu aku maunya apa.
+.
+
+=== lamar_{p} | Pertanyaan kecil | jika=langsung
+[player closed] (Kotaknya sudah tiga hari di saku. Kamu sudah latihan di depan cermin, di depan kulkas, dan sekali di depan kurir.)
+[{p}] Kamu aneh hari ini. Dari tadi pegang saku terus. Sakit perut?
+? Mau nggak, pulang ke rumah yang sama setiap hari? -> tanya <<waktu+30>>
+? Aku lupa semua kalimatnya. Ini. Cincinnya. -> lupa <<waktu+30>>
+:tanya
+[{p} surprised] Itu... itu pertanyaan yang itu?
+-> jawab
+:lupa
+[{p} surprised] Kamu latihan?! Kamu sampai latihan?!
+-> jawab
+:jawab
+{kirana}[kirana sad] Tunggu. Aku mau ingat cahayanya. Lampu kuning, angin sedikit, kamu gemetar. Oke. ... Iya. Iya!
+{satria}[satria sad] Aku tiap hari bilang ke anak-anak, kalau mau sesuatu, angkat tangan. Ini. Dua-duanya. Iya!
+[player happy] (Cincinnya kebesaran. Kalian berdua tertawa sampai tetangga membuka jendela.) <<@tunangan {p}+15 mood+30 xp+40>>
+.
+
+=== nikah_{p} | Hari itu | jika=langsung
+[Dika cheer] KAK! Cincinnya di aku! Aman! Tadi sempat hilang, tapi aman!
+[Ibu sad] Sini, kerahmu miring. ... Dulu Ibu yang pakaikan kamu sepatu. Kiri kanannya selalu kebalik.
+[raka happy] Aku pegang kamera. Kali ini kamu di depannya, bukan di belakangnya.
+[player closed] (Kamu sudah menulis ratusan caption. Untuk yang satu ini tidak ada drafnya.)
+? Aku janji selalu bilang jam yang sebenarnya. -> janji <<@janji_jujur {p}+6>>
+? Aku janji pulang, bukan cuma sampai rumah. -> pulang <<@janji_pulang {p}+6>>
+? Aku janji mendengarkan sebelum kasih saran. -> dengar <<@janji_dengar {p}+6>>
+:janji
+[{p} happy] Tidak ada lagi lima menit? Saksinya banyak, lho.
+-> sah
+:pulang
+[{p} sad] Jangan bikin aku nangis duluan. Bedaknya mahal.
+-> sah
+:dengar
+[{p} happy] Boleh kasih saran sedikit. Saranmu bagus, kok.
+-> sah
+:sah
+[{p} happy] Aku janji hal yang sama. Dan aku janji yang masak bukan aku tiap Selasa.
+[laras cheer] SAH! Kuenya empat puluh potong, yang dimakan Dika sudah enam!
+[Ibu happy] Ayahmu titip salam. Katanya, rumah tangga itu seperti palu. Dipakai buat membangun, jangan buat yang lain.
+[player happy] (Di foto itu semua orang tertawa ke arah yang berbeda. Itu foto paling bagus yang pernah Raka ambil.) <<@sah mood+40 social+40 xp+80 waktu+150>>
+.
+
+=== {p}_n1 | Daftar di kulkas | npc={p} | jika=sah,pacar_{p} | di=room
+[{p} think] Aku tempel daftar di kulkas. Cicilan, listrik, dan satu kolom kosong.
+[player] Kolom kosongnya buat apa?
+[{p} happy] Buat yang nggak penting. Es krim. Tanaman. Kalau semua kolom isinya penting, kita jadi kantor.
+? Aku isi: nonton layar tancap berdua. -> nonton <<{p}+6 mood+8>>
+? Kolom itu kita tabung buat hari susah. -> tabung <<{p}+4 xp+15>>
+:nonton
+[{p} cheer] Sudah kutulis pakai spidol. Nggak bisa dihapus!
+.
+:tabung
+[{p}] Boleh juga. Tapi tetap sisakan buat es krim. Satu.
+.
+
+=== {p}_n2 | Giliran datang | npc={p} | jika=s_{p}_n1,rel:{p}:70
+{kirana}[kirana surprised] Gambar malamku dipajang! Di kampus seni! Besok sore pembukaannya. Kamu... ada tenggat, ya?
+{satria}[satria surprised] Anak-anakku masuk final! Besok sore! Yang dulu takut air itu, sekarang perenang pertama. Kamu... ada tenggat, ya?
+? Ada. Dan aku tetap datang. -> datang <<@{p}_didatangi {p}+12 waktu+120 energi-10 mood+14 ingat:{P}>>
+? Aku kerja dulu, nanti kubuatkan kontennya. -> konten <<@{p}_kontennya {p}-4 xp+20 ingat:{P}>>
+:datang
+{kirana}[player happy] (Di tengah ruangan ada gambar seseorang yang pulang malam, capek, dan tidak apa-apa. Tasnya seperti tasmu.)
+{satria}[player happy] (Anak itu finis keempat. Dia melompat seperti juara satu. Satria juga. Peluitnya sampai jatuh ke kolam.)
+.
+:konten
+[{p}] Kontennya bagus, kok. Banyak yang suka. ... Tadi kursi di sebelahku kosong.
+.
+
+=== anak_{p} | Kamar yang belum ada isinya | jika=langsung
+[{p} think] Aku berdiri di kamar itu tadi. Lama. Kayaknya kamarnya nunggu.
+[player] Kamu siap?
+[{p} happy] Nggak. Memang ada orang yang siap? Yang penting kita bareng.
+? Ayo. Kita tunggu kelahiran anak pertama kita. -> lahir <<@anak_lahir {p}+10 mood+16>>
+? Ada anak yang juga menunggu rumah. Kita adopsi, ya? -> adopsi <<@anak_adopsi {p}+10 mood+16>>
+? Belum sekarang. Kita simpan dulu kamarnya. -> nanti <<{p}+3>>
+:lahir
+[{p} surprised] Berarti kita harus cari nama. Aku sudah punya satu. Senja. Soalnya kita paling sering ketemu jam segitu.
+.
+:adopsi
+[{p} sad] Aku memang mau bilang itu, tapi takut kamu kaget. Di panti dekat sekolah ada anak. Namanya Senja. Dia suka tanya kenapa.
+.
+:nanti
+[{p} happy] Oke. Kamarnya jadi tempat jemuran dulu. Jemuran yang penuh harapan.
+.
+
+=== senja_malam | Malam pertama | di=room | jam=18-24 | jika=senja_datang | jeda=0
+[player] (Rumahnya sama. Lampunya sama. Tapi semua orang berjalan jinjit.)
+[player surprised ?anak_adopsi] (Senja berdiri di pintu kamarnya. "Ini beneran punyaku? Semuanya? Kasurnya juga?")
+[player surprised] (Senja menggenggam jarimu. Genggamannya kecil, tapi kamu tidak bisa pergi ke mana-mana.)
+? Selamat datang di rumah, Senja. -> rumah <<senja+8 mood+20>>
+? (Diam saja. Hanya duduk di sebelahnya.) -> diam <<senja+8 mood+20>>
+:rumah
+[player happy] (Kamu baru sadar: dulu Ibu pasti juga berdiri begini, di kamar yang lampunya remang.)
+.
+:diam
+[player happy] (Ponselmu bergetar. Sekali. Dua kali. Malam ini biar saja.)
+.
+
+=== senja_c1 | Kenapa | npc=senja | jika=anak_besar
+[senja think] Kenapa langit jam segini warnanya kayak jeruk?
+? Soalnya matahari lagi pamit. -> pamit <<senja+6 mood+8>>
+? Cahayanya lewat jalan yang lebih jauh, jadi sisa merahnya. -> ilmu <<senja+6 xp+10>>
+:pamit
+[senja surprised] Oh. Berarti dia sopan.
+.
+:ilmu
+[senja happy] Berarti langit juga capek jalan jauh. Kayak Ibu guru.
+.
+
+=== senja_c2 | Hari pertama sekolah | npc=senja | jika=s_senja_c1,rel:senja:84
+[senja closed] Kalau aku nangis, kamu bakal balik lagi, kan?
+? Aku tunggu di gerbang sampai kamu masuk. -> tunggu <<senja+8 waktu+45 mood+8>>
+? Aku balik jam satu. Jam satu yang sebenarnya. -> jam <<senja+9 mood+8>>
+:tunggu
+[player] (Senja masuk tanpa menoleh. Kamu yang menoleh. Empat kali.)
+.
+:jam
+[senja happy] Jam satu yang jarum pendeknya di satu? Oke. Aku hafal.
+[player happy] (Jam 12.50 kamu sudah di gerbang.)
+.
+
+=== senja_c3 | Pekerjaan orang tuaku | npc=senja | jika=s_senja_c2,rel:senja:92
+[senja] Bu guru suruh cerita, orang tuanya kerja apa. Aku maju duluan!
+[player surprised] Kamu bilang apa?
+[senja happy] Kubilang, kerjanya dengerin orang cerita, terus bikin ceritanya kelihatan. Terus kadang lupa makan.
+? (Peluk Senja.) -> peluk <<senja+10 mood+25 xp+40>>
+? Besok aku antar kamu, terus kita sarapan dulu. -> sarapan <<senja+10 mood+22 xp+40>>
+:peluk
+[player closed] (Dulu Bu RT bertanya hal yang sama, dan butuh berbulan-bulan bagimu untuk menjawabnya. Senja butuh satu kalimat.)
+.
+:sarapan
+[senja cheer] Bubur! Yang kerupuknya banyak! Kamu janji, ya. Jam yang sebenarnya!
+.

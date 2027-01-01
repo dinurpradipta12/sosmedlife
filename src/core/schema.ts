@@ -93,6 +93,7 @@ const four = z.tuple([num, num, num, num])
 /** One boarding room as built: walls, openings, and where everything stands on the first day. */
 const plan = z.object({ size: z.tuple([num, num]), yaw: num, up: opt(num), floor: str, pattern: z.enum(['semen', 'tegel', 'herring', 'terazo', 'papan']), walls: z.enum(['cat', 'lis', 'polos', 'bata', 'kayu']), next: z.boolean(), door: z.tuple([z.enum(['n', 'e']), num]), windows: z.array(z.tuple([z.enum(['n', 'e']), num, num])),
   zone: opt(z.object({ rect: four, name: str, pattern: z.enum(['bata', 'dek']), open: z.array(z.enum(['n', 's', 'e', 'w'])), glass: z.boolean(), gap: z.tuple([z.enum(['x', 'z']), num, num]) })), block: opt(z.object({ rect: four, h: num, name: str })),
+  /** A house made of petak: floors, inner walls with their doorways, and the sides that are only fenced. */ petak: opt(z.object({ rooms: z.array(z.object({ rect: four, kind: str, name: str, pattern: str, color: str })), sekat: z.array(z.object({ ax: z.enum(['x', 'z']), at: num, a: num, b: num })), pagar: z.array(z.object({ side: z.enum(['n', 's', 'e', 'w']), a: num, b: num })) })),
   place: z.record(str, z.tuple([z.union([z.enum(['n', 'e']), num]), num, num])), extra: z.array(placement), spots: z.array(spot) })
 export type KosPlan = z.infer<typeof plan>
 export const kos = z.object({

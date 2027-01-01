@@ -15,6 +15,9 @@ import * as M from './surel'
 import * as N from './rencana'
 import * as A from './pet'
 import * as K from './ruang'
+import * as Rmh from './rumah'
+import * as Kel from './keluarga'
+import type { Garasi } from './kendaraan'
 import type * as P from './kamera'
 import * as R from './room'
 import * as S from './social'
@@ -46,7 +49,7 @@ export interface GameState {
   owned: string[]; slots: Record<string, string | null>; room: R.Room; subs: Record<string, number>; wardrobe: { top: string[]; bottom: string[]; shoes: string[]; acc: string[]; hat: string[]; bag: string[]; neck: string[] }; bag: Record<string, number>; /** Outfits the player saved to change into with one tap. */ gaya?: ({ look: Partial<Look> } | null)[]
   npcs: Record<string, { rel: number; trust: number; met: boolean; lastChat: number; heard: string[] }>; flags: Record<string, number>; seen: string[]
   quests: Record<string, { step: number; done: boolean }>; tasks: Task[]; projects: Record<string, Project>; invoices: Invoice[]; posts: Post[]; messages: Message[]; portfolio: { task: string; stars: number; at: number; note: string }[]
-  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; sehat?: Z.Sehat; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; pets?: { list: A.Pet[]; food: number; out?: string }
+  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; sehat?: Z.Sehat; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; garasi?: Garasi; rumah?: Rmh.Rumah; keluarga?: Kel.Keluarga; pets?: { list: A.Pet[]; food: number; out?: string }
 }
 export const VERSION = 6
 export const DAY = 1440
@@ -63,7 +66,7 @@ export const clientName = (id: string) => C.npcs.find(n => n.id === id)?.name ??
 
 export const DEFAULT_LOOK: Look = C.looks.player_f
 
-export const kosHouse = (g: GameState) => C.kos.houses.find(h => h.id === g.kos.id) ?? C.kos.houses[0]
+export const kosHouse = (g: GameState) => g.kos.id === 'rumah' && g.rumah ? Rmh.house(g) : C.kos.houses.find(h => h.id === g.kos.id) ?? C.kos.houses[0]
 /** Weekly price of a room, and what one payment comes to on the chosen terms. */
 export function kosPrice(house: string, room: string, term: string) { const h = C.kos.houses.find(x => x.id === house)!, r = C.kos.rooms.find(x => x.id === room)!, t = C.kos.terms.find(x => x.id === term)!, k = (n: number) => Math.round(n / 5000) * 5000, week = k(h.rent * r.mult); return { week, pay: k(week * t.mult), days: t.days } }
 export function newGame(o: { name: string; handle: string; look: Look; seed?: number; kos?: { id: string; room: string; term: string } }): GameState {
@@ -328,11 +331,11 @@ export function read(g: GameState) { pass(g, 45); const s = C.skills.skills[Math
 export function hangout(g: GameState) { pass(g, 60); g.needs.social = clamp(g.needs.social + 14); g.needs.mood = clamp(g.needs.mood + 6); update(g) }
 
 // ---------------------------------------------------------------- people
-export function npcAt(g: GameState, id: string) { const n = C.npcs.find(x => x.id === id)!, h = hour(g.minutes), s = n.schedule.find(s => h >= s.from && h < s.to)!; return n.cond && !check(g, n.cond) ? { from: s.from, to: s.to, place: null, act: 'sleep' } as typeof s : s }
+export function npcAt(g: GameState, id: string) { const keluar = Kel.jadwal(g, id); if (keluar) return keluar as (typeof C.npcs)[number]['schedule'][number]; const n = C.npcs.find(x => x.id === id)!, h = hour(g.minutes), s = n.schedule.find(s => h >= s.from && h < s.to)!; return n.cond && !check(g, n.cond) ? { from: s.from, to: s.to, place: null, act: 'sleep' } as typeof s : s }
 export interface Talk { id: string; tree: Dialogue }
 export function pickDialogue(g: GameState, npc: string): Talk {
   const job = npc === 'dinur' ? B.waiting(g) : null; if (job) return { id: 'agenda', tree: B.talk(g, job) }
-  const best = [...Object.entries(C.dialogues), ...T2.pribadi(npc)].filter(([id, d]) => d.npc === npc && !(d.once && g.seen.includes(id)) && (!d.cond || check(g, d.cond))).sort((a, b) => (b[1].priority ?? 0) - (a[1].priority ?? 0))[0]
+  const best = [...Object.entries(C.dialogues), ...T2.pribadi(npc, g.place)].filter(([id, d]) => d.npc === npc && !(d.once && g.seen.includes(id)) && (!d.cond || check(g, d.cond))).sort((a, b) => (b[1].priority ?? 0) - (a[1].priority ?? 0))[0]
   if (best) return { id: best[0], tree: T2.susun(g, best[1]) }
   const n = g.npcs[npc], pool = (C.smalltalk[npc] ?? []).filter(s => !s.cond || check(g, s.cond)); let fresh = pool.filter(s => !n.heard.includes(s.t)); if (!fresh.length) { n.heard = n.heard.slice(-1); fresh = pool.filter(s => !n.heard.includes(s.t)) }
   const special = fresh.filter(s => s.cond), from = special.length ? special : fresh, pesta = obrolan(), kini = `tema:${npc}:${day(g.minutes)}`, s = pesta.length && !g.claimed[kini] ? { t: pesta[Math.floor(hashRoll(g.seed, kini) * pesta.length)], mood: 'happy' } : from[Math.floor(roll(g) * from.length)] ?? pool[0]; if (pesta.length && !g.claimed[kini]) g.claimed[kini] = true; else n.heard.push(s.t)
@@ -340,7 +343,7 @@ export function pickDialogue(g: GameState, npc: string): Talk {
 }
 /** A mini-game from a longer story: half the effort of real work, and it decides how the story goes on. */
 export function finishCase(g: GameState, id: string, a: Answer): Result { const r = grade(C.challenges[id], a); g.needs.energy = clamp(g.needs.energy - 4); pass(g, 25); addSkill(g, 'komunikasi', r.quality >= 60 ? 10 : 4); if (r.quality >= 60) addXp(g, 12); X.played(g, r.quality); update(g); return r }
-export function finishDialogue(g: GameState, npc: string | undefined, id: string) { if (id !== 'small' && id !== 'agenda' && id !== 'woe' && !g.seen.includes(id)) g.seen.push(id); if (id.startsWith('s_')) setFlag(g, id); if (npc && g.npcs[npc]) { const n = g.npcs[npc]; n.met = true; if (g.minutes - n.lastChat > 240) { addRel(g, npc, 1); n.lastChat = g.minutes } } pass(g, 10); update(g) }
+export function finishDialogue(g: GameState, npc: string | undefined, id: string) { if (id !== 'small' && id !== 'agenda' && id !== 'woe' && !g.seen.includes(id)) g.seen.push(id); if (id.startsWith('s_')) setFlag(g, id); if (npc && g.npcs[npc]) { Kel.bertemu(g, npc); const n = g.npcs[npc]; n.met = true; if (g.minutes - n.lastChat > 240) { addRel(g, npc, 1); n.lastChat = g.minutes } } pass(g, 10); update(g) }
 
 // ---------------------------------------------------------------- time
 /** Advance the clock. Large jumps are split so nothing scheduled in between is skipped. */
@@ -358,12 +361,12 @@ function newDay(g: GameState) {
   const d = day(g.minutes); g.weather = 'clear'
   if (rentDay(g, d) && !g.claimed['$rent:' + d]) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { g.stats.debt = (g.stats.debt ?? 0) + r.amount; X.late(g); message(g, kosHouse(g).mom.name, `Sewanya belum masuk, ya. Ibu tunggu paling lama ${X.daysLeft(g)} hari lagi.`) } } }
   for (const [id, until] of Object.entries(g.subs)) if (g.minutes >= until) { if (ledger(g, `sub:${id}:${d}`, `${itemDef(id).name} (perpanjangan)`, -itemDef(id).price)) g.subs[id] = until + C.economy.subscriptionDays * DAY; else { delete g.subs[id]; toast(g, `${itemDef(id).name} berhenti karena saldo kurang`, 'warn') } }
-  Z.newDay(g); B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); A.newDay(g); W.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
-  if (X.nextRent(g) - d === 2 && !g.stats.debt && 'class_done' in g.flags && hashRoll(g.seed, 'awal' + d) < 0.5) X.plan(g, 'sewa_awal', 8)
+  Z.newDay(g); B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); A.newDay(g); W.newDay(g); Rmh.newDay(g); Kel.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
+  if (g.kos.rent > 0 && X.nextRent(g) - d === 2 && !g.stats.debt && 'class_done' in g.flags && hashRoll(g.seed, 'awal' + d) < 0.5) X.plan(g, 'sewa_awal', 8)
   if (g.lastEventDay < d && roll(g) < 0.6) { g.lastEventDay = d; const e = pickWeighted(g, C.events.filter(x => check(g, x.cond))); if (e) { apply(g, e.effects); message(g, e.title, e.text) } }
 }
 /** Rent falls due every so many days, counted from the day you moved in. */
-export const rentDay = (g: GameState, d: number) => { const f = g.kos.from ?? 1; return d > f && (d - f) % g.kos.every === 0 }
+export const rentDay = (g: GameState, d: number) => { const f = g.kos.from ?? 1; return g.kos.rent > 0 && d > f && (d - f) % g.kos.every === 0 }
 /** Small real-time tick from the game loop. */
 export function tick(g: GameState, mins: number) { if (g.over) return; pass(g, mins); if ((g.stats.debt ?? 0) > 0 && g.money >= g.stats.debt + 50000) X.pay(g, 'bayar'); X.evict(g); if (!g.over) { Z.tick(g); W.tick(g) } update(g) }
 
@@ -383,7 +386,7 @@ export function update(g: GameState) {
       if (s.step >= q.steps.length) { s.done = true; changed = true; if (once(g, 'quest:' + q.id)) { reward(g, { key: 'quest:' + q.id, kind: 'quest', icon: 'check', label: 'Misi selesai', name: q.title, note: gains(q.effects) || undefined }); apply(g, q.effects) } }
     }
   }
-  T.advance(g); T.update(g); A.update(g)
+  Kel.step(g); T.advance(g); T.update(g); A.update(g)
   for (const a of C.areas) if (a.open && !a.soon && !(`area_${a.id}` in g.flags) && check(g, a.open)) { setFlag(g, 'area_' + a.id); reward(g, { key: 'area:' + a.id, kind: 'area', icon: a.icon, label: 'Kawasan terbuka', name: a.name, note: a.does.slice(0, 2).join(', '), id: a.id }); message(g, 'Raka', `${a.name} sekarang bisa kamu datangi! Buka peta dari pojok layar, atau lewat halte.`) }
   for (const [id, name, ok] of ACH) if (!g.achievements.includes(id) && ok(g)) { g.achievements.push(id); reward(g, { key: 'badge:' + id, kind: 'badge', icon: 'trophy', label: 'Pencapaian', name }) }
 }
