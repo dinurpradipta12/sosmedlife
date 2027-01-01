@@ -39,6 +39,6 @@ export function lem(g: THREE.BufferGeometry) {
   const ix = g.index; out.setIndex(new THREE.BufferAttribute(ix ? Uint32Array.from(ix.array, i => at[i]) : at, 1)); return out
 }
 /** Run a builder on its own and get one merged geometry back. */
-function bake(f: () => void) { const keep = bins, km = M; bins = [[]]; M = new M4(); f(); const g = lem(mergeGeometries(bins.flat())!); bins = keep; M = km; return g }
+function bake(f: () => void) { const keep = bins, km = M; bins = [[]]; M = new M4(); f(); const g = mergeGeometries(bins.flat())!; bins = keep; M = km; return g }
 const allBins = () => bins, matrix = () => M, reseed = (n: number) => { seed = n }
 export { R, rr, pick, chance, V3, M4, put, T, box, slab, cyl, ball, dome, cone, hip, gable, ring, at, LEAF, GLASS, WARM, TRIM, awning, ICON, bake, allBins, matrix, cache, reseed }
