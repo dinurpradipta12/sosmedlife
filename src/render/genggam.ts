@@ -1,5 +1,6 @@
 /** Two hands holding a phone, drawn once as a picture that lies over the real, usable phone. One unit is the height of the phone. */
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Look } from '../core/schema'
 import { matte } from './assets'
 import { SKINS } from './character'
@@ -28,16 +29,23 @@ function kulitan(R: Ruas[], lo: V, hi: V, s: number) {
   for (let k = 1; k < n[2] - 1; k++) for (let j = 1; j < n[1] - 1; j++) for (let i = 1; i < n[0] - 1; i++) { const u = f[at(i, j, k)] < 0; if (u !== f[at(i + 1, j, k)] < 0) sisi(id[at(i, j - 1, k - 1)], id[at(i, j, k - 1)], id[at(i, j - 1, k)], id[at(i, j, k)], !u); if (u !== f[at(i, j + 1, k)] < 0) sisi(id[at(i - 1, j, k - 1)], id[at(i, j, k - 1)], id[at(i - 1, j, k)], id[at(i, j, k)], u); if (u !== f[at(i, j, k + 1)] < 0) sisi(id[at(i - 1, j - 1, k)], id[at(i, j - 1, k)], id[at(i - 1, j, k)], id[at(i, j, k)], !u) }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g
 }
-/** A chibi right hand: a round palm behind the corner, four short fingers round the edge, a plump thumb on the glass. x = 0 is the edge of the phone, z = 0 its glass; the left hand is its mirror image. */
+/** A chubby chibi right hand: a big round palm on a thick little arm, four stubby fingers round the edge, a short fat thumb on the glass. x = 0 is the edge of the phone, z = 0 its glass; the left hand is its mirror image. */
 const BADAN: Ruas[] = [
-  { a: [0.02, -0.15, -0.08], b: [0.036, -0.245, -0.055], r: 0.066, r2: 0.066, k: 0.05 }, { a: [0.05, -0.25, -0.045], b: [0.15, -0.45, -0.02], r: 0.055, r2: 0.05, k: 0.06 },
-  ...[0.034, 0.05, 0.05, 0.04].map((x, i): Ruas => ({ a: [-0.05, 0.05 - i * 0.063, -0.085], b: [x, 0.04 - i * 0.063, -0.05], r: 0.035, r2: [0.034, 0.0365, 0.036, 0.034][i], k: i ? 0.01 : 0.03 })),
-  { a: [0.05, -0.245, -0.012], b: [0.034, -0.19, 0.022], r: 0.054, r2: 0.041, k: 0.045 }, { a: [0.034, -0.19, 0.022], b: [-0.03, -0.122, 0.036], r: 0.037, r2: 0.04, k: 0.022 }]
-const tangan = (kulit: string, baju: string) => bake(() => {
-  const gelap = '#' + new THREE.Color(baju).multiplyScalar(0.82).getHexString()
-  put('hp_tangan', () => kulitan(BADAN, [-0.11, -0.5, -0.15], [0.23, 0.11, 0.1], 0.006), kulit, T(0, 0, 0))
-  lengan('hp_manset', [[0.112, -0.372, -0.03], [0.13, -0.41, -0.024], [0.148, -0.448, -0.018]], [0.072, 0.079, 0.079], gelap); bola(0.112, -0.372, -0.03, 0.072, 0.022, 0.072, gelap, 0.44); bola(0.148, -0.448, -0.018, 0.079, 0.018, 0.079, gelap, 0.44); lengan('hp_baju', [[0.14, -0.43, -0.02], [0.25, -0.67, 0.0], [0.37, -0.96, 0.04]], [0.074, 0.108, 0.138], baju)
-})
+  { a: [0.05, -0.185, -0.03], b: [0.072, -0.24, -0.022], r: 0.097, r2: 0.105, k: 0.06 }, { a: [0.122, -0.37, -0.045], b: [0.185, -0.49, -0.033], r: 0.09, r2: 0.1, k: 0.02 },
+  ...[0.034, 0.053, 0.058, 0.055].map((x, i): Ruas => ({ a: [-0.05, 0.072 - i * 0.062, -0.085], b: [x, 0.06 - i * 0.06, -0.05], r: 0.042, r2: [0.04, 0.043, 0.043, 0.041][i], k: i ? 0.008 : 0.03 })),
+  { a: [0.04, -0.18, 0.03], b: [-0.03, -0.132, 0.044], r: 0.058, r2: 0.054, k: 0.022 }]
+/** Skin that blushes where things meet and at the tips. */
+function rona(g: THREE.BufferGeometry, kulit: string) {
+  const o = g.toNonIndexed(), p = o.getAttribute('position'), n = o.getAttribute('normal'), a = new Float32Array(p.count * 3), asal = new THREE.Color(kulit), dasar = asal.clone().lerp(new THREE.Color('#fff2e6'), 0.2 * asal.getHSL({ h: 0, s: 0, l: 0 }).l ** 2), merah = dasar.clone().lerp(new THREE.Color('#f2705c'), 0.42), c = new THREE.Color(), dekat = (x: number, y: number, z: number, q: V, r: number) => Math.max(0, 1 - Math.hypot(x - q[0], y - q[1], z - q[2]) / r)
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), d = 0.02, cekung = Math.max(0, Math.min(1, (d - jarak(BADAN, x + n.getX(i) * d, y + n.getY(i) * d, z + n.getZ(i) * d)) / d * 2.2)), bawah = Math.max(0, n.getX(i) * -0.3 - n.getY(i) * 0.5), pipi = dekat(x, y, z, [-0.036, -0.125, 0.085], 0.065) * 0.6 + dekat(x, y, z, [0.085, -0.235, 0.09], 0.075) * 0.4 + [0, 1, 2, 3].reduce((m, k) => Math.max(m, dekat(x, y, z, [0.085, 0.03 - k * 0.06, -0.03], 0.045)), 0) * 0.5
+    c.copy(dasar).lerp(merah, Math.min(1, cekung + bawah * 0.45 + pipi)); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b } o.setAttribute('color', new THREE.BufferAttribute(a, 3)); return o
+}
+let polos: THREE.BufferGeometry | null = null
+const tangan = (kulit: string, baju: string) => {
+  const gelap = '#' + new THREE.Color(baju).multiplyScalar(0.82).getHexString(); polos ??= kulitan(BADAN, [-0.12, -0.6, -0.16], [0.33, 0.13, 0.13], 0.0065)
+  const lengannya = bake(() => { lengan('hp_manset', [[0.158, -0.45, -0.036], [0.176, -0.487, -0.032], [0.197, -0.525, -0.028]], [0.112, 0.121, 0.12], gelap); bola(0.158, -0.45, -0.036, 0.112, 0.026, 0.112, gelap, 0.49); bola(0.197, -0.525, -0.028, 0.12, 0.024, 0.12, gelap, 0.49); lengan('hp_baju', [[0.185, -0.505, -0.03], [0.28, -0.72, 0.0], [0.38, -0.98, 0.04]], [0.113, 0.145, 0.165], baju) })
+  return mergeGeometries([rona(polos, kulit), lengannya])!
+}
 /** Mirrored, with every triangle turned the right way round again. */
 const cermin = (g: THREE.BufferGeometry) => { const m = (g.index ? g.toNonIndexed() : g.clone()).scale(-1, 1, 1); for (const n of ['position', 'normal', 'color']) { const a = m.getAttribute(n); if (!a) continue; for (let i = 0; i < a.count; i += 3) { const t = [a.getX(i + 1), a.getY(i + 1), a.getZ(i + 1)] as const; a.setXYZ(i + 1, a.getX(i + 2), a.getY(i + 2), a.getZ(i + 2)); a.setXYZ(i + 2, ...t) } } return m }
 const kept = new Map<string, Promise<string>>()
