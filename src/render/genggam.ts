@@ -33,11 +33,11 @@ function kulitan(R: Ruas[], lo: V, hi: V, s: number) {
 const BADAN: Ruas[] = [
   { a: [0.05, -0.185, -0.03], b: [0.072, -0.24, -0.022], r: 0.097, r2: 0.105, k: 0.06 }, { a: [0.122, -0.37, -0.045], b: [0.185, -0.49, -0.033], r: 0.09, r2: 0.1, k: 0.02 },
   ...[0.034, 0.053, 0.058, 0.055].map((x, i): Ruas => ({ a: [-0.05, 0.072 - i * 0.062, -0.085], b: [x, 0.06 - i * 0.06, -0.05], r: 0.042, r2: [0.04, 0.043, 0.043, 0.041][i], k: i ? 0.008 : 0.03 })),
-  { a: [0.04, -0.18, 0.03], b: [-0.03, -0.132, 0.044], r: 0.058, r2: 0.054, k: 0.022 }]
+  { a: [0.056, -0.185, 0.03], b: [0.008, -0.128, 0.044], r: 0.058, r2: 0.051, k: 0.022 }]
 /** Skin that blushes where things meet and at the tips. */
 function rona(g: THREE.BufferGeometry, kulit: string) {
   const o = g.toNonIndexed(), p = o.getAttribute('position'), n = o.getAttribute('normal'), a = new Float32Array(p.count * 3), asal = new THREE.Color(kulit), dasar = asal.clone().lerp(new THREE.Color('#fff2e6'), 0.2 * asal.getHSL({ h: 0, s: 0, l: 0 }).l ** 2), merah = dasar.clone().lerp(new THREE.Color('#f2705c'), 0.42), c = new THREE.Color(), dekat = (x: number, y: number, z: number, q: V, r: number) => Math.max(0, 1 - Math.hypot(x - q[0], y - q[1], z - q[2]) / r)
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), d = 0.02, cekung = Math.max(0, Math.min(1, (d - jarak(BADAN, x + n.getX(i) * d, y + n.getY(i) * d, z + n.getZ(i) * d)) / d * 2.2)), bawah = Math.max(0, n.getX(i) * -0.3 - n.getY(i) * 0.5), pipi = dekat(x, y, z, [-0.036, -0.125, 0.085], 0.065) * 0.6 + dekat(x, y, z, [0.085, -0.235, 0.09], 0.075) * 0.4 + [0, 1, 2, 3].reduce((m, k) => Math.max(m, dekat(x, y, z, [0.085, 0.03 - k * 0.06, -0.03], 0.045)), 0) * 0.5
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), d = 0.02, cekung = Math.max(0, Math.min(1, (d - jarak(BADAN, x + n.getX(i) * d, y + n.getY(i) * d, z + n.getZ(i) * d)) / d * 2.2)), bawah = Math.max(0, n.getX(i) * -0.3 - n.getY(i) * 0.5), pipi = dekat(x, y, z, [0.002, -0.122, 0.085], 0.065) * 0.6 + dekat(x, y, z, [0.085, -0.235, 0.09], 0.075) * 0.4 + [0, 1, 2, 3].reduce((m, k) => Math.max(m, dekat(x, y, z, [0.085, 0.03 - k * 0.06, -0.03], 0.045)), 0) * 0.5
     c.copy(dasar).lerp(merah, Math.min(1, cekung + bawah * 0.45 + pipi)); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b } o.setAttribute('color', new THREE.BufferAttribute(a, 3)); return o
 }
 let polos: THREE.BufferGeometry | null = null
