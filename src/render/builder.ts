@@ -68,6 +68,8 @@ export class Builder {
     for (const [dx, dz] of RING) { const t = R.tidy(g, k, { ...base, x: base.x + dx, z: base.z + dz }); if (!R.problem(g, k, t)) { this.at = t; this.commit(); return } } this.tell('Tidak muat kalau diputar di sini'); play('warn')
   }
   nudge(dx: number, dz: number) { const k = this.key, p = this.at; if (!k || !p) return; this.at = R.kindOf(k) === 'wall' ? R.tidy(this.g, k, { ...p, ...(p.wall === 'e' || p.wall === 'w' ? { z: p.z + dx } : { x: p.x + dx }), y: (p.y ?? 0) - dz }) : R.tidy(this.g, k, { ...p, x: p.x + dx, z: p.z + dz }); this.commit() }
+  /** Moved by the player's own hands instead of a finger: the lifted copy simply follows. */
+  bawa(x: number, z: number, r: number, y: number) { this.plate.removeFromParent(); this.ghost.position.set(x, this.ghost.position.y + (y - this.ghost.position.y) * 0.2, z); this.rot += Math.atan2(Math.sin(rad(r) - this.rot), Math.cos(rad(r) - this.rot)) * 0.3; this.ghost.rotation.y = this.rot }
   update(dt: number) {
     if (!this.on || !this.key || !this.at || !this.ghost.children.length) return; const k = 1 - Math.exp(-dt * 18), p = this.at, wall = R.kindOf(this.key) === 'wall', y0 = this.g.room.at[this.key]?.y ?? 0; this.lift += ((this.held && !wall ? 0.12 : 0) - this.lift) * k
     this.ghost.position.x += (p.x - this.ghost.position.x) * k; this.ghost.position.z += (p.z - this.ghost.position.z) * k; const ty = wall ? (p.y ?? 0) - (this.ghost.children[0].userData.y as number) : this.lift; void y0; this.ghost.position.y += (ty - this.ghost.position.y) * (wall ? k : 1)

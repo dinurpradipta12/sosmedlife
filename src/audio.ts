@@ -143,6 +143,9 @@ function schedule() {
 /** Test hook. */
 export const graph = () => ({ ctx, out: out as AudioNode, sprite: !!sprite, now, deck: !!deck, loops: [...loops].map(([k, l]) => [k, +l.v.toFixed(2), !!l.s] as const) })
 
+/** A short tune on the piano or the guitar, one of a few written for this game. Returns how long it lasts. */
+const LAGU = [[60, 64, 67, 72, 71, 67, 64, 67, 69, 65, 62, 65, 64, 60], [67, 69, 71, 74, 71, 69, 67, 64, 62, 64, 67, 69, 67], [62, 66, 69, 74, 73, 69, 66, 69, 71, 67, 64, 67, 66, 62]]
+export function mainkan(k: 'piano' | 'gitar'): number { const l = LAGU[Math.floor(Math.random() * LAGU.length)], j = k === 'piano' ? 0.27 : 0.31, all = [...l, ...l.slice(0, 7), l[0] + 12]; if (ctx) { const t = ctx.currentTime + 0.9; all.forEach((n, i) => { note(t + i * j, n, k === 'piano' ? 0.9 : 0.7, 0.3, k === 'piano' ? 'triangle' : 'sawtooth', sfx, k === 'piano' ? 2600 : 1300); if (i % 4 === 0) { note(t + i * j, n - 12, 1.3, 0.2, 'triangle', sfx, 1400); note(t + i * j + j * 2, n - 5, 0.9, 0.12, 'triangle', sfx, 1400) } }) } return all.length * j + 1.3 }
 /** The sound of being under way, until the returned function is called: an engine that hums, tyres and wind, or footsteps. */
 export function mesin(k: 'kaki' | 'dibonceng' | 'penumpang' | 'sepeda' | 'motor' | 'mobil'): () => void {
   if (!ctx) return () => {}; if (k === 'kaki') { let i = 0; const t = setInterval(() => clip((['tanah1', 'tanah2', 'tanah3'] as const)[i++ % 3], 0.5), 340); return () => clearInterval(t) }

@@ -26,7 +26,7 @@ export const say = (t: string) => { set({ note: t }); clearTimeout(noteT); noteT
 const send = (m: unknown) => { if (ws?.readyState === 1) { ws.send(JSON.stringify(m)); return true } return false }
 const card = <T extends Card>(p: T): T => { const l = lookZ.safeParse(p.look); return { ...p, name: String(p.name).slice(0, 18), look: l.success ? l.data : (C.looks.player_f as Look) } }
 const toast = (t: string, kind: 'good' | 'info' = 'info') => useStore.getState().mut(g => E.toast(g, t, kind))
-const where = () => { const g = useStore.getState().g, r = useRoom.getState(); return { place: g?.place ?? '', room: r.place === g?.place ? r.n : 0 } }
+const where = () => { const g = useStore.getState().g, r = useRoom.getState(); return { place: g?.place === 'lahan' ? 'room' : g?.place ?? '', room: r.place === g?.place ? r.n : 0 } }
 const mine = () => { const g = useStore.getState().g!; return { name: g.name.split(' ')[0], look: g.look, level: g.level } }
 /** Is this chat on screen right now? */
 const reading = (code: string) => { const s = useStore.getState(); return get().open === code && (s.panel === 'phone' ? s.tab === 'whensapp' : s.panel === 'computer') && !document.hidden }

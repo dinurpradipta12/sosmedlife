@@ -4,6 +4,7 @@ import * as E from './engine'
 import * as U from './rumah'
 import { buildGrid, findPath, footprint, isFree, nearestFree, type Grid, type P2 } from './nav'
 import { hias } from './tema'
+import * as Lhn from './lahan'
 import type { Environment, KosPlan, Spot } from './schema'
 export type Side = 'n' | 'e' | 's' | 'w'
 export interface Piece { x: number; z: number; r: number; y?: number; wall?: Side }
@@ -47,13 +48,15 @@ let hall: (Environment & { solids: Solid[]; plan: KosPlan; house: string }) | nu
 /** The living room every house shares, built with the same walls and terrace as the rooms. */
 export function lounge() { if (hall) return hall; const e = C.environments.bersama, plan: KosPlan = { size: e.size, yaw: e.camera.yaw, floor: e.floor, pattern: 'herring', walls: 'bata', next: false, door: ['e', 2.3], windows: [], zone: { rect: [-5.5, -3.5, -3.3, 3.5], name: 'Teras', pattern: 'dek', open: ['w', 'n', 's'], glass: false, gap: ['x', -0.2, 2.4] }, place: {}, extra: [], spots: [] }; return (hall = { ...e, plan, house: 'bersama', solids: partition(plan.zone!, plan.size).map(s => [s.at, (s.a + s.b) / 2, T, (s.b - s.a) / 2] as Solid) }) }
 /** Any place, ready to walk in. */
-export const placeEnv = (g: E.GameState): Environment => (g.place === 'room' ? env(g) : g.place === 'bersama' ? lounge() : hias(g.place, C.environments[g.place]))
+export const placeEnv = (g: E.GameState): Environment => (g.place === 'room' ? env(g) : g.place === 'bersama' ? lounge() : g.place === 'lahan' ? Lhn.env(g) : hias(g.place, C.environments[g.place]))
 const base = (g: E.GameState): Shell => { if (g.kos.id !== 'rumah' || !g.rumah) return shell(g.kos.id); const k = U.kunci(g); return shells.get(k) ?? susun(U.house(g), k) }
 export const sizeOf = (g: E.GameState) => base(g).size
 /** The part of a side that is railing or hidden behind a closed corner: nothing can hang there. */
 function bare(s: Shell, side: Side): [number, number][] {
   const out: [number, number][] = [], z = s.plan.zone, b = s.plan.block?.rect; if (z?.open.includes(side)) out.push(side === 'n' || side === 's' ? [z.rect[0], z.rect[2]] : [z.rect[1], z.rect[3]]); if (b && side === 'n') out.push([b[0], b[2]]); if (b && side === 'e') out.push([b[1], b[3]]); for (const q of s.plan.petak?.pagar ?? []) if (q.side === side) out.push([q.a, q.b]); return out
 }
+/** How tall a piece of furniture is. */
+export const tinggi = (g: E.GameState, key: string) => PROPS[propOf(g, key)][4]
 export const itemOf = (key: string) => key.split('#')[0]
 const isRole = (k: string) => k === 'desk' || k === 'bed'
 /** The model behind a layout key. */

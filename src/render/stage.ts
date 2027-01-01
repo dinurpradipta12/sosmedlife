@@ -29,6 +29,7 @@ import * as Kdr from '../core/kendaraan'
 import * as Jln from '../core/perjalanan'
 import * as R from '../core/room'
 import { Builder } from './builder'
+import { Lahan } from './lahan'
 import { bingkai, FOV, Meja, type Kotak, type Sikap } from './meja'
 import { momen } from '../core/cerita'
 import { useWfc } from '../wfc'
@@ -57,7 +58,7 @@ const KAIN = ['#e9d9c3', '#f0c35a', '#e9803a', '#c4574a', '#e8a3a3', '#b094ae', 
 export class Stage {
   scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>(); /** Where the touch stick points, -1 to 1 each way. Pushed to the edge it runs. */ pad = { x: 0, z: 0 }
   cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
-  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lens = new Lens(this); pets = new Pets(this.scene); crowd = new Crowd(this.scene); boards = new Boards(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
+  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lahan = new Lahan(this); lens = new Lens(this); pets = new Pets(this.scene); crowd = new Crowd(this.scene); boards = new Boards(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
   onReady: (() => void) | null = null
   constructor() {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -0.0012; this.sun.shadow.normalBias = 0.03; this.scene.add(this.sun, this.sun.target, this.sky, ...this.lamps, this.player.c.group)
@@ -121,9 +122,9 @@ export class Stage {
     this.kabut()
   }
   // ------------------------------------------------------------ player commands
-  cancel() { const p = this.player; if (this.lifting) return; this.bangun(); p.aim = null; p.path = []; p.steps = []; this.bowl?.removeFromParent(); this.bowl = null; if (p.idle !== 'idle' && !p.seated) p.idle = 'idle' }
+  cancel() { const p = this.player; if (this.lifting) return; if (this.bebas) this.tatapLangit(false); this.bangun(); p.aim = null; p.path = []; p.steps = []; this.bowl?.removeFromParent(); this.bowl = null; if (p.idle !== 'idle' && !p.seated) p.idle = 'idle' }
   walkTo(x: number, z: number, then?: () => void) {
-    if (this.lifting) return
+    if (this.lifting || this.lahan.peg?.cara === 'dorong') return
     const p = this.player; this.cancel(); const go = () => { const path = this.route(p, [x, z]); p.path = path; const far = path.reduce((a, q, i) => a + Math.hypot(q[0] - (i ? path[i - 1][0] : p.pos.x), q[1] - (i ? path[i - 1][1] : p.pos.z)), 0); p.speed = far > 3.4 ? RUN : WALK }
     if (p.seated) p.steps.push(...this.standSteps(p)); p.steps.push(() => { go(); return true }, () => !p.path.length); if (then) p.steps.push(() => { then(); return true })
   }
@@ -191,7 +192,7 @@ export class Stage {
   leave(s: Spot) { const st = useStore.getState(); play('pintu'); setTimeout(() => play('tutup'), 620); st.set({ fade: C.environments[s.exit!.to].name }); setTimeout(() => { this.pendingSpawn = s.exit!.spot; st.mut(g => { g.place = s.exit!.to; E.pass(g, 5); E.update(g) }); this.arrive(s.exit!.to) }, 380) }
   /** Ride to another part of town. */
   /** Straight home from anywhere: on foot from next door, by ride from farther away. */
-  pulang() { const st = useStore.getState(), from = st.g!.place; if (from === 'room' || this.lifting || st.fade) return; this.cancel(); st.set({ menu: null }); this.berangkat('room', ['gang', 'bersama', 'cafe'].includes(from) ? 5 : 15) }
+  pulang() { const st = useStore.getState(), from = st.g!.place; if (from === 'room' || this.lifting || st.fade) return; this.cancel(); st.set({ menu: null }); this.berangkat('room', ['gang', 'bersama', 'cafe', 'lahan'].includes(from) ? 5 : 15) }
   /** Off to another part of town. With your own vehicle you simply go; otherwise, or when asked, choose how first. */
   berangkat(ke: string, menit?: number, moda?: Jln.Moda | 'pilih') {
     const st = useStore.getState(), g = st.g!, m = menit ?? C.areas.find(x => x.id === ke)?.minutes ?? 10; if (g.place === ke || st.fade || this.lifting) return
@@ -361,13 +362,15 @@ export class Stage {
     // keyboard: camera-relative
     const kx = this.pad.x + (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0), kz = this.pad.z + (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0)
     if ((kx || kz) && (!busy(st) || (this.film && st.panel === 'sinema')) && !this.lifting) {
-      if (p.seated) { if (!p.steps.length) p.steps.push(...this.standSteps(p)) }
-      else if (!p.steps.length || p.path.length) { this.cancel(); if (st.menu) st.set({ menu: null }); const y = this.cam.yaw, dx = kx * Math.cos(y) + kz * Math.sin(y), dz = -kx * Math.sin(y) + kz * Math.cos(y), l = Math.hypot(dx, dz), run = this.keys.has('shift') || Math.hypot(this.pad.x, this.pad.z) > 0.88, sp = (run ? RUN : 1.7) * dt; p.rot += wrap(Math.atan2(dx, dz) - p.rot) * Math.min(1, dt * 12); const nx = p.pos.x + (dx / l) * sp, nz = p.pos.z + (dz / l) * sp; if (isFree(this.grid, nx, nz)) { p.pos.x = nx; p.pos.z = nz } else if (isFree(this.grid, nx, p.pos.z)) p.pos.x = nx; else if (isFree(this.grid, p.pos.x, nz)) p.pos.z = nz; p.c.play(run ? 'run' : 'walk', 0.15, run ? 1.25 : 1.6); this.stepT = 0.12 }
+      if (this.bebas) this.tatapLangit(false); const kaki = this.lahan.peg?.grid ?? this.grid
+      if (this.lahan.peg?.cara === 'dorong') { const y = this.cam.yaw, dx = kx * Math.cos(y) + kz * Math.sin(y), dz = -kx * Math.sin(y) + kz * Math.cos(y), l = Math.hypot(dx, dz); this.lahan.geser(dx / l, dz / l, dt); this.stepT = 0.12 }
+      else if (p.seated) { if (!p.steps.length) p.steps.push(...this.standSteps(p)) }
+      else if (!p.steps.length || p.path.length) { this.cancel(); if (st.menu) st.set({ menu: null }); const y = this.cam.yaw, dx = kx * Math.cos(y) + kz * Math.sin(y), dz = -kx * Math.sin(y) + kz * Math.cos(y), l = Math.hypot(dx, dz), run = !this.lahan.peg && (this.keys.has('shift') || Math.hypot(this.pad.x, this.pad.z) > 0.88), sp = (run ? RUN : 1.7) * dt; p.rot += wrap(Math.atan2(dx, dz) - p.rot) * Math.min(1, dt * 12); const nx = p.pos.x + (dx / l) * sp, nz = p.pos.z + (dz / l) * sp; if (isFree(kaki, nx, nz)) { p.pos.x = nx; p.pos.z = nz } else if (isFree(kaki, nx, p.pos.z)) p.pos.x = nx; else if (isFree(kaki, p.pos.x, nz)) p.pos.z = nz; p.c.play(run ? 'run' : 'walk', 0.15, run ? 1.25 : 1.6); this.stepT = 0.12 }
     } else if (this.stepT > 0) { this.stepT -= dt; if (this.stepT <= 0 && !p.path.length && !p.steps.length) p.c.play(p.idle) }
     if (!p.steps.length && !p.path.length && !p.seated && !st.talk && !this.santai && this.stepT <= 0 && p.idle !== 'scroll' && p.idle !== 'sleep') { p.idle = st.panel === 'phone' ? 'phone' : g.needs.energy < 18 ? 'exhausted' : 'idle'; if (p.c.current !== p.idle) p.c.play(p.idle, 0.3); p.mood = g.needs.energy < 22 ? 'sleepy' : g.needs.mood < 22 ? 'sad' : 'neutral' }
     // hands stay on the keyboard whatever the desk or body
     if (p.idle === 'typing' && p.seated && p.c.current === 'typing' && !p.steps.length) { const w = Math.sin(this.t * 13) * 0.006, v = Math.sin(this.t * 13 + 2.2) * 0.006, s = p.seated, r = rad(s.r), fx = Math.sin(r) * 0.29, fz = Math.cos(r) * 0.29, sx = Math.cos(r) * 0.095, sz = -Math.sin(r) * 0.095; p.c.handTargets = [new V(s.x + fx + sx, 0.63 + w, s.z + fz + sz), new V(s.x + fx - sx, 0.63 + v, s.z + fz - sz)] } else p.c.handTargets = this.diMeja(p)
-    this.drive(p, dt); if ((p.c.current === 'walk' || p.c.current === 'run') && (this.tread -= dt) <= 0) { const run = p.c.current === 'run', path = (this.env.paths ?? []).some(([a, b, c, d, w]) => { const l = Math.hypot(c - a, d - b) || 1, k = Math.max(0, Math.min(1, ((p.pos.x - a) * (c - a) + (p.pos.z - b) * (d - b)) / (l * l))); return Math.hypot(p.pos.x - a - (c - a) * k, p.pos.z - b - (d - b) * k) < w / 2 }); this.tread = run ? 0.27 : 0.4; footstep(this.env.indoor ? 'lantai' : this.env.ground || path ? 'tanah' : 'rumput', run) }
+    this.lahan.update(dt); this.drive(p, dt); if ((p.c.current === 'walk' || p.c.current === 'run') && (this.tread -= dt) <= 0) { const run = p.c.current === 'run', path = (this.env.paths ?? []).some(([a, b, c, d, w]) => { const l = Math.hypot(c - a, d - b) || 1, k = Math.max(0, Math.min(1, ((p.pos.x - a) * (c - a) + (p.pos.z - b) * (d - b)) / (l * l))); return Math.hypot(p.pos.x - a - (c - a) * k, p.pos.z - b - (d - b) * k) < w / 2 }); this.tread = run ? 0.27 : 0.4; footstep(this.env.indoor ? 'lantai' : this.env.ground || path ? 'tanah' : 'rumput', run) }
     langkah(dt, p.pos.x, p.pos.z, g.place); this.pets.update(dt, g, this.envId, this.grid, this.env, p.pos, p.rot); this.placeNpcs(false)
     this.boards.update(p.pos.x, p.pos.z); const hall = this.shared; this.crowd.update(dt, hall, this.envId === 'bersama', this.grid, p.pos, (x, z) => this.fy(x, z)); if (hall) { this.giveWay(); move(p.pos.x, p.pos.z, wrap(p.rot), this.santai?.kind ?? (p.seated ? 'seatedIdle' : st.panel === 'phone' ? 'phone' : 'idle')); p.c.talking = Date.now() - (useRoom.getState().said.me?.at ?? 0) < 1200 }
     for (const [id, n] of this.npcs) {
@@ -390,10 +393,14 @@ export class Stage {
   // ------------------------------------------------------------ looking up at the sky
   /** The player is watching the fireworks: the camera drops behind them and tilts up, and the clock stands still. */
   langit = false; private up = 0; kembang = new Kembang(); private tonton = 0
+  /** Stars, without any show: stays until the player has had enough. */
+  private bebas = false
+  tatapLangit(on: boolean) { this.bebas = on; this.langit = on; if (on && !this.santai && !this.player.seated) this.player.rot = Math.PI }
+  get gelapnya() { return this.dark }
   tatap(on: boolean) { this.langit = on; useAcara.setState({ langit: on }); if (on) for (const a of [...(this.santai ? [] : [this.player]), ...this.guests]) if (!a.seated && !a.path.length && !a.steps.length) a.rot = Math.PI }
   private sky3(dt: number) {
     const x = pertunjukan(), here = !!x && x.tempat === this.envId && !this.env.indoor, t = x ? (kini() - x.f) / 1000 : null; if (!this.kembang.group.parent) this.scene.add(this.kembang.group)
-    if (here && t! > -11 && t! < x.menit * 60 && this.tonton !== x.f && !busy(useStore.getState())) { this.tonton = x.f; this.tatap(true); const z = NONTON[this.envId], p = this.player; if (z && !p.seated && !this.santai && Math.abs(p.pos.z - z[1]) > 0.8) { const f = nearestFree(this.grid, (Math.random() - 0.5) * 2 * z[0], z[1]); this.walkTo(f[0], f[1]); p.steps.push(this.face(p, Math.PI)) } } if (this.langit && (!here || t! > x.menit * 60 + 3)) this.tatap(false)
+    if (here && t! > -11 && t! < x.menit * 60 && this.tonton !== x.f && !busy(useStore.getState())) { this.tonton = x.f; this.tatap(true); const z = NONTON[this.envId], p = this.player; if (z && !p.seated && !this.santai && Math.abs(p.pos.z - z[1]) > 0.8) { const f = nearestFree(this.grid, (Math.random() - 0.5) * 2 * z[0], z[1]); this.walkTo(f[0], f[1]); p.steps.push(this.face(p, Math.PI)) } } if (this.langit && !this.bebas && (!here || t! > x.menit * 60 + 3)) this.tatap(false)
     const n = this.env.indoor ? 0 : this.dark; this.kembang.group.position.set(this.player.pos.x * 0.7, 0, Math.max(-9, Math.min(4, this.player.pos.z - 0.7))); this.kembang.update(here ? t : null, x ? x.menit * 60 : 0, n, here ? 0.85 : 0); if (this.kembang.glow > 0.02) { this.sky.intensity += this.kembang.glow * 0.9; this.sky.color.lerp(this.kembang.tint, this.kembang.glow * 0.22) }
     const pekat = this.film ? 1 : this.up; if (pekat > 0 && !this.env.indoor) this.bg.lerp(new THREE.Color('#151a40'), pekat * 0.85 * this.dark); this.up += ((this.langit ? 1 : 0) - this.up) * (1 - Math.exp(-dt * 2.6)); if (this.up < 0.002 && !this.langit) this.up = 0
   }
@@ -480,7 +487,7 @@ export class Stage {
     if (st.tidur) { const n = 1 - (1 - d) * 0.42; this.sun.intensity *= n; this.sky.intensity *= n }
     const a = rad(-38 + (h - 12) * 5), roomy = !!this.env.up, t = roomy ? new V(this.player.pos.x, this.held3 ?? this.fy(this.player.pos.x, this.player.pos.z), this.player.pos.z) : inn ? new V(0, 0, 0) : this.player.pos; this.sun.position.set(t.x + Math.sin(a) * 7 + 2, 9 + t.y, t.z + 6); this.sun.target.position.set(t.x, t.y, t.z); const s = this.sun.shadow.camera, r = inn && !roomy ? 5 : 8.5; if (s.right !== r) { s.left = s.bottom = -r; s.right = s.top = r; s.far = 26; s.updateProjectionMatrix() }
     this.bg.set(this.envId === 'mall' ? '#efe2d3' : inn ? '#dcebc6' : '#bfe5ee').lerp(new THREE.Color('#f7c79c'), Math.min(1, dusk) * (inn ? 0.25 : 0.55)).lerp(new THREE.Color(inn ? '#4a4560' : '#3b426b'), 1 - d).multiplyScalar(rain === 1 ? 1 : 0.9); this.fog.color.copy(this.bg)
-    const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)/.test(p.prop ?? '')).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z)).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) * (st.tidur ? 0.06 : 1) })
+    const lk = this.envId === 'room' ? Object.keys(g.room.at).find(k => /^lamp_/.test(k)) : undefined, lampAt = lk ? g.room.at[lk] : null, on = 1 - d; const posts = this.env.placements.filter(p => /^lamp_(lantern|globe|double)|api_unggun/.test(p.prop ?? '')).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z)).slice(0, 2).map(p => [p.x, 1.9, p.z] as [number, number, number]), L: [number, number, number][] = this.envId === 'cafe' ? [[-1.75, 1.7, 0.35], [2.1, 1.7, 0.9]] : this.envId === 'mall' ? [[-3.4, 2, 0.6], [3.4, 2, 0.6]] : posts.length > 1 ? posts : [this.envId === 'room' ? [g.room.at.desk.x, 1.5, g.room.at.desk.z + 0.67] : [0.45, 1.5, -1.3], lampAt ? [lampAt.x, 1.2, lampAt.z + 0.1] : [1.2, 1.7, 0.6]]; this.lamps.forEach((l, i) => { l.position.set(...L[i]); l.intensity = on * (inn ? 5 : 9) * (st.tidur ? 0.06 : 1) })
   }
   dispose() { this.kembang.dispose(); this.world?.dispose(); this.player.c.dispose(); for (const n of this.npcs.values()) n.c.dispose(); this.npcs.clear() }
 }
