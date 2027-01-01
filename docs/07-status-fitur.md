@@ -25,7 +25,7 @@ Nama game: **Sosmed Life!** (Social Media Career Simulator), dulu Just Posting.
 
 - **Masalah berkelanjutan** (`src/core/kasus.ts`): pinjaman teman, klien kecewa, tagihan macet, atasan micromanage, akun diretas, salah unggah, dijiplak, algoritma berubah, laptop sekarat, Tante minta gratisan. Sewa menunggak lima hari berujung diusir dan game over
 - **Tujuh mini game adu cepat** (`src/core/adu.ts`, `src/ui/Adu.tsx`), juga di aplikasi Arkade
-- **Agensi** (`src/core/agensi.ts`, `src/ui/Agensi.tsx`): terbuka di Bab 3, modal Rp500.000. Rekrut, bagi proyek, briefing, gaji, sewa kantor, pembukuan, dan empat cerita tim
+- **Agensi** (`src/core/agensi.ts`, `src/ui/Agensi.tsx`): terbuka di Bab 3, modal Rp500.000, di laptop dan HP. Brand yang masuk bertambah mengikuti jumlah tim dan keahliannya. Tugas dibagi otomatis (bisa dimatikan), tim bekerja Senin sampai Sabtu jam 9 sampai 17, dan yang selesai langsung lanjut. Pemain punya "Mejamu": cek hasil, jawab pertanyaan tim, dan temui brand, 2 sampai 6 urusan sehari. Yang dibiarkan sehari selesai sendiri dengan hasil kurang baik. Rapat yang bagus menghasilkan klien tetap. Ditambah rekrut, briefing, gaji, sewa kantor, pembukuan, dan empat cerita tim
 - **Tanpa tamat** (`src/core/target.ts`): tiga target per minggu, Bab 3 sampai 10 terbuka lewat syarat pencapaian
 
 - **Laptop:** terbuka ke layar utama dengan ringkasan hari ini. Email (`src/core/surel.ts`), Papan Kerja dan Rencana Konten (`src/core/rencana.ts`), layarnya di `src/ui/Kerja.tsx`

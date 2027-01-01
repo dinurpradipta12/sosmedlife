@@ -291,8 +291,8 @@ export function finishLesson(g: GameState, id: string, a: Answer): Result {
   update(g); return r
 }
 export function gigsToday(g: GameState): string[] {
-  const d = day(g.minutes); if (g.gigs.day !== d) { const pool = C.tasks.filter(t => t.gig && t.client !== 'dinur').map(t => t.id); g.gigs = { day: d, ids: pool.map(id => [hashRoll(g.seed, `gig${d}${id}`), id] as const).sort((a, b) => a[0] - b[0]).slice(0, 2).map(x => x[1]) } }
-  return g.gigs.ids.slice(0, X.spreading(g) ? 1 : 2).filter(id => canAssign(g, id) && !g.tasks.some(t => t.def === id && day(t.assignedAt) === d))
+  const d = day(g.minutes); if (g.gigs.day !== d) { const pool = C.tasks.filter(t => t.gig && t.client !== 'dinur').map(t => t.id); g.gigs = { day: d, ids: pool.map(id => [hashRoll(g.seed, `gig${d}${id}`), id] as const).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]) } }
+  return g.gigs.ids.slice(0, X.spreading(g) ? 1 : g.agency ? 4 : 2).filter(id => canAssign(g, id) && !g.tasks.some(t => t.def === id && day(t.assignedAt) === d))
 }
 // ---------------------------------------------------------------- shop, room, clothes
 export type BuyResult = 'ok' | 'owned' | 'poor' | 'base'
@@ -350,7 +350,7 @@ export function finishDialogue(g: GameState, npc: string | undefined, id: string
 export function pass(g: GameState, mins: number, asleep = false) {
   let left = mins
   while (left > 0) {
-    const step = Math.min(left, 15), before = day(g.minutes), was = g.minutes; left -= step; g.minutes += step; Q.step(g, was)
+    const step = Math.min(left, 15), before = day(g.minutes), was = g.minutes; left -= step; g.minutes += step; Q.step(g, was); G.step(g, was)
     if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step * (k === 'hunger' && Q.menahan(g) ? 0.45 : 1)) / 60)
     else for (const k of ['mood', 'social']) g.needs[k] = clamp(g.needs[k] - 0.02 * step)
     for (const t of g.tasks) { if (t.status === 'client_review' && g.minutes >= t.readyAt) review(g, t); else if (t.status === 'evaluation' && g.minutes >= t.readyAt) evaluate(g, t) }

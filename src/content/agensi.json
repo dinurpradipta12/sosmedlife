@@ -72,7 +72,15 @@
   "Sekolah Pelangi",
   "Bengkel Maju",
   "Laundry Wangi",
-  "Studio Yoga Damai"
+  "Studio Yoga Damai",
+  "Kopi Lereng",
+  "Sabun Arunika",
+  "Hijab Nayanika",
+  "Ayam Bu Yati",
+  "Toko Mainan Kelinci",
+  "Travel Ombak",
+  "Apotek Segar",
+  "Kelas Gitar Rima"
  ],
  "works": [
   {
@@ -135,5 +143,481 @@
    "skill": "Data",
    "units": 5
   }
- ]
+ ],
+ "meja": {
+  "cek": {
+   "Desain": [
+    {
+     "t": "Posternya cantik. Tapi harga di poster Rp25.000, padahal di brief {klien} tertulis Rp20.000.",
+     "o": [
+      {
+       "t": "Betulkan harganya, lalu kirim",
+       "v": 2,
+       "r": "Untung ketahuan sebelum dicetak. Klien tidak perlu tahu betapa dekatnya tadi."
+      },
+      {
+       "t": "Kirim, nanti klien juga sadar",
+       "v": 0,
+       "r": "Klien sadar. Pelanggannya juga, di kasir."
+      },
+      {
+       "t": "Ganti seluruh konsepnya",
+       "v": 1,
+       "r": "Harganya benar, tapi {nama} lembur untuk hal yang sebenarnya sudah bagus."
+      }
+     ]
+    },
+    {
+     "t": "{nama} memakai lima jenis huruf. Katanya supaya ramai.",
+     "o": [
+      {
+       "t": "Kirim saja, seleranya begitu",
+       "v": 0,
+       "r": "Klien bertanya apakah ini poster atau surat ancaman."
+      },
+      {
+       "t": "Minta sisakan dua, judul dan isi",
+       "v": 2,
+       "r": "Sekarang mata tahu harus mulai dari mana."
+      },
+      {
+       "t": "Kamu kerjakan ulang sendiri",
+       "v": 1,
+       "r": "Rapi, tapi {nama} tidak belajar apa-apa."
+      }
+     ]
+    },
+    {
+     "t": "Teks putih di atas foto langit cerah. Di laptop terbaca, di HP hilang.",
+     "o": [
+      {
+       "t": "Perbesar logonya",
+       "v": 0,
+       "r": "Logonya jelas. Pesannya tetap hilang."
+      },
+      {
+       "t": "Gelapkan sedikit fotonya di belakang teks",
+       "v": 2,
+       "r": "Terbaca, juga di bawah matahari siang."
+      },
+      {
+       "t": "Kirim dengan catatan: terangkan layarnya",
+       "v": 0,
+       "r": "Klien tidak mau menulis itu di bawah poster."
+      }
+     ]
+    }
+   ],
+   "Menulis": [
+    {
+     "t": "Captionnya bagus, tapi ada kalimat \"nomor satu di Indonesia\". {klien} baru buka dua bulan.",
+     "o": [
+      {
+       "t": "Kirim, biar percaya diri",
+       "v": 0,
+       "r": "Ada yang bertanya sumbernya. Tidak ada sumbernya."
+      },
+      {
+       "t": "Ganti dengan hal nyata: dipanggang tiap jam lima pagi",
+       "v": 2,
+       "r": "Spesifik dan jujur. Klien menyimpan kalimat itu untuk spanduk."
+      },
+      {
+       "t": "Hapus kalimatnya",
+       "v": 1,
+       "r": "Aman. Sedikit datar."
+      }
+     ]
+    },
+    {
+     "t": "Naskahnya 400 kata untuk video 20 detik.",
+     "o": [
+      {
+       "t": "Minta bacanya dipercepat",
+       "v": 0,
+       "r": "Talentnya sesak napas di kata ke-90."
+      },
+      {
+       "t": "Potong jadi satu pesan, sisanya untuk video lain",
+       "v": 2,
+       "r": "Satu naskah jadi tiga ide konten."
+      },
+      {
+       "t": "Ubah jadi video dua menit",
+       "v": 1,
+       "r": "Jadi, walau tidak sesuai pesanan."
+      }
+     ]
+    },
+    {
+     "t": "{nama} salah menulis nama pemilik {klien}. Di semua caption.",
+     "o": [
+      {
+       "t": "Cari dan ganti semuanya, lalu cek satu per satu",
+       "v": 2,
+       "r": "Empat belas kali. Semua ketemu."
+      },
+      {
+       "t": "Kirim, cuma beda satu huruf",
+       "v": 0,
+       "r": "Bagi yang punya nama, satu huruf itu besar."
+      },
+      {
+       "t": "Hapus bagian namanya",
+       "v": 1,
+       "r": "Selamat, tapi pemiliknya bertanya kenapa dia hilang."
+      }
+     ]
+    }
+   ],
+   "Video": [
+    {
+     "t": "Videonya seru, tapi lagunya lagu terkenal tanpa izin.",
+     "o": [
+      {
+       "t": "Kirim, semua orang juga pakai",
+       "v": 0,
+       "r": "Videonya dibisukan dalam dua jam. Klien bertanya kenapa."
+      },
+      {
+       "t": "Ganti musik berlisensi, sesuaikan potongannya",
+       "v": 2,
+       "r": "Iramanya malah lebih pas."
+      },
+      {
+       "t": "Kirim tanpa musik sama sekali",
+       "v": 1,
+       "r": "Legal. Agak sepi."
+      }
+     ]
+    },
+    {
+     "t": "Produk {klien} baru muncul di detik ke-12. Videonya 15 detik.",
+     "o": [
+      {
+       "t": "Majukan ke dua detik pertama",
+       "v": 2,
+       "r": "Penonton langsung tahu ini soal apa."
+      },
+      {
+       "t": "Panjangkan jadi 40 detik",
+       "v": 0,
+       "r": "Produknya tetap di belakang, sekarang lebih jauh."
+      },
+      {
+       "t": "Tambah tulisan \"tunggu sampai akhir\"",
+       "v": 1,
+       "r": "Sebagian menunggu. Sebagian tidak."
+      }
+     ]
+    },
+    {
+     "t": "Di belakang talent kelihatan papan nama pesaing {klien}.",
+     "o": [
+      {
+       "t": "Kirim, kecil kok",
+       "v": 0,
+       "r": "Pesaingnya berterima kasih di kolom komentar."
+      },
+      {
+       "t": "Potong gambarnya lebih dekat",
+       "v": 2,
+       "r": "Wajahnya lebih jelas, pesaingnya hilang."
+      },
+      {
+       "t": "Syuting ulang semuanya",
+       "v": 1,
+       "r": "Bersih, tapi sehari habis."
+      }
+     ]
+    }
+   ],
+   "Data": [
+    {
+     "t": "Laporannya penuh grafik naik. Satu-satunya yang turun, penjualan, ada di halaman terakhir huruf kecil.",
+     "o": [
+      {
+       "t": "Pindahkan ke depan, tambah penyebab dan rencana",
+       "v": 2,
+       "r": "Klien tidak senang angkanya, tapi percaya orangnya."
+      },
+      {
+       "t": "Hapus saja bagian itu",
+       "v": 0,
+       "r": "Klien punya angka kasirnya sendiri."
+      },
+      {
+       "t": "Biarkan di belakang",
+       "v": 1,
+       "r": "Ditemukan juga, sambil mengernyit."
+      }
+     ]
+    },
+    {
+     "t": "{nama} menyimpulkan dari tujuh orang responden.",
+     "o": [
+      {
+       "t": "Tulis \"masyarakat Indonesia suka\"",
+       "v": 0,
+       "r": "Tujuh orang itu kaget mewakili satu negara."
+      },
+      {
+       "t": "Sebut sebagai temuan awal, tambah responden",
+       "v": 2,
+       "r": "Jujur soal batasnya. Kesimpulannya malah lebih kuat."
+      },
+      {
+       "t": "Buang risetnya",
+       "v": 1,
+       "r": "Aman, tapi petunjuk bagusnya ikut terbuang."
+      }
+     ]
+    },
+    {
+     "t": "Anggaran iklannya dibagi rata ke sepuluh iklan, termasuk tiga yang tidak pernah diklik.",
+     "o": [
+      {
+       "t": "Hentikan yang tiga, pindahkan ke yang terbaik",
+       "v": 2,
+       "r": "Biaya per pembeli turun sepertiga."
+      },
+      {
+       "t": "Tambah sepuluh iklan lagi",
+       "v": 0,
+       "r": "Uangnya makin tipis di mana-mana."
+      },
+      {
+       "t": "Tunggu sebulan lagi",
+       "v": 1,
+       "r": "Datanya lebih banyak, dompetnya lebih kurus."
+      }
+     ]
+    }
+   ]
+  },
+  "tanya": [
+   {
+    "t": "Kak, klienku minta revisi kesembilan. Kontraknya cuma tiga. Aku harus bilang apa?",
+    "o": [
+     {
+      "t": "Aku yang bicara. Revisi berikutnya ada biayanya",
+      "v": 2,
+      "r": "{nama} menarik napas lega. Revisi kesembilan tiba-tiba tidak jadi."
+     },
+     {
+      "t": "Kerjakan saja, biar cepat",
+      "v": 0,
+      "r": "Ada revisi kesepuluh."
+     },
+     {
+      "t": "Abaikan chatnya",
+      "v": 0,
+      "r": "Kliennya menelepon kantor. Empat kali."
+     }
+    ]
+   },
+   {
+    "t": "Aku bisa kerja dari rumah hari Kamis? Ibuku kontrol ke dokter.",
+    "o": [
+     {
+      "t": "Boleh, keluarga dulu. Kabari saja jamnya",
+      "v": 2,
+      "r": "{nama} menyelesaikan tugasnya dari ruang tunggu, tanpa diminta."
+     },
+     {
+      "t": "Ambil cuti saja",
+      "v": 1,
+      "r": "Adil, walau agak kaku."
+     },
+     {
+      "t": "Lagi banyak kerjaan, tidak bisa",
+      "v": 0,
+      "r": "{nama} bilang oke. Nadanya bukan oke."
+     }
+    ]
+   },
+   {
+    "t": "Kak, aku salah kirim draf ke klien lain.",
+    "o": [
+     {
+      "t": "Kita hubungi dua-duanya sekarang, aku temani",
+      "v": 2,
+      "r": "Lima menit tidak enak, lalu selesai. {nama} tidak takut melapor lagi."
+     },
+     {
+      "t": "Hapus pesannya, semoga belum dibaca",
+      "v": 0,
+      "r": "Centangnya sudah biru."
+     },
+     {
+      "t": "Kok bisa sih?",
+      "v": 0,
+      "r": "{nama} juga bertanya itu ke dirinya sendiri sejak tadi pagi."
+     }
+    ]
+   },
+   {
+    "t": "Boleh coba gaya baru untuk proyek ini? Agak beda dari biasanya.",
+    "o": [
+     {
+      "t": "Boleh, siapkan juga satu versi aman",
+      "v": 2,
+      "r": "Klien memilih yang beda. {nama} jalan ke dapur sambil menari."
+     },
+     {
+      "t": "Ikuti yang biasa saja",
+      "v": 1,
+      "r": "Hasilnya baik. Matanya {nama} agak redup."
+     },
+     {
+      "t": "Terserah",
+      "v": 0,
+      "r": "Kata itu bisa berarti apa saja, dan {nama} memilih arti terburuknya."
+     }
+    ]
+   },
+   {
+    "t": "Kepalaku penuh. Tiga tenggat di kepala, padahal baru Selasa.",
+    "o": [
+     {
+      "t": "Kita urutkan bareng, mana yang boleh mundur",
+      "v": 2,
+      "r": "Ternyata satu tenggatnya minggu depan."
+     },
+     {
+      "t": "Semangat ya!",
+      "v": 1,
+      "r": "Niatnya baik. Tenggatnya masih tiga."
+     },
+     {
+      "t": "Semua juga capek",
+      "v": 0,
+      "r": "Ruangan jadi sepi sampai sore."
+     }
+    ]
+   },
+   {
+    "t": "Ada lowongan di agensi besar yang menghubungiku. Aku belum jawab.",
+    "o": [
+     {
+      "t": "Terima kasih sudah jujur. Kamu ingin berkembang ke mana?",
+      "v": 2,
+      "r": "Obrolannya sejam. {nama} tetap di sini, dengan rencana baru."
+     },
+     {
+      "t": "Aku bisa carikan penggantimu besok",
+      "v": 0,
+      "r": "{nama} membuka lagi email lowongan itu."
+     },
+     {
+      "t": "Pikirkan baik-baik, ya",
+      "v": 1,
+      "r": "{nama} memikirkannya. Baik-baik."
+     }
+    ]
+   }
+  ],
+  "rapat": [
+   {
+    "t": "{klien} mau ketemu. \"Kami butuh viral minggu depan.\"",
+    "o": [
+     {
+      "t": "Tanya dulu: kalau sudah viral, maunya apa yang terjadi?",
+      "v": 2,
+      "r": "Mereka diam, lalu menjawab: pelanggan tetap. Nah, itu yang kita kerjakan."
+     },
+     {
+      "t": "Siap, pasti viral!",
+      "v": 0,
+      "r": "Mereka mencatat kata pasti. Kamu langsung menyesal."
+     },
+     {
+      "t": "Maaf, kami tidak melayani viral",
+      "v": 0,
+      "r": "Mereka pamit. Kopinya belum habis."
+     }
+    ]
+   },
+   {
+    "t": "{klien} suka idemu, tapi minta diskon separuh.",
+    "o": [
+     {
+      "t": "Oke, separuh",
+      "v": 0,
+      "r": "Mereka senang, lalu meminta separuhnya lagi."
+     },
+     {
+      "t": "Harga menyesuaikan isi. Kita kurangi dulu jumlah kontennya",
+      "v": 2,
+      "r": "Masuk akal buat mereka. Bulan kedua mereka ambil paket penuh."
+     },
+     {
+      "t": "Harga kami segitu",
+      "v": 1,
+      "r": "Mereka setuju untuk satu proyek dulu."
+     }
+    ]
+   },
+   {
+    "t": "{klien} pernah kecewa dengan agensi lain. \"Mereka hilang setelah dibayar.\"",
+    "o": [
+     {
+      "t": "Kami kirim kabar tiap Jumat, ada hasil atau tidak",
+      "v": 2,
+      "r": "Bahunya turun. Itu yang mereka cari sejak awal."
+     },
+     {
+      "t": "Kami beda, percaya deh",
+      "v": 1,
+      "r": "Kalimat itu juga pernah mereka dengar."
+     },
+     {
+      "t": "Agensi mana? Cerita, dong",
+      "v": 0,
+      "r": "Rapatnya jadi gosip satu jam."
+     }
+    ]
+   },
+   {
+    "t": "{klien} ingin semua platform sekaligus. Tim mereka satu orang.",
+    "o": [
+     {
+      "t": "Mulai dari satu yang pelanggannya paling banyak",
+      "v": 2,
+      "r": "Mereka lega ada yang berani bilang begitu."
+     },
+     {
+      "t": "Siap, semua platform!",
+      "v": 0,
+      "r": "Satu orang itu menatapmu dari ujung meja."
+     },
+     {
+      "t": "Dua dulu, lalu kita lihat",
+      "v": 1,
+      "r": "Cukup masuk akal."
+     }
+    ]
+   },
+   {
+    "t": "{klien} datang membawa 60 halaman brief.",
+    "o": [
+     {
+      "t": "Kalau hanya satu hal yang berhasil, kalian pilih yang mana?",
+      "v": 2,
+      "r": "Halaman 43. Tidak ada yang menyangka."
+     },
+     {
+      "t": "Kami baca dulu, ya",
+      "v": 1,
+      "r": "Dibaca. Dua kali. Masih bingung."
+     },
+     {
+      "t": "Langsung kerjakan semuanya",
+      "v": 0,
+      "r": "Halaman 12 dan 31 ternyata bertentangan."
+     }
+    ]
+   }
+  ]
+ }
 }

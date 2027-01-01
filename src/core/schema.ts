@@ -130,9 +130,12 @@ export const adu = z.object({
   games: z.object({ retas: aduGame, antre: aduGame, beda: aduGame, pola: aduGame, file: aduGame, tante: aduGame, tim: aduGame }), own: z.array(str).min(2), foe: z.array(str).min(2), posts: tb, works: tb,
   files: z.array(z.object({ n: str, s: num.positive(), v: num.min(0).max(5) })).min(6), aunt: z.array(z.object({ q: str, o: z.array(z.object({ t: str, v: num.min(0).max(1) })).length(3) })).min(4)
 })
+const soal = z.object({ t: str, o: z.array(z.object({ t: str, v: num.min(0).max(2), r: str })).length(3) })
 export const agensi = z.object({
   open: num.positive(), offices: z.array(z.object({ name: str, cap: num.positive(), cost: num.min(0), rent: num.min(0) })).min(1), people: z.array(z.object({ name: str, skill: SKILL, trait: str })).min(4),
-  clients: z.array(str).min(3), works: z.array(z.object({ t: str, skill: SKILL, units: num.positive() })).min(4)
+  clients: z.array(str).min(3), works: z.array(z.object({ t: str, skill: SKILL, units: num.positive() })).min(4),
+  /** What lands on the player's own desk: work to check, questions from the team, brands that want to meet. */
+  meja: z.object({ cek: z.record(SKILL, z.array(soal).min(2)), tanya: z.array(soal).min(3), rapat: z.array(soal).min(3) })
 })
 export const laptop = z.object({ mails: z.array(z.object({ id: str, from: str, addr: str, subject: str, body: str, task: opt(str), replies: z.array(z.object({ t: str, r: str, effects: z.array(effect) })).min(2) })).min(8), ideas: z.record(z.enum(['Edukasi', 'Hiburan', 'Promosi', 'Komunitas']), z.array(str).min(2)) })
 export const pets = z.object({ food: z.array(z.object({ id: str, name: str, n: num.positive(), price: num.positive() })).min(1), kinds: z.array(z.object({ id: str, name: str, price: num.positive(), desc: str, appetite: num.positive(), gift: z.record(str, num), names: z.array(str).min(1), colors: z.array(z.object({ id: str, name: str, a: str, b: str, e: str })).min(1) })).min(3) })
