@@ -12,6 +12,7 @@ import * as U from '../core/rumah'
 import * as H from '../core/pindah'
 import * as K from '../core/sampingan'
 import * as L from '../core/mal'
+import * as Dpr from '../core/dapur'
 import * as Q from '../core/wadai'
 import * as Z from '../core/sehat'
 import { mulai as antar } from '../kurir'
@@ -45,7 +46,8 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   sleep: (_, g) => { const h = E.hour(g.minutes), ok = h >= 19 || h < 5 || g.needs.energy < 45; return { label: 'Tidur sampai pagi', note: ok ? 'Bangun jam 7' : 'Belum mengantuk', disabled: !ok, run: () => sleep(false) } },
   nap: () => ({ label: 'Rebahan 1 jam', note: 'Energi +14', run: () => sleep(true) }),
   scroll: s => ({ label: 'Rebahan main HP', note: 'Buka media sosial', run: () => stage!.useSpot(s, () => { stage!.lounge(); setTimeout(() => S().open('phone', ''), 700) }) }),
-  cook: s => ({ label: 'Masak atau makan', run: () => stage!.useSpot(s, () => { play('laci'); S().open('food') }) }),
+  cook: s => ({ label: 'Masak atau makan', run: () => stage!.useSpot(s, () => { play('laci'); S().open('dapur') }) }),
+  belanja: (s, g) => ({ label: 'Lihat dagangannya', note: Dpr.buka(g) ? 'Buka sampai jam 18.00' : 'Buka jam 05.00 sampai 18.00', disabled: !Dpr.buka(g), run: () => stage!.useSpot(s, () => S().open('belanja', s.id)) }),
   dress: s => ({ label: 'Ganti baju', run: () => stage!.useSpot(s, () => { play('lemari'); S().open('wardrobe') }) }),
   read: s => ({ label: 'Baca buku', note: '45 menit, menambah keahlian', run: () => stage!.useSpot(s, () => { play('halaman'); setTimeout(() => play('halaman'), 1300); stage!.emote('listen', 2.4, 'happy', () => S().mut(E.read)) }) }),
   decorate: s => ({ label: 'Atur kamar', run: () => stage!.useSpot(s, () => S().open('decor')) }),

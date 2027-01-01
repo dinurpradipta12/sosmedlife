@@ -85,7 +85,7 @@ describe('social apps', () => {
   it('several accounts, each with its own posts', () => { const g = G(); expect(S.addAccount(g, 'raka.jagatoko', 'x')).toBe('ada'); expect(S.addAccount(g, 'catatan.kos', 'Catatan Kos')).toBe('ok'); S.publish(g, { app: 'reads', text: 'Akun kedua, topik berbeda.' }); expect(S.byAuthor(g, 'reads', g.social.acct).length).toBe(1); expect(S.byAuthor(g, 'reads', 'me').length).toBe(0) })
 })
 describe('districts', () => {
-  it('open with level or income, and stay open', () => { const g = G(); expect(E.areaOpen(g, 'gang')).toBe(true); expect(E.areaOpen(g, 'taman')).toBe(false); expect(E.areaOpen(g, 'pasar')).toBe(false); g.level = 2; E.update(g); expect(E.areaOpen(g, 'taman')).toBe(true); expect('area_taman' in g.flags).toBe(true); expect(E.areaOpen(g, 'mall')).toBe(false); E.issueInvoice(g, 'x', 'Uji', 'Uji', 1500000); E.payInvoice(g, 'x'); E.update(g); expect(E.areaOpen(g, 'mall')).toBe(true); expect(g.messages.filter(m => m.text.includes('Mal Nayanika')).length).toBe(1) })
+  it('open with level or income, and stay open', () => { const g = G(); expect(E.areaOpen(g, 'gang')).toBe(true); expect(E.areaOpen(g, 'taman')).toBe(false); expect(E.areaOpen(g, 'kampus')).toBe(false); expect(E.areaOpen(g, 'pasar')).toBe(true); g.level = 2; E.update(g); expect(E.areaOpen(g, 'taman')).toBe(true); expect('area_taman' in g.flags).toBe(true); expect(E.areaOpen(g, 'mall')).toBe(false); E.issueInvoice(g, 'x', 'Uji', 'Uji', 1500000); E.payInvoice(g, 'x'); E.update(g); expect(E.areaOpen(g, 'mall')).toBe(true); expect(g.messages.filter(m => m.text.includes('Mal Nayanika')).length).toBe(1) })
   it('buying clothes or getting savings does not count as income', () => { const g = G(); expect(E.income(g)).toBe(0) })
 })
 describe('saves', () => {

@@ -1,7 +1,7 @@
 /** What furniture can do besides standing there: things to watch, play, sit on, put other things on, and walk through. */
-export type Guna = 'tv' | 'konsol' | 'duduk' | 'lagu' | 'gitar' | 'cermin' | 'ikan'
+export type Guna = 'tv' | 'konsol' | 'duduk' | 'lagu' | 'gitar' | 'cermin' | 'ikan' | 'kulkas'
 export const GUNA: Record<string, { guna: Guna; /** Where you sit, in the thing's own space. */ duduk?: [number, number] }> = {
-  tv_tabung: { guna: 'tv' }, tv_pintar: { guna: 'tv' }, tv_dinding: { guna: 'tv' }, konsol: { guna: 'konsol' }, speaker: { guna: 'lagu' }, gitar: { guna: 'gitar' }, cermin: { guna: 'cermin' }, akuarium: { guna: 'ikan' },
+  tv_tabung: { guna: 'tv' }, tv_pintar: { guna: 'tv' }, tv_dinding: { guna: 'tv' }, konsol: { guna: 'konsol' }, speaker: { guna: 'lagu' }, gitar: { guna: 'gitar' }, cermin: { guna: 'cermin' }, akuarium: { guna: 'ikan' }, fridge: { guna: 'kulkas' }, fridge_mini: { guna: 'kulkas' },
   sofa: { guna: 'duduk', duduk: [0, 0.06] }, sofa_tunggal: { guna: 'duduk', duduk: [0, 0.06] }, beanbag: { guna: 'duduk', duduk: [0, 0.06] }, pouf: { guna: 'duduk', duduk: [0, 0] }, stool: { guna: 'duduk', duduk: [0, 0] } }
 /** Small enough to stand on a table, and the tables that carry them. */
 export const ATAS = new Set(['tv_tabung', 'tv_pintar', 'konsol', 'speaker', 'lamp_table', 'akuarium']), MEJA = new Set(['meja_tv', 'kabinet_tv', 'nakas', 'laci', 'meja_makan', 'coffee_table', 'stool'])

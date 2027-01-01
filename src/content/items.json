@@ -784,7 +784,7 @@
   "cat": "kamar",
   "price": 1850000,
   "prop": "f_fridge",
-  "desc": "Dingin, manis, dan tidak berisik.",
+  "desc": "Muat 66 bahan, sayurmu segar jauh lebih lama.",
   "effect": {
    "cozy": 1
   }
@@ -1267,5 +1267,16 @@
    "cozy": 1
   },
   "many": true
+ },
+ {
+  "id": "fridge_mini",
+  "name": "Kulkas mini",
+  "cat": "kamar",
+  "price": 650000,
+  "prop": "p_fridge_mini",
+  "desc": "Muat 32 bahan. Kecil, cukup untuk anak kos yang rajin masak.",
+  "effect": {
+   "cozy": 1
+  }
  }
 ]

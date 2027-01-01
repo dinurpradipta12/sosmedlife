@@ -29,7 +29,7 @@ const TEPI: Record<string, { rumput: string; trotoar: string; isi: Taruh[][] }> 
   bukit: { rumput: '#9fcb78', trotoar: '#d9c79a', isi: [
     [['tree_pine', -6, -9], ['tree_pine', -8, -4, 40, 1.2], ['kebun_teh', -7.4, 2, 90], ['tree_pine', -6.2, 8, 70, 1.1], ['pagar_bukit', 5, -8, 90], ['pagar_bukit', 5, -5.8, 90], ['kebun_teh', 7.4, 0, 90], ['tree_pine', 7, 7, 20, 1.15]],
     [['rock_moss', -5.6, -6], ['tree_pine', -7.2, 0, 30, 1.25], ['tree_autumn', -7, 7], ['tree_pine', 6.2, -7, 0, 1.15], ['tenda', 7.4, -1, -60], ['tree_pine', 8.2, 5, 90, 1.25], ['stump', 5.4, 9]]] } }
-const TEMA: Record<string, string> = { mall: 'kota', rs: 'kota' }, tema = (a: string) => TEPI[a] ? a : TEMA[a] ?? 'gang'
+const TEMA: Record<string, string> = { mall: 'kota', rs: 'kota', pasar: 'gang' }, tema = (a: string) => TEPI[a] ? a : TEMA[a] ?? 'gang'
 const tanah = (k: string, i: number) => () => {
   const t = TEPI[k]; /* short pieces, so the road can bend */ const p = (x: number, y: number, w: number, h: number, c: string) => { for (let j = 0; j < 12; j++) slab(x, y, -CH / 2 + 1 + j * 2, w, h, 2.01, c) }; p(0, -0.14, 90, 0.1, t.rumput); p(0, -0.05, ROAD, 0.05, '#8f8894'); for (const s of [-1, 1]) { p(s * (ROAD / 2 + 0.72), -0.06, 1.4, 0.14, t.trotoar); p(s * (ROAD / 2 - 0.16), 0, 0.1, 0.012, '#f6efe0') } for (let j = 0; j < 6; j++) slab(0, 0, -CH / 2 + 2 + j * 4, 0.14, 0.012, 2, '#f6efe0')
   if (k === 'pantai') { p(38, -0.1, 54, 0.08, '#8fd0e0'); p(11.4, -0.09, 0.7, 0.08, TRIM) } if (k === 'kota' && i) for (let j = 0; j < 7; j++) slab(-2.7 + j * 0.9, 0.004, -9, 0.5, 0.012, 2.2, '#f6efe0')

@@ -37,6 +37,8 @@ let kunjungan: Kunjungan | null = null
 export const bertamu = (k: Kunjungan | null) => { kunjungan = k }
 export const tamu = (g: E.GameState): Kunjungan | null => (g.place === 'lahan' ? kunjungan : null)
 /** What lies here now: one's own plot, or the friend's while visiting. Changes always go through `state`, which is only ever one's own. */
+/** One's own, wherever one is, without making it exist. */
+export const milik = (g: E.GameState): Lahan => g.lahan ?? baru()
 export const lihat = (g: E.GameState): Lahan => tamu(g)?.lahan ?? g.lahan ?? baru()
 /** The layout as it goes to the server: nothing but what stands where, and which plants are thirsty. */
 export type Salinan = { at: [string, number, number, number, number][]; kebun: [string, number, number, number, number, 0 | 1][] }

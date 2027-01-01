@@ -21,6 +21,7 @@ import type { Garasi } from './kendaraan'
 import type { Ngojek } from './perjalanan'
 import * as Tmu from './temu'
 import * as Lhn from './lahan'
+import * as Dpr from './dapur'
 import type * as P from './kamera'
 import * as R from './room'
 import * as S from './social'
@@ -52,7 +53,7 @@ export interface GameState {
   owned: string[]; slots: Record<string, string | null>; room: R.Room; subs: Record<string, number>; wardrobe: { top: string[]; bottom: string[]; shoes: string[]; acc: string[]; hat: string[]; bag: string[]; neck: string[] }; bag: Record<string, number>; /** Outfits the player saved to change into with one tap. */ gaya?: ({ look: Partial<Look> } | null)[]
   npcs: Record<string, { rel: number; trust: number; met: boolean; lastChat: number; heard: string[] }>; flags: Record<string, number>; seen: string[]
   quests: Record<string, { step: number; done: boolean }>; tasks: Task[]; projects: Record<string, Project>; invoices: Invoice[]; posts: Post[]; messages: Message[]; portfolio: { task: string; stars: number; at: number; note: string }[]
-  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; sehat?: Z.Sehat; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; lahan?: Lhn.Lahan; ngojek?: Ngojek; temu?: Tmu.Temu | null; garasi?: Garasi; rumah?: Rmh.Rumah; keluarga?: Kel.Keluarga; pets?: { list: A.Pet[]; food: number; out?: string }
+  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; sehat?: Z.Sehat; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; /** Ingredients, leftovers and recipes cooked. */ dapur?: Dpr.Dapur; lahan?: Lhn.Lahan; ngojek?: Ngojek; temu?: Tmu.Temu | null; garasi?: Garasi; rumah?: Rmh.Rumah; keluarga?: Kel.Keluarga; pets?: { list: A.Pet[]; food: number; out?: string }
 }
 export const VERSION = 6
 export const DAY = 1440
@@ -361,7 +362,7 @@ export function pass(g: GameState, mins: number, asleep = false) {
   }
 }
 function newDay(g: GameState) {
-  const d = day(g.minutes); Lhn.newDay(g, g.weather === 'rain'); g.weather = 'clear'
+  const d = day(g.minutes); Lhn.newDay(g, g.weather === 'rain'); Dpr.newDay(g); g.weather = 'clear'
   if (rentDay(g, d) && !g.claimed['$rent:' + d]) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { g.stats.debt = (g.stats.debt ?? 0) + r.amount; X.late(g); message(g, kosHouse(g).mom.name, `Sewanya belum masuk, ya. Ibu tunggu paling lama ${X.daysLeft(g)} hari lagi.`) } } }
   for (const [id, until] of Object.entries(g.subs)) if (g.minutes >= until) { if (ledger(g, `sub:${id}:${d}`, `${itemDef(id).name} (perpanjangan)`, -itemDef(id).price)) g.subs[id] = until + C.economy.subscriptionDays * DAY; else { delete g.subs[id]; toast(g, `${itemDef(id).name} berhenti karena saldo kurang`, 'warn') } }
   Z.newDay(g); B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); A.newDay(g); W.newDay(g); Rmh.newDay(g); Kel.newDay(g); Tmu.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)
