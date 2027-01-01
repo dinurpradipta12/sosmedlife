@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#8fbf7a;display:flex;gap:10px"><script type="module">
+import { genggam, BINGKAI } from '/src/render/genggam.ts'
+import { C } from '/src/core/content.ts'
+for (const [id, skin] of [['player_f', 1], ['raka', 3]]) { const t = performance.now(), u = await genggam({ ...C.looks[id], skin, topColor: id === 'raka' ? '#5b382c' : '#b094ae' }, .49), h = 560; console.log('ms', performance.now() - t); const d = document.createElement('div'); d.style.cssText = `position:relative;width:690px;height:760px;overflow:hidden`; d.innerHTML = `<div style="position:absolute;left:${345 - h * .245}px;top:40px;width:${h * .49}px;height:${h}px;background:#fff6e6;border:6px solid #2a2536;box-sizing:border-box;border-radius:44px"></div><img src="${u}" style="position:absolute;left:${345 - h * BINGKAI.w / 2}px;top:${40 + h / 2 - h * BINGKAI.h / 2 + h * BINGKAI.y}px;width:${h * BINGKAI.w}px;height:${h * BINGKAI.h}px">`; document.body.append(d) } window.done = 1
+</script></body>
