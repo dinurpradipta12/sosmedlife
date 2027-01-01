@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import * as R from '../src/core/balap'
 import * as E from '../src/core/engine'
 import * as H from '../src/core/hiburan'
+import * as I from '../src/core/ikan'
 import * as L from '../src/core/pancing'
 import * as A from '../src/core/pet'
 import * as T from '../src/core/tangkap'
@@ -21,7 +22,7 @@ describe('mancing', () => {
 describe('tangkap', () => { it('chasing treats scores well, standing still does not', () => { const run = (move: boolean) => { const c = T.start(9); while (c.t < T.SECS) { if (move) { const f = c.items.filter(i => i.kind !== 'sabun').sort((a, b) => a.y - b.y)[0]; if (f) c.to = f.x } T.step(c, 1 / 60) } return c.score }; expect(run(true)).toBeGreaterThan(30); expect(run(false)).toBeLessThan(run(true) / 2) }) })
 describe('hiburan', () => {
   it('pays the race prize once a day and only for a real visit', () => { const g = fresh(), m = g.money; expect(H.finish(g, 'balap', false, { score: 40, place: 1 }).money).toBe(0); expect(g.money).toBe(m); expect(H.finish(g, 'balap', true, { score: 39, place: 1 })).toEqual({ money: 50000, record: true }); expect(H.finish(g, 'balap', true, { score: 45, place: 1 })).toEqual({ money: 0, record: false }) })
-  it('caps what fish can earn in a day', () => { const g = fresh(); g.minutes = 600; let sum = 0; for (let i = 0; i < 4; i++) { g.minutes = 600; sum += H.finish(g, 'mancing', true, { score: 4, fish: ['koi', 'koi', 'koi', 'koi'] }).money } expect(sum).toBe(H.CAP) })
+  it('caps what fish can earn in a day', () => { const g = fresh(); g.minutes = 600; let sum = 0; for (let i = 0; i < 4; i++) { g.minutes = 600; sum += H.finish(g, 'mancing', true, { score: 4, ikan: Array(4).fill({ id: 'gurame', cm: 55 }) }).money } expect(sum).toBe(H.CAP) })
 })
 describe('peliharaan', () => {
   it('the shop opens at level 7 and stays open', () => { const g = fresh(); expect(A.adopt(g, 'kucing', 'oren', 'Mochi')).toBe('level'); g.level = 7; E.update(g); expect(A.canVisit(g)).toBe(true); expect('petshop' in g.flags).toBe(true); expect(A.adopt(g, 'kucing', 'oren', 'Mochi')).toBe('ok'); expect(A.walking(g)?.name).toBe('Mochi'); expect(g.money).toBe(2e6 - A.kind('kucing').price) })
@@ -37,4 +38,11 @@ describe('uang masuk', () => {
     const g = fresh(), cash = () => (g.rewards ?? []).filter(r => r.kind === 'uang'); expect(cash()).toEqual([]); E.issueInvoice(g, 'x', 'Poster', 'Bu Tari', 90000); E.payInvoice(g, 'x'); E.payInvoice(g, 'x'); E.ledger(g, 'jajan', 'Teh', -5000)
     expect(cash()).toHaveLength(1); expect(cash()[0]).toMatchObject({ amount: 90000, label: 'Dari Bu Tari', note: 'Poster' }); expect(E.takeRewards(g).some(r => r.kind === 'uang')).toBe(true); expect(g.rewards).toEqual([])
   })
+})
+
+describe('ikan', () => {
+  it('ukuran dan kelas menentukan harga, dari yang kecil sampai legenda', () => { for (const f of I.FISH) { const a = I.harga({ id: f.id, cm: f.cm[0] }), b = I.harga({ id: f.id, cm: f.cm[1] }); if (f.kelas !== 'barang') expect(b).toBeGreaterThan(a) } const avg = (k: string) => { const l = I.FISH.filter(f => f.kelas === k); return l.reduce((a, f) => a + f.worth, 0) / l.length }, o = ['barang', 'biasa', 'bagus', 'langka', 'emas', 'purba', 'legenda'].map(avg); for (let i = 1; i < o.length; i++) expect(o[i]).toBeGreaterThan(o[i - 1] * 1.5) })
+  it('semua jenis bisa muncul, yang langka jarang, dan hilang saat danau sudah ramai', () => { const n: Record<string, number> = {}, N = 60000; for (let i = 0; i < N; i++) { const f = I.bite(7, i), cm = I.ukur(f, 7, i); expect(cm).toBeGreaterThanOrEqual(f.cm[0]); expect(cm).toBeLessThanOrEqual(f.cm[1]); n[f.kelas] = (n[f.kelas] ?? 0) + 1; expect(I.KELAS[I.bite(7, i, true).kelas].urut).toBeLessThan(3) } expect(n.biasa / N).toBeGreaterThan(0.5); expect(n.langka / N).toBeLessThan(0.08); expect(n.emas / N).toBeLessThan(0.02); expect(n.purba).toBeLessThan(n.emas); expect(n.legenda).toBeGreaterThan(20); expect(n.legenda).toBeLessThan(n.purba) })
+  it('ikan langka tetap laku di atas batas harian, dan tercatat di koleksi', () => { const g = fresh(); g.minutes = 600; H.finish(g, 'mancing', true, { score: 9, ikan: Array(9).fill({ id: 'gurame', cm: 55 }) }); g.minutes = 600; const r = H.finish(g, 'mancing', true, { score: 1, ikan: [{ id: 'naga', cm: 200 }, { id: 'nila', cm: 20 }] }); expect(r.money).toBe(I.harga({ id: 'naga', cm: 200 })); expect(r.laku![1].uang).toBe(0); expect(g.stats['ikan_cm:naga']).toBe(200); g.minutes = 600; H.finish(g, 'mancing', true, { score: 0, ikan: [] }); g.minutes = 600; expect(H.sepi(g)).toBe(true); g.minutes += E.DAY; expect(H.sepi(g)).toBe(false) })
+  it('uang mancing sehari wajar', () => { let sum = 0, hari = 400; for (let d = 0; d < hari; d++) { let cap = H.CAP; for (let s = 0; s < 5; s++) for (let i = 0; i < 9; i++) { const f = I.bite(d * 97 + s, i, s >= H.RAMAI), t = { id: f.id, cm: I.ukur(f, d * 97 + s, i) }, u = I.harga(t); if (I.urut(f.id) >= 3) sum += u; else { const x = Math.min(u, cap); cap -= x; sum += x } } } console.log('rata mancing 5 kali sehari', sum / hari); expect(sum / hari).toBeLessThan(260000); expect(sum / hari).toBeGreaterThan(90000) })
 })

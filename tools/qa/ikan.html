@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#e9f1e4;display:grid;grid-template-columns:repeat(4,1fr);font:600 20px sans-serif;text-align:center"><script type="module">
+import { gambar } from '/src/render/ikan.ts'
+import { FISH } from '/src/core/ikan.ts'
+for (const f of FISH) { const d = document.createElement('div'); d.innerHTML = `<img style="width:100%" src="${await gambar(f.id, f.kelas)}"><br>${f.name}`; document.body.append(d) } window.done = 1
+</script></body>
