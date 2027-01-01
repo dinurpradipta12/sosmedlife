@@ -7,7 +7,7 @@ import { stage } from '../render/stage'
 import { useStore } from '../store'
 import { Icon } from './bits'
 import { ItemArt } from './Computer'
-const TABS = [['punya', 'Punyamu', 'box'], ['beli', 'Beli', 'shop'], ['cat', 'Dinding dan lantai', 'paint']] as const, GROUPS: [string, (id: string) => boolean][] = [['Semua', () => true], ['Perabot', id => /desk|chair|bed|sofa|table|stool|shelf|fridge|beanbag|pouf|cushion|fan/.test(id)], ['Tanaman', id => /plant|tulips/.test(id)], ['Lampu', id => /lamp|light/.test(id)], ['Dinding', id => R.kindOf(id) === 'wall'], ['Karpet', id => /^rug/.test(id)], ['Alat kerja', id => E.itemDef(id).cat === 'alat']]
+const TABS = [['punya', 'Punyamu', 'box'], ['beli', 'Beli', 'shop'], ['cat', 'Dinding dan lantai', 'paint']] as const, GROUPS: [string, (id: string) => boolean][] = [['Semua', () => true], ['Perabot', id => /desk|chair|bed|sofa|table|stool|shelf|fridge|beanbag|pouf|cushion|meja_|kabinet|nakas|laci|rak_|cermin|sofa_|gitar/.test(id)], ['Elektronik', id => /^tv_|konsol|speaker|^ac$|fridge|fan|akuarium/.test(id)], ['Sekat', id => /^sekat/.test(id)], ['Tanaman', id => /plant|tulips/.test(id)], ['Lampu', id => /lamp|light/.test(id)], ['Dinding', id => R.kindOf(id) === 'wall'], ['Karpet', id => /^rug/.test(id)], ['Alat kerja', id => E.itemDef(id).cat === 'alat']]
 /** Furnishing mode: the room from above, everything can be picked up, turned, stored, sold or bought. */
 export function Build() {
   const { g, mut, open, build } = useStore(), b = stage!.builder, [tab, setTab] = useState<(typeof TABS)[number][0]>('punya'), [grp, setGrp] = useState(0), [say, setSay] = useState(''), [ask, setAsk] = useState<string | null>(null), [low, setLow] = useState(false), key = build.key, undo = b.undo.length

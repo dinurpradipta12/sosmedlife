@@ -10,7 +10,7 @@ import { need } from './world'
 const V = THREE.Vector3, rad = (d: number) => (d * Math.PI) / 180
 export class Builder {
   on = false; key: string | null = null; held = false; undo: string[] = []
-  private s: Stage; private ghost = new THREE.Group(); private old: THREE.Group[] = []; private at: R.Piece | null = null; private off = new V(); private lift = 0; private rot = 0; private plate: THREE.Mesh; private grid: THREE.LineSegments; private view = { yaw: 0, pitch: 0, dist: 0 }
+  private s: Stage; private ghost = new THREE.Group(); private old: THREE.Group[] = []; private at: R.Piece | null = null; private off = new V(); private lift = 0; private rot = 0; private plate: THREE.Mesh; private grid: THREE.LineSegments; private y0 = 0; private view = { yaw: 0, pitch: 0, dist: 0 }
   constructor(s: Stage) {
     this.s = s; this.grid = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#fffdf5', transparent: true, opacity: 0.5 })); this.grid.position.y = 0.012
     this.plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#7fc56a', transparent: true, opacity: 0.6, depthWrite: false })); this.plate.renderOrder = 2
@@ -30,7 +30,7 @@ export class Builder {
   /** Rebuild the lifted copy, for example after swapping the desk. */
   async model(key: string) {
     const { list, chair } = R.placements(this.g, { only: key }), all = [...list, ...(chair ? [{ ...chair, y: 0 }] : [])], P = await need(all.map(x => x.prop!)); if (this.key !== key) return
-    const p = this.g.room.at[key]; this.at = { ...p }; this.ghost.clear(); this.ghost.position.set(p.x, 0, p.z); this.rot = this.ghost.rotation.y = rad(p.r); this.ghost.updateMatrixWorld(); const inv = this.ghost.matrixWorld.clone().invert()
+    const p = this.g.room.at[key]; this.at = { ...p }; this.y0 = R.dasar(this.g, key, p); this.ghost.clear(); this.ghost.position.set(p.x, 0, p.z); this.rot = this.ghost.rotation.y = rad(p.r); this.ghost.updateMatrixWorld(); const inv = this.ghost.matrixWorld.clone().invert()
     for (const x of all) { const m = new THREE.Mesh(P.get(x.prop!)!, matte); m.castShadow = true; new THREE.Matrix4().makeRotationY(rad(x.r)).setPosition(x.x, x.y ?? 0, x.z).premultiply(inv).decompose(m.position, m.quaternion, m.scale); m.userData.y = m.position.y; this.ghost.add(m) }
     this.s.scene.add(this.ghost); const w = R.kindOf(key) === 'wall', b = PROPS[R.propOf(this.g, key)]; this.plate.geometry.dispose(); this.plate.geometry = w ? new THREE.PlaneGeometry(b[3] - b[0] + 0.12, b[4] - b[1] + 0.12).translate((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, 0.004) : new THREE.PlaneGeometry(b[3] - b[0] + 0.14, b[5] - b[2] + 0.14).rotateX(-Math.PI / 2).translate((b[0] + b[3]) / 2, 0.03, (b[2] + b[5]) / 2); this.s.scene.add(this.plate); this.paint(null); void this.s.sync()
   }
@@ -38,7 +38,7 @@ export class Builder {
   /** Which piece does this ray touch first? */
   private hit(ray: THREE.Ray): string | null {
     let best: [number, string] | null = null; const b = new THREE.Box3(), at = new V(), m = new THREE.Matrix4(), r = new THREE.Ray(), up = new Set(this.s.world?.walls.filter(w => w.obj.visible).map(w => w.side))
-    for (const [k, p] of Object.entries(this.g.room.at)) { const q = PROPS[R.propOf(this.g, k)], kind = R.kindOf(k); if (kind === 'wall' && !up.has(p.wall!)) continue; m.makeRotationY(rad(p.r)).setPosition(p.x, p.y ?? 0, p.z).invert(); r.copy(ray).applyMatrix4(m); b.min.set(q[0] - 0.03, q[1], q[2] - 0.03); b.max.set(q[3] + 0.03, q[4] + 0.03, q[5] + 0.03); if (!r.intersectBox(b, at)) continue; const d = at.distanceTo(r.origin) + (kind === 'flat' ? 0.5 : 0); if (!best || d < best[0]) best = [d, k] }
+    for (const [k, p] of Object.entries(this.g.room.at)) { const q = PROPS[R.propOf(this.g, k)], kind = R.kindOf(k); if (kind === 'wall' && !up.has(p.wall!)) continue; m.makeRotationY(rad(p.r)).setPosition(p.x, p.y ?? R.dasar(this.g, k, p), p.z).invert(); r.copy(ray).applyMatrix4(m); b.min.set(q[0] - 0.03, q[1], q[2] - 0.03); b.max.set(q[3] + 0.03, q[4] + 0.03, q[5] + 0.03); if (!r.intersectBox(b, at)) continue; const d = at.distanceTo(r.origin) + (kind === 'flat' ? 0.5 : 0); if (!best || d < best[0]) best = [d, k] }
     return best?.[1] ?? null
   }
   private floor(ray: THREE.Ray, y = 0) { const t = (y - ray.origin.y) / ray.direction.y; return t > 0 ? ray.at(t, new V()) : null }
@@ -72,8 +72,8 @@ export class Builder {
   bawa(x: number, z: number, r: number, y: number) { this.plate.removeFromParent(); this.ghost.position.set(x, this.ghost.position.y + (y - this.ghost.position.y) * 0.2, z); this.rot += Math.atan2(Math.sin(rad(r) - this.rot), Math.cos(rad(r) - this.rot)) * 0.3; this.ghost.rotation.y = this.rot }
   update(dt: number) {
     if (!this.on || !this.key || !this.at || !this.ghost.children.length) return; const k = 1 - Math.exp(-dt * 18), p = this.at, wall = R.kindOf(this.key) === 'wall', y0 = this.g.room.at[this.key]?.y ?? 0; this.lift += ((this.held && !wall ? 0.12 : 0) - this.lift) * k
-    this.ghost.position.x += (p.x - this.ghost.position.x) * k; this.ghost.position.z += (p.z - this.ghost.position.z) * k; const ty = wall ? (p.y ?? 0) - (this.ghost.children[0].userData.y as number) : this.lift; void y0; this.ghost.position.y += (ty - this.ghost.position.y) * (wall ? k : 1)
-    const d = Math.atan2(Math.sin(rad(p.r) - this.rot), Math.cos(rad(p.r) - this.rot)); this.rot += d * k; this.ghost.rotation.y = this.rot; this.plate.position.set(p.x, wall ? p.y ?? 0 : 0, p.z); this.plate.rotation.y = rad(p.r)
+    this.ghost.position.x += (p.x - this.ghost.position.x) * k; this.ghost.position.z += (p.z - this.ghost.position.z) * k; const ty = wall ? (p.y ?? 0) - (this.ghost.children[0].userData.y as number) : this.lift + R.dasar(this.g, this.key, p) - this.y0; void y0; this.ghost.position.y += (ty - this.ghost.position.y) * (wall ? k : 1)
+    const d = Math.atan2(Math.sin(rad(p.r) - this.rot), Math.cos(rad(p.r) - this.rot)); this.rot += d * k; this.ghost.rotation.y = this.rot; this.plate.position.set(p.x, wall ? p.y ?? 0 : R.dasar(this.g, this.key, p), p.z); this.plate.rotation.y = rad(p.r)
   }
 }
 const RING: [number, number][] = [[0, 0]]; for (let r = 1; r <= 8; r++) for (let a = 0; a < 12; a++) RING.push([Math.cos((a * Math.PI) / 6) * r * 0.15, Math.sin((a * Math.PI) / 6) * r * 0.15])

@@ -1001,5 +1001,271 @@
    "value": "towel"
   },
   "base": "masc"
+ },
+ {
+  "id": "tv_tabung",
+  "name": "TV tabung",
+  "cat": "kamar",
+  "price": 350000,
+  "prop": "p_tv_tabung",
+  "desc": "Bisa ditonton. Kecil, gemuk, dan tidak pernah rewel. Taruh di meja TV.",
+  "effect": {
+   "cozy": 2
+  }
+ },
+ {
+  "id": "tv_pintar",
+  "name": "TV layar lebar",
+  "cat": "kamar",
+  "price": 1850000,
+  "prop": "p_tv_pintar",
+  "desc": "Bisa ditonton. Film jadi terasa seperti di bioskop.",
+  "effect": {
+   "cozy": 3
+  }
+ },
+ {
+  "id": "tv_dinding",
+  "name": "TV dinding",
+  "cat": "kamar",
+  "price": 2400000,
+  "prop": "p_tv_dinding",
+  "desc": "Bisa ditonton. Menempel di dinding, lantaimu tetap lega.",
+  "effect": {
+   "cozy": 3
+  },
+  "kind": "wall"
+ },
+ {
+  "id": "konsol",
+  "name": "Konsol game Rasi",
+  "cat": "kamar",
+  "price": 1600000,
+  "prop": "p_konsol",
+  "desc": "Sambungkan ke TV, lalu main dari sofa. Termasuk satu stik.",
+  "effect": {
+   "cozy": 2
+  }
+ },
+ {
+  "id": "speaker",
+  "name": "Speaker mini",
+  "cat": "kamar",
+  "price": 290000,
+  "prop": "p_speaker",
+  "desc": "Ganti lagu langsung dari kamar.",
+  "effect": {
+   "cozy": 1
+  }
+ },
+ {
+  "id": "meja_tv",
+  "name": "Meja TV kayu",
+  "cat": "kamar",
+  "price": 380000,
+  "prop": "p_meja_tv",
+  "desc": "Cukup untuk TV dan konsol di atasnya.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "kabinet_tv",
+  "name": "Kabinet TV panjang",
+  "cat": "kamar",
+  "price": 620000,
+  "prop": "p_kabinet_tv",
+  "desc": "Tiga laci, semua kabel tersembunyi.",
+  "effect": {
+   "cozy": 2
+  }
+ },
+ {
+  "id": "sofa_tunggal",
+  "name": "Sofa tunggal",
+  "cat": "kamar",
+  "price": 680000,
+  "prop": "p_sofa_tunggal",
+  "desc": "Empuk, pas di depan TV.",
+  "effect": {
+   "cozy": 2
+  },
+  "many": true
+ },
+ {
+  "id": "nakas",
+  "name": "Nakas samping kasur",
+  "cat": "kamar",
+  "price": 160000,
+  "prop": "p_nakas",
+  "desc": "Tempat lampu dan segelas air.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "laci",
+  "name": "Lemari laci",
+  "cat": "kamar",
+  "price": 450000,
+  "prop": "p_laci",
+  "desc": "Empat laci, akhirnya kaus kaki punya rumah.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "meja_makan",
+  "name": "Meja makan kecil",
+  "cat": "kamar",
+  "price": 520000,
+  "prop": "p_meja_makan",
+  "desc": "Makan tidak harus di meja kerja.",
+  "effect": {
+   "cozy": 1
+  }
+ },
+ {
+  "id": "lamp_table",
+  "name": "Lampu meja",
+  "cat": "kamar",
+  "price": 95000,
+  "prop": "p_lamp_table",
+  "desc": "Cahaya kecil yang hangat. Taruh di nakas.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "akuarium",
+  "name": "Akuarium mini",
+  "cat": "kamar",
+  "price": 650000,
+  "prop": "p_akuarium",
+  "desc": "Dua ikan kecil yang selalu senang melihatmu.",
+  "effect": {
+   "cozy": 3
+  }
+ },
+ {
+  "id": "cermin",
+  "name": "Cermin berdiri",
+  "cat": "kamar",
+  "price": 210000,
+  "prop": "p_cermin",
+  "desc": "Ganti baju langsung di depannya.",
+  "effect": {
+   "cozy": 1
+  }
+ },
+ {
+  "id": "rak_sepatu",
+  "name": "Rak sepatu",
+  "cat": "kamar",
+  "price": 140000,
+  "prop": "p_rak_sepatu",
+  "desc": "Pintu masuk jadi rapi.",
+  "effect": {
+   "cozy": 1
+  }
+ },
+ {
+  "id": "gitar",
+  "name": "Gitar dan dudukannya",
+  "cat": "kamar",
+  "price": 320000,
+  "prop": "p_gitar",
+  "desc": "Bisa dimainkan. Tetangga sudah setuju.",
+  "effect": {
+   "cozy": 2
+  }
+ },
+ {
+  "id": "ac",
+  "name": "AC dinding",
+  "cat": "kamar",
+  "price": 2100000,
+  "prop": "p_ac",
+  "desc": "Siang hari tidak lagi jadi musuh.",
+  "effect": {
+   "cozy": 3
+  },
+  "kind": "wall"
+ },
+ {
+  "id": "sekat_papan",
+  "name": "Dinding sekat",
+  "cat": "kamar",
+  "price": 240000,
+  "prop": "p_sekat_papan",
+  "desc": "Dinding pendek untuk membagi ruangan. Sambung beberapa jadi kamar.",
+  "effect": {
+   "cozy": 0
+  },
+  "many": true
+ },
+ {
+  "id": "sekat_lengkung",
+  "name": "Sekat dengan lorong",
+  "cat": "kamar",
+  "price": 360000,
+  "prop": "p_sekat_lengkung",
+  "desc": "Ada lengkungan di tengah yang bisa dilewati.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "sekat_kisi",
+  "name": "Sekat kisi kayu",
+  "cat": "kamar",
+  "price": 300000,
+  "prop": "p_sekat_kisi",
+  "desc": "Ruang terbagi, cahaya tetap lewat.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "sekat_rak",
+  "name": "Rak pembatas",
+  "cat": "kamar",
+  "price": 420000,
+  "prop": "p_sekat_rak",
+  "desc": "Sekat sekaligus tempat pajangan.",
+  "effect": {
+   "cozy": 2
+  },
+  "many": true
+ },
+ {
+  "id": "sekat_anyam",
+  "name": "Sekat lipat anyaman",
+  "cat": "kamar",
+  "price": 180000,
+  "prop": "p_sekat_anyam",
+  "desc": "Bisa dipindah kapan saja.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
+ },
+ {
+  "id": "sekat_tirai",
+  "name": "Tirai pembatas",
+  "cat": "kamar",
+  "price": 150000,
+  "prop": "p_sekat_tirai",
+  "desc": "Lembut, cocok di sebelah kasur.",
+  "effect": {
+   "cozy": 1
+  },
+  "many": true
  }
 ]

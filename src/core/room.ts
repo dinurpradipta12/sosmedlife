@@ -4,6 +4,7 @@ import * as E from './engine'
 import * as U from './rumah'
 import { buildGrid, findPath, footprint, isFree, nearestFree, type Grid, type P2 } from './nav'
 import { hias } from './tema'
+import { ATAS, CELAH, MEJA } from './perabot'
 import * as Lhn from './lahan'
 import type { Environment, KosPlan, Spot } from './schema'
 export type Side = 'n' | 'e' | 's' | 'w'
@@ -73,6 +74,14 @@ export const placed = (g: E.GameState, key: string) => key in g.room.at
 
 /** Leafy and curved things may brush past each other, boxes may not. */
 const soft = (prop: string) => (/plant|monstera|hydrangea|sunflower|tulips|lamp|fan|ringlight|camera/.test(prop) ? 0.62 : 0.97)
+/** The table this small thing stands on, if its whole foot is on the top. */
+export function alas(g: E.GameState, key: string, p: Piece): string | null { if (FIXED[key] || isRole(key) || !ATAS.has(itemOf(key))) return null; const b = boxAt(propOf(g, key), p, 0.9); for (const [k, q] of Object.entries(g.room.at)) { if (k === key || FIXED[k] || isRole(k) || !MEJA.has(itemOf(k))) continue; const t = boxAt(propOf(g, k), q), m = 0.07; if (b[0] > t[0] - m && b[2] < t[2] + m && b[1] > t[1] - m && b[3] < t[3] + m) return k } return null }
+/** How high it stands: on the floor, or on a table. */
+export const dasar = (g: E.GameState, key: string, p: Piece) => { const k = alas(g, key, p); return k ? PROPS[propOf(g, k)][4] : 0 }
+/** Everything standing on this table. It comes along when the table moves. */
+export const muatan = (g: E.GameState, key: string) => FIXED[key] || isRole(key) || !MEJA.has(itemOf(key)) ? [] : Object.entries(g.room.at).filter(([k, p]) => alas(g, k, p) === key).map(([k]) => k)
+/** The solid parts of dividers you can walk through. */
+const tiang = (at: Record<string, Piece>): Solid[] => Object.entries(at).flatMap(([k, p]) => (CELAH[itemOf(k)] ?? []).map(([c, h]): Solid => { const [x, z] = local(p, c, 0), s = Math.abs(Math.sin(rad(p.r))) > 0.7; return s ? [x, z, T, h] : [x, z, h, T] }))
 type Box = [number, number, number, number]
 function boxAt(prop: string, p: Piece, k = 1): Box { const [cx, cz, hx, hz] = footprint(prop, p.x, p.z, p.r), a = rad(p.r), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), w = (hx * c + hz * s) * k, d = (hx * s + hz * c) * k; return [cx - w, cz - d, cx + w, cz + d] }
 const hits = (a: Box, b: Box) => a[0] < b[2] - 0.01 && a[2] > b[0] + 0.01 && a[1] < b[3] - 0.01 && a[3] > b[1] + 0.01
@@ -83,10 +92,11 @@ let memo: { sig: string; env: Live } | null = null
 export const sig = (g: E.GameState) => JSON.stringify([g.room.at, g.room.wall, g.room.floor, g.slots.desk, g.slots.bed, g.slots.chair, g.slots.laptop, g.slots.monitor, g.slots.mic, rumahKini(g)])
 /** Everything standing in the room, as ordinary placements. `only` keeps one piece, `skip` leaves one out. */
 export function placements(g: E.GameState, o: { only?: string; skip?: string | null } = {}) {
-  const out: Environment['placements'] = [], put = (key: string, p: Piece) => { const prop = propOf(g, key), k = kindOf(key); out.push({ prop, x: p.x, z: p.z, r: p.r, ...(p.y !== undefined ? { y: p.y } : {}), ...(k === 'wall' ? { wall: p.wall ?? 'n', collide: false } : k === 'flat' ? { collide: false } : {}) }) }
+  const out: Environment['placements'] = [], put = (key: string, p: Piece) => { const prop = propOf(g, key), k = kindOf(key); const y = alas(g, key, p) ? dasar(g, key, p) : p.y; out.push({ prop, x: p.x, z: p.z, r: p.r, ...(y !== undefined ? { y } : {}), ...(y && k === 'floor' || CELAH[itemOf(key)] ? { collide: false } : {}), ...(k === 'wall' ? { wall: p.wall ?? 'n', collide: false } : k === 'flat' ? { collide: false } : {}) }) }
   let chair: Live['chair']
+  const ikut = new Set(o.only || o.skip ? muatan(g, (o.only ?? o.skip)!) : [])
   for (const [key, p] of Object.entries(g.room.at)) {
-    if ((o.only && o.only !== key) || o.skip === key) continue; put(key, p)
+    if ((o.only && o.only !== key && !ikut.has(key)) || o.skip === key || (o.skip && ikut.has(key))) continue; put(key, p)
     if (key !== 'desk') continue; const y = PROPS[propOf(g, 'desk')][4], on = (slot: string, lx: number, lz: number, r: number) => { const id = g.slots[slot]; if (!id) return; const [x, z] = local(p, lx, lz); out.push({ prop: E.itemDef(id).prop!, x, z, y, r: p.r + r, collide: false }) }
     on('laptop', 0, 0.12, 0); on('monitor', -0.45, -0.07, 14); on('mic', 0.41, 0.11, 0); if (g.slots.chair) chair = { prop: E.itemDef(g.slots.chair).prop!, ...chairAt(p) }
   }
@@ -95,7 +105,7 @@ export function placements(g: E.GameState, o: { only?: string; skip?: string | n
 /** The room as an environment: floor plan, colours, and spots that follow the furniture. */
 export function env(g: E.GameState): Live {
   const s = sig(g); if (memo?.sig === s) return memo.env
-  const b = base(g), { list, chair } = placements(g), door = b.fix, e: Live = { ...b, floor: C.decor.floors.find(f => f.id === g.room.floor)?.color ?? b.floor, placements: [...list, ...door], spots: [], chair }
+  const b = base(g), { list, chair } = placements(g), door = b.fix, e: Live = { ...b, floor: C.decor.floors.find(f => f.id === g.room.floor)?.color ?? b.floor, placements: [...list, ...door], spots: [], chair, solids: [...b.solids, ...tiang(g.room.at)] } as Live
   const grid = buildGrid(e, {}), from: P2 = b.spots.find(x => x.id === 'door')!.at; e.spots = b.spots.map(x => follow(g, x, grid, from) ?? x); memo = { sig: s, env: e }; return e
 }
 export const wallColor = (g: E.GameState) => C.decor.walls.find(w => w.id === g.room.wall)?.color ?? E.kosHouse(g).wall
@@ -132,18 +142,22 @@ export function problem(g: E.GameState, key: string, p: Piece): string | null {
   const me = boxAt(prop, p, kind === 'flat' ? 0.9 : soft(prop)); if (me[0] < -W / 2 || me[2] > W / 2 || me[1] < -D / 2 || me[3] > D / 2) return 'Keluar dari kamar'
   if (B.solids.some(([x, z, hx, hz]) => hits(me, [x - hx, z - hz, x + hx, z + hz]))) return B.plan.block || B.plan.petak ? 'Menabrak sekat kamar' : `Menabrak batas ${B.plan.zone!.name.toLowerCase()}`
   if (kind === 'flat') return null
-  const mine: Box[] = [me], chair = E.itemDef(g.slots.chair!).prop!; if (key === 'desk') { const c = boxAt(chair, chairAt(p), 0.8); if (c[0] < -W / 2 || c[2] > W / 2 || c[1] < -D / 2 || c[3] > D / 2) return 'Tidak ada ruang untuk kursi'; mine.push(c) }
+  // small things stand on tables, next to each other
+  const di = alas(g, key, p); if (di) { for (const k of muatan(g, di)) if (k !== key && hits(me, boxAt(propOf(g, k), g.room.at[k], 0.9))) return `Menabrak ${nameOf(g, k).toLowerCase()}`; return null }
+  const bawaan = new Set(muatan(g, key)), mine: Box[] = [me], chair = E.itemDef(g.slots.chair!).prop!; if (key === 'desk') { const c = boxAt(chair, chairAt(p), 0.8); if (c[0] < -W / 2 || c[2] > W / 2 || c[1] < -D / 2 || c[3] > D / 2) return 'Tidak ada ruang untuk kursi'; mine.push(c) }
   if (mine.some(m => hits(m, B.clear))) return 'Menghalangi pintu'
   for (const q of B.plan.extra) if (q.prop && mine.some(m => hits(m, boxAt(q.prop!, q as Piece, soft(q.prop!))))) return B.plan.petak ? 'Menabrak isi ruangan' : 'Menabrak barang bawaan kos'
   if (key === 'desk' && B.solids.some(([x, z, hx, hz]) => hits(mine[1], [x - hx, z - hz, x + hx, z + hz]))) return 'Tidak ada ruang untuk kursi'
-  for (const [k, q] of Object.entries(g.room.at)) { if (k === key || kindOf(k) !== 'floor') continue; const pr = propOf(g, k), b = boxAt(pr, q, soft(pr)); if (mine.some(m => hits(m, b))) return `Menabrak ${nameOf(g, k).toLowerCase()}`; if (k === 'desk' && hits(me, boxAt(chair, chairAt(q), 0.8))) return 'Menabrak kursi' }
+  for (const [k, q] of Object.entries(g.room.at)) { if (k === key || kindOf(k) !== 'floor' || bawaan.has(k) || alas(g, k, q)) continue; const pr = propOf(g, k), b = boxAt(pr, q, soft(pr)); if (mine.some(m => hits(m, b))) return `Menabrak ${nameOf(g, k).toLowerCase()}`; if (k === 'desk' && hits(me, boxAt(chair, chairAt(q), 0.8))) return 'Menabrak kursi' }
   // everyone still has to be able to walk to the things they use
-  const t: E.GameState = { ...g, room: { ...g.room, at: { ...g.room.at, [key]: p } } }, grid = buildGrid({ ...B, placements: [...placements(t).list, ...B.fix] }, {}), from = B.spots.find(x => x.id === 'door')!.at
+  const t: E.GameState = { ...g, room: { ...g.room, at: { ...g.room.at, [key]: p } } }; for (const k of bawaan) t.room.at[k] = pindahan(g.room.at[key], p, t.room.at[k]); const grid = buildGrid({ ...B, solids: [...B.solids, ...tiang(t.room.at)], placements: [...placements(t).list, ...B.fix] }, {}), from = B.spots.find(x => x.id === 'door')!.at
   if (!isFree(grid, ...from)) return 'Menghalangi pintu'
   for (const [id, s] of Object.entries(SPOTS)) { const q = t.room.at[s.key]; if (q && !s.ways.some(w => reach(grid, from, local(q, ...w)))) return `Jalan ke ${ACCESS[id]} tertutup` }
   for (const s of B.plan.spots) if (!reach(grid, from, s.at)) return `Jalan ke ${s.label.toLowerCase()} tertutup`
   return null
 }
+/** Where something on a table ends up when the table goes from a to b. */
+const pindahan = (a: Piece, b: Piece, q: Piece): Piece => { const t = rad(a.r), dx = q.x - a.x, dz = q.z - a.z, lx = dx * Math.cos(t) - dz * Math.sin(t), lz = dx * Math.sin(t) + dz * Math.cos(t), [x, z] = local(b, lx, lz); return { ...q, x, z, r: (((q.r + b.r - a.r) % 360) + 360) % 360 } }
 const snap = (v: number) => Math.round(v * 20) / 20
 export const tidy = (g: E.GameState, key: string, p: Piece): Piece => { if (kindOf(key) === 'wall') return onWall(propOf(g, key), p.wall ?? 'n', snap(p.wall === 'e' || p.wall === 'w' ? p.z : p.x), snap(p.y ?? 1.5), base(g).size); const [W, D] = base(g).size, b = boxAt(propOf(g, key), { ...p, x: 0, z: 0 }, kindOf(key) === 'flat' ? 0.9 : soft(propOf(g, key))), c = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v)); return { ...p, x: c(snap(p.x), -W / 2 - b[0] + 0.005, W / 2 - b[2] - 0.005), z: c(snap(p.z), -D / 2 - b[1] + 0.005, D / 2 - b[3] - 0.005) } }
 /** A free place for something new: its usual corner first, then the nearest gap that works. */
@@ -151,13 +165,14 @@ export function room4(g: E.GameState, key: string, near: P2 = [0, 0.4]): Piece |
   const id = itemOf(key), item = FIXED[key] ? null : isRole(key) ? null : E.itemDef(id), d = base(g).placements.find(p => (item?.slot && p.slot === item.slot) || (FIXED[key] && p.prop === FIXED[key].prop)), first: Piece | null = d ? (d.wall ? { x: d.x, z: d.z, y: d.y, r: WALL[d.wall], wall: d.wall } : { x: d.x, z: d.z, r: d.r }) : null
   if (first) { const t = tidy(g, key, first); if (!problem(g, key, t)) return t }
   if (kindOf(key) === 'wall') { for (const w of ['n', 'w', 'e'] as Side[]) for (const y of [1.5, 1.85, 1.1]) for (let i = 0; i <= 20; i++) { const p = onWall(propOf(g, key), w, (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.25, y, base(g).size); if (!problem(g, key, p)) return p } return null }
+  if (item && ATAS.has(id)) for (const [k, q] of Object.entries(g.room.at)) { if (FIXED[k] || isRole(k) || !MEJA.has(itemOf(k))) continue; for (const dx of [0, 0.36, -0.36, 0.55, -0.55]) { const [x, z] = local(q, dx, 0), p = { x, z, r: q.r }; if (alas(g, key, p) === k && !problem(g, key, p)) return p } }
   const [W, D] = base(g).size, spots: P2[] = []; for (let x = -W / 2 + 0.2; x < W / 2; x += 0.25) for (let z = -D / 2 + 0.2; z < D / 2; z += 0.25) spots.push([x, z]); spots.sort((a, b) => Math.hypot(a[0] - near[0], a[1] - near[1]) - Math.hypot(b[0] - near[0], b[1] - near[1]))
   for (const [x, z] of spots) for (const r of [0, 90, 180, 270]) { const p = tidy(g, key, { x, z, r }); if (!problem(g, key, p)) return p }
   return null
 }
 const touch = (g: E.GameState) => { g.room = { ...g.room, at: { ...g.room.at } }; for (const s of new Set(C.items.map(i => i.slot).filter((x): x is string => !!x && !SWAP.includes(x) && !ONDESK.includes(x)))) { const k = Object.keys(g.room.at).find(k => !FIXED[k] && !isRole(k) && E.itemDef(itemOf(k)).slot === s); g.slots[s] = k ? itemOf(k) : null } g.slots = { ...g.slots } }
 const owns = (g: E.GameState, key: string) => !!FIXED[key] || isRole(key) || (g.owned.includes(itemOf(key)) && copies(g, itemOf(key)).includes(key))
-export function put(g: E.GameState, key: string, p: Piece): boolean { if (!owns(g, key) || problem(g, key, p)) return false; g.room.at[key] = p; touch(g); return true }
+export function put(g: E.GameState, key: string, p: Piece): boolean { if (!owns(g, key) || problem(g, key, p)) return false; const was = g.room.at[key]; if (was) for (const k of muatan(g, key)) g.room.at[k] = pindahan(was, p, g.room.at[k]); g.room.at[key] = p; touch(g); return true }
 export function store(g: E.GameState, key: string): boolean { if (isRole(key) || FIXED[key]?.must || !(key in g.room.at)) return false; delete g.room.at[key]; touch(g); return true }
 /** Swap the bed, desk, chair or laptop, or switch a desk gadget on and off. */
 export function use(g: E.GameState, id: string): string | null {

@@ -19,7 +19,10 @@ import { buildGrid, findPath, heightAt, isFree, laneAt, nearestFree, type Grid, 
 import { spread, withPeople, type Body } from '../core/jarak'
 import type { Environment, Look, Spot } from '../core/schema'
 import { hashRoll } from '../core/rng'
-import { play, step as footstep } from '../audio'
+import { mainkan, play, SONGS, step as footstep } from '../audio'
+import { GUNA, type Guna } from '../core/perabot'
+import * as Tele from '../core/tv'
+import { useTv } from '../tv'
 import { busy, useStore } from '../store'
 import { props } from './assets'
 import { Character, HOLD_CLIP } from './character'
@@ -31,6 +34,7 @@ import * as R from '../core/room'
 import { Builder } from './builder'
 import * as Lhn from '../core/lahan'
 import { Lahan } from './lahan'
+import { Televisi } from './tv'
 import { bingkai, FOV, Meja, type Kotak, type Sikap } from './meja'
 import { momen } from '../core/cerita'
 import { useWfc } from '../wfc'
@@ -59,7 +63,7 @@ const KAIN = ['#e9d9c3', '#f0c35a', '#e9803a', '#c4574a', '#e8a3a3', '#b094ae', 
 export class Stage {
   scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>(); /** Where the touch stick points, -1 to 1 each way. Pushed to the edge it runs. */ pad = { x: 0, z: 0 }
   cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
-  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lahan = new Lahan(this); lens = new Lens(this); pets = new Pets(this.scene); crowd = new Crowd(this.scene); boards = new Boards(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
+  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lahan = new Lahan(this); tv = new Televisi(this); lens = new Lens(this); pets = new Pets(this.scene); crowd = new Crowd(this.scene); boards = new Boards(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
   onReady: (() => void) | null = null
   constructor() {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -0.0012; this.sun.shadow.normalBias = 0.03; this.scene.add(this.sun, this.sun.target, this.sky, ...this.lamps, this.player.c.group)
@@ -396,7 +400,7 @@ export class Stage {
     this.world.cat?.update(dt, 0); if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
     this.markers(g); this.light(g); this.sky3(dt); const rm = this.ring.material as THREE.MeshBasicMaterial; if (rm.opacity > 0) { rm.opacity = Math.max(0, rm.opacity - dt * 2); this.ring.scale.addScalar(dt * 1.4) }
     this.rain.visible = g.weather === 'rain' && !this.env.indoor; if (this.rain.visible) { const a = this.rain.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i += 2) { let y = a.getY(i) - dt * 9; if (y < 0.3) y += 8; a.setY(i, y); a.setY(i + 1, y - 0.34) } a.needsUpdate = true; this.rain.position.set(p.pos.x, 0, p.pos.z) }
-    this.camera(dt, camera); this.clearView(camera)
+    this.tv.update(dt); this.camera(dt, camera); this.clearView(camera)
   }
   // ------------------------------------------------------------ looking up at the sky
   /** The player is watching the fireworks: the camera drops behind them and tilts up, and the clock stands still. */
@@ -461,7 +465,33 @@ export class Stage {
     const near = (x: number, z: number) => Math.hypot(x - pos.x, z - pos.z) > 0.95; for (const n of this.npcs.values()) if (n.place === this.envId) n.c.group.visible = near(n.pos.x, n.pos.z); for (const a of this.guests) a.c.group.visible = near(a.pos.x, a.pos.z); for (const b of this.crowd.bodies()) b.c.group.visible = near(b.x, b.z); if (this.shared) { camera.updateMatrixWorld(); this.crowd.project(camera, p.pos, low) }
   }
   private aside = 0; private lift = 0
+  /** Through the watcher's eyes, leaning in a little, with the set in the upper middle. */
+  private depanTv(dt: number, camera: THREE.PerspectiveCamera) {
+    const q = this.tv.pusat!, me = this.player.pos, fx = Math.sin(q.r), fz = Math.cos(q.r), dx = me.x - q.at.x, dz = me.z - q.at.z, d = Math.max(0.4, dx * fx + dz * fz), s = dx * fz - dz * fx, besar = this.tv.lebar / 0.96, jauh = Math.max(1.0, Math.min(d - 0.3, 1.75 * besar)) * (vw() < vh() ? 1.5 : 1), sisi = Math.max(-0.35, Math.min(0.35, s)), ke = new V(q.at.x + fx * jauh + fz * sisi * 0.8, q.at.y + 0.16, q.at.z + fz * jauh - fx * sisi * 0.8)
+    this.tvCam ??= camera.position.clone(); this.tvCam.lerp(ke, 1 - Math.exp(-dt * 4)); if (camera.view?.enabled) camera.clearViewOffset(); if (camera.fov !== 32) { camera.fov = 32; camera.updateProjectionMatrix() } camera.position.copy(this.tvCam); camera.lookAt(q.at.x, q.at.y - 0.13 * besar, q.at.z); this.player.c.group.visible = jauh < d - 0.2
+    const ux = camera.position.x - q.at.x, uz = camera.position.z - q.at.z, l = Math.hypot(ux, uz) || 1, X = ux / l, Z = uz / l; for (const w of this.world!.walls) { const a = w.side; w.obj.visible = !(a === 'n' ? Z < -0.12 : a === 's' ? Z > 0.12 : a === 'e' ? X > 0.12 : a === 'w' ? X < -0.12 : a === 'block' ? Z < -0.12 || X > 0.12 : false) }
+  }
+  private tvCam: THREE.Vector3 | null = null
+  /** Whatever stands in the room and can be used, near enough to reach. */
+  alat(): { key: string; id: string; guna: Guna }[] {
+    if (this.envId !== 'room' || !this.ready || this.builder.on || this.lahan.peg || this.santai) return []; const g = this.g, p = this.player.pos, l: { j: number; key: string; id: string; guna: Guna }[] = []
+    for (const [key, t] of Object.entries(g.room.at)) { const id = R.FIXED[key] ? '' : R.itemOf(key), k = GUNA[id]; if (!k) continue; const j = Math.hypot(t.x - p.x, t.z - p.z) - (k.guna === 'tv' ? 0.75 : k.guna === 'duduk' ? 0 : 0.25); if (this.player.seated ? k.guna !== 'tv' || j > 3.6 : j > 0.85) continue; l.push({ j, key, id, guna: k.guna }) } l.sort((a, b) => a.j - b.j); return l.filter((o, i) => l.findIndex(q => q.guna === o.guna) === i).slice(0, 2).map(({ key, id, guna }) => ({ key, id, guna }))
+  }
+  private dudukDi(key: string, beres: () => void) { const g = this.g, t = g.room.at[key], [sx, sz] = GUNA[R.itemOf(key)].duduk!, a = rad(t.r), ke = (x: number, z: number): P2 => [t.x + x * Math.cos(a) + z * Math.sin(a), t.z - x * Math.sin(a) + z * Math.cos(a)], [x, z] = ke(sx, sz); this.useSpot({ id: 'prb_' + key, label: R.nameOf(g, key), hit: [x, 0.5, z, 1, 1, 1], at: nearestFree(this.grid, ...ke(sx, sz + 0.66)), face: t.r, seat: { x, z, r: t.r, pull: 0 }, actions: [] } as Spot, beres) }
+  /** Take a seat that looks at the set, or stand in front of it when there is none. */
+  nonton(key: string) {
+    const g = this.g, t = g.room.at[key], a = rad(t.r), fx = Math.sin(a), fz = Math.cos(a), buka = () => { useTv.setState({ key, jeda: false }); useStore.getState().open('tv') }; if (this.player.seated) { buka(); return } let b: { d: number; k: string } | null = null
+    for (const [k, p] of Object.entries(g.room.at)) { if (R.FIXED[k] || GUNA[R.itemOf(k)]?.guna !== 'duduk') continue; const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz), r = rad(p.r); if (d < 0.8 || d > 5 || (-dx * fx - dz * fz) / d < 0.35 || (dx * Math.sin(r) + dz * Math.cos(r)) / d < 0.35) continue; if (!b || d < b.d) b = { d, k } }
+    if (b) { this.dudukDi(b.k, buka); return } this.walkTo(...nearestFree(this.grid, t.x + fx * 1.5, t.z + fz * 1.5)); this.player.steps.push(dt => this.face(this.player, Math.atan2(t.x - this.player.pos.x, t.z - this.player.pos.z))(dt), () => { buka(); return true })
+  }
+  pakaiAlat(o: { key: string; id: string; guna: Guna }) {
+    const st = useStore.getState(), g = this.g, t = g.room.at[o.key], a = rad(t.r), depan = (d: number) => { this.walkTo(...nearestFree(this.grid, t.x + Math.sin(a) * d, t.z + Math.cos(a) * d)); this.player.steps.push(dt => this.face(this.player, Math.atan2(t.x - this.player.pos.x, t.z - this.player.pos.z))(dt)) }
+    if (o.guna === 'tv') this.nonton(o.key); else if (o.guna === 'duduk') this.dudukDi(o.key, () => {}); else if (o.guna === 'konsol') { const tv = Tele.tvDekat(g, t.x, t.z); if (!tv) { st.mut(x => E.toast(x, 'Konsolnya butuh TV. Beli dan taruh TV di kamar dulu', 'warn')); return } st.open('konsol') }
+    else if (o.guna === 'cermin') { depan(0.75); this.player.steps.push(() => { st.open('gaya'); return true }) } else if (o.guna === 'ikan') { depan(0.6); this.emote('interact', 1.2, 'happy', () => { play('pick'); st.mut(x => Tele.kecil(x, 'ikan')) }) }
+    else if (o.guna === 'gitar') { depan(0.65); this.player.steps.push(() => { const l = mainkan('gitar'); this.emote('listen', l, 'happy', () => st.mut(x => Tele.kecil(x, 'gitar'))); return true }) } else { const l = SONGS.filter(s => s[0] !== 'acak'), i = l.findIndex(s => s[0] === (st.settings.song ?? 'suasana')), n = l[(i + 1) % l.length]; play('tap'); st.setSettings({ song: n[0], ...(st.settings.music ? {} : { music: 0.35 }) }); st.mut(x => { E.toast(x, `Memutar ${n[1]}`); Tele.kecil(x, 'lagu') }) }
+  }
   private camera(dt: number, camera: THREE.PerspectiveCamera) {
+    if (useStore.getState().panel === 'tv' && this.tv.pusat) { this.depanTv(dt, camera); return } if (this.tvCam) { this.tvCam = null; this.player.c.group.visible = true }
     if (this.lens.on) { this.lens.place(dt, camera); return } if (this.film) { this.shoot(dt, camera); return } if (this.mata) { this.duduk(dt, camera); return } const fov = 32 + this.up * 20; if (camera.fov !== fov) { camera.fov = fov; camera.clearViewOffset(); camera.updateProjectionMatrix() }
     const c = this.cam, e = this.env.camera, st = useStore.getState(), k = 1 - Math.exp(-dt * 9), talk = !!st.talk?.npc, n = talk ? this.npcs.get(st.talk!.npc!) : undefined
     // conversation framing: a three-quarter view from whichever side shows the other person's face

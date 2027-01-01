@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { play } from '../audio'
 import * as E from '../core/engine'
 import * as L from '../core/lahan'
+import type { Guna } from '../core/perabot'
 import { useRoom } from '../net'
 import { stage } from '../render/stage'
 import { useStore } from '../store'
@@ -10,13 +11,14 @@ import * as W from '../whens'
 import { useWhens } from '../whens'
 import { Icon } from './bits'
 const GUNA: Record<L.Guna, [string, string]> = { duduk: ['Duduk', 'sofa'], rebah: ['Rebahan', 'moon'], ayun: ['Main ayunan', 'mood'], musik: ['Mainkan', 'note'], unggun: ['Hangatkan badan', 'sun'], baca: ['Baca buku', 'learn'], olahraga: ['Latihan', 'lari'], bintang: ['Lihat langit', 'star'], air: ['Main air', 'mood'], main: ['Tendang', 'lari'], ngopi: ['Seduh kopi', 'hunger'] }
+const ALAT: Record<Guna, [string, string]> = { tv: ['Nonton TV', 'film'], konsol: ['Main game', 'trophy'], duduk: ['Duduk', 'sofa'], lagu: ['Ganti lagu', 'note'], gitar: ['Main gitar', 'note'], cermin: ['Ganti baju', 'gaya'], ikan: ['Beri makan ikan', 'fish'] }
 const bibitKini = { id: '' }
-interface Info { peg: { nama: string; cara: string; why: string | null } | null; dekat: ReturnType<NonNullable<typeof stage>['lahan']['dekat']>; tanam: L.Kebun | null; sibuk: boolean; langit: boolean; jatuh: boolean; duduk: boolean }
-const baca = (): Info | null => { const s = stage; if (!s?.ready) return null; const l = s.lahan, sibuk = s.player.steps.length > 0 && !s.player.path.length; return { peg: l.peg && { nama: l.peg.nama, cara: l.peg.cara, why: l.peg.why }, dekat: sibuk ? null : l.dekat(), tanam: sibuk ? null : l.tanamanDekat(), sibuk, langit: s.langit, jatuh: l.jatuh > 0, duduk: !!s.player.seated || !!s.santai } }
+interface Info { peg: { nama: string; cara: string; why: string | null } | null; dekat: ReturnType<NonNullable<typeof stage>['lahan']['dekat']>; tanam: L.Kebun | null; sibuk: boolean; alat: ReturnType<NonNullable<typeof stage>['alat']>; langit: boolean; jatuh: boolean; duduk: boolean }
+const baca = (): Info | null => { const s = stage; if (!s?.ready) return null; const l = s.lahan, sibuk = s.player.steps.length > 0 && !s.player.path.length; return { peg: l.peg && { nama: l.peg.nama, cara: l.peg.cara, why: l.peg.why }, dekat: sibuk ? null : l.dekat(), tanam: sibuk ? null : l.tanamanDekat(), alat: sibuk ? [] : s.alat(), sibuk, langit: s.langit, jatuh: l.jatuh > 0, duduk: !!s.player.seated || !!s.santai } }
 const T = ({ n, t, f, main }: { n: string; t: string; f: () => void; main?: boolean }) => <button className={`btn ${main ? 'main' : ''}`} onClick={() => { play('tap'); f() }}><Icon n={n} size={22} />{t}</button>
 export function Tangan() {
   const g = useStore(s => s.g)!, mut = useStore(s => s.mut), open = useStore(s => s.open), [i, setI] = useState<Info | null>(null), [pilih, setPilih] = useState(false), [kata, setKata] = useState(''), lahan = g.place === 'lahan', tamu = L.tamu(g), ramai = useRoom(s => s.place === 'lahan' && Object.keys(s.people).length > 0), kls = `lh-hud ${ramai ? 'naik' : ''}`
-  useEffect(() => { let was = ''; const t = setInterval(() => { const n = baca(), k = JSON.stringify(n && [n.peg, n.dekat?.key, n.tanam, n.sibuk, n.langit, n.jatuh, n.duduk]); if (k !== was) { was = k; setI(n) } }, 130); return () => clearInterval(t) }, [])
+  useEffect(() => { let was = ''; const t = setInterval(() => { const n = baca(), k = JSON.stringify(n && [n.peg, n.dekat?.key, n.alat.map(a => a.key), n.tanam, n.sibuk, n.langit, n.jatuh, n.duduk]); if (k !== was) { was = k; setI(n) } }, 130); return () => clearInterval(t) }, [])
   useEffect(() => { if (!kata) return; const t = setTimeout(() => setKata(''), 2400); return () => clearTimeout(t) }, [kata]); useEffect(() => { if (stage) stage.lahan.tunjuk = pilih; return () => { if (stage) stage.lahan.tunjuk = false } }, [pilih]); const pegang = !!i?.peg
   useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('input,textarea') || !stage) return; const t = e.key.toLowerCase(), l = stage.lahan; if (t === 'g' && !L.tamu(useStore.getState().g!)) { if (l.peg) { if (!l.lepas()) setKata('Tidak muat di sini') } else l.pegang() } else if (t === 'r' && l.peg) l.putar() }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [])
   if (!i || !stage) return null; const l = stage.lahan, stok = L.TANAMAN.filter(t => (L.lihat(g).bibit[t.id] ?? 0) > 0), kini = stok.find(t => t.id === bibitKini.id) ?? stok[0], haus = i.tanam && L.haus(g, i.tanam), j = i.tanam && L.tanaman(i.tanam.j)
@@ -24,7 +26,7 @@ export function Tangan() {
   if (i.langit && lahan) return <div className={kls}>{i.jatuh && !g.claimed[`harapan:${E.day(g.minutes)}`] && <T n="star" t="Buat harapan" main f={() => { play('bintang'); mut(x => L.harapan(x)) }} />}<T n="close" t="Cukup" f={() => stage?.tatapLangit(false)} /></div>
   if (pegang) return <div className={kls}><p role="status">{note}</p><T n="turn" t="Putar" f={() => l.putar()} /><T n="box" t="Simpan" f={() => { const w = l.simpan(); if (w) { play('warn'); setKata(w) } }} /><T n="check" t={i.peg!.cara === 'angkat' ? 'Taruh' : 'Lepas'} main f={() => { if (!l.lepas()) setKata('Tidak muat di sini') }} /></div>
   if (i.sibuk) return kata ? <div className={kls}><p role="status">{kata}</p></div> : null
-  const d = i.dekat, guna = d?.guna && GUNA[d.guna]; if (!lahan) return d ? <div className={kls}><T n="sofa" t={`Pegang ${d.nama.toLowerCase()}`} f={() => l.pegang()} /></div> : null
+  const d = i.dekat, guna = d?.guna && GUNA[d.guna]; if (!lahan) { return d || i.alat.length ? <div className={kls}>{i.alat.map(o => <T key={o.key} n={ALAT[o.guna][1]} t={ALAT[o.guna][0]} main f={() => stage?.pakaiAlat(o)} />)}{d && <T n="sofa" t={`Pegang ${d.nama.toLowerCase()}`} f={() => l.pegang()} />}</div> : null }
   if (tamu) { const kering = tamu.lahan.kebun.some(p => L.haus(g, p)); return <div className={kls}>{i.duduk ? L.malam(g) && <T n="star" t="Lihat langit" main f={() => stage?.tatapLangit(true)} /> : <>{guna && <T n={guna[1]} t={guna[0]} main f={() => l.pakai(d!)} />}{kering && <T n="mandi" t="Siram kebun" main={!guna} f={() => l.siram(W.siramTeman)} />}<T n="learn" t="Buku tamu" f={() => open('phone', 'lahan')} /></>}</div> }
   return <div className={kls}>{note && <p role="status">{note}</p>}
     {pilih && <div className="lh-bibit" role="group" aria-label="Pilih bibit">{stok.map(t => <button key={t.id} aria-pressed={t === kini} onClick={() => { play('tap'); bibitKini.id = t.id; setKata(''); setPilih(false); setTimeout(() => setPilih(true)) }}><i style={{ background: t.warna }} />{t.name}<small>{L.lihat(g).bibit[t.id]}</small></button>)}</div>}
