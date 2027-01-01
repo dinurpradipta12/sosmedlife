@@ -34,6 +34,11 @@ function groundTexture(env: Environment) {
     c.fillStyle = '#f4e6bd'; c.fillRect(0, Z(7.1 + oz), PX, 0.5 * S); c.fillStyle = '#86cbd8'; c.fillRect(0, Z(7.5 + oz), PX, 2.6 * S); c.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 46; i++) { c.beginPath(); c.ellipse(rnd() * PX, Z(7.8 + rnd() * 2 + oz), 16 + rnd() * 18, 1.8, 0, 0, 7); c.fill() } c.fillStyle = '#9cc173'; c.fillRect(0, Z(10.1 + oz), PX, 9 * S)
   })
 }
+const PETAK = 8
+/** Sorts pieces by the square of ground they stand on. */
+function petak(gs: THREE.BufferGeometry[]) { const m = new Map<string, THREE.BufferGeometry[]>(); for (const g of gs) { g.computeBoundingBox(); const b = g.boundingBox!, k = `${Math.floor((b.min.x + b.max.x) / 2 / PETAK)},${Math.floor((b.min.z + b.max.z) / 2 / PETAK)}`; (m.get(k) ?? m.set(k, []).get(k)!).push(g) } return [...m.values()] }
+/** Normals and colours do not need four bytes a number: about a third less for the phone to hold. */
+function padat(g: THREE.BufferGeometry) { const n = g.getAttribute('position').count, N = g.getAttribute('normal').array, K = g.getAttribute('color').array, a = new Int8Array(n * 4), c = new Uint16Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) { a[i * 4 + k] = Math.round(N[i * 3 + k] * 127); c[i * 4 + k] = Math.round(Math.max(0, Math.min(1, K[i * 3 + k])) * 65535) } c[i * 4 + 3] = 65535 } g.setAttribute('normal', new THREE.BufferAttribute(a, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); if (n < 65536 && g.index!.array instanceof Uint32Array) g.setIndex(new THREE.BufferAttribute(Uint16Array.from(g.index!.array), 1)); return g }
 export interface BuiltWorld { group: THREE.Group; walls: { side: string; obj: THREE.Object3D }[]; chair: THREE.Object3D | null; cat: PetModel | null; fruit: THREE.Object3D | null; /** Moving parts, such as escalator steps. */ live?: (dt: number) => void; /** The lift cabin. */ lift?: THREE.Object3D; dispose: () => void; triangles: number }
 /** Loads the models that are baked at runtime, only when something in the list needs them. */
 export async function need(ids: string[]) {
@@ -70,7 +75,9 @@ export async function buildWorld(id: string, env: Environment & { plan?: KosPlan
     if (id === 'gang') { cat = new PetModel('kucing', 'oranye'); cat.group.position.set(1.1, 0, -2.25); cat.group.rotation.y = 0.7; group.add(cat.group); fruit = single('mango_fruit', -9.3, 0, -7.4, 0) }
   }
   const walls: BuiltWorld['walls'] = [], view = env.placements.find(p => p.prop?.startsWith('jendela_')); if (view) { const v = pemandangan(view.prop!.slice(8) as 'kota', view.x, -D / 2 + 0.014); group.add(v.obj); walls.push({ side: 'n', obj: v.obj }); own.push(v); live = v.live }
-  for (const [k, gs] of Object.entries(buckets)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const g = mergeGeometries(gs)!; gs.forEach(x => x.dispose()); const m = new THREE.Mesh(g, matte); m.castShadow = k === 'main' || k === 'block'; m.receiveShadow = true; group.add(m); own.push(g); tris += g.index!.count / 3; if (k !== 'main' && k !== 'far') walls.push({ side: k, obj: m }) }
+  // wide places are cut into squares, so whatever is out of sight costs nothing
+  const luas = !env.indoor || !!env.up
+  for (const [k, semua] of Object.entries(buckets)) for (const gs of luas && (k === 'main' || k === 'far') ? petak(semua) : [semua]) { if (!gs.length) continue; for (const g of gs) if (!g.index) { const n = g.getAttribute('position').count, ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)) } const g = padat(mergeGeometries(gs)!); gs.forEach(x => x.dispose()); const m = new THREE.Mesh(g, matte); m.castShadow = k === 'main' || k === 'block'; m.receiveShadow = true; group.add(m); own.push(g); tris += g.index!.count / 3; if (k !== 'main' && k !== 'far') walls.push({ side: k, obj: m }) }
   if (env.indoor) for (const p of (await (await import('./yard')).yard(id, env.size, env.house, plan)).parts) { group.add(p.obj); if (p.side) walls.push(p) }
   return { group, walls, chair, cat, fruit, live, lift, triangles: tris, dispose: () => { own.forEach(o => o.dispose()); cat?.dispose(); group.removeFromParent() } }
 }

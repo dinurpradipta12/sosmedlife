@@ -131,7 +131,7 @@ export class Character {
     type Src = { geo: THREE.BufferGeometry; c: THREE.Color; hair?: boolean }; const solid: Src[] = [], pats = new Map<string, Src[]>()
     for (const n of names) for (const p of P.get(n)!) { const pat = p.mat === 'batik' || p.mat.startsWith('pat_'), k = p.mat; const c = pat && k === 'pat_knit' && n === 'top_pinafore' ? col(L.innerColor ?? '#f8ead2') : tone(n, p.mat); if (pat) (pats.get(k) ?? pats.set(k, []).get(k)!).push({ geo: p.geo, c }); else solid.push({ geo: p.geo, c, hair: n.startsWith('hair_') }) }
     for (const m of this.meshes) { m.removeFromParent(); if (m.userData.own) m.geometry.dispose() } this.meshes = []; this.triangles = 0
-    const add = (g: THREE.BufferGeometry, m: THREE.Material, own: boolean, shadow = true) => { const s = new THREE.SkinnedMesh(g, m); s.bind(this.skeleton, new THREE.Matrix4()); s.frustumCulled = false; s.castShadow = shadow; s.userData.own = own; this.group.add(s); this.meshes.push(s); this.triangles += (g.index?.count ?? 0) / 3 }
+    const add = (g: THREE.BufferGeometry, m: THREE.Material, own: boolean, shadow = true) => { const s = new THREE.SkinnedMesh(g, m); s.bind(this.skeleton, new THREE.Matrix4()); s.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 1.9); s.castShadow = shadow; s.userData.own = own; this.group.add(s); this.meshes.push(s); this.triangles += (g.index?.count ?? 0) / 3 }
     if (solid.length) add(this.merge(solid, false), bodyMat, true)
     for (const [k, src] of pats) add(this.merge(src, true), patMat(k), true)
     if (this.solo && !this.solo.includes('body_face')) return

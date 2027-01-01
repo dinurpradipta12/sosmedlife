@@ -1,4 +1,4 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, invalidate, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { isTouch, scale } from '../rotate'
@@ -15,8 +15,10 @@ import { setStage, Stage } from './stage'
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
 /** The resolution in use, so a re-render of the canvas never puts it back to the first value. */
 let tajam = 1
+/** When the picture last moved, so a frozen one is noticed. */
+export const denyut = { t: 0, n: 0 }; const HP = isTouch(), galat = new Set<string>()
 function Loop({ stage }: { stage: Stage }) {
-  const { camera, gl, scene, setDpr: ubah } = useThree(), setDpr = (d: number) => { tajam = d; ubah(d) }, langit = useRef('');
+  const { camera, gl, scene, setDpr: ubah } = useThree(), setDpr = (d: number) => { tajam = d; ubah(d) }, langit = useRef(''), genap = useRef(false);
   // changing the size of a canvas wipes it: draw at once, so an empty picture is never shown
   useEffect(() => { const asli = gl.setSize.bind(gl); gl.setSize = ((w: number, h: number, css?: boolean) => { asli(w, h, css); if (stage.ready && !gl.getContext().isContextLost()) gl.render(scene, camera) }) as typeof gl.setSize; return () => { gl.setSize = asli } }, [gl, scene, camera, stage])
   useEffect(() => { stage.lens.attach(gl, scene, camera as THREE.PerspectiveCamera) }, [stage, gl, scene, camera]); const acc = useRef({ t: 0, n: 0, slow: 0, fast: 0, dpr: 1, batas: 9, sejak: 0 }), clock = useRef(0)
@@ -25,7 +27,11 @@ function Loop({ stage }: { stage: Stage }) {
   useEffect(() => { const max = Math.min(devicePixelRatio, quality === 'high' ? 2 : 1.5) * scale(), d = quality === 'low' ? 0.75 : max; acc.current.dpr = d; acc.current.batas = 9; setDpr(d); gl.shadowMap.enabled = quality !== 'low'; gl.shadowMap.needsUpdate = true; scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.needsUpdate = true }) }, [quality, gl, scene]) // eslint-disable-line
   useEffect(() => useStore.subscribe((s, p) => { if (s.g !== p.g && s.g && (s.g.place !== stage.envId || s.g.look !== p.g?.look || s.g.slots !== p.g?.slots || Object.keys(s.g.flags).length !== Object.keys(p.g?.flags ?? {}).length || JSON.stringify(s.g.slots) !== '')) void stage.sync() }), [stage])
   useFrame((_, raw) => {
-    const dt = Math.min(raw, 0.066), st = useStore.getState(); stage.update(dt, camera as THREE.PerspectiveCamera)
+    const dt = Math.min(raw, 0.066), st = useStore.getState(); denyut.t = performance.now()
+    // shadows on a phone are drawn every other frame: nobody sees it, and it saves a quarter of the work
+    if (HP) { gl.shadowMap.autoUpdate = false; if ((genap.current = !genap.current)) gl.shadowMap.needsUpdate = true }
+    // one part that stumbles must never freeze the whole picture
+    try { stage.update(dt, camera as THREE.PerspectiveCamera) } catch (e) { const m = String((e as Error)?.message ?? e); if (!galat.has(m)) { galat.add(m); reportError(e) } stage.darurat(dt, camera as THREE.PerspectiveCamera) } if (stage.ready) denyut.n++
     // the page behind the canvas wears the colour of the sky, whatever the browser may show for an instant
     if (stage.ready) { const c = '#' + stage.bg.getHexString(); if (c !== langit.current) { langit.current = c; const el = gl.domElement.closest<HTMLElement>('.world'); if (el) el.style.backgroundColor = c; document.body.style.backgroundColor = c } }
     // game clock
@@ -40,7 +46,7 @@ const C_MIN = () => C.economy.minutesPerSecond
 
 export function GameCanvas() {
   const stage = useMemo(() => new Stage(), []), host = useRef<HTMLDivElement>(null), cam = useRef<THREE.Camera | null>(null), kafe = useWfc(s => !!s.sesi), full = useStore(s => !!(s.challenge || (s.panel === 'computer' && !kafe) || s.panel === 'pause' || s.panel === 'wardrobe'))
-  useEffect(() => { setStage(stage); void stage.sync(true); return () => { setStage(null); stage.dispose(); document.body.style.backgroundColor = '' } }, [stage])
+  useEffect(() => { denyut.n = 0; denyut.t = performance.now(); setStage(stage); void stage.sync(true); return () => { setStage(null); stage.dispose(); document.body.style.backgroundColor = '' } }, [stage])
   useEffect(() => {
     const el = host.current!, pts = new Map<number, { x: number; y: number }>(); let moved = 0, pinch = 0, last = { x: 0, y: 0 }
     const ray = (e: PointerEvent) => { const r = el.getBoundingClientRect(), v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(v, cam.current!); return rc.ray }
@@ -52,6 +58,11 @@ export function GameCanvas() {
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('wheel', wheel, { passive: false }); addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('blur', bl)
     return () => { el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', bl) }
   }, [stage])
+  // a picture that stands still while the game goes on: wake it, and if that does not help, save and come back to the same place
+  useEffect(() => {
+    if (full) return; let diam = 0; denyut.t = performance.now(); const lagi = () => { denyut.t = performance.now(); diam = 0 }, t = setInterval(() => { if (document.hidden || performance.now() - denyut.t < 1500) { diam = 0; return } diam++; if (diam === 2 || diam === 4) invalidate(); if (diam === 7) { reportError(new Error('Gambar berhenti')); void comeBack() } }, 1000)
+    document.addEventListener('visibilitychange', lagi); return () => { clearInterval(t); document.removeEventListener('visibilitychange', lagi) }
+  }, [full])
   return <div ref={host} className="world" data-paused={full}>
     <Canvas shadows={{ type: THREE.PCFShadowMap }} frameloop={full ? 'never' : 'always'} dpr={tajam} camera={{ fov: 32, near: 0.1, far: 70 }} gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={s => { cam.current = s.camera; s.gl.toneMapping = THREE.NoToneMapping; s.gl.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); /* most of the time the phone hands the graphics back within a moment */ setTimeout(() => { if (!s.gl.getContext().isContextLost()) return; void comeBack().then(ok => ok || useStore.setState({ error: 'Tampilan 3D terhenti. Progresmu sudah tersimpan. Muat ulang untuk melanjutkan.' })) }, 3000) }); s.gl.domElement.addEventListener('webglcontextrestored', () => { s.gl.shadowMap.needsUpdate = true }); if (LOCAL) Object.assign(window, { __gl: s.gl, __at: (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(s.camera), r = s.gl.domElement.getBoundingClientRect(); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height] }, __stage: () => ({ env: stage.envId, ready: stage.ready, pos: stage.player.pos.toArray(), anim: stage.player.c.current, idle: !stage.player.steps.length && !stage.player.path.length, seated: !!stage.player.seated, cam: stage.cam, tris: stage.player.c.triangles, npcs: [...stage.npcs].filter(([, n]) => n.place === stage.envId).map(([id, n]) => ({ id, pos: n.pos.toArray(), idle: !n.steps.length && !n.path.length, spot: n.spot, seated: !!n.seated })) }) }) }}><Loop stage={stage} /></Canvas>
   </div>

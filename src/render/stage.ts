@@ -363,6 +363,8 @@ export class Stage {
     const e = this.env, p = this.player.pos, st = useStore.getState(), t = new V(); if (e.indoor) { t.fromArray(e.camera.target); const tall = vw() < vh(); const near = st.panel === 'phone'; t.x += p.x * (near ? 0.95 : tall ? 0.85 : e.size[0] > 8 ? 0.8 : 0.35); t.z += p.z * (near ? 0.8 : tall ? 0.7 : e.size[0] > 8 ? 0.6 : 0.3) } else t.set(p.x, 0.75, p.z); const fl = this.held3 ?? this.fy(p.x, p.z); if (e.up) t.set(p.x * 0.94, 0.75 + fl, Math.min(p.z, e.size[1] / 2 - 4))
     const n = st.talk?.npc ? this.npcs.get(st.talk.npc) : null; if (n && n.place === this.envId) t.set((p.x + n.pos.x) / 2, 0.55 + fl, (p.z + n.pos.z) / 2); out.lerp(t, k)
   }
+  /** The least a frame needs when something in `update` went wrong: people stand where they are, in the light, in view. */
+  darurat(dt: number, camera: THREE.PerspectiveCamera) { if (!this.ready || !this.world || !this.g) return; try { for (const a of [this.player, ...this.npcs.values()]) { a.c.group.position.set(a.pos.x, this.fy(a.pos.x, a.pos.z), a.pos.z); a.c.update(dt) } this.light(this.g); this.camera(dt, camera) } catch { /* the next frame tries again */ } }
   update(dt: number, camera: THREE.PerspectiveCamera) {
     if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; this.world.live?.(dt); this.shoppers(dt); this.sellers(dt); const p = this.player; if (p.aim && !p.steps.length && !p.seated) p.aim = null
     // keyboard: camera-relative
