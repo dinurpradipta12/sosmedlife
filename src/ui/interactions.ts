@@ -129,5 +129,6 @@ export function interact(s0: Spot, x: number, y: number) {
 export function serve(where: E.Eatery, id: string) {
   const g = S().g!, f = C.economy[where].find(x => x.id === id)!; if (Q.menahan(g) || g.money < f.cost || (f.item && !(g.bag[f.item] > 0))) return
   if (f.cost) play('coin'); setTimeout(() => play(/teh|kopi|air|jus|susu|es |minum|latte|cokelat/i.test(f.name) ? 'sruput' : 'gelas'), f.cost ? 450 : 0); S().open(null)
-  const finish = () => S().mut(x => E.eat(x, where, id)); if (where === 'food') stage!.eatAt(finish); else { finish(); stage!.emote('happy', 1.4, 'happy') }
+  // the meal counts right away: walking off or opening the phone halfway must not leave anyone hungry
+  S().mut(x => { E.eat(x, where, id) }); if (where === 'food') stage!.eatAt(() => {}); else stage!.emote('happy', 1.4, 'happy')
 }

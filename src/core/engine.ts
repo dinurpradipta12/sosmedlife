@@ -348,7 +348,7 @@ export function finishDialogue(g: GameState, npc: string | undefined, id: string
 // ---------------------------------------------------------------- time
 /** Advance the clock. Large jumps are split so nothing scheduled in between is skipped. */
 export function pass(g: GameState, mins: number, asleep = false) {
-  let left = mins
+  let left = mins; for (const [k, v] of Object.entries(C.economy.needs)) if (!Number.isFinite(g.needs[k])) g.needs[k] = v.start
   while (left > 0) {
     const step = Math.min(left, 15), before = day(g.minutes), was = g.minutes; left -= step; g.minutes += step; Q.step(g, was); G.step(g, was)
     if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step * (k === 'hunger' && Q.menahan(g) ? 0.45 : 1)) / 60)
