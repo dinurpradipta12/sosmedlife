@@ -1,6 +1,6 @@
 /** Your pet on the lawn, treats raining down. Also a small stage to look at one pet up close. */
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
+import { memo, useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import * as T from '../core/tangkap'
 import { matte } from './assets'
@@ -28,7 +28,7 @@ class World {
 const Lights = () => <><color attach="background" args={['#cfeaf3']} /><fog attach="fog" args={['#cfeaf3', 16, 40]} /><hemisphereLight args={['#fff8ec', '#a8c487', 2]} /><directionalLight position={[3, 9, 6]} intensity={2.1} color="#fff1d6" castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-8} shadow-camera-right={8} shadow-camera-top={8} shadow-camera-bottom={-6} shadow-normalBias={0.03} /></>
 interface Props { game: T.Catch; hero: Hero; run: boolean; slow: number; onStep: () => void }
 function Run({ game, hero, run, slow, onStep }: Props) { const w = useMemo(() => new World(hero), []); useEffect(() => { void w.build(); return () => w.dispose() }, [w]); useFrame(({ camera }, raw) => { const dt = Math.min(raw, 0.05); if (run) { T.step(game, dt, slow); for (const e of game.events) if (e === 'dapat' || e === 'bintang') w.pet.play('happy', 0.35); onStep() } w.update(game, dt, camera as THREE.PerspectiveCamera) }); return <primitive object={w.root} /> } // eslint-disable-line
-export default function TangkapScene(p: Props) { return <Canvas shadows={{ type: THREE.PCFShadowMap }} dpr={[1, 1.5]} camera={{ fov: 36, near: 0.2, far: 60 }} gl={{ antialias: true }} onCreated={s => { s.gl.toneMapping = THREE.NoToneMapping }}><Lights /><Run {...p} /></Canvas> }
+export default memo(function TangkapScene(p: Props) { return <Canvas shadows={{ type: THREE.PCFShadowMap }} dpr={[1, 1.5]} camera={{ fov: 36, near: 0.2, far: 60 }} gl={{ antialias: true }} onCreated={s => { s.gl.toneMapping = THREE.NoToneMapping }}><Lights /><Run {...p} /></Canvas> })
 /** Turntable for the adoption desk. */
 const FRAME: Record<string, [number, number]> = { hamster: [0.17, 1.15], burung: [0.27, 1.45], kura: [0.16, 1.5], kelinci: [0.34, 1.95], kucing: [0.35, 2.05], anjing: [0.4, 2.35] }
 function One({ hero, cheer }: { hero: Hero; cheer: number }) { const m = useMemo(() => new PetModel(hero.kind, hero.color), [hero.kind, hero.color]); useEffect(() => { if (cheer) m.play('happy', 1.8) }, [cheer, m]); useFrame(({ camera }, dt) => { const [y, z] = FRAME[hero.kind] ?? [0.35, 2]; m.group.rotation.y = Math.sin(performance.now() / 1900) * 0.55; m.update(Math.min(dt, 0.05), 0); camera.position.set(0, y + 0.22, z * 0.92); camera.lookAt(0, y, 0) }); return <primitive object={m.group} /> }

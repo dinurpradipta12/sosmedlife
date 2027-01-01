@@ -43,7 +43,7 @@ export class Stats extends DurableObject {
     super(ctx, env); this.fresh = []; ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS player (id TEXT PRIMARY KEY, first INTEGER, last INTEGER, at INTEGER, secs INTEGER, sessions INTEGER, land TEXT, region TEXT, dev TEXT, app INTEGER, level INTEGER, gday INTEGER, kos TEXT, base TEXT);
       CREATE TABLE IF NOT EXISTS active (day INTEGER, id TEXT, secs INTEGER, sessions INTEGER, PRIMARY KEY (day, id)); CREATE TABLE IF NOT EXISTS hour (day INTEGER, hour INTEGER, id TEXT, PRIMARY KEY (day, hour, id)); CREATE TABLE IF NOT EXISTS step (id TEXT, name TEXT, day INTEGER, PRIMARY KEY (id, name));
       CREATE TABLE IF NOT EXISTS used (day INTEGER, name TEXT, id TEXT, n INTEGER, PRIMARY KEY (day, name, id)); CREATE TABLE IF NOT EXISTS fault (msg TEXT PRIMARY KEY, n INTEGER, at INTEGER, dev TEXT, build TEXT); CREATE TABLE IF NOT EXISTS session (hash TEXT PRIMARY KEY, until INTEGER);
-      CREATE TABLE IF NOT EXISTS lapor (id INTEGER PRIMARY KEY, at INTEGER, who TEXT, by TEXT, name TEXT, body TEXT); CREATE TABLE IF NOT EXISTS blokir (who TEXT PRIMARY KEY, until INTEGER); CREATE TABLE IF NOT EXISTS ringkas (k TEXT PRIMARY KEY, at INTEGER, biaya INTEGER, isi TEXT)`)
+      CREATE TABLE IF NOT EXISTS lapor (id INTEGER PRIMARY KEY, at INTEGER, who TEXT, by TEXT, name TEXT, body TEXT); CREATE TABLE IF NOT EXISTS blokir (who TEXT PRIMARY KEY, until INTEGER); CREATE TABLE IF NOT EXISTS ringkas (k TEXT PRIMARY KEY, at INTEGER, biaya INTEGER, isi TEXT); CREATE TABLE IF NOT EXISTS masukan (id INTEGER PRIMARY KEY, at INTEGER, name TEXT, email TEXT, rating INTEGER, body TEXT, dev TEXT, level INTEGER, gday INTEGER, asal TEXT)`)
   }
   rows(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray() }
   hit(d, geo) {
@@ -62,6 +62,13 @@ export class Stats extends DurableObject {
   block(who, days) { if (days) this.rows('INSERT INTO blokir VALUES (?, ?) ON CONFLICT (who) DO UPDATE SET until = MAX(until, excluded.until)', who, Date.now() + days * 864e5); else this.rows('DELETE FROM blokir WHERE who = ?', who) }
   complaints() { const m = new Map(); for (const r of this.rows('SELECT l.at, l.who, l.name, l.body, l.by, b.until FROM lapor l LEFT JOIN blokir b ON b.who = l.who ORDER BY l.at DESC LIMIT 200')) { const o = m.get(r.who) ?? m.set(r.who, { who: r.who, name: r.name, at: r.at, n: 0, until: r.until > Date.now() ? r.until : 0, lines: [] }).get(r.who); o.n++; for (const s of JSON.parse(r.body)) if (!o.lines.includes(s) && o.lines.length < 8) o.lines.push(s) } return [...m.values()].slice(0, 30) }
   clear(who) { this.rows('DELETE FROM lapor WHERE who = ?', who) }
+  /** What players write on /feedback and in the game. `from` only lives in memory, to stop floods. */
+  masuk(d, from) {
+    const now = Date.now(); this.dari = (this.dari ?? []).filter(x => x.at > now - 3600e3); if (this.dari.length >= 300 || this.dari.filter(x => x.from === from).length >= 6) return false; this.dari.push({ at: now, from })
+    this.rows('INSERT INTO masukan (at, name, email, rating, body, dev, level, gday, asal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', now, d.name, d.email, d.rating, d.body, d.dev, d.level, d.gday, d.asal); this.rows('DELETE FROM masukan WHERE id <= (SELECT MAX(id) FROM masukan) - 5000'); return true
+  }
+  kotak(star, before) { return { nilai: this.rows('SELECT rating k, COUNT(*) n FROM masukan GROUP BY rating'), list: this.rows('SELECT * FROM masukan WHERE id < ? AND (? = 0 OR rating = ?) ORDER BY id DESC LIMIT 50', before || Number.MAX_SAFE_INTEGER, star, star) } }
+  buang(id) { this.rows('DELETE FROM masukan WHERE id = ?', id) }
   forget(id) { for (const t of ['player', 'active', 'hour', 'step', 'used']) this.rows(`DELETE FROM ${t} WHERE id = ?`, id); this.rows('DELETE FROM ringkas'); this.kept = {}; this.awal = undefined }
   open(h) { this.rows('DELETE FROM session WHERE until < ?', Date.now()); this.rows('INSERT INTO session VALUES (?, ?)', h, Date.now() + SESSION * 1000) }
   close(h) { this.rows('DELETE FROM session WHERE hash = ?', h) }
@@ -104,15 +111,24 @@ function clean(d) {
   return { id: d.id, secs: whole(d.secs, 360), start: d.start === true, dev: ['iPhone', 'iPad', 'Android', 'Komputer'].includes(d.dev) ? d.dev : 'Lainnya', app: d.app === true ? 1 : 0, level: Math.max(1, whole(d.level, 100)), gday: Math.max(1, whole(d.gday, 9999)), kos: word(d.kos), base: ['masc', 'femme'].includes(d.base) ? d.base : null, build: word(d.build, 20) ?? '',
     steps: list(d.steps, 20).map(x => word(x)).filter(Boolean), uses: Object.entries(d.uses && typeof d.uses === 'object' ? d.uses : {}).slice(0, 40).filter(([k]) => word(k)).map(([k, n]) => [k, Math.max(1, whole(n, 200))]), faults: list(d.faults, 3).filter(x => typeof x === 'string').map(x => x.slice(0, 160)) }
 }
+/** A rating of 1 to 5, and optionally a name, an address and a message. */
+function pesan(d) {
+  const t = (v, n) => (typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, n) : ''), rating = Number.isInteger(d?.rating) && d.rating >= 1 && d.rating <= 5 ? d.rating : 0, email = t(d?.email, 120), body = t(d?.body, 1500)
+  if (!rating || (email && !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(email))) return null
+  return { rating, name: t(d.name, 40), email, body, dev: ['iPhone', 'iPad', 'Android', 'Komputer'].includes(d.dev) ? d.dev : 'Lainnya', level: whole(d.level, 100), gday: whole(d.gday, 9999), asal: ['popup', 'game', 'halaman'].includes(d.asal) ? d.asal : 'halaman' }
+}
 async function statistics(r, env, u, path) {
   const box = env.STATS.get(env.STATS.idFromName('all')), own = r.headers.get('origin') === u.origin
   if (path === '/api/t') { if (!own || !['POST', 'DELETE'].includes(r.method)) return json({}, 403); const text = await r.text(); if (text.length > 6000) return json({}, 413); let d; try { d = clean(JSON.parse(text)) } catch { d = null } if (!d) return json({}, 400); if (r.method === 'DELETE') await box.forget(d.id); else await box.hit(d, { land: String(r.cf?.country ?? '').slice(0, 2), region: String(r.cf?.region ?? '').slice(0, 40) }); return new Response(null, { status: 204 }) }
+  if (path === '/api/masukan' && r.method === 'POST') { if (!own) return json({}, 403); const text = await r.text(); if (text.length > 8000) return json({}, 413); let d; try { d = pesan(JSON.parse(text)) } catch { d = null } if (!d) return json({ error: 'rusak' }, 400); return (await box.masuk(d, await hash('masukan:' + (r.headers.get('cf-connecting-ip') ?? '')))) ? json({ ok: true }) : json({ error: 'pelan' }, 429) }
   const key = /^[\w-]{43}$/.exec(cookies(r).sl_stats ?? '')?.[0], h = key ? await hash(key) : null
   if (path === '/api/stats/login' && r.method === 'POST') { if (!own) return json({}, 403); const code = String((await r.json().catch(() => ({}))).code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!env.STATS_HASH || await hash(code) !== env.STATS_HASH) return json({ error: 'salah' }, 401); const t = random(); await box.open(await hash(t)); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_stats', t, SESSION, 'Strict') }) }
   if (!h || !(await box.allowed(h))) return json({ error: 'masuk dulu' }, 401)
   if (path === '/api/stats/logout' && r.method === 'POST') { await box.close(h); return json({ ok: true }, 200, { 'set-cookie': cookie('sl_stats', '', 0, 'Strict') }) }
   if (path === '/api/stats/lapor' && r.method === 'GET') return json({ list: await box.complaints() })
   if (path === '/api/stats/lapor' && r.method === 'POST') { if (!own) return json({}, 403); const d = await r.json().catch(() => ({})); if (!/^[\w-]{43}$/.test(d.who)) return json({}, 400); if (d.do === 'hapus') await box.clear(d.who); else await box.block(d.who, { sehari: 1, selamanya: 3650, buka: 0 }[d.do] ?? 1); return json({ list: await box.complaints() }) }
+  if (path === '/api/masukan' && r.method === 'GET') return json(await box.kotak(whole(+(u.searchParams.get('bintang') ?? 0), 5), whole(+(u.searchParams.get('sebelum') ?? 0), Number.MAX_SAFE_INTEGER)))
+  if (path === '/api/masukan' && r.method === 'DELETE') { if (!own) return json({}, 403); const id = whole(+(u.searchParams.get('id') ?? 0), Number.MAX_SAFE_INTEGER); if (id) await box.buang(id); return json({ ok: true }) }
   if (path === '/api/stats' && r.method === 'GET') { const n = +(u.searchParams.get('hari') ?? 30); return json(await box.report([7, 30, 90].includes(n) ? n : 0)) }
   return json({ error: 'tidak ada' }, 404)
 }
@@ -136,7 +152,7 @@ export default {
   async fetch(r, env) {
     const u = new URL(r.url), path = u.pathname, on = !!env.GOOGLE_CLIENT_ID; if (!path.startsWith('/api/')) return env.ASSETS.fetch(r)
     try {
-      if (path === '/api/t' || path.startsWith('/api/stats')) return await statistics(r, env, u, path)
+      if (path === '/api/t' || path.startsWith('/api/stats') || path === '/api/masukan') return await statistics(r, env, u, path)
       if (path === '/api/bersama') return await enter(r, env, u, hash)
       if (path === '/api/whensapp') return await whens(r, env, u, hash)
       if (path === '/api/me' && r.method === 'GET') { if (!on) return json({ enabled: false }); const s = await session(r, env); return json({ enabled: true, me: s?.me ?? null }) }

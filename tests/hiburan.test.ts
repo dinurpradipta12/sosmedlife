@@ -15,8 +15,8 @@ describe('balap', () => {
   it('lasts about 40 seconds', () => { const t = ride(5, true).me.done; expect(t).toBeGreaterThan(30); expect(t).toBeLessThan(60) })
 })
 describe('mancing', () => {
-  const fishing = (seed: number, good: boolean) => { const l = L.start(seed); let i = 0; while (!L.over(l) && i++ < 60 * 200) { if (l.at === 'gigit' && l.left < 0.7 && good) L.tap(l); L.step(l, 1 / 60, good && l.at === 'tarik' && l.zone + L.ZONE / 2 + l.zv * 0.3 < l.pos) } return { l, i } }
-  it('a steady hand catches fish, nobody at the rod catches none, and it always ends', () => { let n = 0; for (let s = 1; s < 21; s++) { const a = fishing(s, true), b = fishing(s, false); n += a.l.got.length; expect(b.l.got).toEqual([]); expect(a.i).toBeLessThan(60 * 140) } expect(n / 20).toBeGreaterThan(3); expect(n / 20).toBeLessThan(14) })
+  const fishing = (seed: number, how: 'pandai' | 'tahan' | 'diam') => { const l = L.start(seed); let i = 0; while (!L.over(l) && i++ < 60 * 200) { if (l.at === 'gigit' && l.left < 1.2 && how !== 'diam') L.tap(l); L.step(l, 1 / 60, how === 'tahan' || (how === 'pandai' && !l.lawan)) } return { l, i } }, avg = (how: 'pandai' | 'tahan' | 'diam') => { let n = 0; for (let s = 1; s < 21; s++) { const a = fishing(s, how); n += a.l.got.length; expect(a.i).toBeLessThan(60 * 140) } return n / 20 }
+  it('letting go while the fish fights nearly always lands it, just holding still catches some, and doing nothing catches none', () => { const a = avg('pandai'), b = avg('tahan'); expect(a).toBeGreaterThan(6); expect(a).toBeLessThan(16); expect(b).toBeGreaterThan(1.5); expect(b).toBeLessThan(a - 1); expect(avg('diam')).toBe(0) })
 })
 describe('tangkap', () => { it('chasing treats scores well, standing still does not', () => { const run = (move: boolean) => { const c = T.start(9); while (c.t < T.SECS) { if (move) { const f = c.items.filter(i => i.kind !== 'sabun').sort((a, b) => a.y - b.y)[0]; if (f) c.to = f.x } T.step(c, 1 / 60) } return c.score }; expect(run(true)).toBeGreaterThan(30); expect(run(false)).toBeLessThan(run(true) / 2) }) })
 describe('hiburan', () => {

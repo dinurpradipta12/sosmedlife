@@ -74,7 +74,8 @@ function pattern(name: string) {
 }
 const patMats = new Map<string, THREE.MeshLambertMaterial>(), patMat = (n: string) => patMats.get(n) ?? patMats.set(n, new THREE.MeshLambertMaterial({ vertexColors: true, map: pattern(n) })).get(n)!
 const col = (h: string) => new THREE.Color(h), shade = (h: string, k: number) => { const c = col(h), l = { h: 0, s: 0, l: 0 }; c.getHSL(l); return new THREE.Color().setHSL(l.h, l.s, Math.max(0, Math.min(1, l.l * k))) }
-const bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true })
+/** Both sides are drawn, so looking up a trouser leg or sleeve shows cloth instead of a gap. */
+const bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide })
 
 export class Character {
   /** Legs out on the sand instead of hanging from a chair. */ selonjor = false; /** Leaning back against a beach chair, in radians. */ sandar = 0; /** Seen through this person's own eyes, so the head stays out of the picture. */ mataSendiri = false; readonly group = new THREE.Group(); private base!: Base; private skeleton!: THREE.Skeleton; private meshes: THREE.Mesh[] = []; mixer!: THREE.AnimationMixer; private actions = new Map<string, THREE.AnimationAction>(); current = ''
@@ -124,7 +125,7 @@ export class Character {
     if (this.solo) names.splice(0, names.length, ...this.solo.filter(n => P.has(n) && n !== 'body_face'))
     const skin = col(SKINS[L.skin] ?? SKINS[2]), tone = (name: string, mat: string): THREE.Color => {
       if (mat === 'skin') return skin; if (mat === 'hair') return col(L.hairColor ?? '#3a2a26').multiplyScalar(1.22); if (FIXED[mat] && !(mat === 'sole' && L.shoes === 'loafers')) return col(FIXED[mat]); if (mat === 'inner') return col(L.innerColor ?? '#f8ead2')
-      const main = name.startsWith('top') ? L.topColor : name.startsWith('bottom') ? L.bottomColor : name.startsWith('shoes') ? L.shoesColor : name.startsWith('hijab') ? L.hijabColor ?? '#7d6189' : name.startsWith('hat') ? L.hatColor ?? '#ecdcc8' : name.startsWith('over') ? L.overColor ?? '#6d4632' : name === 'extra_headset' ? L.neckColor ?? '#f3e9dc' : /bag|satchel|backpack|towel|scarf/.test(name) ? L.bagColor ?? '#e6d5b8' : L.accColor ?? '#3a2b28'
+      const main = name.startsWith('top') ? L.topColor : name.startsWith('bottom') ? L.bottomColor : name.startsWith('shoes') ? L.shoesColor : name.startsWith('hijab') ? L.hijabColor ?? '#7d6189' : name.startsWith('hat') ? L.hatColor ?? '#ecdcc8' : name.startsWith('over') ? L.overColor ?? '#6d4632' : name === 'extra_headset' ? L.neckColor ?? '#f3e9dc' : L.neck && name === 'extra_' + L.neck && L.neckColor ? L.neckColor : /bag|satchel|backpack|towel|scarf/.test(name) ? L.bagColor ?? '#e6d5b8' : L.accColor ?? '#3a2b28'
       if (mat === 'cuff') return col(L.cuffColor ?? '#cfc3a4'); if (mat === 'accent') return name.startsWith('acc') ? col(main) : name === 'over_cafe' ? col('#8a5a3c') : shade(main, name.startsWith('top') || name.startsWith('bottom') ? 0.88 : 0.76); return col(main)
     }
     type Src = { geo: THREE.BufferGeometry; c: THREE.Color; hair?: boolean }; const solid: Src[] = [], pats = new Map<string, Src[]>()
@@ -204,7 +205,8 @@ export class Character {
   update(dt: number) {
     if (!this.ready) return
     // additive layers (look-at, stoop) are removed before the mixer runs, so they never pile up on a held pose
-    for (const [n, q] of this.pure) this.bones.get(n)?.quaternion.copy(q)
+    for (const m of [this.pure, this.asli]) for (const [n, q] of m) this.bones.get(n)?.quaternion.copy(q)
+    this.asli.clear()
     if (this.current !== 'apose') { this.timbang(dt); this.mixer.update(dt) }
     for (const n of ['spine', 'head']) this.pure.set(n, (this.pure.get(n) ?? new THREE.Quaternion()).copy(this.bones.get(n)!.quaternion))
     // sitting on the ground: the chair pose with the legs stretched out and the back leaning a little
@@ -217,10 +219,20 @@ export class Character {
     this.headYaw += (yaw - this.headYaw) * Math.min(1, dt * 6); if (Math.abs(this.headYaw) > 0.002) head.rotateY(this.headYaw)
     this.swingHair(dt)
     if (this.cane) { const h = this.bones.get('handR')!; h.updateWorldMatrix(true, false); const w = this.group.worldToLocal(h.getWorldPosition(new THREE.Vector3())); this.cane.position.set(w.x - 0.02, 0, w.z + 0.035); this.cane.scale.y = Math.max(0.6, (w.y + 0.0) / 0.625); this.cane.visible = w.y > 0.3 && w.y < 1 }
-    if (this.handTargets) this.tuju = this.handTargets; this.raih = Math.max(0, Math.min(1, this.raih + (this.handTargets ? dt * 5 : -dt * 7))); if (this.raih > 0 && this.tuju) { this.group.updateMatrixWorld(true); this.reach('L', this.tuju[0]); this.reach('R', this.tuju[1]) }
+    if (this.handTargets) this.tuju = this.handTargets; this.raih = Math.max(0, Math.min(1, this.raih + (this.handTargets ? dt * 5 : -dt * 7))); if (this.footTargets) { this.group.updateMatrixWorld(true); this.kayuh('L', this.footTargets[0]); this.kayuh('R', this.footTargets[1]) }
+    if (this.raih > 0 && this.tuju) { this.ingat('upperarm', 'forearm', 'hand'); this.group.updateMatrixWorld(true); this.reach('L', this.tuju[0]); this.reach('R', this.tuju[1]) }
     this.nextBlink -= dt; if (this.nextBlink < -0.11) this.nextBlink = 1.8 + Math.random() * 3.4
     const t = this.talking ? Math.max(0, Math.sin(performance.now() / 62) * 0.6 + Math.sin(performance.now() / 37) * 0.4) : 0; this.face = { mood: this.mood, blink: this.nextBlink < 0, talk: Math.round(t * 3) / 3 }
     const key = `${this.mood}${this.face.blink}${this.face.talk}`; if (key !== this.drawn) { this.drawn = key; drawFace(this.canvas.getContext('2d')!, this.look, this.face); this.tex.needsUpdate = true }
+  }
+  /** World-space ankle targets, for pedals. */
+  footTargets: [THREE.Vector3, THREE.Vector3] | null = null; /** What the clip itself asked for, put back before the next frame. */ private asli = new Map<string, THREE.Quaternion>()
+  private ingat(...names: string[]) { for (const n of names) for (const s of ['L', 'R']) if (!this.asli.has(n + s)) this.asli.set(n + s, this.bones.get(n + s)!.quaternion.clone()) }
+  /** Two-bone leg: the ankle goes to the pedal and the knee always bends forwards. */
+  private kayuh(side: 'L' | 'R', goal: THREE.Vector3) {
+    this.ingat('thigh', 'calf', 'foot'); const th = this.bones.get('thigh' + side)!, ca = this.bones.get('calf' + side)!, fo = this.bones.get('foot' + side)!, H = th.getWorldPosition(new THREE.Vector3()), K = ca.getWorldPosition(new THREE.Vector3()), F = fo.getWorldPosition(new THREE.Vector3()), keep = fo.getWorldQuaternion(new THREE.Quaternion()), l1 = H.distanceTo(K), l2 = K.distanceTo(F), v = goal.clone().sub(H), d = Math.max(Math.abs(l1 - l2) + 0.01, Math.min((l1 + l2) * 0.995, v.length())), u = v.normalize(), front = new THREE.Vector3(0, 0, 1).applyQuaternion(this.group.getWorldQuaternion(new THREE.Quaternion())), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), pole = front.addScaledVector(u, -front.dot(u)).normalize(), knee = H.clone().addScaledVector(u, a).addScaledVector(pole, Math.sqrt(Math.max(0, l1 * l1 - a * a)))
+    const aim = (b: THREE.Object3D, from: THREE.Vector3, now: THREE.Vector3, to: THREE.Vector3) => { const q = new THREE.Quaternion().setFromUnitVectors(now.clone().sub(from).normalize(), to.clone().sub(from).normalize()), w = b.getWorldQuaternion(new THREE.Quaternion()).premultiply(q); b.quaternion.copy(b.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(w)); b.updateMatrixWorld(true) }
+    aim(th, H, K, knee); ca.getWorldPosition(K); fo.getWorldPosition(F); aim(ca, K, F, H.addScaledVector(u, d)); fo.quaternion.copy(ca.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep))
   }
   /** How far the hands have come towards their targets, so they travel there instead of jumping. */ private raih = 0; private tuju: [THREE.Vector3, THREE.Vector3] | null = null
   /** Runtime two-bone IK correction (CCD, two passes, capped) on top of the baked clip. */

@@ -884,5 +884,122 @@
   "effect": {
    "cozy": 1
   }
+ },
+ {
+  "id": "top_cardigan",
+  "name": "Kardigan motif",
+  "cat": "baju",
+  "price": 235000,
+  "desc": "Hangat, bergaya, dan selalu dikira baru pulang dari gunung.",
+  "wear": {
+   "part": "top",
+   "value": "cardigan"
+  },
+  "base": "masc"
+ },
+ {
+  "id": "top_grancardi",
+  "name": "Kardigan daisy",
+  "cat": "baju",
+  "price": 235000,
+  "desc": "Rajutan tebal dengan bunga kecil di dada.",
+  "wear": {
+   "part": "top",
+   "value": "grancardi"
+  },
+  "base": "femme"
+ },
+ {
+  "id": "bottom_shorts",
+  "name": "Celana pendek",
+  "cat": "baju",
+  "price": 95000,
+  "desc": "Untuk hari panas dan revisi yang lebih panas.",
+  "wear": {
+   "part": "bottom",
+   "value": "shorts"
+  }
+ },
+ {
+  "id": "bottom_knee",
+  "name": "Celana selutut",
+  "cat": "baju",
+  "price": 115000,
+  "desc": "Gulungan lebar, cocok buat jalan ke pantai.",
+  "wear": {
+   "part": "bottom",
+   "value": "knee"
+  },
+  "base": "masc"
+ },
+ {
+  "id": "shoes_sandals",
+  "name": "Sandal gunung",
+  "cat": "baju",
+  "price": 120000,
+  "desc": "Talinya kuat, dipakai ke mana saja.",
+  "wear": {
+   "part": "shoes",
+   "value": "sandals"
+  }
+ },
+ {
+  "id": "shoes_vkicks",
+  "name": "Kets perekat",
+  "cat": "baju",
+  "price": 185000,
+  "desc": "Tanpa tali, tinggal tempel, langsung berangkat.",
+  "wear": {
+   "part": "shoes",
+   "value": "vkicks"
+  },
+  "base": "femme"
+ },
+ {
+  "id": "hat_caping",
+  "name": "Caping",
+  "cat": "baju",
+  "price": 55000,
+  "desc": "Anyaman bambu yang paling adem sekota.",
+  "wear": {
+   "part": "hat",
+   "value": "caping"
+  },
+  "base": "masc"
+ },
+ {
+  "id": "bag_waistbag",
+  "name": "Tas pinggang",
+  "cat": "baju",
+  "price": 125000,
+  "desc": "Muat HP, dompet, dan satu bungkus permen.",
+  "wear": {
+   "part": "bag",
+   "value": "waistbag"
+  },
+  "base": "masc"
+ },
+ {
+  "id": "neck_scarf",
+  "name": "Syal",
+  "cat": "baju",
+  "price": 75000,
+  "desc": "Lembut, dan bikin foto sore kelihatan mahal.",
+  "wear": {
+   "part": "neck",
+   "value": "scarf"
+  }
+ },
+ {
+  "id": "neck_towel",
+  "name": "Handuk leher",
+  "cat": "baju",
+  "price": 35000,
+  "desc": "Gaya anak lapangan yang habis angkut alat.",
+  "wear": {
+   "part": "neck",
+   "value": "towel"
+  },
+  "base": "masc"
  }
 ]

@@ -78,3 +78,17 @@ export function familyPhoto(me: Look): Promise<string> {
 
 /** Draws any small scene on a see-through background, in turn with the other pictures. */
 export const lukis = (w: number, h: number, make: (s: THREE.Scene) => THREE.Camera): Promise<string> => { const job = queue.then(async () => { gl ??= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gl.toneMapping = THREE.NoToneMapping; gl.setPixelRatio(1); gl.setSize(w, h, false); gl.setClearColor(0, 0); const s = new THREE.Scene(); s.add(...lights()); gl.render(s, make(s)); const b = await new Promise<Blob | null>(r => gl!.domElement.toBlob(r, 'image/png')); return b ? URL.createObjectURL(b) : '' }); queue = job.catch(() => {}); return job }
+
+/** The player as a flat cut-out for the 2D games: one picture per pose, seen from the side and a little from the front. */
+export const POSE = ['diam0', 'diam1', 'lari0', 'lari1', 'lari2', 'lari3', 'lari4', 'lari5', 'lari6', 'lari7', 'lompat', 'jatuh', 'aduh', 'senang0', 'senang1', 'depan'] as const
+export type Pose = (typeof POSE)[number]
+export const SW = 200, SH = 240
+export function lembar(me: Look): Promise<Record<Pose, HTMLCanvasElement>> {
+  const job = queue.then(async () => {
+    gl ??= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gl.toneMapping = THREE.NoToneMapping; gl.setPixelRatio(1); gl.setSize(SW, SH, false); gl.setClearColor(0, 0)
+    const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-0.82, 0.82, 1.9, -0.068, 0.1, 20), c = new Character(), out = {} as Record<Pose, HTMLCanvasElement>; cam.position.set(0, 0, 6); scene.add(...lights(), c.group); await c.setLook({ ...me, hand: undefined, cane: undefined })
+    const snap = (k: Pose, clip: string, t: number, yaw: number, mood: Mood = 'neutral') => { c.current = ''; c.mixer.stopAllAction(); c.play(clip, 0); c.mood = mood; c.update(t + 1e-4); c.group.rotation.y = yaw; gl!.render(scene, cam); const v = document.createElement('canvas'); v.width = SW; v.height = SH; v.getContext('2d')!.drawImage(gl!.domElement, 0, 0); out[k] = v }
+    const S = 1.12, T = c.duration('run'); snap('diam0', 'idle', 0, 0.95); snap('diam1', 'idle', 1, 0.95); for (let i = 0; i < 8; i++) snap(`lari${i}` as Pose, 'run', (T * i) / 8, S); snap('lompat', 'cheer', 0.4, 0.95, 'happy'); snap('jatuh', 'happy', 0.5, 0.95, 'surprised'); snap('aduh', 'frustrated', 0.3, 0.7, 'sad'); snap('senang0', 'happy', 0.1, 0.4, 'happy'); snap('senang1', 'happy', 0.5, 0.4, 'happy'); snap('depan', 'cheer', 0.4, 0, 'happy')
+    c.dispose(); return out
+  }); queue = job.catch(() => {}); return job
+}

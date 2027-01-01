@@ -17,7 +17,8 @@ import { move, useRoom } from '../net'
 import { langkah, target } from '../kurir'
 import { buildGrid, findPath, heightAt, isFree, laneAt, nearestFree, type Grid, type P2 } from '../core/nav'
 import { spread, withPeople, type Body } from '../core/jarak'
-import type { Environment, Spot } from '../core/schema'
+import type { Environment, Look, Spot } from '../core/schema'
+import { hashRoll } from '../core/rng'
 import { play, step as footstep } from '../audio'
 import { busy, useStore } from '../store'
 import { props } from './assets'
@@ -48,6 +49,8 @@ const actor = (): Actor => ({ c: new Character(), pos: new V(), rot: 0, path: []
 /** Personality shows in how quickly someone moves and what they do when nobody is talking to them. */
 const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, malu: 0.8 }, HABIT: Record<string, [string, number][]> = { ceria: [['cheer', 1.9], ['wave', 1.5], ['thumbsUp', 1.9]], tenang: [['listen', 2.4]], sibuk: [['interact', 1.4], ['phone', 3]], malu: [['listen', 2]] }
 
+/** Passers-by do not wear the same thing every day. */
+const KAIN = ['#e9d9c3', '#f0c35a', '#e9803a', '#c4574a', '#e8a3a3', '#b094ae', '#7d6189', '#5a7ba6', '#6fa3ad', '#6f9470', '#4a6078', '#8fc3b4'], harian = (l: Look, n: number): Look => { const c = (k: string) => KAIN[Math.floor(hashRoll(n, k) * KAIN.length)]; return { ...l, topColor: c('a'), bottomColor: hashRoll(n, 'x') < 0.5 ? l.bottomColor : c('b'), ...(l.hijab ? { hijabColor: c('c') } : {}), ...(l.hat && l.hat !== 'none' ? { hatColor: c('d') } : {}) } }
 export class Stage {
   scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>(); /** Where the touch stick points, -1 to 1 each way. Pushed to the edge it runs. */ pad = { x: 0, z: 0 }
   cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
@@ -256,8 +259,8 @@ export class Stage {
     const h = E.hour(this.g.minutes), buka = h >= 15 && h < 21; for (const a of this.penjual) { const on = buka || a.spot === 'tetap'; a.c.group.visible = on; if (!on) continue; if (a.seated) { if (a.c.ready && a.c.current !== a.idle) a.c.play(a.idle, 0); a.c.group.visible = !this.mata || Math.hypot(a.pos.x - this.player.pos.x, a.pos.z - this.player.pos.z) > 0.9 } else if (!a.steps.length && (a.next -= dt) < 0) { a.next = 5 + Math.random() * 7; const clip = ['wave', 'talk', 'interact', 'happy'][Math.floor(Math.random() * 4)]; a.steps.push(() => { a.c.play(clip); return true }, this.wait(2), () => { a.c.play('idle', 0.3); return true }) } this.drive(a, dt) }
   }
   private shoppers(dt: number) {
-    const spots = Object.entries(this.env.npcSpots ?? {}).filter(([k]) => /^v\d/.test(k)).map(([, q]) => q), ramai = this.envId === 'mall' ? 7 : useAcara.getState().list.some(x => x.tempat === this.envId && jalan(x)) ? 8 : 4; if (this.rombong !== this.envId + ramai) { this.rombong = this.envId + ramai; for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } if (!spots.length) { if (this.guests.length) { for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } return }
-    if (!this.guests.length) for (const [i, k] of ['Dimas', 'Putri', 'Gita', 'Hasan', 'Intan', 'Reza', 'Fajar', 'Ayu'].slice(0, Math.min(ramai, this.low ? 3 : 8)).entries()) { const a = actor(), q = spots[(i * 5 + 1) % spots.length]; a.pos.set(q.x, 0, q.z); a.rot = rad(q.r); a.next = 1 + i * 1.7; void a.c.setLook(C.looks[k] as Parameters<Character['setLook']>[0]); this.scene.add(a.c.group); this.guests.push(a) }
+    const spots = Object.entries(this.env.npcSpots ?? {}).filter(([k]) => /^v\d/.test(k)).map(([, q]) => q), ramai = this.envId === 'mall' ? 7 : useAcara.getState().list.some(x => x.tempat === this.envId && jalan(x)) ? 8 : 4; const hari = E.day(this.g.minutes), kunciR = this.envId + ramai; if (this.rombong !== kunciR) { this.rombong = kunciR; for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } if (!spots.length) { if (this.guests.length) { for (const a of this.guests) { a.c.dispose(); a.c.group.removeFromParent() } this.guests = [] } return }
+    if (!this.guests.length) for (const [i, k] of ['Dimas', 'Putri', 'Gita', 'Hasan', 'Intan', 'Reza', 'Fajar', 'Ayu'].slice(0, Math.min(ramai, this.low ? 3 : 8)).entries()) { const a = actor(), q = spots[(i * 5 + 1) % spots.length]; a.pos.set(q.x, 0, q.z); a.rot = rad(q.r); a.next = 1 + i * 1.7; void a.c.setLook(harian(C.looks[k] as Look, hari * 7 + i)); this.scene.add(a.c.group); this.guests.push(a) }
     for (const a of this.guests) { if (!a.path.length && !a.steps.length && (a.next -= dt) < 0) { a.next = 4 + Math.random() * 9; if (Math.random() < 0.3) { const clip = ['phone', 'talk', 'cheer', 'interact'][Math.floor(Math.random() * 4)]; a.steps.push(() => { a.c.play(clip); return true }, this.wait(2.6), () => { a.c.play('idle', 0.3); return true }) } else { const q = spots[Math.floor(Math.random() * spots.length)]; if (!this.guests.some(o => o !== a && Math.hypot(o.pos.x - q.x, o.pos.z - q.z) < 0.7)) { a.speed = 1.05 + Math.random() * 0.35; a.path = this.route(a, [q.x, q.z]) } } } this.drive(a, dt) }
   }
   // ------------------------------------------------------------ dressed for the day
