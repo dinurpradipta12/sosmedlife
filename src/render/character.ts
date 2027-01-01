@@ -31,6 +31,20 @@ interface Part { geo: THREE.BufferGeometry; mat: string }
 interface Fit { az: number; el: number; skull: number[]; hats: Record<string, { o: [number, number, number]; r: number[] }> }
 interface Base { fit: Fit; toModel: THREE.Matrix4; parts: Map<string, Part[]>; root: THREE.Object3D; inverses: THREE.Matrix4[]; names: string[]; clips: THREE.AnimationClip[] }
 const bases = new Map<string, Promise<Base>>()
+/** Trouser legs and boots were sculpted touching: each side follows its own leg, and nothing stays stretched between the two. */
+function pisahKaki(geo: THREE.BufferGeometry, names: string[]) {
+  const side = names.map(n => (/^(calf|foot|toe)R/.test(n) ? 2 : /^(calf|foot|toe)L/.test(n) ? -2 : /^thighR/.test(n) ? 1 : /^thighL/.test(n) ? -1 : 0)), j = geo.getAttribute('skinIndex'), w = geo.getAttribute('skinWeight'), ix = geo.index!, n = j.count, at = new Float32Array(n), low = new Uint8Array(n), W = new Float32Array(n * 4)
+  for (let i = 0; i < n; i++) { let l = 0, r = 0; for (let a = 0; a < 4; a++) { const s = side[j.getComponent(i, a)], q = (W[i * 4 + a] = w.getComponent(i, a)); if (s > 0) r += q; else if (s < 0) l += q; if (Math.abs(s) === 2 && q > 0.05) low[i] = 1 }
+    if (low[i]) for (let a = 0; a < 4; a++) { const s = side[j.getComponent(i, a)]; if (s * (r - l) < 0) W[i * 4 + a] = 0 } at[i] = r - l }
+  const keep: number[] = []; for (let t = 0; t < ix.count; t += 3) { const v = [ix.getX(t), ix.getX(t + 1), ix.getX(t + 2)], a = v.map(i => at[i]); if (v.some(i => low[i]) && Math.min(...a) < 0 && Math.max(...a) > 0) continue; keep.push(...v) }
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4)); geo.setIndex(keep)
+}
+/** q and -q are the same turn, but a spline between them passes through nothing and throws the limb around for a frame. Keep every key on the side of the one before it. */
+export function searah(clips: THREE.AnimationClip[]) {
+  for (const c of clips) for (const t of c.tracks) { if (!t.name.endsWith('.quaternion')) continue; const v = t.values, w = v.length / t.times.length, o = w === 12 ? 4 : 0
+    for (let i = w; i < v.length; i += w) { let d = 0; for (let k = 0; k < 4; k++) d += v[i + o + k] * v[i - w + o + k]; if (d < 0) for (let k = 0; k < w; k++) v[i + k] = -v[i + k] } }
+  return clips
+}
 export function loadBase(kind: 'masc' | 'femme'): Promise<Base> {
   let p = bases.get(kind)
   if (!p) {
@@ -38,9 +52,10 @@ export function loadBase(kind: 'masc' | 'femme'): Promise<Base> {
       const parts = new Map<string, Part[]>(); let sk: THREE.Skeleton | null = null
       c.scene.traverse(o => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; sk ??= m.skeleton; const name = (m.parent && /^(body|hair|hijab|top|bottom|shoes|acc|hat|over|extra)_/.test(m.parent.name) ? m.parent.name : m.name); (parts.get(name) ?? parts.set(name, []).get(name)!).push({ geo: m.geometry, mat: (m.material as THREE.Material).name }) })
       const root = c.scene.getObjectByName('Armature')!, bare = cloneSkinned(root); const kill: THREE.Object3D[] = []; bare.traverse(o => { if ((o as THREE.Mesh).isMesh || o.type === 'Group') kill.push(o) }); kill.forEach(k => k !== bare && k.removeFromParent())
+      for (const [n, l] of parts) if (/^(bottom_(?!plea|plaid)|shoes_)/.test(n)) for (const q of l) pisahKaki(q.geo, sk!.bones.map(b => b.name))
       // stored vertices are quantized; this takes them to metres in the bind pose
       bare.updateMatrixWorld(true); const b0 = sk!.bones[0].name, toModel = bare.matrixWorld.clone().invert().multiply(bare.getObjectByName(b0)!.matrixWorld).multiply(sk!.boneInverses[0])
-      return { fit, toModel, parts, root: bare, inverses: sk!.boneInverses, names: sk!.bones.map(b => b.name), clips: a.animations }
+      return { fit, toModel, parts, root: bare, inverses: sk!.boneInverses, names: sk!.bones.map(b => b.name), clips: searah(a.animations) }
     }); p.catch(() => bases.delete(kind)); bases.set(kind, p)
   }
   return p
@@ -77,7 +92,7 @@ export class Character {
       this.kind = L.base; this.base = b; this.group.clear(); this.meshes = []; const root = cloneSkinned(b.root); this.group.add(root); this.bones.clear(); root.traverse(o => { if ((o as THREE.Bone).isBone) this.bones.set(o.name, o as THREE.Bone) })
       // one extra bone at the crown lets loose hair trail behind the head
       const crown = new THREE.Bone(), hb = this.bones.get('head')!, hi = b.inverses[b.names.indexOf('head')]; crown.name = 'hair'; crown.position.set(0, 0.36, 0); hb.add(crown); this.bones.set('hair', crown)
-      this.skeleton = new THREE.Skeleton([...b.names.map(n => this.bones.get(n)!), crown], [...b.inverses, new THREE.Matrix4().makeTranslation(0, -0.36, 0).multiply(hi)]); this.mixer = new THREE.AnimationMixer(root); this.actions.clear()
+      this.skeleton = new THREE.Skeleton([...b.names.map(n => this.bones.get(n)!), crown], [...b.inverses, new THREE.Matrix4().makeTranslation(0, -0.36, 0).multiply(hi)]); this.mixer = new THREE.AnimationMixer(root); this.actions.clear(); this.bobot.clear()
       for (const c of b.clips) { const a = this.mixer.clipAction(c); if (['sitDown', 'standUp'].includes(c.name)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true } this.actions.set(c.name, a) }
       const cur = this.current || 'idle'; this.current = ''; this.play(cur, 0)
       if (this.held) this.hold(this.held)
@@ -168,11 +183,17 @@ export class Character {
     s.vx += ((tx - s.x) * 90 - s.vx * 9) * h; s.vz += ((tz - s.z) * 90 - s.vz * 9) * h; s.x = Math.max(-0.35, Math.min(0.35, s.x + s.vx * h)); s.z = Math.max(-0.35, Math.min(0.35, s.z + s.vz * h)); b.rotation.set(s.x, 0, s.z)
   }
   /** Neutral A-pose: the exact bind pose the rig was built in. */
-  bind() { this.mixer?.stopAllAction(); this.current = 'apose'; this.base.root.traverse(o => { const b = this.bones.get(o.name); if (b) { b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale) } }) }
+  bind() { this.mixer?.stopAllAction(); this.bobot.clear(); this.current = 'apose'; this.base.root.traverse(o => { const b = this.bones.get(o.name); if (b) { b.position.copy(o.position); b.quaternion.copy(o.quaternion); b.scale.copy(o.scale) } }) }
   play(name: string, fade = 0.22, speed = 1) {
     if (name === 'apose') { if (this.skeleton) this.bind(); else this.current = 'apose'; return }
     const a = this.actions.get(name); if (!a) return; a.timeScale = speed; if (this.current === name) return
-    const old = this.actions.get(this.current); a.reset(); a.timeScale = speed; a.enabled = true; a.setEffectiveWeight(1); a.play(); if (old && fade > 0) { old.crossFadeTo(a, fade, false) } else old?.stop(); this.current = name
+    // picked up again while still fading out: carry on from there, so quick taps never make the legs jump
+    const w = this.bobot; if (!(w.get(name)! > 0) || a.loop === THREE.LoopOnce) { a.reset(); a.timeScale = speed; w.set(name, 0) } a.enabled = true; a.play(); this.current = name; this.laju = fade > 0 ? 1 / fade : Infinity; this.timbang(0)
+  }
+  private bobot = new Map<string, number>(); private laju = Infinity
+  /** Every clip's share of the pose slides towards all or nothing. */
+  private timbang(dt: number) {
+    const k = this.laju === Infinity ? 1 : this.laju * dt; for (const [n, w] of this.bobot) { const a = this.actions.get(n); if (!a) { this.bobot.delete(n); continue } const q = n === this.current ? Math.min(1, w + k) : Math.max(0, w - k); if (!q && n !== this.current) { a.stop(); this.bobot.delete(n) } else { this.bobot.set(n, q); a.setEffectiveWeight(q) } }
   }
   duration(name: string) { return this.actions.get(name)?.getClip().duration ?? 1 }
   /** Walking stick: follows the right hand but always stands upright. */
@@ -184,7 +205,7 @@ export class Character {
     if (!this.ready) return
     // additive layers (look-at, stoop) are removed before the mixer runs, so they never pile up on a held pose
     for (const [n, q] of this.pure) this.bones.get(n)?.quaternion.copy(q)
-    if (this.current !== 'apose') this.mixer.update(dt)
+    if (this.current !== 'apose') { this.timbang(dt); this.mixer.update(dt) }
     for (const n of ['spine', 'head']) this.pure.set(n, (this.pure.get(n) ?? new THREE.Quaternion()).copy(this.bones.get(n)!.quaternion))
     // sitting on the ground: the chair pose with the legs stretched out and the back leaning a little
     if (this.selonjor) { for (const n of ['calfL', 'calfR', 'thighL', 'thighR']) this.pure.set(n, (this.pure.get(n) ?? new THREE.Quaternion()).copy(this.bones.get(n)!.quaternion)); for (const s of ['L', 'R']) this.bones.get('calf' + s)!.quaternion.slerp(REST, this.sandar ? 1 : 0.86); if (this.sandar) for (const s of ['L', 'R']) this.bones.get('thigh' + s)!.rotateX(-0.1); this.bones.get('spine')!.rotateX(-0.2 - this.sandar); this.bones.get('head')!.rotateX(-0.12 + this.sandar * 0.75) } else for (const n of ['calfL', 'calfR', 'thighL', 'thighR']) this.pure.delete(n)
@@ -196,15 +217,16 @@ export class Character {
     this.headYaw += (yaw - this.headYaw) * Math.min(1, dt * 6); if (Math.abs(this.headYaw) > 0.002) head.rotateY(this.headYaw)
     this.swingHair(dt)
     if (this.cane) { const h = this.bones.get('handR')!; h.updateWorldMatrix(true, false); const w = this.group.worldToLocal(h.getWorldPosition(new THREE.Vector3())); this.cane.position.set(w.x - 0.02, 0, w.z + 0.035); this.cane.scale.y = Math.max(0.6, (w.y + 0.0) / 0.625); this.cane.visible = w.y > 0.3 && w.y < 1 }
-    if (this.handTargets) { this.group.updateMatrixWorld(true); this.reach('L', this.handTargets[0]); this.reach('R', this.handTargets[1]) }
+    if (this.handTargets) this.tuju = this.handTargets; this.raih = Math.max(0, Math.min(1, this.raih + (this.handTargets ? dt * 5 : -dt * 7))); if (this.raih > 0 && this.tuju) { this.group.updateMatrixWorld(true); this.reach('L', this.tuju[0]); this.reach('R', this.tuju[1]) }
     this.nextBlink -= dt; if (this.nextBlink < -0.11) this.nextBlink = 1.8 + Math.random() * 3.4
     const t = this.talking ? Math.max(0, Math.sin(performance.now() / 62) * 0.6 + Math.sin(performance.now() / 37) * 0.4) : 0; this.face = { mood: this.mood, blink: this.nextBlink < 0, talk: Math.round(t * 3) / 3 }
     const key = `${this.mood}${this.face.blink}${this.face.talk}`; if (key !== this.drawn) { this.drawn = key; drawFace(this.canvas.getContext('2d')!, this.look, this.face); this.tex.needsUpdate = true }
   }
+  /** How far the hands have come towards their targets, so they travel there instead of jumping. */ private raih = 0; private tuju: [THREE.Vector3, THREE.Vector3] | null = null
   /** Runtime two-bone IK correction (CCD, two passes, capped) on top of the baked clip. */
-  private reach(side: 'L' | 'R', target: THREE.Vector3) {
+  private reach(side: 'L' | 'R', goal: THREE.Vector3) {
     const up = this.bones.get('upperarm' + side)!, lo = this.bones.get('forearm' + side)!, ha = this.bones.get('hand' + side)!, h = new THREE.Vector3(), j = new THREE.Vector3(), keep = ha.getWorldQuaternion(new THREE.Quaternion())
-    ha.getWorldPosition(h); if (h.distanceTo(target) > 0.25) return
+    ha.getWorldPosition(h); if (h.distanceTo(goal) > 0.5) return; const k = this.raih, target = h.clone().lerp(goal, k * k * (3 - 2 * k))
     for (let i = 0; i < 3; i++) for (const b of [lo, up]) { ha.getWorldPosition(h); b.getWorldPosition(j); const q = new THREE.Quaternion().setFromUnitVectors(h.sub(j).normalize(), target.clone().sub(j).normalize()), w = b.getWorldQuaternion(new THREE.Quaternion()).premultiply(q), pq = b.parent!.getWorldQuaternion(new THREE.Quaternion()).invert(); b.quaternion.copy(pq.multiply(w)); b.updateMatrixWorld(true) }
     ha.quaternion.copy(lo.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep))
   }

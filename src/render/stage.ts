@@ -2,7 +2,7 @@ import { vh, vw, isPhone } from '../rotate'
 /** Turns GameState + input into motion: walking, sitting, NPC routines, camera. Reads rules from core, never defines them. */
 import { speaking } from './speaking'
 import * as THREE from 'three'
-import { C } from '../core/content'
+import { C, PROPS } from '../core/content'
 import * as B from '../core/atasan'
 import * as E from '../core/engine'
 import { Pets } from './pets'
@@ -290,6 +290,18 @@ export class Stage {
     const show = (x: number, z: number) => { if (!on) return true; const t = ((x - c.x) * dx + (z - c.z) * dz) / d, s = Math.abs((x - c.x) * dz - (z - c.z) * dx) / d; return t < -0.4 || t > d - 0.25 || s > 0.55 + t * 0.32 }
     for (const [k, a] of this.npcs) if (a.place === this.envId) a.c.group.visible = k === id || show(a.pos.x, a.pos.z); for (const a of this.guests) a.c.group.visible = show(a.pos.x, a.pos.z); for (const b of this.crowd.bodies()) b.c.group.visible = show(b.x, b.z)
   }
+  private papanMeja = new WeakMap<object, number>()
+  /** How high the table in front of this seat is, or 0 when there is none. */
+  private tinggiMeja(s: { x: number; z: number; r: number }) {
+    let y = this.papanMeja.get(s); if (y !== undefined) return y; y = 0; const r = rad(s.r), x = s.x + Math.sin(r) * 0.36, z = s.z + Math.cos(r) * 0.36
+    for (const p of this.env.placements) { const b = PROPS[p.prop ?? '']; if (!b || p.wall || /chair|stool|sofa|bench|rug/.test(p.prop!)) continue; const a = rad(p.r), dx = x - p.x, dz = z - p.z, lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a), naik = (p.y ?? 0) - this.fy(s.x, s.z), top = naik + b[4]; if (lx > b[0] && lx < b[3] && lz > b[2] && lz < b[5] && top > 0.42 && top < 0.72 && Math.abs(naik) < 0.05) y = Math.max(y, top) }
+    this.papanMeja.set(s, y); return y
+  }
+  /** Sitting at a table: hands rest on top of it instead of passing underneath. */
+  private diMeja(a: Actor): [THREE.Vector3, THREE.Vector3] | null {
+    const y = a.seated && a.c.current === 'seatedIdle' ? this.tinggiMeja(a.seated) : 0; if (!y) return null
+    const fx = Math.sin(a.rot), fz = Math.cos(a.rot), at = (side: number, f: number) => new V(a.pos.x + fx * f + fz * side, y + 0.066 + this.fy(a.pos.x, a.pos.z), a.pos.z + fz * f - fx * side); return [at(0.115, 0.29), at(-0.115, 0.275)]
+  }
   // ------------------------------------------------------------ per frame
   private drive(a: Actor, dt: number) {
     if (a.steps.length) { if (a.steps[0](dt)) a.steps.shift() }
@@ -298,7 +310,7 @@ export class Stage {
       const sp = a.speed * (off > 1.2 ? 0.25 : 1), k = Math.min(d, sp * dt); if (d > 1e-4) { a.pos.x += (dx / d) * k; a.pos.z += (dz / d) * k } if (d - k < 0.03) { a.path.shift(); if (!a.path.length) { a.c.play(a.idle === 'seatedIdle' || a.idle === 'typing' ? 'idle' : a.idle, 0.18) } }
       if (a.path.length) a.c.play(a.speed > 2 ? 'run' : 'walk', 0.16, a.speed > 2 ? a.speed / 2.15 : a.speed / 1.0)
     }
-    a.c.group.position.copy(a.pos); a.c.group.position.y += a === this.player && this.held3 !== null ? this.held3 : this.fy(a.pos.x, a.pos.z); a.c.group.rotation.y = a.rot; a.c.mood = a.mood; a.c.update(dt)
+    a.c.group.position.copy(a.pos); a.c.group.position.y += a === this.player && this.held3 !== null ? this.held3 : this.fy(a.pos.x, a.pos.z); a.c.group.rotation.y = a.rot; a.c.mood = a.mood; if (a !== this.player) a.c.handTargets = this.diMeja(a); a.c.update(dt)
   }
   private focus(out: THREE.Vector3, k: number) {
     if (this.builder.on) { out.lerp(new V(0, 0.35, 0), k); return }
@@ -315,7 +327,7 @@ export class Stage {
     } else if (this.stepT > 0) { this.stepT -= dt; if (this.stepT <= 0 && !p.path.length && !p.steps.length) p.c.play(p.idle) }
     if (!p.steps.length && !p.path.length && !p.seated && !st.talk && !this.santai && this.stepT <= 0 && p.idle !== 'scroll' && p.idle !== 'sleep') { p.idle = st.panel === 'phone' ? 'phone' : g.needs.energy < 18 ? 'exhausted' : 'idle'; if (p.c.current !== p.idle) p.c.play(p.idle, 0.3); p.mood = g.needs.energy < 22 ? 'sleepy' : g.needs.mood < 22 ? 'sad' : 'neutral' }
     // hands stay on the keyboard whatever the desk or body
-    if (p.idle === 'typing' && p.seated && p.c.current === 'typing' && !p.steps.length) { const w = Math.sin(this.t * 13) * 0.006, v = Math.sin(this.t * 13 + 2.2) * 0.006, s = p.seated, r = rad(s.r), fx = Math.sin(r) * 0.29, fz = Math.cos(r) * 0.29, sx = Math.cos(r) * 0.095, sz = -Math.sin(r) * 0.095; p.c.handTargets = [new V(s.x + fx + sx, 0.63 + w, s.z + fz + sz), new V(s.x + fx - sx, 0.63 + v, s.z + fz - sz)] } else p.c.handTargets = null
+    if (p.idle === 'typing' && p.seated && p.c.current === 'typing' && !p.steps.length) { const w = Math.sin(this.t * 13) * 0.006, v = Math.sin(this.t * 13 + 2.2) * 0.006, s = p.seated, r = rad(s.r), fx = Math.sin(r) * 0.29, fz = Math.cos(r) * 0.29, sx = Math.cos(r) * 0.095, sz = -Math.sin(r) * 0.095; p.c.handTargets = [new V(s.x + fx + sx, 0.63 + w, s.z + fz + sz), new V(s.x + fx - sx, 0.63 + v, s.z + fz - sz)] } else p.c.handTargets = this.diMeja(p)
     this.drive(p, dt); if ((p.c.current === 'walk' || p.c.current === 'run') && (this.tread -= dt) <= 0) { const run = p.c.current === 'run', path = (this.env.paths ?? []).some(([a, b, c, d, w]) => { const l = Math.hypot(c - a, d - b) || 1, k = Math.max(0, Math.min(1, ((p.pos.x - a) * (c - a) + (p.pos.z - b) * (d - b)) / (l * l))); return Math.hypot(p.pos.x - a - (c - a) * k, p.pos.z - b - (d - b) * k) < w / 2 }); this.tread = run ? 0.27 : 0.4; footstep(this.env.indoor ? 'lantai' : this.env.ground || path ? 'tanah' : 'rumput', run) }
     langkah(dt, p.pos.x, p.pos.z, g.place); this.pets.update(dt, g, this.envId, this.grid, this.env, p.pos, p.rot); this.placeNpcs(false)
     this.boards.update(p.pos.x, p.pos.z); const hall = this.shared; this.crowd.update(dt, hall, this.envId === 'bersama', this.grid, p.pos, (x, z) => this.fy(x, z)); if (hall) { this.giveWay(); move(p.pos.x, p.pos.z, wrap(p.rot), this.santai?.kind ?? (p.seated ? 'seatedIdle' : st.panel === 'phone' ? 'phone' : 'idle')); p.c.talking = Date.now() - (useRoom.getState().said.me?.at ?? 0) < 1200 }
