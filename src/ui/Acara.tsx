@@ -12,7 +12,7 @@ import { stage } from '../render/stage'
 import { busy, useStore } from '../store'
 import { Icon } from './bits'
 const IKON: Record<string, string> = { tahunbaru: 'star', imlek: 'sun', ramadan: 'moon', lebaran: 'heart', natal: 'tree', bebas: 'star' }
-const datang = (x: Acara) => { const s = useStore.getState(); s.set({ menu: null, panel: null }); stage?.phone(false); if (s.g?.place !== x.tempat) stage?.travel(x.tempat) }
+const datang = (x: Acara) => { const s = useStore.getState(); s.set({ menu: null, panel: null }); stage?.phone(false); if (s.g?.place !== x.tempat) stage?.berangkat(x.tempat) }
 /** The invitation, the notice that it has begun, or the last call before the fireworks. */
 function Undangan({ x, k, close }: { x: Acara; k: A.Kartu | 'lihat'; close: () => void }) {
   const on = A.jalan(x), here = useStore(s => s.g?.place === x.tempat), online = useStore(s => !!s.settings.whensOk), t = A.kini(), open = useStore(s => s.open)

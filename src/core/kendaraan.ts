@@ -2,7 +2,7 @@
 import * as E from './engine'
 import { hashRoll } from './rng'
 export interface Unit { id: string; n: number; /** 0 to 100. */ isi: number; /** 0 when just serviced, 100 when it is due. */ aus: number; km: number }
-export interface Garasi { list: Unit[]; /** The one in use, or null for walking and the angkot. */ pakai: number | null; /** Where it stands now. */ di?: string }
+export interface Garasi { list: Unit[]; /** The one in use, or null for none. */ pakai: number | null; /** Where it stands now. */ di?: string }
 export interface Jenis { id: string; name: string; tag: string; desc: string; price: number; level: number; /** Share of the normal travel time. */ cepat: number; /** Percent of a tank per normal minute of travel. */ boros: number; tangki: number; servis: number; prop: string; mood: number; kind: 'sepeda' | 'motor' | 'mobil' }
 export const JENIS: Jenis[] = [
   { id: 'sepeda', name: 'Sepeda keranjang', tag: 'Tanpa bensin', desc: 'Murah, sehat, dan tidak pernah antre di SPBU. Capeknya sedikit terasa.', price: 450000, level: 1, cepat: 0.8, boros: 0, tangki: 0, servis: 25000, prop: 'sepeda_ku', mood: 1, kind: 'sepeda' },
@@ -19,7 +19,7 @@ const habis = (u: Unit, menit: number) => jenis(u.id).boros * menit > u.isi + 0.
 export function tempuh(g: E.GameState, menit: number): { menit: number; unit: Unit | null; habis: boolean } { const u = aktif(g); if (!u) return { menit, unit: null, habis: false }; if (habis(u, menit)) return { menit, unit: null, habis: true }; return { menit: Math.max(3, Math.round(menit * jenis(u.id).cepat)), unit: u, habis: false } }
 /** Makes the trip: petrol goes down, wear goes up, and an overdue service can leave you by the roadside. Returns the minutes it took. */
 export function pergi(g: E.GameState, menit: number, ke: string): number {
-  const t = tempuh(g, menit), u = t.unit; if (!u) { if (t.habis) E.toast(g, 'Bensinnya kurang, jadi kamu naik angkot', 'warn'); return t.menit }
+  const t = tempuh(g, menit), u = t.unit; if (!u) { if (t.habis) E.toast(g, 'Bensinnya kurang, jadi kamu jalan kaki', 'warn'); return t.menit }
   const j = jenis(u.id); u.isi = Math.max(0, u.isi - j.boros * menit); u.aus = Math.min(130, u.aus + menit * (j.id === 'motor_tua' ? 0.16 : j.kind === 'sepeda' ? 0.05 : 0.09)); u.km += Math.round(menit * (j.kind === 'sepeda' ? 0.2 : 0.5)); state(g).di = ke
   if (j.kind === 'sepeda') g.needs.energy = Math.max(3, g.needs.energy - 1.5); g.needs.mood = Math.min(100, g.needs.mood + j.mood * 0.5)
   if (j.boros && u.isi < 20 && u.isi + j.boros * menit >= 20) E.toast(g, 'Bensin tinggal sedikit. Isi dari aplikasi Garasi', 'warn')

@@ -26,6 +26,7 @@ import { Character, HOLD_CLIP } from './character'
 import type { Mood } from './face'
 import * as U from '../core/rumah'
 import * as Kdr from '../core/kendaraan'
+import * as Jln from '../core/perjalanan'
 import * as R from '../core/room'
 import { Builder } from './builder'
 import { bingkai, FOV, Meja, type Kotak, type Sikap } from './meja'
@@ -190,8 +191,17 @@ export class Stage {
   leave(s: Spot) { const st = useStore.getState(); play('pintu'); setTimeout(() => play('tutup'), 620); st.set({ fade: C.environments[s.exit!.to].name }); setTimeout(() => { this.pendingSpawn = s.exit!.spot; st.mut(g => { g.place = s.exit!.to; E.pass(g, 5); E.update(g) }); this.arrive(s.exit!.to) }, 380) }
   /** Ride to another part of town. */
   /** Straight home from anywhere: on foot from next door, by ride from farther away. */
-  pulang() { const st = useStore.getState(), from = st.g!.place; if (from === 'room' || this.lifting || st.fade) return; this.cancel(); st.set({ menu: null }); this.travel('room', ['gang', 'bersama', 'cafe'].includes(from) ? 5 : 10) }
-  travel(to: string, minutes?: number) { const st = useStore.getState(), a = C.areas.find(x => x.id === to) ?? { name: C.environments[to].name, minutes: 10 }; play('open'); this.phone(false); const naik = Kdr.tempuh(st.g!, minutes ?? a.minutes).unit; st.set({ fade: naik ? `${Kdr.jenis(naik.id).name} ke ${a.name}` : a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, Kdr.pergi(g, minutes ?? a.minutes, to)); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
+  pulang() { const st = useStore.getState(), from = st.g!.place; if (from === 'room' || this.lifting || st.fade) return; this.cancel(); st.set({ menu: null }); this.berangkat('room', ['gang', 'bersama', 'cafe'].includes(from) ? 5 : 15) }
+  /** Off to another part of town. With your own vehicle you simply go; otherwise, or when asked, choose how first. */
+  berangkat(ke: string, menit?: number, moda?: Jln.Moda | 'pilih') {
+    const st = useStore.getState(), g = st.g!, m = menit ?? C.areas.find(x => x.id === ke)?.minutes ?? 10; if (g.place === ke || st.fade || this.lifting) return
+    if (m < Jln.DEKAT && !moda) { this.travel(ke, m); return } const p = moda === 'pilih' ? null : moda ? Jln.pilihan(g, m).find(x => x.moda === moda && !x.halang) : Jln.utama(g, m); this.cancel(); this.phone(false); play('open')
+    if (!p) { st.set({ panel: null, menu: null, jalan: { ke, menit: m, tahap: 'pilih', dari: g.place } }); return } const ojek = p.moda.startsWith('ngojek')
+    st.set({ panel: null, menu: null, kartu: null, jalan: { ke, menit: m, tahap: ojek ? 'pesan' : 'naik', moda: p.moda, rupa: p.rupa, sopir: ojek ? Jln.sopirKe(g) : undefined, dari: g.place, lama: p.menit } }); if (!ojek) this.naik()
+  }
+  /** Aboard: the scenery starts to roll, and behind it the next place is put up. */
+  naik() { const st = useStore.getState(), j = st.jalan; if (!j?.moda || st.fade) return; st.set({ jalan: { ...j, tahap: 'naik' } }); this.travel(j.ke, j.menit, j.moda, j.sopir) }
+  travel(to: string, minutes?: number, moda?: Jln.Moda, sopir?: Jln.Sopir) { const st = useStore.getState(), a = C.areas.find(x => x.id === to) ?? { name: C.environments[to].name, minutes: 10 }, menit = minutes ?? a.minutes; if (!moda) play('open'); this.phone(false); st.set({ fade: a.name, panel: null }); setTimeout(() => { this.pendingSpawn = C.environments[to].spots.some(s => s.id === 'halte') ? 'halte' : 'door'; const fresh = st.g!.place !== to; st.mut(g => { g.place = to; E.pass(g, (moda ? Jln.jalan(g, to, menit, moda, sopir) : null) ?? menit); E.update(g) }); if (fresh) this.arrive(to); else st.set({ fade: null }) }, 420) }
   /** Lift the curtain only when the new place is really standing. */
   private arrive(to: string, tries = 0) { if (this.envId === to && !this.loading) { setTimeout(() => useStore.setState({ fade: null }), 220); return } if (!this.loading) void this.sync(); if (tries > 400) { useStore.setState({ fade: null }); return } setTimeout(() => this.arrive(to, tries + 1), 80) }
   /** Where neighbours come from: a door, or the bus stop. */

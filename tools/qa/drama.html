@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/src/style.css"><body style="margin:0;background:#fff"><div id="r" style="display:grid;grid-template-columns:repeat(9,200px);gap:4px"></div><script type="module">
+import { gambarDrama, BABAK } from '/src/ui/drama.ts'
+import D from '/src/content/drama.json'
+const q = new URLSearchParams(location.search), ep = Number(q.get('ep') ?? 0), ids = (q.get('ids') ?? D.map(d => d.id).join()).split(','); await document.fonts.ready
+for (const id of ids) for (const n of [0, 1, 2]) { const c = document.createElement('canvas'); c.width = 400; c.height = 711; c.style.width = '200px'; const x = c.getContext('2d'); x.scale(400 / 270, 400 / 270); gambarDrama(x, id, ep, n * BABAK + 1.5); r.append(c) } window.done = 1
+</script></body>

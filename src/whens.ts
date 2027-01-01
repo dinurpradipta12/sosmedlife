@@ -77,7 +77,7 @@ export function openChat(code: string | null) { set({ open: code }); if (code) {
 /** Go where the invitation says, to the same copy of the place as the friend. */
 export function depart() {
   const j = get().janji, g = useStore.getState().g; if (!j || !g || !stage) return; const to = AJAK[j.k].place; if (E.areaOf(to) !== 'gang' && !E.areaOpen(g, to)) { say(`${C.environments[to].name} belum terbuka untukmu.`); return }
-  if (g.place !== to) { stage.travel(to); return } useStore.getState().open(null); stage.phone(false); if (!together()) rejoin()
+  if (g.place !== to) { stage.berangkat(to); return } useStore.getState().open(null); stage.phone(false); if (!together()) rejoin()
 }
 /** Is the friend from the invitation in this very room? */
 export const together = () => { const j = get().janji, r = useRoom.getState(), g = useStore.getState().g; return !!j && !!g && g.place === AJAK[j.k].place && r.place === g.place && Object.values(r.people).some(p => p.code === j.code) }

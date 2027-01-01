@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/src/style.css"><body style="margin:0"><div id="r" style="position:fixed;inset:0"></div><script type="module">
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import JalanScene from '/src/render/Jalan.tsx'
+import { SOPIR } from '/src/core/perjalanan.ts'
+import { C } from '/src/core/content.ts'
+const q = new URLSearchParams(location.search), g = (k, d) => q.get(k) ?? d, at = Number(g('at', 2)); let t = 0
+const n = { dari: g('dari', 'gang'), ke: g('ke', 'kota'), nama: g('nama', 'Alun-Alun Kota'), rupa: g('rupa', 'dibonceng'), prop: g('prop', undefined), look: C.npcs.find(x => x.id === 'nadia').look, sopir: SOPIR[Number(g('sopir', 0))], malam: q.has('malam'), hujan: q.has('hujan'), calm: false, lama: 5.5 }
+const root = createRoot(document.getElementById('r')), draw = run => root.render(React.createElement(JalanScene, { naskah: n, run, onReady: () => { window.siap = 1; draw(true) }, onStep: dt => { t += Math.min(dt, .05); if (t >= at && !window.done) { window.done = 1; draw(false) } } })); draw(false)
+</script></body>

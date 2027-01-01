@@ -111,7 +111,7 @@ function Cari() {
 }
 function Kerjaan() {
   const g = useStore(s => s.g)!, n = K.jatah(g)
-  return <><p className="soft">Kerja singkat, dibayar hari itu juga. Sisa {Math.max(0, n)} dari {K.PER_HARI} hari ini.</p>{(Object.keys(K.KERJA) as K.Kerja[]).map(k => { const j = K.KERJA[k], why = K.alasan(g, k), here = g.place === j.place; return <article key={k} className="note wsa-job"><Icon n={j.icon} size={40} /><div><h3>{j.title}</h3><p>{j.intro}</p><small>{E.rupiah(j.min)} sampai {E.rupiah(j.max)}, {Math.round(j.mins / 60 * 10) / 10} jam, energi -{j.energy}</small></div><button className="btn main" disabled={!!why} onClick={() => { play('tap'); if (here) kerja(k); else stage?.travel(j.place) }}>{why ?? (here ? 'Mulai kerja' : `Pergi ke ${C.environments[j.place].name}`)}</button></article> })}</>
+  return <><p className="soft">Kerja singkat, dibayar hari itu juga. Sisa {Math.max(0, n)} dari {K.PER_HARI} hari ini.</p>{(Object.keys(K.KERJA) as K.Kerja[]).map(k => { const j = K.KERJA[k], why = K.alasan(g, k), here = g.place === j.place; return <article key={k} className="note wsa-job"><Icon n={j.icon} size={40} /><div><h3>{j.title}</h3><p>{j.intro}</p><small>{E.rupiah(j.min)} sampai {E.rupiah(j.max)}, {Math.round(j.mins / 60 * 10) / 10} jam, energi -{j.energy}</small></div><button className="btn main" disabled={!!why} onClick={() => { play('tap'); if (here) kerja(k); else stage?.berangkat(j.place, undefined, 'pilih') }}>{why ?? (here ? 'Mulai kerja' : `Pergi ke ${C.environments[j.place].name}`)}</button></article> })}</>
 }
 function Aku() {
   const w = useWhens(), g = useStore(s => s.g)!, setSettings = useStore(s => s.setSettings), [sure, setSure] = useState(false); if (w.state !== 'on') return <Nyalakan />

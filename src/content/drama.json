@@ -1,0 +1,1276 @@
+[
+ {
+  "id": "bos",
+  "judul": "Ternyata Dia Bosnya",
+  "musik": "biola tegang",
+  "eps": [
+   {
+    "t": "Salah orang",
+    "b": [
+     {
+      "w": 0,
+      "a": "m",
+      "b": "n",
+      "s": "Kamu cuma kurir! Lewat pintu belakang!"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "t",
+      "s": "Sebentar. Kenapa satpam membungkuk?",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "b",
+      "s": "Selamat pagi. Saya direktur barunya.",
+      "fx": "sinar"
+     }
+    ]
+   },
+   {
+    "t": "Rapat pertama",
+    "b": [
+     {
+      "w": 0,
+      "a": "n",
+      "b": "b",
+      "s": "Pak, yang kemarin itu saya latihan teater."
+     },
+     {
+      "w": 1,
+      "a": "n",
+      "b": "b",
+      "s": "Bagus. Aktingmu dapat peran: fotokopi.",
+      "fx": "zoom"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "l",
+      "s": "Mesinnya rusak sejak 2009, Pak!",
+      "fx": "gempa"
+     }
+    ]
+   },
+   {
+    "t": "Kopi yang tertukar",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "b",
+      "s": "Siapa yang membuat kopi ini?"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "m",
+      "s": "Saya, Pak. Gulanya ternyata garam.",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "s",
+      "s": "Persis buatan ibuku. Kamu naik jabatan!",
+      "fx": "sinar"
+     }
+    ]
+   },
+   {
+    "t": "Kembaran datang",
+    "b": [
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Pak, kenapa Bapak ada di dua tempat?"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "k",
+      "s": "Itu adikku. Dia benar-benar kurir.",
+      "fx": "kilat"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "b",
+      "s": "Jadi yang saya marahi... yang mana?",
+      "fx": "zoom"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pendekar",
+  "judul": "Pendekar Revisi",
+  "musik": "suling dan gendang",
+  "eps": [
+   {
+    "t": "Kitab final",
+    "b": [
+     {
+      "w": 0,
+      "a": "m",
+      "b": "m",
+      "s": "Serahkan kitab aslinya!"
+     },
+     {
+      "w": 1,
+      "a": "m",
+      "b": "m",
+      "s": "Yang mana? Final, final2, atau final banget?",
+      "fx": "tebas"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "l",
+      "s": "Ada... final banget?!",
+      "fx": "kilat"
+     }
+    ]
+   },
+   {
+    "t": "Jurus Undo",
+    "b": [
+     {
+      "w": 1,
+      "a": "m",
+      "b": "l",
+      "s": "Rasakan jurus Kontrol Zet!",
+      "fx": "tebas"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Lukaku hilang. Terima kasih?"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "k",
+      "s": "Aduh. Kebanyakan mundur.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Guru di gunung",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "t",
+      "s": "Guru, ajari aku sabar."
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "t",
+      "s": "Tunggu sebentar, ya."
+     },
+     {
+      "w": 0,
+      "a": "m",
+      "b": "t",
+      "s": "Ini sudah tiga musim, Guru.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Pedang hilang",
+    "b": [
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Pedang pusakaku lenyap!",
+      "fx": "kilat"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "l",
+      "s": "Yang buat motong semangka tadi?"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "s",
+      "s": "Itu warisan kakekku...",
+      "fx": "hujan"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "waktu",
+  "judul": "Kembali ke Jam 9 Pagi",
+  "musik": "piano berdetak",
+  "eps": [
+   {
+    "t": "Berkas lenyap",
+    "b": [
+     {
+      "w": 0,
+      "a": "n",
+      "b": "b",
+      "s": "Semua berkasnya hilang..."
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Jarumnya mundur?!",
+      "fx": "putar"
+     },
+     {
+      "w": 0,
+      "a": "s",
+      "b": "b",
+      "s": "Kali ini, aku simpan dulu.",
+      "fx": "sinar"
+     }
+    ]
+   },
+   {
+    "t": "Putaran ke-7",
+    "b": [
+     {
+      "w": 0,
+      "a": "t",
+      "b": "b",
+      "s": "Hari ini lagi. Roti gosong lagi."
+     },
+     {
+      "w": 0,
+      "a": "l",
+      "b": "b",
+      "s": "Kali ini kuangkat satu menit lebih cepat.",
+      "fx": "putar"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Rotinya... mentah.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Dia ingat",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "b",
+      "s": "Cuma aku yang ingat kemarin."
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "s",
+      "s": "Kamu juga sudah bosan soto hari Selasa?",
+      "fx": "zoom"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "s",
+      "s": "Kamu... ingat?!",
+      "fx": "hati"
+     }
+    ]
+   },
+   {
+    "t": "Jam rusak",
+    "b": [
+     {
+      "w": 1,
+      "a": "n",
+      "b": "n",
+      "s": "Kalau jamnya pecah, kita terjebak di Selasa."
+     },
+     {
+      "w": 0,
+      "a": "b",
+      "b": "n",
+      "s": "Selasa tidak buruk, kalau bareng kamu.",
+      "fx": "hati"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "m",
+      "s": "Selasa itu hari tagihan, tahu!",
+      "fx": "gempa"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "meong",
+  "judul": "Asisten Tuan Meong",
+  "musik": "jazz malas",
+  "eps": [
+   {
+    "t": "Rapat ikan",
+    "b": [
+     {
+      "w": 0,
+      "a": "t",
+      "b": "b",
+      "s": "Batalkan semua rapat."
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "n",
+      "s": "Tapi kliennya sudah datang, Tuan."
+     },
+     {
+      "w": 0,
+      "a": "s",
+      "b": "k",
+      "s": "Ikannya dua, baru rapat.",
+      "fx": "ikan"
+     }
+    ]
+   },
+   {
+    "t": "Kontrak dicakar",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "b",
+      "s": "Tinggal tanda tangan di sini, Tuan."
+     },
+     {
+      "w": 0,
+      "a": "l",
+      "b": "k",
+      "s": "Sret.",
+      "fx": "cakar"
+     },
+     {
+      "w": 1,
+      "a": "t",
+      "b": "n",
+      "s": "Itu... rangkap tiga, Tuan.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Pesaing baru",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "k",
+      "s": "Tuan, Grup Guguk mau membeli kita.",
+      "fx": "kilat"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Sembunyikan bolanya!"
+     },
+     {
+      "w": 0,
+      "a": "t",
+      "b": "k",
+      "s": "Eh, lemparkan dulu sekali.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Jam dua siang",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "b",
+      "s": "Jadwal Tuan: tidur, tidur, jilat kaki."
+     },
+     {
+      "w": 0,
+      "a": "m",
+      "b": "b",
+      "s": "Siapa menaruh kerja jam lima?"
+     },
+     {
+      "w": 1,
+      "a": "t",
+      "b": "k",
+      "s": "Itu jam makan, Tuan.",
+      "fx": "ikan"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "istana",
+  "judul": "Juru Masak Permaisuri",
+  "musik": "kecapi istana",
+  "eps": [
+   {
+    "t": "Sup yang berani",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "m",
+      "s": "Siapa menaruh cabai di sup raja?"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "m",
+      "s": "Hamba, Permaisuri. Tiga puluh biji.",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "k",
+      "s": "Raja menangis... minta tambah!",
+      "fx": "kilat"
+     }
+    ]
+   },
+   {
+    "t": "Racun palsu",
+    "b": [
+     {
+      "w": 0,
+      "a": "k",
+      "b": "l",
+      "s": "Jangan diminum! Warnanya hijau!",
+      "fx": "gempa"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "b",
+      "s": "Itu cendol."
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "s",
+      "s": "Hamba mohon ampun kepada cendol.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Resep rahasia",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "l",
+      "s": "Berikan resepmu, atau kujadikan tukang cuci."
+     },
+     {
+      "w": 0,
+      "a": "l",
+      "b": "m",
+      "s": "Resepnya: jangan pelit bawang."
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "k",
+      "s": "Seluruh kerajaan... pelit bawang!",
+      "fx": "kilat"
+     }
+    ]
+   },
+   {
+    "t": "Siapa dia?",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "n",
+      "s": "Tanda lahirmu berbentuk centong."
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "n",
+      "s": "Dari mana Permaisuri tahu?!",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "n",
+      "s": "Karena aku juga punya, Nak.",
+      "fx": "hati"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hantu",
+  "judul": "Hantu Kamar 13",
+  "musik": "gamelan pelan",
+  "eps": [
+   {
+    "t": "Penghuni lama",
+    "b": [
+     {
+      "w": 1,
+      "a": "k",
+      "b": "b",
+      "s": "Hiii... aku penghuni lama..."
+     },
+     {
+      "w": 0,
+      "a": "b",
+      "b": "k",
+      "s": "Wah, berarti tunggakan listrik itu punyamu?",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "n",
+      "s": "Hiii... aku pindah saja...",
+      "fx": "gempa"
+     }
+    ]
+   },
+   {
+    "t": "Patungan WiFi",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "b",
+      "s": "Kamu pakai WiFi juga, kan?"
+     },
+     {
+      "w": 1,
+      "a": "m",
+      "b": "k",
+      "s": "Aku kan tembus sinyal..."
+     },
+     {
+      "w": 0,
+      "a": "l",
+      "b": "n",
+      "s": "Patungan dua puluh ribu.",
+      "fx": "kilat"
+     }
+    ]
+   },
+   {
+    "t": "Takut gelap",
+    "b": [
+     {
+      "w": 1,
+      "a": "t",
+      "b": "n",
+      "s": "Lampunya jangan dimatikan, ya."
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "n",
+      "s": "Kamu hantu, tapi takut gelap?",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "s",
+      "b": "n",
+      "s": "Di gelap itu suka ada orang...",
+      "fx": "hujan"
+     }
+    ]
+   },
+   {
+    "t": "Malam Jumat",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "s",
+      "s": "Malam Jumat kok tidak keluar?"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "t",
+      "s": "Macet. Semua keluar malam Jumat."
+     },
+     {
+      "w": 0,
+      "a": "s",
+      "b": "s",
+      "s": "Ya sudah. Nonton drama, yuk.",
+      "fx": "hati"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mertua",
+  "judul": "Menantu Itu Pemilik Malnya",
+  "musik": "orkestra sedih",
+  "eps": [
+   {
+    "t": "Makan malam",
+    "b": [
+     {
+      "w": 0,
+      "a": "m",
+      "b": "n",
+      "s": "Menantu tidak punya kerja jelas!"
+     },
+     {
+      "w": 1,
+      "a": "m",
+      "b": "t",
+      "s": "Saya kerja di mal, Bu."
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "l",
+      "s": "Malnya... atas nama kamu?!",
+      "fx": "kilat"
+     }
+    ]
+   },
+   {
+    "t": "Kartu hitam",
+    "b": [
+     {
+      "w": 0,
+      "a": "l",
+      "b": "b",
+      "s": "Ayo bayar, kalau mampu."
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "b",
+      "s": "Pakai kartu ini, Bu.",
+      "fx": "sinar"
+     },
+     {
+      "w": 0,
+      "a": "m",
+      "b": "n",
+      "s": "Itu kartu perpustakaan!",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Arisan",
+    "b": [
+     {
+      "w": 0,
+      "a": "s",
+      "b": "b",
+      "s": "Kenalkan, menantu kesayangan saya."
+     },
+     {
+      "w": 1,
+      "a": "s",
+      "b": "k",
+      "s": "Sejak kapan, Bu?",
+      "fx": "zoom"
+     },
+     {
+      "w": 0,
+      "a": "l",
+      "b": "k",
+      "s": "Sejak tadi siang.",
+      "fx": "sinar"
+     }
+    ]
+   },
+   {
+    "t": "Permintaan maaf",
+    "b": [
+     {
+      "w": 0,
+      "a": "n",
+      "b": "b",
+      "s": "Ibu salah menilaimu.",
+      "fx": "hujan"
+     },
+     {
+      "w": 1,
+      "a": "n",
+      "b": "s",
+      "s": "Tidak apa-apa, Bu. Parkirnya gratis."
+     },
+     {
+      "w": 0,
+      "a": "s",
+      "b": "s",
+      "s": "Selamanya?!",
+      "fx": "hati"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "robot",
+  "judul": "Pacarku Penyedot Debu",
+  "musik": "synth manis",
+  "eps": [
+   {
+    "t": "Pertemuan",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "b",
+      "s": "Cuma kamu yang mau mendengarku."
+     },
+     {
+      "w": 1,
+      "a": "s",
+      "b": "b",
+      "s": "BIP. ADA REMAH DI HATIMU.",
+      "fx": "hati"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Itu di karpet. Tapi makasih."
+     }
+    ]
+   },
+   {
+    "t": "Cemburu",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "m",
+      "s": "SIAPA SAPU ITU."
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "m",
+      "s": "Kami cuma teman lama!",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "n",
+      "b": "m",
+      "s": "BIP. MENABRAK KAKI MEJA DENGAN SEDIH.",
+      "fx": "gempa"
+     }
+    ]
+   },
+   {
+    "t": "Baterai lemah",
+    "b": [
+     {
+      "w": 1,
+      "a": "n",
+      "b": "n",
+      "s": "BATERAI... DUA... PERSEN..."
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "n",
+      "s": "Bertahanlah! Colokannya dekat!",
+      "fx": "hujan"
+     },
+     {
+      "w": 1,
+      "a": "s",
+      "b": "s",
+      "s": "PENUH. AKU HANYA INGIN DIPELUK.",
+      "fx": "hati"
+     }
+    ]
+   },
+   {
+    "t": "Pembaruan sistem",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "b",
+      "s": "Kamu masih ingat aku?"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "b",
+      "s": "PENGGUNA TIDAK DIKENAL.",
+      "fx": "kilat"
+     },
+     {
+      "w": 1,
+      "a": "s",
+      "b": "l",
+      "s": "BERCANDA. FITUR BARU.",
+      "fx": "hati"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "sayur",
+  "judul": "Cinta Tahu dan Tempe",
+  "musik": "dangdut sendu",
+  "eps": [
+   {
+    "t": "Beda rak",
+    "b": [
+     {
+      "w": 0,
+      "a": "n",
+      "b": "n",
+      "s": "Keluargaku tidak merestui kita."
+     },
+     {
+      "w": 1,
+      "a": "n",
+      "b": "b",
+      "s": "Padahal kita sama-sama dari kedelai!",
+      "fx": "zoom"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "k",
+      "s": "Berarti... kita saudara?!",
+      "fx": "kilat"
+     }
+    ]
+   },
+   {
+    "t": "Tanggal lewat",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "n",
+      "s": "Ada yang mau kukatakan. Aku lewat tanggal.",
+      "fx": "hujan"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "n",
+      "s": "Aku tidak peduli baumu."
+     },
+     {
+      "w": 1,
+      "a": "n",
+      "b": "s",
+      "s": "Semua orang peduli, sayang.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Pintu terbuka",
+    "b": [
+     {
+      "w": 0,
+      "a": "k",
+      "b": "k",
+      "s": "Cahaya! Dia datang lagi!",
+      "fx": "sinar"
+     },
+     {
+      "w": 1,
+      "a": "t",
+      "b": "t",
+      "s": "Jangan bergerak. Pura-pura basi."
+     },
+     {
+      "w": 0,
+      "a": "s",
+      "b": "s",
+      "s": "Dia cuma ambil air. Kita selamat.",
+      "fx": "hati"
+     }
+    ]
+   },
+   {
+    "t": "Orang ketiga",
+    "b": [
+     {
+      "w": 1,
+      "a": "m",
+      "b": "b",
+      "s": "Siapa telur itu?"
+     },
+     {
+      "w": 0,
+      "a": "m",
+      "b": "k",
+      "s": "Dia cuma numpang, rak pintu penuh!",
+      "fx": "gempa"
+     },
+     {
+      "w": 1,
+      "a": "l",
+      "b": "n",
+      "s": "Besok kita lihat siapa yang pecah.",
+      "fx": "kilat"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pixel",
+  "judul": "Terjebak di Gim Lawas",
+  "musik": "bip bip 8-bit",
+  "eps": [
+   {
+    "t": "Layar mulai",
+    "b": [
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Kenapa tanganku kotak?!"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "b",
+      "s": "Selamat datang. Ambil pedang itu."
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "b",
+      "s": "Itu ulekan.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Naga pertama",
+    "b": [
+     {
+      "w": 1,
+      "a": "k",
+      "b": "m",
+      "s": "Naga itu lemah terhadap api."
+     },
+     {
+      "w": 0,
+      "a": "m",
+      "b": "m",
+      "s": "Dia NAGA. Dia yang keluar api.",
+      "fx": "gempa"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "l",
+      "s": "Oh. Berarti lari.",
+      "fx": "kilat"
+     }
+    ]
+   },
+   {
+    "t": "Simpan dulu",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "b",
+      "s": "Mana tombol simpannya?"
+     },
+     {
+      "w": 1,
+      "a": "k",
+      "b": "t",
+      "s": "Dulu kami mencatat kode 24 huruf.",
+      "fx": "zoom"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "b",
+      "s": "Aku tidak bawa pulpen...",
+      "fx": "hujan"
+     }
+    ]
+   },
+   {
+    "t": "Ujung dunia",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "b",
+      "s": "Mentok. Ini ujung petanya?"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "s",
+      "s": "Pembuatnya keburu lulus kuliah.",
+      "fx": "zoom"
+     },
+     {
+      "w": 0,
+      "a": "s",
+      "b": "s",
+      "s": "Ya sudah. Kita bangun rumah di sini.",
+      "fx": "hati"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bayang",
+  "judul": "Bayang Dua Kerajaan",
+  "musik": "gong dan rebab",
+  "eps": [
+   {
+    "t": "Surat perang",
+    "b": [
+     {
+      "w": 0,
+      "a": "m",
+      "b": "m",
+      "s": "Kerajaan Utara menantang perang!"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "m",
+      "s": "Jam berapa? Sore kami ada arisan."
+     },
+     {
+      "w": 0,
+      "a": "b",
+      "b": "b",
+      "s": "Ya sudah, habis makan malam.",
+      "fx": "kilat"
+     }
+    ]
+   },
+   {
+    "t": "Putri seberang",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "b",
+      "s": "Menyeberanglah, kalau cintamu tulus."
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "b",
+      "s": "Sungainya dalam, Putri.",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "l",
+      "s": "Ada jembatan. Sepuluh langkah ke kiri.",
+      "fx": "hati"
+     }
+    ]
+   },
+   {
+    "t": "Peramal",
+    "b": [
+     {
+      "w": 1,
+      "a": "t",
+      "b": "b",
+      "s": "Kulihat seekor burung besar...",
+      "fx": "kilat"
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "t",
+      "s": "Pertanda apa itu?!",
+      "fx": "zoom"
+     },
+     {
+      "w": 1,
+      "a": "s",
+      "b": "k",
+      "s": "Ada burung besar. Itu di belakangmu.",
+      "fx": "gempa"
+     }
+    ]
+   },
+   {
+    "t": "Damai",
+    "b": [
+     {
+      "w": 0,
+      "a": "b",
+      "b": "b",
+      "s": "Mari berdamai. Ini tanah kelahiranku."
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "b",
+      "s": "Tanah kelahiranku juga."
+     },
+     {
+      "w": 0,
+      "a": "s",
+      "b": "s",
+      "s": "Patungan pagar, kalau begitu.",
+      "fx": "hati"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "laut",
+  "judul": "Kapten Mabuk Laut",
+  "musik": "akordeon pelabuhan",
+  "eps": [
+   {
+    "t": "Berlayar",
+    "b": [
+     {
+      "w": 0,
+      "a": "l",
+      "b": "b",
+      "s": "Lautan luas, aku datang!"
+     },
+     {
+      "w": 1,
+      "a": "t",
+      "b": "b",
+      "s": "Kapten, kita masih di dermaga.",
+      "fx": "zoom"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "n",
+      "s": "Sudah terasa goyang...",
+      "fx": "gempa"
+     }
+    ]
+   },
+   {
+    "t": "Gurita",
+    "b": [
+     {
+      "w": 1,
+      "a": "k",
+      "b": "k",
+      "s": "Gurita raksasa di kanan!",
+      "fx": "kilat"
+     },
+     {
+      "w": 0,
+      "a": "b",
+      "b": "k",
+      "s": "Tenang. Dia cuma mau salaman."
+     },
+     {
+      "w": 0,
+      "a": "k",
+      "b": "s",
+      "s": "Delapan kali.",
+      "fx": "zoom"
+     }
+    ]
+   },
+   {
+    "t": "Peta harta",
+    "b": [
+     {
+      "w": 0,
+      "a": "s",
+      "b": "b",
+      "s": "Tanda silang! Hartanya di sini!"
+     },
+     {
+      "w": 1,
+      "a": "b",
+      "b": "l",
+      "s": "Itu bekas lipatan, Kapten.",
+      "fx": "zoom"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "b",
+      "s": "Aku sudah menggali tiga hari.",
+      "fx": "hujan"
+     }
+    ]
+   },
+   {
+    "t": "Pulang",
+    "b": [
+     {
+      "w": 1,
+      "a": "b",
+      "b": "s",
+      "s": "Daratan, Kapten! Kita pulang!",
+      "fx": "sinar"
+     },
+     {
+      "w": 0,
+      "a": "n",
+      "b": "s",
+      "s": "Aneh. Di darat malah kangen goyang."
+     },
+     {
+      "w": 1,
+      "a": "s",
+      "b": "s",
+      "s": "Ada odong-odong di alun-alun.",
+      "fx": "hati"
+     }
+    ]
+   }
+  ]
+ }
+]

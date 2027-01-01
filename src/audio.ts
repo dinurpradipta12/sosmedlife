@@ -142,3 +142,12 @@ function schedule() {
 }
 /** Test hook. */
 export const graph = () => ({ ctx, out: out as AudioNode, sprite: !!sprite, now, deck: !!deck, loops: [...loops].map(([k, l]) => [k, +l.v.toFixed(2), !!l.s] as const) })
+
+/** The sound of being under way, until the returned function is called: an engine that hums, tyres and wind, or footsteps. */
+export function mesin(k: 'kaki' | 'dibonceng' | 'penumpang' | 'sepeda' | 'motor' | 'mobil'): () => void {
+  if (!ctx) return () => {}; if (k === 'kaki') { let i = 0; const t = setInterval(() => clip((['tanah1', 'tanah2', 'tanah3'] as const)[i++ % 3], 0.5), 340); return () => clearInterval(t) }
+  const c = ctx, t = c.currentTime, g = c.createGain(), halus = k === 'sepeda', dalam = k === 'mobil' || k === 'penumpang'; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(halus ? 0.16 : dalam ? 0.2 : 0.26, t + 0.5); g.connect(sfx)
+  const s = breath(), f = c.createBiquadFilter(), w = c.createGain(); f.type = 'bandpass'; f.frequency.value = dalam ? 240 : 620; f.Q.value = 0.6; w.gain.value = dalam ? 0.5 : 0.35; s.connect(f).connect(w).connect(g); s.start(); const os: OscillatorNode[] = []
+  if (!halus) for (const [n, v] of [[1, 0.34], [2.01, 0.16]] as const) { const o = c.createOscillator(), l = c.createBiquadFilter(), a = c.createGain(), d = dalam ? 44 : 62; o.type = 'sawtooth'; o.frequency.setValueAtTime(d * 0.6 * n, t); o.frequency.linearRampToValueAtTime(d * 1.25 * n, t + 1.1); o.frequency.linearRampToValueAtTime(d * 0.95 * n, t + 1.5); o.frequency.linearRampToValueAtTime(d * 1.3 * n, t + 4); l.type = 'lowpass'; l.frequency.value = dalam ? 170 : 330; a.gain.value = v; o.connect(l).connect(a).connect(g); o.start(); os.push(o) }
+  return () => { const e = c.currentTime; g.gain.cancelScheduledValues(e); g.gain.setValueAtTime(g.gain.value, e); g.gain.linearRampToValueAtTime(0, e + 0.35); s.stop(e + 0.4); os.forEach(o => o.stop(e + 0.4)) }
+}

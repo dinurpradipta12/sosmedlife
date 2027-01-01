@@ -2,6 +2,7 @@ import { cafe } from './nama'
 /** The three phone apps: Lifagram (photos), Reads (text), Nyetok (short video). Pure rules, no UI.
  *  Feeds are worked out from the seed and the clock, so they keep moving without filling up the save file. */
 import { C } from './content'
+import DR from '../content/drama.json'
 import * as W from './rintangan'
 import * as X from './kasus'
 import * as E from './engine'
@@ -15,7 +16,7 @@ export interface Story { id: string; acct: string; text: string; pic?: Pic; bg: 
 export interface Application { job: string; at: number; ready: number; text: string; folio: boolean; status: 'dikirim' | 'diterima' | 'belum' | 'dilaporkan' }
 export interface SocialState { rev: number; acct: string; accounts: Account[]; posts: MyPost[]; comments: MyComment[]; liked: Record<string, 1>; saved: Record<string, 1>; follows: Record<string, 1>; stories: Story[]; seenStories: Record<string, 1>; apps: Application[]; notifAt: number; scrolled: { day: number; n: number } }
 /** One thing in a feed, whoever wrote it. */
-export interface Item { id: string; app: App; by: string; text: string; at: number; pic?: Pic; sound?: string; tag: string; job?: string; mine?: MyPost; task?: string; title?: string }
+export interface Item { id: string; app: App; by: string; text: string; at: number; pic?: Pic; sound?: string; tag: string; job?: string; mine?: MyPost; task?: string; title?: string; /** An episode of a drawn serial. */ drama?: { id: string; ep: number } }
 export interface Who { id: string; handle: string; name: string; bio: string; followers: number; npc?: string; color?: string; me?: boolean }
 
 export const newSocial = (handle: string, name: string): SocialState => ({ rev: 0, acct: 'me', accounts: [{ id: 'me', handle, name, bio: 'Baru pindah ke kota. Belajar bikin konten.', kind: 'pribadi', base: 38 }], posts: [], comments: [], liked: {}, saved: {}, follows: { raka: 1, bimo: 1, nadia: 1 }, stories: [], seenStories: {}, apps: [], notifAt: 0, scrolled: { day: 0, n: 0 } })
@@ -37,9 +38,13 @@ export function feed(g: E.GameState, app: App, now = g.minutes): Item[] {
     const i = (d + 400) * n + k, cyc = Math.floor(i / pool.length), p = shuffled(pool, g.seed, `${app}${cyc}`)[i % pool.length], id = `${p.id}@${d}.${k}`, at = Math.round((d - 1) * E.DAY + (k ? 360 + hashRoll(g.seed, id) * 960 : 20))
     if (at <= now) out.push({ id, app, by: p.by, text: p.t, at, pic: p.pic, sound: p.sound, tag: p.tag })
   }
+  if (app === 'nyetok') out.push(...serialItems(g, now))
   out.push(...X.posts(g, app, now)); for (const j of jobs(g, app, now)) out.push(j); for (const m of S(g).posts) if (m.app === app && m.at <= now) out.push(mineToItem(m)); for (const t of taskItems(g)) if (t.app === app) out.push(t); for (const [k, b] of Object.entries(g.briefs ?? {})) if ((b.kind === 'foto' ? 'lifagram' : 'nyetok') === app && b.at <= now) out.push({ id: 'b:' + k, app, by: b.by, text: b.caption, at: b.at, pic: { shot: b.shot }, sound: 'suara asli', tag: 'umum' })
   return out.sort((a, b) => b.at - a.at)
 }
+/** Serials on Nyetok: six new episodes a day, so every account returns each second day with the next part of its story. */
+const DRAMA = 6, babak = (i: number) => { const d = DR[i % DR.length], ep = Math.floor(i / DR.length) % d.eps.length; return { d, ep, text: `Episode ${ep + 1}: ${d.eps[ep].t}. ${d.judul}` } }
+function serialItems(g: E.GameState, now: number): Item[] { const out: Item[] = [], today = E.day(now); for (let d = Math.max(1, today - SPAN + 1); d <= today; d++) for (let k = 0; k < DRAMA; k++) { const { d: s, ep, text } = babak(d * DRAMA + k), id = `dr_${s.id}:${ep}@${d}`, at = Math.round((d - 1) * E.DAY + (k < 3 ? 25 + k * 90 : 300 + hashRoll(g.seed, id) * 900)); if (at <= now) out.push({ id, app: 'nyetok', by: 'dr_' + s.id, text, at, sound: s.musik, tag: 'drama', drama: { id: s.id, ep } }) } return out }
 /** Openings rotate: two or three are live on any given day. The dodgy one is always somewhere in the mix. */
 export function jobs(g: E.GameState, app?: App, now = g.minutes): Item[] {
   const d = E.day(now), out: Item[] = []
@@ -55,6 +60,7 @@ function taskItems(g: E.GameState): Item[] { return g.posts.filter(p => p.live !
 export const drafts = (g: E.GameState, app?: App) => g.posts.filter(p => p.live === false && (!app || APP_OF[p.platform] === app)).map(p => ({ ...p, app: APP_OF[p.platform], acct: clientKey(E.taskDef(p.task).client), title: E.taskDef(p.task).title }))
 export const byAuthor = (g: E.GameState, app: App, id: string): Item[] => {
   const own = S(g).accounts.some(a => a.id === id); if (own) return [...S(g).posts.filter(p => p.acct === id && p.app === app).map(mineToItem), ...taskItems(g).filter(t => t.by === id && t.app === app)].sort((a, b) => b.at - a.at)
+  if (id.startsWith('dr_')) { const i = DR.findIndex(s => 'dr_' + s.id === id); return app === 'nyetok' && i >= 0 ? DR[i].eps.map((_, ep) => ({ id: `${id}:${ep}@p`, app, by: id, text: babak(ep * DR.length + i).text, at: g.minutes - 1500 - ep * 2900, sound: DR[i].musik, tag: 'drama', drama: { id: DR[i].id, ep } })) : [] }
   return (C.social[app] as { id: string; by: string; t: string; pic?: Pic; sound?: string; tag: string }[]).filter(p => p.by === id).map((p, i) => ({ id: `${p.id}@p`, app, by: id, text: p.t, at: g.minutes - 1500 - i * 2900, pic: p.pic, sound: p.sound, tag: p.tag }))
 }
 

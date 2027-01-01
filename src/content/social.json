@@ -263,6 +263,102 @@
    "followers": 0,
    "bio": "Tempat brand menitipkan misi konten.",
    "color": "#b5541c"
+  },
+  {
+   "id": "dr_bos",
+   "handle": "dramakantor.id",
+   "name": "Drama Kantor",
+   "followers": 184000,
+   "bio": "Direktur menyamar, episode baru tiap hari.",
+   "color": "#5c6f92"
+  },
+  {
+   "id": "dr_pendekar",
+   "handle": "kisahpendekar",
+   "name": "Kisah Pendekar",
+   "followers": 97000,
+   "bio": "Silat, bambu, dan berkas final.",
+   "color": "#2f6f6a"
+  },
+  {
+   "id": "dr_waktu",
+   "handle": "ulangwaktu",
+   "name": "Ulang Waktu",
+   "followers": 152000,
+   "bio": "Kalau bisa balik ke jam 9, kamu mau apa?",
+   "color": "#a8598a"
+  },
+  {
+   "id": "dr_meong",
+   "handle": "bosmeong",
+   "name": "Bos Meong",
+   "followers": 231000,
+   "bio": "Kucing terkaya di kota. Galak sebelum makan.",
+   "color": "#e8a04a"
+  },
+  {
+   "id": "dr_istana",
+   "handle": "bumbuistana",
+   "name": "Dapur Istana",
+   "followers": 128000,
+   "bio": "Juru masak biasa, racikan luar biasa.",
+   "color": "#b3543f"
+  },
+  {
+   "id": "dr_hantu",
+   "handle": "kos.kamar13",
+   "name": "Kos Kamar 13",
+   "followers": 76000,
+   "bio": "Horor lucu. Aman ditonton sambil makan.",
+   "color": "#4f5a86"
+  },
+  {
+   "id": "dr_mertua",
+   "handle": "menantutangguh",
+   "name": "Menantu Tangguh",
+   "followers": 206000,
+   "bio": "Sabar itu ada episodenya.",
+   "color": "#c9785f"
+  },
+  {
+   "id": "dr_robot",
+   "handle": "cintaotomatis",
+   "name": "Cinta Otomatis",
+   "followers": 88000,
+   "bio": "Kisah gadis dan penyedot debunya.",
+   "color": "#4b8fa8"
+  },
+  {
+   "id": "dr_sayur",
+   "handle": "kulkascerita",
+   "name": "Cerita Kulkas",
+   "followers": 143000,
+   "bio": "Drama keluarga di rak nomor dua.",
+   "color": "#7fa35c"
+  },
+  {
+   "id": "dr_pixel",
+   "handle": "terjebak.8bit",
+   "name": "Terjebak 8-Bit",
+   "followers": 119000,
+   "bio": "Masuk gim lawas, lupa cara keluar.",
+   "color": "#5a4a9a"
+  },
+  {
+   "id": "dr_bayang",
+   "handle": "layarbayang",
+   "name": "Layar Bayang",
+   "followers": 64000,
+   "bio": "Cerita bayangan, suara asli.",
+   "color": "#8a4a2a"
+  },
+  {
+   "id": "dr_laut",
+   "handle": "kaptenombak",
+   "name": "Kapten Ombak",
+   "followers": 101000,
+   "bio": "Lautnya luas, kaptennya mabuk laut.",
+   "color": "#3f7fa8"
   }
  ],
  "lifagram": [
@@ -1336,6 +1432,18 @@
    "Yang bikin siapa, Kak?",
    "Rapi sekali.",
    "Eh, kok nggak ada nama pembuatnya?"
+  ],
+  "drama": [
+   "Lanjut, min! Jangan digantung!",
+   "Aku lagi di tempat kerja, kok nangis.",
+   "Siapa di sini yang nonton dari episode satu?",
+   "Ini baru akting.",
+   "Ibu saya ikut nonton di belakang.",
+   "Katanya satu episode. Ini sudah jam dua pagi.",
+   "Plot twist-nya kena banget.",
+   "Tolong episode berikutnya jangan dipotong di situ.",
+   "Komentar buat nandain.",
+   "Musiknya bikin merinding."
   ]
  },
  "clients": {

@@ -5,6 +5,7 @@ import { duduk, mulaiWfc, selesaiWfc } from './Wfc'
 import { pet as petVoice, play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
+import * as Tm from '../core/temu'
 import * as A from '../core/pet'
 import * as M from '../core/mimpi'
 import * as U from '../core/rumah'
@@ -109,6 +110,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
 /** Sends the player to where a task happens: the desk, a person, a door on the way there, or the right app. */
 export function goDo(go: Go) {
   play('tap'); const g = S().g!, st = stage!; if (useWfc.getState().sesi) { const a = go.to === 'app' ? go.app.split('+')[0] : ''; if (go.to === 'laptop') return; if (['whensapp', 'lifagram', 'reads', 'nyetok'].includes(a)) { S().open('computer', a); return } selesaiWfc() } if (go.to === 'app') { S().open('phone', go.app); return }
+  if (go.to === 'temu') { const t = g.temu; if (!t) return; if (Tm.siap(g)) { S().mut(Tm.duduk); S().set({ kartu: 'temu' }) } else if (E.areaOf(g.place) === t.di) S().mut(q => E.toast(q, `${t.client} baru datang jam ${E.clock(t.at - Tm.AWAL)} sampai ${E.clock(t.at)}`)); else st.berangkat(t.di, undefined, 'pilih'); return }
   const home = go.to === 'laptop', [k, a, b] = (home ? 'spot:room:desk' : go.mark).split(':'), place = k === 'npc' ? E.npcAt(g, a).place : a, x = innerWidth / 2, y = innerHeight / 2
   if (!place) { S().mut(q => E.toast(q, 'Orangnya sedang istirahat. Coba lagi nanti.')); return }
   if (home && isKafe(g.place)) { const q = st.env.spots.find(s => s.actions.includes('wfc') && !st.seatBy(s.seat!)); if (q) { mulaiWfc(q); return } } if (place === g.place) { if (k === 'npc') talkNpc(a); else if (home) openComputer(); else interact(st.spot(b), x, y); return }
