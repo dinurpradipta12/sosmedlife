@@ -26,7 +26,7 @@ export function mentor(g: E.GameState, skill: string): string | null {
   const tips = C.ruang.mentor.tips[skill], price = mentorFree(g) ? 0 : C.ruang.mentor.price; if (!tips || mentorUsed(g) || g.needs.energy < 6) return null
   if (price && !E.ledger(g, 'mentor:' + E.day(g.minutes), 'Sesi mentor 1:1', -price)) return null
   g.claimed['mentor:' + E.day(g.minutes)] = true; const tip = tips[E.skillLevel(g, skill) >= 2 ? 1 + (E.day(g.minutes) % (tips.length - 1)) : 0]
-  E.setFlag(g, 'mentor_first'); E.addSkill(g, skill, here(g) ? 18 : 14); E.addRel(g, C.ruang.mentor.npc, 2); g.needs.energy = Math.max(0, g.needs.energy - 5); E.pass(g, 45); E.update(g); return tip
+  E.setFlag(g, 'mentor_first'); E.addSkill(g, skill, here(g) ? 18 : 14); E.addRel(g, C.ruang.mentor.npc, 2); g.needs.energy = Math.max(0, g.needs.energy - (5) / E.kuat(g)); E.pass(g, 45); E.update(g); return tip
 }
 export const question = (g: E.GameState) => { const d = E.day(g.minutes), n = C.ruang.daily.length; return { ...C.ruang.daily[(d + Math.floor(hashRoll(g.seed, 'harian') * n)) % n], day: d } }
 export const answered = (g: E.GameState) => g.stats['harian:' + E.day(g.minutes)] as number | undefined

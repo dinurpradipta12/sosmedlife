@@ -35,7 +35,7 @@ export const utama = (g: E.GameState, menit: number): Pilihan | null => pilihan(
 /** Pays and makes the trip. Returns the minutes, or null when it cannot be done. */
 export function jalan(g: E.GameState, ke: string, menit: number, moda: Moda, sopir?: Sopir): number | null {
   const p = pilihan(g, menit).find(x => x.moda === moda); if (!p || p.halang) return null; if (moda.startsWith('u:') || g.money >= p.harga) dijalan(g, p.rupa)
-  if (moda === 'kaki') { g.needs.energy = Math.max(3, g.needs.energy - Math.min(5, menit * 0.12)); return p.menit }
+  if (moda === 'kaki') { g.needs.energy = Math.max(3, g.needs.energy - (Math.min(5, menit * 0.12)) / E.kuat(g)); return p.menit }
   if (moda.startsWith('u:')) { const s = V.state(g); s.pakai = Number(moda.slice(2)); return V.pergi(g, menit, ke) }
   if (!E.ledger(g, `ngojek:${g.counter++}`, p.nama, -p.harga)) return null
   const n = (g.ngojek ??= { kali: 0, riwayat: [] }), s = sopir ?? sopirKe(g); n.kali++; n.riwayat = [{ ke, sopir: s.nama, harga: p.harga, at: g.minutes }, ...n.riwayat].slice(0, 12); g.needs.mood = Math.min(100, g.needs.mood + (moda === 'ngojek_mobil' ? 2 : 1)); return p.menit

@@ -43,6 +43,6 @@ export const works = (seed: number) => shuffled([...C.adu.works, ...shuffled(C.a
 export function finish(g: E.GameState, id: string, how: 'kasus' | 'latihan' | 'agensi', r: Result) {
   const k = 'adu:' + gameOf(id); g.stats[k] = Math.max(g.stats[k] ?? 0, r.quality)
   if (how === 'latihan') { if (r.quality >= 60 && !g.claimed[`${k}:${E.day(g.minutes)}`]) { g.claimed[`${k}:${E.day(g.minutes)}`] = true; E.addXp(g, 6) } }
-  else { g.needs.energy = Math.max(0, g.needs.energy - 4); E.pass(g, 25); E.addSkill(g, how === 'agensi' ? 'strategi' : 'riset', r.quality >= 60 ? 10 : 4); if (r.quality >= 60) E.addXp(g, 12); if (how === 'agensi') A.briefed(g, r.quality); else X.played(g, r.quality) }
+  else { g.needs.energy = Math.max(0, g.needs.energy - (4) / E.kuat(g)); E.pass(g, 25); E.addSkill(g, how === 'agensi' ? 'strategi' : 'riset', r.quality >= 60 ? 10 : 4); if (r.quality >= 60) E.addXp(g, 12); if (how === 'agensi') A.briefed(g, r.quality); else X.played(g, r.quality) }
   E.update(g)
 }

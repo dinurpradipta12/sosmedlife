@@ -38,7 +38,7 @@ export function finish(g: E.GameState, k: Fun, real: boolean, o: Out): { money: 
   if (!real) return { money: 0, record }
   const d = E.day(g.minutes), first = !g.claimed[`${key}:${d}`], need = (n: string, v: number) => { g.needs[n] = Math.max(0, Math.min(100, g.needs[n] + v)) }; g.claimed[`${key}:${d}`] = true
   let money = 0; if (first && k === 'balap') money = PRIZE[(o.place ?? 4) - 1] ?? 0; const laku = real && o.ikan ? jual(g, o.ikan) : undefined; if (laku) money = laku.reduce((a, x) => a + x.uang, 0)
-  E.pass(g, FUN[k].mins); if (k === 'balap') Z.gerak(g); need('energy', -FUN[k].energy); need('mood', first ? 14 : 6); if (k === 'balap') { need('hunger', -5); need('social', 8) } if (k === 'tangkap') P.played(g, o.score)
+  E.pass(g, FUN[k].mins); if (k === 'balap') Z.gerak(g); need('energy', -FUN[k].energy / E.kuat(g)); need('mood', first ? 14 : 6); if (k === 'balap') { need('hunger', -5); need('social', 8) } if (k === 'tangkap') P.played(g, o.score)
   if (money > 0) E.ledger(g, `${key}:${g.counter++}`, k === 'balap' ? `Hadiah balap, juara ${o.place}` : 'Ikan dijual ke warga', money); if (first) E.addXp(g, 4); g.stats.main = (g.stats.main ?? 0) + 1; E.update(g); return { money, record, laku }
 }
 export const heroOf = (g: E.GameState) => P.walking(g) ?? { kind: 'kucing', color: C.pets.kinds.find(k => k.id === 'kucing')!.colors[0].id, name: 'Oyen' }

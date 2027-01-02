@@ -19,7 +19,7 @@ const show = (k: H.Fun, n: number) => (k === 'balap' ? `${n.toFixed(1)} detik` :
 const useTen = () => { const [, set] = useState(0), last = useRef(0); return () => { const n = performance.now(); if (n - last.current > 90) { last.current = n; set(x => x + 1) } } }
 export function Aksi() {
   const { g, challenge, mut, set } = useStore(), ch = challenge!, k = H.funOf(ch.id), f = H.FUN[k], real = ch.kind === 'main', [at, setAt] = useState<'siap' | 'main' | 'hasil'>('siap'), [round, setRound] = useState(0), [out, setOut] = useState<(H.Out & { money: number; record: boolean; laku?: H.Laku[] }) | null>(null), shut = useRef(false), seed = useMemo(() => (Math.random() * 1e9) | 0, [round]) // eslint-disable-line
-  const exit = () => { play('close'); set({ challenge: null }) }, best = g!.stats['aksi:' + k], tired = real && g!.needs.energy < f.energy + 4, start = () => { shut.current = false; play('open'); setAt('main') }
+  const exit = () => { play('close'); set({ challenge: null }) }, best = g!.stats['aksi:' + k], tired = real && E.tenaga(g!) < f.energy + 4, start = () => { shut.current = false; play('open'); setAt('main') }
   const done = (o: H.Out) => { if (shut.current) return; shut.current = true; const r: { money: number; record: boolean; laku?: H.Laku[] } = { money: 0, record: false }; mut(x => { Object.assign(r, H.finish(x, k, real, o)) }); setOut({ ...o, ...r }); setAt('hasil'); play((o.place ?? 1) < 4 && o.score > 0 && o.win !== false ? 'good' : 'stamp') }
   const Body = { lompat: ArenaLompat, awan: ArenaAwan, bata: ArenaBata, balap: Race, mancing: Fishing, tangkap: Catch }[k], hero = H.heroOf(g!), Head = <><Icon n={f.icon} size={54} /></>
   return <div className={`aksi aksi-${at}`} role="dialog" aria-modal="true" aria-label={f.title}>

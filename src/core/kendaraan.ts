@@ -21,7 +21,7 @@ export function tempuh(g: E.GameState, menit: number): { menit: number; unit: Un
 export function pergi(g: E.GameState, menit: number, ke: string): number {
   const t = tempuh(g, menit), u = t.unit; if (!u) { if (t.habis) E.toast(g, 'Bensinnya kurang, jadi kamu jalan kaki', 'warn'); return t.menit }
   const j = jenis(u.id); u.isi = Math.max(0, u.isi - j.boros * menit); u.aus = Math.min(130, u.aus + menit * (j.id === 'motor_tua' ? 0.16 : j.kind === 'sepeda' ? 0.05 : 0.09)); u.km += Math.round(menit * (j.kind === 'sepeda' ? 0.2 : 0.5)); state(g).di = ke
-  if (j.kind === 'sepeda') g.needs.energy = Math.max(3, g.needs.energy - 1.5); g.needs.mood = Math.min(100, g.needs.mood + j.mood * 0.5)
+  if (j.kind === 'sepeda') g.needs.energy = Math.max(3, g.needs.energy - (1.5) / E.kuat(g)); g.needs.mood = Math.min(100, g.needs.mood + j.mood * 0.5)
   if (j.boros && u.isi < 20 && u.isi + j.boros * menit >= 20) E.toast(g, 'Bensin tinggal sedikit. Isi dari aplikasi Garasi', 'warn')
   if (u.aus >= 100 && u.aus - menit * 0.16 < 100) E.message(g, 'Bengkel Nayanika', `${j.name} sudah waktunya servis. Kalau dibiarkan, bisa mogok di jalan.`)
   if (u.aus >= 100 && hashRoll(g.seed + u.km * 7919, 'mogok') < 0.25) { E.toast(g, `${j.name} mogok. Kamu mendorongnya sampai bengkel, 25 menit`, 'warn'); g.needs.mood = Math.max(5, g.needs.mood - 8); return t.menit + 25 }

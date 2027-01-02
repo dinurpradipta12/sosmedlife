@@ -35,7 +35,7 @@ export function step(g: E.GameState, mins: number, asleep: boolean) {
   if (g.cuaca && g.minutes >= g.cuaca.sampai) g.cuaca = undefined; const w = pada(g, g.minutes); if (w !== g.weather) { const dulu = hujan(g); g.weather = w; if (!asleep) { if (w === 'lebat') E.toast(g, berpayung(g) ? 'Hujan lebat turun. Untung ada payung' : 'Hujan lebat turun. Cari tempat berteduh'); else if (w === 'rain' && !dulu) E.toast(g, 'Mulai gerimis'); else if (dulu && !hujan(g)) E.toast(g, 'Hujannya reda') } }
   if (asleep) { g.basah = undefined; return } const di = luar(g)
   if (di && hujan(g) && !berpayung(g)) basahi(g, mins * (w === 'lebat' ? 6 : 1.4)); else if (g.basah) { g.basah = Math.max(0, g.basah - mins * (di ? 1 : 2.2)); if (!g.basah) g.basah = undefined }
-  if (kuyup(g)) g.needs.mood = jepit(g.needs.mood - mins * 0.06); if (di && w === 'panas') g.needs.energy = jepit(g.needs.energy - mins * 0.045)
+  if (kuyup(g)) g.needs.mood = jepit(g.needs.mood - mins * 0.06); if (di && w === 'panas') g.needs.energy = jepit(g.needs.energy - (mins * 0.045) / E.kuat(g))
 }
 /** A trip through the rain. Own two wheels need a raincoat; Ngojek lends one, and a car keeps everybody dry. */
 export function dijalan(g: E.GameState, rupa: string) { if (!hujan(g)) return; const aman = rupa === 'mobil' || rupa === 'penumpang' || rupa === 'dibonceng' || (rupa === 'kaki' ? berpayung(g) : !!g.gear?.punya.jas); if (!aman) basahi(g, g.weather === 'lebat' ? 100 : 45) }

@@ -25,6 +25,6 @@ export function selesai(g: E.GameState, s: Saluran, id: string) {
   E.update(g)
 }
 /** Sitting down with the controller: costs half an hour, pays back in mood once a day. */
-export function main(g: E.GameState) { const k = `konsol:${E.day(g.minutes)}`; if (g.claimed[k]) return; g.claimed[k] = true; E.pass(g, 30); g.needs.mood = Math.min(100, g.needs.mood + 9); g.needs.energy = Math.max(3, g.needs.energy - 2); E.addXp(g, 2); E.update(g) }
+export function main(g: E.GameState) { const k = `konsol:${E.day(g.minutes)}`; if (g.claimed[k]) return; g.claimed[k] = true; E.pass(g, 30); g.needs.mood = Math.min(100, g.needs.mood + 9); g.needs.energy = Math.max(3, g.needs.energy - (2) / E.kuat(g)); E.addXp(g, 2); E.update(g) }
 /** Small pleasures of the other things, once a day each. */
 export function kecil(g: E.GameState, k: 'lagu' | 'gitar' | 'ikan') { const c = `perabot:${k}:${E.day(g.minutes)}`; if (g.claimed[c]) return; g.claimed[c] = true; g.needs.mood = Math.min(100, g.needs.mood + { lagu: 3, gitar: 6, ikan: 4 }[k]); E.toast(g, { lagu: 'Kamar jadi terasa hidup', gitar: 'Tetangga sebelah ikut bersenandung', ikan: 'Ikannya berebut makan' }[k], 'good'); E.update(g) }

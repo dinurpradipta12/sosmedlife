@@ -28,5 +28,5 @@ export const telat = (g: E.GameState, t: Temu) => Math.max(0, Math.round((t.data
 export function duduk(g: E.GameState) { const t = g.temu; if (!t || !siap(g)) return; t.datang ??= g.minutes }
 export function jawab(g: E.GameState, i: number): { r: string; uang: number; telat: number; v: number } | null {
   const t = g.temu; if (!t || !siap(g)) return null; const o = soal(t).o.find(x => x.i === i)!, l = telat(g, t), k = l > 45 ? 0.5 : l > 15 ? 0.75 : 1, uang = Math.round(((30000 + g.level * 5000) * [0.4, 0.8, 1.2][o.v] * k) / 5000) * 5000
-  E.ledger(g, `temu:${t.n}`, `Konsultasi ${t.client}`, uang); E.addXp(g, [4, 10, 16][o.v]); E.addSkill(g, 'komunikasi', [2, 5, 10][o.v]); if (o.v === 2 && l <= 15) g.reputation++; g.temu = null; g.stats.temu_jadi = (g.stats.temu_jadi ?? 0) + 1; g.needs.energy = Math.max(3, g.needs.energy - 4); E.pass(g, 30); E.update(g); return { r: o.r, uang, telat: l, v: o.v }
+  E.ledger(g, `temu:${t.n}`, `Konsultasi ${t.client}`, uang); E.addXp(g, [4, 10, 16][o.v]); E.addSkill(g, 'komunikasi', [2, 5, 10][o.v]); if (o.v === 2 && l <= 15) g.reputation++; g.temu = null; g.stats.temu_jadi = (g.stats.temu_jadi ?? 0) + 1; g.needs.energy = Math.max(3, g.needs.energy - (4) / E.kuat(g)); E.pass(g, 30); E.update(g); return { r: o.r, uang, telat: l, v: o.v }
 }

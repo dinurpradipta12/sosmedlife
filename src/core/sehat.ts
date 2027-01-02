@@ -48,7 +48,7 @@ export function step(g: E.GameState, mins: number, asleep: boolean) {
   const s = of(g), n = g.needs, puasa = menahan(g)
   if (asleep) { s.hari.tidur += mins; s.layar = Math.max(0, s.layar - mins * 1.3); s.capek = Math.max(0, s.capek - mins * 2) } else {
     if (n.hunger < 20 && !puasa) { s.hari.lapar += mins; s.asam += mins } else s.asam = Math.max(0, s.asam - mins * 0.7)
-    s.capek = n.energy < 10 ? s.capek + mins : Math.max(0, s.capek - mins); if (s.sakit.length) { n.energy = jepit(n.energy - (3.2 * (boros(g) - 1) * mins) / 60); n.energy = Math.min(n.energy, maks(g)) }
+    s.capek = n.energy < 10 ? s.capek + mins : Math.max(0, s.capek - mins); if (s.sakit.length) { n.energy = jepit(n.energy - (2.4 * (boros(g) - 1) * mins) / 60 / E.kuat(g)); n.energy = Math.min(n.energy, maks(g)) }
   }
   for (const k of [...s.sakit]) {
     if (k.id === 'tipes' && !k.dokter) { s.nilai = jepit(s.nilai - (mins / 60) * 0.35); continue }

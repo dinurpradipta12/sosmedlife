@@ -126,7 +126,7 @@ export const xpToday = (g: GameState) => (g.stats['xp:' + day(g.minutes)] ?? 0)
 export function addXp(g: GameState, n: number) {
   const k = 'xp:' + day(g.minutes), had = xpToday(g), full = Math.max(0, Math.min(n, xpRoom(g) - had)); if (!(k in g.stats)) for (const o of Object.keys(g.stats)) if (o.startsWith('xp:')) delete g.stats[o]
   g.stats[k] = had + n; rule(g, () => { g.xp += Math.round(full + (n - full) / 3)
-  while (g.level < Math.min(C.levels.max, levelCap(g)) && g.xp >= xpFor(g.level)) { g.xp -= xpFor(g.level); g.level++; const t = C.levels.titles.find(x => x.from === g.level); reward(g, { key: 'level', kind: 'level', icon: 'up', label: 'Naik level', name: `Level ${g.level}`, note: title(g) }); if (t) reward(g, { key: 'title', kind: 'perk', icon: 'career', label: 'Gelar baru', name: t.title }); const pts = perkPoints(g); if (pts > 0) reward(g, { key: 'point', kind: 'point', icon: 'star', label: 'Poin keahlian', name: `${pts} poin siap dipakai` }) }
+  while (g.level < Math.min(C.levels.max, levelCap(g)) && g.xp >= xpFor(g.level)) { g.xp -= xpFor(g.level); g.level++; g.needs.energy = clamp(g.needs.energy + 25); const t = C.levels.titles.find(x => x.from === g.level); reward(g, { key: 'level', kind: 'level', icon: 'up', label: 'Naik level', name: `Level ${g.level}`, note: title(g) }); if (t) reward(g, { key: 'title', kind: 'perk', icon: 'career', label: 'Gelar baru', name: t.title }); const pts = perkPoints(g); if (pts > 0) reward(g, { key: 'point', kind: 'point', icon: 'star', label: 'Poin keahlian', name: `${pts} poin siap dipakai` }) }
   if (g.level >= levelCap(g)) g.xp = Math.min(g.xp, xpFor(g.level)) // grinding stops at the chapter gate
   })
 }
@@ -143,7 +143,12 @@ export const chapterReady = (g: GameState, id = g.chapter) => C.chapters.find(c 
 // ---------------------------------------------------------------- conditions + effects (shared by quests, dialogue, events)
 /** Everything clients have ever paid. */
 export const income = (g: GameState) => g.ledger.reduce((a, l) => a + (l.key.startsWith('inv:') && l.amount > 0 ? l.amount : 0), 0)
-export const areaOpen = (g: GameState, id: string) => { const a = C.areas.find(x => x.id === id)!; return !a.soon && (!a.open || suasana().buka.includes(id) || `area_${id}` in g.flags || check(g, a.open)) }
+/** Stamina: every level makes the day a little lighter. */
+export const maksEnergi = (g: GameState) => Math.min(260, 100 + (g.level - 1) * 6)
+export const kuat = (g: GameState) => maksEnergi(g) / 100
+/** Energy left, in the same points that work costs. */
+export const tenaga = (g: GameState) => g.needs.energy * kuat(g)
+export const areaOpen = (g: GameState, id: string) => { if (id === 'kantorku') return (g.agency?.office ?? 0) >= 1; const a = C.areas.find(x => x.id === id)!; return !a.soon && (!a.open || suasana().buka.includes(id) || `area_${id}` in g.flags || check(g, a.open)) }
 /** Which part of town a room belongs to. */
 export const areaOf = (place: string) => (place === 'petshop' ? 'taman' : KAFE[place] ? KAFE[place].area : C.areas.some(a => a.id === place) ? place : 'gang')
 export function check(g: GameState, c: Cond): boolean {
@@ -222,7 +227,7 @@ export function workMinutes(g: GameState, d: TaskDef): number {
   let k = 1; const main = Object.entries(d.skills).sort((a, b) => b[1] - a[1])[0][0]
   for (const id of active(g)) { const e = itemDef(id).effect; k *= 1 - (e?.speed ?? 0); k *= 1 - (e?.speedSkill?.[main] ?? 0) }
   for (const p of perks(g)) k *= 1 - (p.speed ?? 0)
-  k *= (1 - (kosHouse(g).effect.speed ?? 0)) * W.slow(g) * Z.lambat(g) * F.fokus(g)
+  k *= (1 - (kosHouse(g).effect.speed ?? 0)) * W.slow(g) * Z.lambat(g) * F.fokus(g) * (g.place === 'kantorku' ? 0.9 : 1)
   k *= 1 - skillLevel(g, main) * 0.02; if (g.needs.energy < 25) k *= 1.25; if (g.needs.mood < 25) k *= 1.1
   return Math.max(10, Math.round((d.durationMin * k) / 5) * 5)
 }
@@ -238,7 +243,7 @@ export function submit(g: GameState, uid: string, a: Answer): Result {
   const t = g.tasks.find(x => x.uid === uid)!; if (t.status !== 'in_progress') throw new Error('Tugas belum dimulai')
   const d = taskDef(t.def), r = grade(C.challenges[d.challenge], a)
   const used = t.attempts ? 0.4 : 1; t.attempts++; t.quality = r.quality; t.bestQuality = Math.max(t.bestQuality, r.quality); t.result = r; t.answer = a
-  move(g, t, 'internal_review'); g.needs.energy = clamp(g.needs.energy - workEnergy(g, d) * used); const lama = Math.round(workMinutes(g, d) * used); pass(g, lama); Z.kerja(g, lama); return r
+  move(g, t, 'internal_review'); g.needs.energy = clamp(g.needs.energy - (workEnergy(g, d) * used) / kuat(g)); const lama = Math.round(workMinutes(g, d) * used); pass(g, lama); Z.kerja(g, lama); return r
 }
 export const rework = (g: GameState, uid: string) => { const t = g.tasks.find(x => x.uid === uid)!; if (t.status === 'internal_review') move(g, t, 'in_progress') }
 export function sendToClient(g: GameState, uid: string) {
@@ -291,7 +296,7 @@ export function resolveScope(g: GameState, projectId: string, optId: string): st
   setFlag(g, 'scope_done'); return o.result
 }
 export function finishLesson(g: GameState, id: string, a: Answer): Result {
-  const r = grade(C.challenges[id], a); g.needs.energy = clamp(g.needs.energy - 5); pass(g, 35)
+  const r = grade(C.challenges[id], a); g.needs.energy = clamp(g.needs.energy - (5) / kuat(g)); pass(g, 35)
   if (r.quality >= 60 && once(g, 'lesson:' + id)) { setFlag(g, 'lesson_' + id); addXp(g, 18); addSkill(g, K.lesson(id)?.skill ?? 'strategi', K.here(g) ? 20 : 16) }
   if (r.quality >= 60) K.record(g, id, r.quality)
   update(g); return r
@@ -317,7 +322,7 @@ export const cozy = (g: GameState) => active(g).reduce((a, id) => a + (itemDef(i
 // ---------------------------------------------------------------- everyday actions
 export type Eatery = 'food' | 'warung' | 'cafe' | 'pujasera' | 'pantai' | 'apotek' | 'kafe_kota' | 'kafe_taman' | 'kafe_pantai'
 /** Half an hour of running: a little tired, much lighter. */
-export function jog(g: GameState) { pass(g, 30); Z.gerak(g); g.needs.mood = clamp(g.needs.mood + 9); g.needs.energy = clamp(g.needs.energy - 5); g.needs.hunger = clamp(g.needs.hunger - 5); if (once(g, 'jog:' + day(g.minutes))) addXp(g, 4); update(g) }
+export function jog(g: GameState) { pass(g, 30); Z.gerak(g); g.needs.mood = clamp(g.needs.mood + 9); g.needs.energy = clamp(g.needs.energy - (5) / kuat(g)); g.needs.hunger = clamp(g.needs.hunger - 5); if (once(g, 'jog:' + day(g.minutes))) addXp(g, 4); update(g) }
 /** Sitting somewhere nice until an idea arrives. The first time in each place counts most. */
 export function inspire(g: GameState) { pass(g, 25); g.needs.mood = clamp(g.needs.mood + 7); if (once(g, `idea:${g.place}:${day(g.minutes)}`)) { addSkill(g, 'strategi', 5); toast(g, 'Dapat satu ide konten', 'good') } if (once(g, 'visit:' + g.place)) addXp(g, 12); update(g) }
 export function eat(g: GameState, where: Eatery, id: string): boolean {
@@ -348,7 +353,7 @@ export function pickDialogue(g: GameState, npc: string): Talk {
   return { id: 'small', tree: { start: 'a', npc, nodes: { a: { by: npc, text: s.t, mood: s.mood, options: [{ t: 'Ngobrol sebentar', next: 'b' }, { t: 'Sampai nanti', next: 'c' }] }, b: { by: npc, text: 'Enak juga ngobrol begini. Hati-hati di jalan, ya.', mood: 'happy', end: true, effects: [{ type: 'need', need: 'social', add: 12 }, { type: 'rel', npc, add: 2 }] }, c: { by: npc, text: 'Oke, sampai nanti.', end: true, effects: [{ type: 'need', need: 'social', add: 4 }] } } } }
 }
 /** A mini-game from a longer story: half the effort of real work, and it decides how the story goes on. */
-export function finishCase(g: GameState, id: string, a: Answer): Result { const r = grade(C.challenges[id], a); g.needs.energy = clamp(g.needs.energy - 4); pass(g, 25); addSkill(g, 'komunikasi', r.quality >= 60 ? 10 : 4); if (r.quality >= 60) addXp(g, 12); X.played(g, r.quality); update(g); return r }
+export function finishCase(g: GameState, id: string, a: Answer): Result { const r = grade(C.challenges[id], a); g.needs.energy = clamp(g.needs.energy - (4) / kuat(g)); pass(g, 25); addSkill(g, 'komunikasi', r.quality >= 60 ? 10 : 4); if (r.quality >= 60) addXp(g, 12); X.played(g, r.quality); update(g); return r }
 export function finishDialogue(g: GameState, npc: string | undefined, id: string) { if (id !== 'small' && id !== 'agenda' && id !== 'woe' && !g.seen.includes(id)) g.seen.push(id); if (id.startsWith('s_')) setFlag(g, id); if (npc && g.npcs[npc]) { Kel.bertemu(g, npc); const n = g.npcs[npc]; n.met = true; if (g.minutes - n.lastChat > 240) { addRel(g, npc, 1); n.lastChat = g.minutes } } pass(g, 10); update(g) }
 
 // ---------------------------------------------------------------- time
@@ -357,7 +362,7 @@ export function pass(g: GameState, mins: number, asleep = false) {
   let left = mins; for (const [k, v] of Object.entries(C.economy.needs)) if (!Number.isFinite(g.needs[k])) g.needs[k] = v.start
   while (left > 0) {
     const step = Math.min(left, 15), before = day(g.minutes), was = g.minutes; left -= step; g.minutes += step; Q.step(g, was); G.step(g, was); Tmu.step(g)
-    if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step * (k === 'hunger' && Q.menahan(g) ? 0.45 : 1)) / 60)
+    if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step * (k === 'hunger' && Q.menahan(g) ? 0.45 : k === 'energy' ? 1 / kuat(g) : 1)) / 60)
     else for (const k of ['mood', 'social']) g.needs[k] = clamp(g.needs[k] - 0.02 * step)
     for (const t of g.tasks) { if (t.status === 'client_review' && g.minutes >= t.readyAt) review(g, t); else if (t.status === 'evaluation' && g.minutes >= t.readyAt) evaluate(g, t) }
     Z.step(g, step, asleep); S.step(g); N.step(g); O.step(g); if (day(g.minutes) !== before) newDay(g); Cua.step(g, step, !!asleep)

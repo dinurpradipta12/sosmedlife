@@ -10,12 +10,12 @@ export const KERJA: Record<Kerja, { title: string; boss: string; place: string; 
 }
 export const PER_HARI = 2
 export const jatah = (g: E.GameState) => PER_HARI - (g.stats[`shift:${E.day(g.minutes)}`] ?? 0)
-export function alasan(g: E.GameState, k: Kerja): string | null { const j = KERJA[k], h = E.hour(g.minutes); return g.level < j.level ? `Mulai level ${j.level}` : jatah(g) <= 0 ? 'Jatah hari ini sudah habis' : h < 7 || h >= 21 ? 'Buka jam 7 sampai 21' : g.needs.energy < j.energy + 4 ? 'Energimu kurang' : null }
+export function alasan(g: E.GameState, k: Kerja): string | null { const j = KERJA[k], h = E.hour(g.minutes); return g.level < j.level ? `Mulai level ${j.level}` : jatah(g) <= 0 ? 'Jatah hari ini sudah habis' : h < 7 || h >= 21 ? 'Buka jam 7 sampai 21' : E.tenaga(g) < j.energy + 4 ? 'Energimu kurang' : null }
 export const upah = (k: Kerja, n: number) => { const j = KERJA[k]; return n <= 0 ? 0 : Math.min(j.max, j.min + j.per * n) }
 /** `n` is customers served or parcels delivered (plus speed for parcels). Returns the pay. */
 export function selesai(g: E.GameState, k: Kerja, n: number): number {
   if (alasan(g, k)) return 0; const j = KERJA[k], d = `shift:${E.day(g.minutes)}`, had = g.stats[d] ?? 0, pay = upah(k, n); for (const x of Object.keys(g.stats)) if (x.startsWith('shift:') && x !== d) delete g.stats[x]; g.stats[d] = had + 1
-  E.pass(g, j.mins); Z.of(g).hari.kerja += j.mins; g.needs.energy = Math.max(0, g.needs.energy - j.energy); g.needs.hunger = Math.max(0, g.needs.hunger - j.hunger); g.needs.social = Math.min(100, g.needs.social + 6); if (pay) E.ledger(g, 'shift' + g.counter++, `Upah ${j.title.toLowerCase()}`, pay); if (n > 0) E.addXp(g, 5); E.update(g); return pay
+  E.pass(g, j.mins); Z.of(g).hari.kerja += j.mins; g.needs.energy = Math.max(0, g.needs.energy - (j.energy) / E.kuat(g)); g.needs.hunger = Math.max(0, g.needs.hunger - j.hunger); g.needs.social = Math.min(100, g.needs.social + 6); if (pay) E.ledger(g, 'shift' + g.counter++, `Upah ${j.title.toLowerCase()}`, pay); if (n > 0) E.addXp(g, 5); E.update(g); return pay
 }
 /** Doors and stalls in the alley that parcels go to. */
 export const TUJUAN: { name: string; x: number; z: number }[] = [{ name: 'rumah ujung barat', x: -16.4, z: -5.9 }, { name: 'rumah ujung timur', x: 15, z: -6.8 }, { name: 'rumah oranye', x: -15.9, z: 4.6 }, { name: 'toko sebelah halte', x: 15.7, z: 5.6 }, { name: 'rak buku warga', x: -4.6, z: 7.4 }, { name: 'kios kopi', x: 4.9, z: 7.4 }, { name: 'kafe', x: 4.9, z: -6.1 }, { name: 'air mancur', x: 0, z: 0.7 }]

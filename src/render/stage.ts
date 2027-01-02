@@ -1,3 +1,5 @@
+import * as Ktr from '../core/kantor'
+import { Tim } from './tim'
 import * as Cu from '../core/cuaca'
 import { Payung, Seluncur } from './luncur'
 import { vh, vw, isPhone } from '../rotate'
@@ -65,7 +67,7 @@ const KAIN = ['#e9d9c3', '#f0c35a', '#e9803a', '#c4574a', '#e8a3a3', '#b094ae', 
 export class Stage {
   scene = new THREE.Group(); player = actor(); npcs = new Map<string, Actor>(); env!: Environment; envId = ''; grid!: Grid; world: BuiltWorld | null = null; keys = new Set<string>(); /** Where the touch stick points, -1 to 1 each way. Pushed to the edge it runs. */ pad = { x: 0, z: 0 }
   cam = { yaw: 0.5, pitch: 0.7, dist: 8, tYaw: 0.5, tPitch: 0.7, tDist: 8, look: new V(0, 0.6, 0) }; private sun = new THREE.DirectionalLight('#fff', 2); private sky = new THREE.HemisphereLight('#fff', '#fff', 1); private lamps = [new THREE.PointLight('#ffc27a', 0, 7, 1.6), new THREE.PointLight('#ffc27a', 0, 7, 1.6)]; bg = new THREE.Color('#cfe9ec'); fog = new THREE.Fog('#cfe9ec', 22, 44)
-  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lahan = new Lahan(this); roda = new Seluncur(this); private payung = new Payung(); tv = new Televisi(this); lens = new Lens(this); pets = new Pets(this.scene); crowd = new Crowd(this.scene); boards = new Boards(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
+  private marker = beacon(); private ring: THREE.Mesh; private rain: THREE.LineSegments; private look = ''; private slots = ''; private sig = ''; private loading = false; private held: Record<string, THREE.Object3D> = {}; private bowl: THREE.Object3D | null = null; private t = 0; private stepT = 0; ready = false; private pendingSpawn: string | null = null; private talkYaw: number | null = null; private chairPull = 0; low = false; builder = new Builder(this); lahan = new Lahan(this); roda = new Seluncur(this); tim = new Tim(this, actor); /** True for the first moments in a place. */ baruTiba = false; /** The team this room was built for. */ sidik = ''; private payung = new Payung(); tv = new Televisi(this); lens = new Lens(this); pets = new Pets(this.scene); crowd = new Crowd(this.scene); boards = new Boards(this.scene); /** Set while the night passes: the light follows this instead of the game clock. */ clock: number | null = null; /** Where the sleeper is on screen, 0 to 1. */ dozing: [number, number] = [0.5, 0.4]; private bedCam = 0; private tread = 0; private again = false
   onReady: (() => void) | null = null
   constructor() {
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -0.0012; this.sun.shadow.normalBias = 0.03; this.scene.add(this.sun, this.sun.target, this.sky, ...this.lamps, this.player.c.group)
@@ -104,13 +106,13 @@ export class Stage {
   // ------------------------------------------------------------ scene loading
   async sync(force = false) {
     const g = useStore.getState().g; if (!g) return; if (this.loading) { this.again = true; return }
-    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags) + '|' + kunci(), look = JSON.stringify(g.look), changed = g.place !== this.envId || (room && (this.env as R.Shell | undefined)?.house?.split(':')[0] !== g.kos.id)
+    const skip = this.builder.key, room = g.place === 'room', slots = (room ? R.sig(g) + (skip ? skip + JSON.stringify(R.placements(g, { skip })) : '') : '') + ('opening_done' in g.flags) + '|' + kunci() + Ktr.sidik(g), look = JSON.stringify(g.look), changed = g.place !== this.envId || (room && (this.env as R.Shell | undefined)?.house?.split(':')[0] !== g.kos.id)
     if (!force && !changed && slots === this.slots && look === this.look) return
     this.loading = true
     try {
       if (look !== this.look) { await this.player.c.setLook(g.look); this.look = look }
       if (changed || force || (skip && this.slots.startsWith('~') ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots) !== this.slots) {
-        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : R.placeEnv(g), view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...R.fixtures(g)], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.grid = buildGrid(this.env, g.slots); this.parkir(); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
+        const live: Parameters<typeof buildWorld>[1] = room ? R.env(g) : R.placeEnv(g), view: Parameters<typeof buildWorld>[1] = room && skip ? { ...live, placements: [...R.placements(g, { skip }).list, ...R.fixtures(g)], chair: skip === 'desk' ? undefined : live.chair } : live, w = await buildWorld(g.place, view, g.slots, g.flags, R.wallColor(g)); this.world?.dispose(); this.world = w; this.scene.add(w.group); this.env = live; this.sidik = Ktr.sidik(g); this.tim.papan(w.group, g.place); this.grid = buildGrid(this.env, g.slots); this.parkir(); this.slots = room && skip ? '~' + JSON.stringify([skip, R.placements(g, { skip }), g.room.wall, g.room.floor]) : slots; this.builder.settled(skip)
         if (changed) { const first = !this.envId; this.envId = g.place; this.enter(first); this.placeNpcs(true); this.boards.show(g.place, this.env) }
       }
       // the house itself was rebuilt around them: nobody is left standing in a wall
@@ -124,7 +126,7 @@ export class Stage {
   private enter(first: boolean) {
     if (this.meja) this.pov(false); if (this.hp) this.povHp(false)
     const e = this.env, s = this.pendingSpawn ? e.spots.find(x => x.id === this.pendingSpawn) : null; this.pendingSpawn = null; this.lifting = false; this.held3 = null; const p = this.player; p.path = []; p.steps = []; p.seated = null; this.chairPull = 0; this.santai = null; if (this.world) this.kursi(null); p.c.selonjor = false; p.c.sandar = 0; if (p.idle === 'sleep' || p.idle === 'seatedIdle') p.idle = 'idle'
-    this.roda.pindah(); const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0); if (Lhn.tamu(this.g)) p.pos.x -= 0.7
+    this.roda.pindah(); this.baruTiba = true; setTimeout(() => { this.baruTiba = false }, 900); if (this.envId === 'kantorku') setTimeout(() => useStore.getState().mut(x => { if (x.place === 'kantorku') Ktr.datang(x) }), 900); const at: P2 = s ? s.at : [e.spawn[0], e.spawn[1]], f = nearestFree(this.grid, ...at); p.pos.set(f[0], 0, f[1]); p.rot = rad(s ? s.spawnFace ?? s.face + 180 : e.spawn[2]); p.c.play('idle', 0); if (Lhn.tamu(this.g)) p.pos.x -= 0.7
     const c = this.cam, k = e.camera; c.tYaw = c.yaw = rad(k.yaw); c.tPitch = c.pitch = rad(k.pitch); c.tDist = c.dist = k.dist * (vw() < vh() ? 1.25 : isPhone() || vw() / vh() < 1.55 ? 1.18 : 1); this.focus(c.look, 1)
     this.kabut()
   }
@@ -330,7 +332,7 @@ export class Stage {
     const one = (a: Actor, stay = false) => { const p = a.pos; if (p.y > 0.05 || (this.env.up && laneAt(this.env, p.x, p.z)) || (a.aim && !a.seated && !a.path.length)) return; const fixed = stay || !!a.seated, walk = a.path.length > 0 || ['walk', 'run'].includes(a.c.current); add({ x: p.x, z: p.z, r: a.seated ? 0.22 : 0.38, head: walk && !fixed ? a.rot : null, fixed, floor: this.fy(p.x, p.z), jam: a.jam }, b => { a.jam = b.jam; if (!fixed) { p.x = b.x; p.z = b.z; a.c.group.position.x = b.x; a.c.group.position.z = b.z } }) }
     const me = this.player; if (!this.lifting && !this.santai && me.idle !== 'sleep' && me.idle !== 'scroll') one(me)
     for (const n of this.npcs.values()) if (n.place === this.envId) one(n, !!n.spot?.startsWith('counter') && !n.path.length)
-    for (const a of this.guests) one(a); for (const a of this.penjual) if (a.c.group.visible) one(a, true)
+    for (const a of this.guests) one(a); for (const a of this.tim.orang) if (a.c.group.visible) one(a); for (const a of this.penjual) if (a.c.group.visible) one(a, true)
     if (this.shared) for (const b of this.crowd.bodies()) { if (this.env.up && laneAt(this.env, b.x, b.z)) continue; const sit = !['idle', 'walk', 'run', 'phone'].includes(b.p.a); add({ x: b.x, z: b.z, r: sit ? 0.22 : 0.38, head: !sit && ['walk', 'run'].includes(b.c.current) ? b.r : null, fixed: sit, floor: this.fy(b.x, b.z), jam: b.jam }, q => { b.jam = q.jam; if (!sit) { b.x = q.x; b.z = q.z; b.c.group.position.x = q.x; b.c.group.position.z = q.z } }) }
     spread(all, (x, z) => isFree(this.grid, x, z), dt); all.forEach((b, i) => back[i](b)); this.pets.dodge(dt, all, this.grid)
     // still held up after a moment: stop when close enough, otherwise look for another way around
@@ -355,6 +357,8 @@ export class Stage {
     const fx = Math.sin(a.rot), fz = Math.cos(a.rot), at = (side: number, f: number) => new V(a.pos.x + fx * f + fz * side, y + 0.066 + this.fy(a.pos.x, a.pos.z), a.pos.z + fz * f - fx * side); return [at(0.115, 0.29), at(-0.115, 0.275)]
   }
   // ------------------------------------------------------------ per frame
+  /** What the office team needs of the walking and sitting above. */
+  rute(a: Actor, to: P2) { return this.route(a, to) } duduki(a: Actor, s: { x: number; z: number; r: number; pull: number }) { return this.sitSteps(a, s) } berdiri(a: Actor) { return this.standSteps(a) } hadap(a: Actor, r: number) { return this.face(a, r) } tunggu(s: number) { return this.wait(s) } gerakkan(a: Actor, dt: number) { this.drive(a, dt) }
   private drive(a: Actor, dt: number) {
     if (a.steps.length) { if (a.steps[0](dt)) a.steps.shift() }
     if (this.ride(a, dt)) { /* the steps do the work */ } else if (a.path.length) {
@@ -375,7 +379,7 @@ export class Stage {
   /** The least a frame needs when something in `update` went wrong: people stand where they are, in the light, in view. */
   darurat(dt: number, camera: THREE.PerspectiveCamera) { if (!this.ready || !this.world || !this.g) return; try { for (const a of [this.player, ...this.npcs.values()]) { a.c.group.position.set(a.pos.x, this.fy(a.pos.x, a.pos.z), a.pos.z); a.c.update(dt) } this.light(this.g); this.camera(dt, camera) } catch { /* the next frame tries again */ } }
   update(dt: number, camera: THREE.PerspectiveCamera) {
-    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; this.world.live?.(dt); this.shoppers(dt); this.sellers(dt); const p = this.player; if (p.aim && !p.steps.length && !p.seated) p.aim = null
+    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; this.world.live?.(dt); this.shoppers(dt); this.sellers(dt); this.tim.update(dt); const p = this.player; if (p.aim && !p.steps.length && !p.seated) p.aim = null
     // keyboard: camera-relative
     const kx = this.pad.x + (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0), kz = this.pad.z + (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0)
     const meluncur = this.roda.update(dt, kx, kz, busy(st)); if (meluncur) this.stepT = 0; else if ((kx || kz) && (!busy(st) || (this.film && st.panel === 'sinema')) && !this.lifting) {
@@ -438,7 +442,7 @@ export class Stage {
   }
   /** Look out of your own eyes, laptop in front of you, or go back to seeing yourself. */
   pov(on: boolean) {
-    this.meja?.dispose(); this.meja = null; this.kotak = null; this.sikap = 'santai'; const k = KAFE[this.envId] ?? null; if (!on || !(k || this.envId === 'room')) { this.diri(false); return }
+    this.meja?.dispose(); this.meja = null; this.kotak = null; this.sikap = 'santai'; const k = KAFE[this.envId] ?? null; if (!on || !(k || this.envId === 'room' || this.envId === 'kantorku')) { this.diri(false); return }
     this.diri(true); this.meja = new Meja(this.g.look, k, this.g.slots.laptop === 'laptop_pro', k && adIn(k.slot)); this.scene.add(this.meja.group)
   }
   /** The same eyes, with the phone in both hands. */
@@ -457,7 +461,7 @@ export class Stage {
     this.pandang(dt, camera, 0, this.langit ? 0.3 : this.hp ? 0 : -0.16); const p = this.player, e = p.c.mata(new THREE.Vector3()), a = p.rot, l = camera.getWorldDirection(new THREE.Vector3()); camera.position.set(e.x + Math.sin(a) * 0.05, e.y + 0.16, e.z + Math.cos(a) * 0.05); camera.lookAt(camera.position.clone().add(l)); p.c.group.visible = !this.hp
   }
   private duduk(dt: number, camera: THREE.PerspectiveCamera) {
-    const W = vw(), H = vh(); if (this.meja) { const to = bingkai(this.sikap, W, H); if (this.sikap === 'lihat' && this.envId === 'room') to.y = H * 1.5; if (this.sikap !== 'lihat') this.lirik.tx = this.lirik.ty = 0; const q = this.pandang(dt, camera, 0.32, -0.07); if (!this.kotak) this.kotak = { ...to, y: H * 1.02 }; const r = this.kotak; for (const k of ['x', 'y', 'w', 'h'] as const) r[k] += (to[k] - r[k]) * q; this.meja.place(dt, camera, r, W, H); this.kaca?.(r) }
+    const W = vw(), H = vh(); if (this.meja) { const to = bingkai(this.sikap, W, H); if (this.sikap === 'lihat' && (this.envId === 'room' || this.envId === 'kantorku')) to.y = H * 1.5; if (this.sikap !== 'lihat') this.lirik.tx = this.lirik.ty = 0; const q = this.pandang(dt, camera, 0.32, -0.07); if (!this.kotak) this.kotak = { ...to, y: H * 1.02 }; const r = this.kotak; for (const k of ['x', 'y', 'w', 'h'] as const) r[k] += (to[k] - r[k]) * q; this.meja.place(dt, camera, r, W, H); this.kaca?.(r) }
     else if (this.sandaran) this.bersandar(dt, camera)
     else this.pandang(dt, camera, 0, -0.1)
     if (this.shared) { camera.updateMatrixWorld(); this.crowd.project(camera, this.player.pos, true) }

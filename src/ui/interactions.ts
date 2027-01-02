@@ -12,6 +12,8 @@ import * as U from '../core/rumah'
 import * as H from '../core/pindah'
 import * as K from '../core/sampingan'
 import * as L from '../core/mal'
+import * as Ag from '../core/agensi'
+import * as Kt from '../core/kantor'
 import * as Dpr from '../core/dapur'
 import * as Q from '../core/wadai'
 import * as Z from '../core/sehat'
@@ -62,6 +64,19 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   board: s => ({ label: 'Baca papan info', note: 'Lowongan terbaru', run: () => stage!.useSpot(s, () => S().open('phone', 'reads+')) }),
   readstall: s => ({ label: 'Baca di tempat', note: '45 menit, menambah keahlian', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.4, 'happy', () => S().mut(E.read))) }),
   ruang: s => ({ label: 'Masuk kelas', note: 'Belajar di sini menempel lebih lama', run: () => stage!.useSpot(s, () => S().open('toko', 'ruang')) }),
+  ruko: (s, g) => Kt.punya(g) ? { label: `Masuk ke ${Kt.nama(g)}`, note: Kt.masuk(g) ? 'Timmu sedang bekerja' : 'Di luar jam kantor', run: () => stage!.useSpot(s, () => stage!.leave(s)) } : { label: g.agency ? 'Ruko ini disewakan' : 'Ruko kosong', note: g.agency ? 'Pindahkan agensimu dari meja kafe ke sini' : 'Cocok untuk kantor agensi. Dirikan agensimu dulu di Bab 3', disabled: !g.agency, run: () => stage!.useSpot(s, () => S().open('agensi', 'rekrut')) },
+  tim_soal: (s, g) => { const t = Kt.staf(g, s.id), m = t && Kt.soal(g, t.name); return m && Kt.masuk(g) ? { label: m.kind === 'cek' ? 'Cek hasil kerjanya' : 'Jawab pertanyaannya', note: m.kind === 'cek' ? `${m.job!.t}, ${E.rupiah(m.job!.fee)}` : 'Dia menunggu pendapatmu', run: () => stage!.useSpot(s, () => S().open('agensi', `meja:${m.id}`)) } : null },
+  tim_semangat: (s, g) => { const t = Kt.staf(g, s.id); if (!t || !Kt.masuk(g)) return null; const d = Kt.sudah(g, 'puji:' + t.name); return { label: 'Semangati', note: d ? 'Hari ini sudah' : '5 menit, suasana hatinya naik', disabled: d, run: () => stage!.useSpot(s, () => stage!.emote('thumbsUp', 1.7, 'happy', () => { play('good'); S().mut(x => { if (Kt.semangati(x, t.name)) E.toast(x, `${t.name}: "Makasih, Kak. Jadi semangat lagi!"`, 'good') }) })) } },
+  tim_bantu: (s, g) => { const t = Kt.staf(g, s.id); if (!t?.job || !Kt.masuk(g)) return null; const why = Ag.bisaBantu(g); return { label: 'Bantu kerjakan 1 jam', note: why ?? 'Proyeknya lebih cepat selesai, energi -7', disabled: !!why, run: () => stage!.useSpot(s, () => { S().set({ fade: 'Kerja bareng satu jam' }); setTimeout(() => { S().mut(x => Ag.bantu(x, t.job!)); S().set({ fade: null }); play('good') }, 900) }) } },
+  tim_lihat: (s, g) => Kt.staf(g, s.id) ? { label: 'Lihat pekerjaannya', note: 'Progres, gaji, dan suasana hati', run: () => stage!.useSpot(s, () => S().open('agensi', 'tim')) } : null,
+  tim_rekrut: (s, g) => Kt.staf(g, s.id) ? null : { label: 'Cari orang untuk meja ini', run: () => stage!.useSpot(s, () => S().open('agensi', 'rekrut')) },
+  kantor_meja: (s, g) => { const n = g.agency?.meja?.length ?? 0; return { label: 'Urusan agensi', note: n ? `${n} menunggu keputusanmu` : 'Mejamu bersih', run: () => stage!.useSpot(s, () => S().open('agensi', 'meja')) } },
+  kantor_brief: (s, g) => { const ok = !!g.agency && Ag.canBrief(g) && Kt.masuk(g); return { label: 'Briefing pagi', note: ok ? 'Tim lebih cepat seharian' : !g.agency?.staff.length ? 'Belum ada tim' : Kt.masuk(g) ? 'Hari ini sudah' : 'Timmu belum masuk', disabled: !ok, run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'agensi', id: 'adu_tim' }, menu: null })) } },
+  kantor_proyek: s => ({ label: 'Papan proyek', note: 'Ambil proyek dan bagi tugas', run: () => stage!.useSpot(s, () => S().open('agensi', 'proyek')) }),
+  kantor_uang: s => ({ label: 'Pembukuan', run: () => stage!.useSpot(s, () => S().open('agensi', 'uang')) }),
+  kantor_kopi: (s, g) => { const d = Kt.sudah(g, 'kopi'); return { label: 'Seduh kopi', note: d ? 'Hari ini sudah' : '10 menit, energi +10', disabled: d, run: () => stage!.useSpot(s, () => { play('tuang'); stage!.emote('interact', 1.6, 'happy', () => { play('sruput'); S().mut(Kt.kopi) }) }) } },
+  kantor_traktir: (s, g) => { const a = g.agency!, d = a.treat === E.day(g.minutes), n = Ag.treatCost(a); return a.staff.length ? { label: 'Traktir tim', note: d ? 'Hari ini sudah' : `${E.rupiah(n)}, semua senang`, disabled: d || g.money < n, run: () => stage!.useSpot(s, () => { play('coin'); S().mut(Ag.treat); stage!.emote('cheer', 1.6, 'happy') }) } : null },
+  kantor_temui: (s, g) => { const m = Kt.tamu(g); return m ? { label: `Temui ${m.client}`, note: '45 menit, mereka sudah menunggu', run: () => stage!.useSpot(s, () => S().open('agensi', `meja:${m.id}`)) } : null },
   office: () => ({ label: 'Studio Arah', note: 'Belum menerima tamu. Bab 4 belum tersedia.', disabled: true, run: () => {} }),
   shopbaju: s => ({ label: 'Lihat baju', run: () => stage!.useSpot(s, () => S().open('toko', 'baju')) }),
   shopalat: s => ({ label: 'Lihat gadget', run: () => stage!.useSpot(s, () => S().open('toko', 'alat')) }),
@@ -72,7 +87,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   arkade: s => ({ label: 'Main arkade', note: 'Semua mini game yang sudah terbuka', run: () => stage!.useSpot(s, () => S().open('phone', 'arkade')) }),
   capit: s => ({ label: 'Main mesin capit', note: `${E.rupiah(L.CAPIT)} sekali main`, run: () => stage!.useSpot(s, () => S().set({ challenge: { kind: 'main', id: 'capit' }, menu: null })) }),
   koin: (s, g) => ({ label: 'Lempar koin', note: g.money < 500 ? 'Uangmu tidak cukup' : 'Rp500 untuk satu harapan', disabled: g.money < 500, run: () => stage!.useSpot(s, () => stage!.emote('wave', 1.3, 'happy', () => { play('coin'); S().mut(x => { L.koin(x) }) })) }),
-  panggung: (s, g) => ({ label: 'Tampil di panggung', note: L.sudah(g, 'panggung') ? 'Besok lagi, giliran orang lain' : g.needs.energy < 12 ? 'Energimu kurang' : '30 menit, dapat pengikut baru', disabled: L.sudah(g, 'panggung') || g.needs.energy < 12, run: () => stage!.useSpot(s, () => stage!.perform(() => { play('good'); S().mut(x => { L.tampil(x) }) })) }),
+  panggung: (s, g) => ({ label: 'Tampil di panggung', note: L.sudah(g, 'panggung') ? 'Besok lagi, giliran orang lain' : E.tenaga(g) < 12 ? 'Energimu kurang' : '30 menit, dapat pengikut baru', disabled: L.sudah(g, 'panggung') || E.tenaga(g) < 12, run: () => stage!.useSpot(s, () => stage!.perform(() => { play('good'); S().mut(x => { L.tampil(x) }) })) }),
   eskrim: (s, g) => ({ label: 'Beli es krim', note: harga(g, 'eskrim'), disabled: g.money < L.JAJAN.eskrim.cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, 'eskrim') }); play('coin'); stage!.emote('eat', 2.6, 'happy') }) }),
   minuman: (s, g) => ({ label: 'Beli minuman dingin', note: harga(g, 'minuman'), disabled: g.money < L.JAJAN.minuman.cost || Q.menahan(g), run: () => stage!.useSpot(s, () => { S().mut(x => { L.jajan(x, 'minuman') }); play('coin'); setTimeout(() => play('sruput'), 500); stage!.emote('happy', 1.4, 'happy') }) }),
   kelapa: jajan('kelapa', 'Beli es kelapa muda'), jagung: jajan('jagung', 'Beli jagung bakar'),
@@ -80,7 +95,7 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   selonjor: s => ({ label: 'Duduk di tikar', note: 'Menghadap laut', disabled: terpakai(s), run: () => stage!.useSpot(s, () => stage!.rest('selonjor', s.lie)) }),
   sender: s => ({ label: 'Bersantai', note: 'Bersandar sambil lihat laut', disabled: terpakai(s), run: () => stage!.useSpot({ ...s, seat: undefined }, () => stage!.rest('sender', s.lie)) }),
   rebah: s => ({ label: 'Rebahan', note: s.seat ? 'Di kursi pantai' : 'Lihat langit', disabled: terpakai(s), run: () => stage!.useSpot({ ...s, seat: undefined }, () => stage!.rest('rebah', s.lie)) }),
-  voli: (s, g) => ({ label: 'Main voli sebentar', note: g.needs.energy < 12 ? 'Energimu kurang' : '30 menit, sosial dan suasana hati naik', disabled: g.needs.energy < 12, run: () => stage!.useSpot(s, () => stage!.emote('cheer', 2.2, 'happy', () => S().mut(x => { E.hangout(x); x.needs.energy = Math.max(0, x.needs.energy - 6) }))) }),
+  voli: (s, g) => ({ label: 'Main voli sebentar', note: E.tenaga(g) < 12 ? 'Energimu kurang' : '30 menit, sosial dan suasana hati naik', disabled: E.tenaga(g) < 12, run: () => stage!.useSpot(s, () => stage!.emote('cheer', 2.2, 'happy', () => S().mut(x => { E.hangout(x); x.needs.energy = Math.max(0, x.needs.energy - 6) }))) }),
   wadai: (s, g) => ({ label: 'Lihat wadainya', note: Q.buka(g) ? 'Buka sampai jam 21.00' : 'Buka jam 15.00 sampai 21.00', disabled: !Q.buka(g), run: () => stage!.useSpot(s, () => S().open('wadai', s.id)) }),
   foodcourt: s => ({ label: 'Pesan makanan', run: () => stage!.useSpot(s, () => S().open('pujasera')) }),
   cafe: s => ({ label: 'Pesan di kasir', run: () => stage!.useSpot(s, () => S().open('cafe')) }),
@@ -117,7 +132,7 @@ export function goDo(go: Go) {
   if (go.to === 'temu') { const t = g.temu; if (!t) return; if (Tm.siap(g)) { S().mut(Tm.duduk); S().set({ kartu: 'temu' }) } else if (E.areaOf(g.place) === t.di) S().mut(q => E.toast(q, `${t.client} baru datang jam ${E.clock(t.at - Tm.AWAL)} sampai ${E.clock(t.at)}`)); else st.berangkat(t.di, undefined, 'pilih'); return }
   const home = go.to === 'laptop', [k, a, b] = (home ? 'spot:room:desk' : go.mark).split(':'), place = k === 'npc' ? E.npcAt(g, a).place : a, x = innerWidth / 2, y = innerHeight / 2
   if (!place) { S().mut(q => E.toast(q, 'Orangnya sedang istirahat. Coba lagi nanti.')); return }
-  if (home && isKafe(g.place)) { const q = st.env.spots.find(s => s.actions.includes('wfc') && !st.seatBy(s.seat!)); if (q) { mulaiWfc(q); return } } if (place === g.place) { if (k === 'npc') talkNpc(a); else if (home) openComputer(); else interact(st.spot(b), x, y); return }
+  if (home && g.place === 'kantorku') { openComputer(); return } if (home && isKafe(g.place)) { const q = st.env.spots.find(s => s.actions.includes('wfc') && !st.seatBy(s.seat!)); if (q) { mulaiWfc(q); return } } if (place === g.place) { if (k === 'npc') talkNpc(a); else if (home) openComputer(); else interact(st.spot(b), x, y); return }
   // one door at a time inside the neighbourhood, the town map for anything further
   const door = st.env.spots.find(s => s.exit?.to === place && (!C.areas.some(a => a.id === place) || E.areaOpen(g, place))) ?? (E.areaOf(place) === E.areaOf(g.place) || place === 'room' ? st.env.spots.find(s => s.exit?.to === 'gang') : undefined); if (door) st.useSpot(door, () => st.leave(door)); else S().open('peta')
 }
@@ -130,7 +145,7 @@ export function interact(s0: Spot, x: number, y: number) {
   const s = s0.id === 'kosdoor' ? { ...s0, label: E.kosHouse(S().g!).name } : s0
   play('tap'); const g = S().g!, items = s.actions.map(a => ACT[a]?.(s, g)).filter((i): i is Item => !!i)
   if (items.length === 1 && !items[0].disabled) { items[0].run(); return }
-  S().set({ menu: { x, y, title: s.label, items } })
+  S().set({ menu: { x, y, title: s.id.startsWith('tim') && g.place === 'kantorku' ? Kt.keterangan(g, s.id) : s.label, items } })
 }
 export function serve(where: E.Eatery, id: string) {
   const g = S().g!, f = C.economy[where].find(x => x.id === id)!; if (Q.menahan(g) || g.money < f.cost || (f.item && !(g.bag[f.item] > 0))) return

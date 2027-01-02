@@ -30,7 +30,7 @@ export function act(g: E.GameState, what: 'hire' | 'skip' | 'done', pts = 0) {
   b.done = true; if (what === 'skip') { E.message(g, 'Dinur', 'Oke, aman. Makasih sudah bilang dari awal.'); return }
   b.pts += pts; const max = a.q.length, k = max ? b.pts / max : 1, tier = k >= 0.8 ? 2 : k >= 0.45 ? 1 : 0
   E.setFlag(g, 'agenda_pertama'); if (a.task) { E.assign(g, a.task); E.addRel(g, 'dinur', 2); return }
-  E.pass(g, a.minutes); Z.kerja(g, a.minutes); g.needs.energy = Math.max(0, g.needs.energy - a.energy); g.needs.mood = Math.min(100, g.needs.mood + (a.mood ?? 0) + (tier === 2 ? 4 : 0)); g.needs.social = Math.min(100, g.needs.social + 10)
+  E.pass(g, a.minutes); Z.kerja(g, a.minutes); g.needs.energy = Math.max(0, g.needs.energy - (a.energy) / E.kuat(g)); g.needs.mood = Math.min(100, g.needs.mood + (a.mood ?? 0) + (tier === 2 ? 4 : 0)); g.needs.social = Math.min(100, g.needs.social + 10)
   for (const [s, n] of Object.entries(a.skill)) E.addSkill(g, s, Math.round(n * (0.5 + k * 0.6)))
   const big = a.kind === 'present' || a.kind === 'pitching', pay = Math.round((a.pay * (a.kind === 'pitching' ? [0.2, 0.6, 1][tier] : [0.6, 0.85, 1][tier])) / 5000) * 5000, xp = Math.round((big ? 26 : 16) * (0.6 + k * 0.4)), rep = big ? tier : tier === 2 ? 1 : 0
   if (pay) E.ledger(g, `boss:${b.count}`, a.title, pay); g.reputation += rep; E.addRel(g, 'dinur', [0, 2, 4][tier]); if (a.with) E.addRel(g, a.with, [0, 1, 3][tier])

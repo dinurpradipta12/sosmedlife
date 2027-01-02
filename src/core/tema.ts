@@ -12,7 +12,7 @@ type Extra = { placements?: Environment['placements']; spots?: Spot[]; npcSpots?
 const HIAS = T.hias as unknown as Record<string, Record<string, Extra>>, made = new Map<string, Environment>()
 /** A place with its decorations. The same object for as long as nothing changes. */
 export function hias(place: string, env: Environment): Environment {
-  const l = [now.tema && HIAS[now.tema]?.[place], now.pasar && HIAS.pasar?.[place]].filter((x): x is Extra => !!x); if (!l.length) return env; const k = place + kunci(); let e = made.get(k)
+  const l = [now.tema && HIAS[now.tema]?.[place], now.pasar && HIAS.pasar?.[place]].filter((x): x is Extra => !!x); if (!l.length) return env; const k = place + kunci() + (env.placements.at(-1)?.prop ?? ''); let e = made.get(k)
   if (!e) { const out = new Set(l.flatMap(x => x.buang ?? [])); e = { ...env, placements: [...env.placements.filter(p => !out.has(p.prop ?? '')), ...l.flatMap(x => x.placements ?? [])], spots: [...env.spots, ...l.flatMap(x => x.spots ?? [])], npcSpots: { ...env.npcSpots, ...Object.assign({}, ...l.map(x => x.npcSpots ?? {})) } }; made.set(k, e) } return e
 }
 /** What neighbours say about the day. Everyone brings it up once a day. */
