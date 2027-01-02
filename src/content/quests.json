@@ -53,7 +53,8 @@
     "goal": {
      "type": "flag",
      "flag": "saw_job"
-    }
+    },
+    "app": "reads+"
    },
    {
     "id": "send",
@@ -62,7 +63,8 @@
     "goal": {
      "type": "flag",
      "flag": "applied_job"
-    }
+    },
+    "app": "reads+"
    },
    {
     "id": "post",
@@ -71,7 +73,8 @@
     "goal": {
      "type": "flag",
      "flag": "first_post"
-    }
+    },
+    "app": "lifagram+"
    }
   ],
   "effects": [
@@ -364,7 +367,8 @@
      "type": "flag",
      "flag": "opening_day"
     },
-    "mark": "npc:laras"
+    "mark": "npc:laras",
+    "hari": 5
    },
    {
     "id": "report",
@@ -457,7 +461,8 @@
     "goal": {
      "type": "flag",
      "flag": "cert_ruang"
-    }
+    },
+    "app": "ruang"
    }
   ],
   "effects": [
@@ -488,7 +493,8 @@
     "goal": {
      "type": "flag",
      "flag": "took_photo"
-    }
+    },
+    "app": "kamera:foto"
    },
    {
     "id": "video",
@@ -497,7 +503,8 @@
     "goal": {
      "type": "flag",
      "flag": "took_video"
-    }
+    },
+    "app": "kamera:video"
    },
    {
     "id": "misi",
@@ -506,7 +513,8 @@
     "goal": {
      "type": "flag",
      "flag": "brief_done"
-    }
+    },
+    "app": "kamera"
    }
   ],
   "effects": [
@@ -585,23 +593,27 @@
   "steps": [
    {
     "id": "ibu",
-    "text": "Pulang ke kamar sore atau malam",
-    "tip": "Ibu biasanya menelepon antara jam 16 dan 24.",
+    "text": "Angkat telepon Ibu di kamar",
+    "tip": "Ibu menelepon saat kamu di kamar.",
     "goal": {
      "type": "flag",
      "flag": "s_b1_telepon"
     },
-    "mark": "spot:room:bed"
+    "adegan": [
+     "b1_telepon"
+    ]
    },
    {
     "id": "rangga",
-    "text": "Jalan-jalan di gang siang hari",
-    "tip": "Datang antara jam 9 dan 18. Ada yang kamu kenal.",
+    "text": "Temui teman wisuda di gang",
+    "tip": "Ada yang kamu kenal sedang lewat di Gang Kenanga.",
     "goal": {
      "type": "flag",
      "flag": "s_b1_rangga"
     },
-    "mark": "npc:raka"
+    "adegan": [
+     "b1_rangga"
+    ]
    }
   ],
   "effects": [
@@ -633,23 +645,27 @@
   "steps": [
    {
     "id": "raka",
-    "text": "Mampir ke gang, Raka mencarimu",
-    "tip": "Antara jam 8 dan 17.",
+    "text": "Temui Raka di gang",
+    "tip": "Raka mencarimu. Dia butuh bantuan soal poster.",
     "goal": {
      "type": "flag",
      "flag": "s_b2_raka"
     },
-    "mark": "npc:raka"
+    "adegan": [
+     "b2_raka"
+    ]
    },
    {
     "id": "laras",
-    "text": "Temui Kak Laras di kafe",
-    "tip": "Setelah proyek Kopi Tepi Gang disepakati, antara jam 10 dan 20.",
+    "text": "Bahas harga dengan Kak Laras",
+    "tip": "Sepakati dulu proyek Kopi Tepi Gang. Setelah itu datang ke kafenya, Kak Laras mau bicara.",
     "goal": {
      "type": "flag",
      "flag": "s_b2_harga"
     },
-    "mark": "npc:laras"
+    "adegan": [
+     "b2_harga"
+    ]
    }
   ],
   "effects": [
@@ -681,62 +697,76 @@
   "steps": [
    {
     "id": "tiga",
-    "text": "Tunggu kabar dari klien",
-    "tip": "Pesannya masuk di jam kerja.",
+    "text": "Terima kabar dari tiga klien",
+    "tip": "Pesannya masuk sendiri di jam kerja. Kamu boleh di mana saja.",
     "goal": {
      "type": "flag",
      "flag": "bab3_mulai"
-    }
+    },
+    "adegan": [
+     "b3_tiga"
+    ]
    },
    {
     "id": "malam",
-    "text": "Lembur di kamar",
-    "tip": "Pulang ke kamar antara jam 20 dan 24.",
+    "text": "Lembur malam di kamar",
+    "tip": "Pulang ke kamar malam hari. Pekerjaannya sudah menunggu.",
     "goal": {
      "type": "flag",
      "flag": "lembur"
     },
-    "mark": "spot:room:bed"
+    "adegan": [
+     "b3_malam"
+    ]
    },
    {
     "id": "sakit",
     "text": "Istirahat di kamar",
-    "tip": "Badanmu mengirim tagihan. Tetap di kamar sampai pagi.",
+    "tip": "Badanmu butuh istirahat. Tidur di kamar, ceritanya lanjut setelah bangun.",
     "goal": {
      "type": "flag",
      "flag": "tumbang"
     },
-    "mark": "spot:room:bed"
+    "adegan": [
+     "b3_tumbang"
+    ]
    },
    {
     "id": "dinur",
-    "text": "Tunggu tamu di kamar",
-    "tip": "Ada yang mau mampir antara jam 15 dan 22.",
+    "text": "Tunggu Dinur di kamar",
+    "tip": "Dinur mau menjenguk. Tetap di kamar pada jamnya.",
     "goal": {
      "type": "flag",
      "flag": "punya_sistem"
     },
-    "mark": "spot:room:bed"
+    "adegan": [
+     "b3_dinur"
+    ]
    },
    {
     "id": "akibat",
-    "text": "Keluar ke gang",
-    "tip": "Lihat keadaan antara jam 8 dan 18.",
+    "text": "Lihat kabar Bu Tari di gang",
+    "tip": "Keluar ke Gang Kenanga dan lihat akibat pilihanmu.",
     "goal": {
      "type": "flag",
      "flag": "akibat"
     },
-    "mark": "npc:raka"
+    "adegan": [
+     "b3_baik",
+     "b3_akibat"
+    ]
    },
    {
     "id": "ayah",
-    "text": "Pulang ke kamar malam ini",
-    "tip": "Ibu akan menelepon antara jam 17 dan 24.",
+    "text": "Angkat telepon Ibu malam ini",
+    "tip": "Ibu menelepon saat kamu di kamar.",
     "goal": {
      "type": "flag",
      "flag": "bab3_selesai"
     },
-    "mark": "spot:room:bed"
+    "adegan": [
+     "b3_ayah"
+    ]
    }
   ],
   "effects": [
@@ -768,13 +798,15 @@
   "steps": [
    {
     "id": "tari",
-    "text": "Cari Bu Tari di gang",
-    "tip": "Beri beliau waktu sehari, lalu datang antara jam 8 dan 17.",
+    "text": "Bantu Bu Tari berjualan lagi",
+    "tip": "Beri beliau waktu sehari, lalu datangi di gang.",
     "goal": {
      "type": "flag",
      "flag": "tari_kembali"
     },
-    "mark": "npc:raka"
+    "adegan": [
+     "tari_buka"
+    ]
    }
   ],
   "effects": [
@@ -806,51 +838,63 @@
   "steps": [
    {
     "id": "kartu",
-    "text": "Tunggu kabar Dinur",
-    "tip": "Dia mencarimu di jam kerja.",
+    "text": "Tunggu kabar dari Dinur",
+    "tip": "Kabarnya datang sendiri di jam kerja. Kamu boleh di mana saja.",
     "goal": {
      "type": "flag",
      "flag": "bab4_mulai"
-    }
+    },
+    "adegan": [
+     "b4_kantor"
+    ]
    },
    {
     "id": "nadia",
-    "text": "Temui Nadia di kafe",
-    "tip": "Antara jam 10 dan 20.",
+    "text": "Temui Nadia di Kopi Tepi Gang",
+    "tip": "Nadia menemukan angka yang aneh dan mau menunjukkannya padamu.",
     "goal": {
      "type": "flag",
      "flag": "s_b4_angka"
     },
-    "mark": "spot:cafe:table1"
+    "adegan": [
+     "b4_angka"
+    ]
    },
    {
     "id": "tender",
     "text": "Ikuti presentasi tender",
-    "tip": "Dimulai di jam kerja, sehari setelahnya.",
+    "tip": "Dimulai sendiri di jam kerja. Kamu boleh di mana saja.",
     "goal": {
      "type": "flag",
      "flag": "tender_selesai"
-    }
+    },
+    "adegan": [
+     "b4_tender"
+    ]
    },
    {
     "id": "rangga",
-    "text": "Pergi ke pantai atau taman sore hari",
-    "tip": "Ada yang mau cerita, antara jam 15 dan 23.",
+    "text": "Temui Rangga di pantai atau taman",
+    "tip": "Rangga mau cerita sesuatu.",
     "goal": {
      "type": "flag",
      "flag": "s_b4_rangga"
     },
-    "mark": "spot:pantai:santai3a"
+    "adegan": [
+     "b4_rangga"
+    ]
    },
    {
     "id": "dika",
-    "text": "Pulang ke kamar",
-    "tip": "Dika punya PR darurat, antara jam 16 dan 23.",
+    "text": "Bantu PR Dika lewat telepon",
+    "tip": "Dika menelepon saat kamu di kamar.",
     "goal": {
      "type": "flag",
      "flag": "bab4_selesai"
     },
-    "mark": "spot:room:bed"
+    "adegan": [
+     "b4_dika"
+    ]
    }
   ],
   "effects": [
@@ -883,62 +927,74 @@
    {
     "id": "kabar",
     "text": "Angkat telepon Ibu di kamar",
-    "tip": "Antara jam 8 dan 22.",
+    "tip": "Ibu punya kabar besar.",
     "goal": {
      "type": "flag",
      "flag": "tiket"
     },
-    "mark": "spot:room:bed"
+    "adegan": [
+     "b5_kabar"
+    ]
    },
    {
     "id": "tiba",
     "text": "Jemput Ibu dan Dika di gang",
-    "tip": "Besok, antara jam 8 dan 18.",
+    "tip": "Keretanya tiba besok. Tunggu mereka di Gang Kenanga.",
     "goal": {
      "type": "flag",
      "flag": "keluarga_datang"
     },
-    "mark": "npc:raka"
+    "adegan": [
+     "b5_tiba"
+    ]
    },
    {
     "id": "kota",
-    "text": "Ajak Ibu ke kafe",
-    "tip": "Antara jam 10 dan 19.",
+    "text": "Ajak Ibu ke Kopi Tepi Gang",
+    "tip": "Ibu dan Dika menyusulmu ke sana. Masuk saja ke kafenya, ceritanya mulai sendiri.",
     "goal": {
      "type": "flag",
      "flag": "kota_dilihat"
     },
-    "mark": "npc:laras"
+    "adegan": [
+     "b5_kota"
+    ]
    },
    {
     "id": "jelas",
-    "text": "Tetap bersama Ibu di kafe atau kamar",
-    "tip": "Sepertinya ada klien yang akan panik.",
+    "text": "Jelaskan pekerjaanmu ke Ibu",
+    "tip": "Temani Ibu di kamar atau di Kopi Tepi Gang. Sepertinya ada klien yang akan panik.",
     "goal": {
      "type": "flag",
      "flag": "dijelaskan"
     },
-    "mark": "npc:laras"
+    "adegan": [
+     "b5_jelas"
+    ]
    },
    {
     "id": "pantai",
     "text": "Ajak Ibu dan Dika ke pantai",
-    "tip": "Antara jam 16 dan 23.",
+    "tip": "Datang sore atau malam. Ibu dan Dika menyusulmu ke sana.",
     "goal": {
      "type": "flag",
      "flag": "jawaban_ibu"
     },
-    "mark": "spot:pantai:santai3a"
+    "adegan": [
+     "b5_pantai"
+    ]
    },
    {
     "id": "pulang",
-    "text": "Antar Ibu dan Dika di gang",
-    "tip": "Besok, antara jam 8 dan 19.",
+    "text": "Antar Ibu dan Dika pulang",
+    "tip": "Mereka berangkat dari Gang Kenanga besok.",
     "goal": {
      "type": "flag",
      "flag": "bab5_selesai"
     },
-    "mark": "npc:raka"
+    "adegan": [
+     "b5_pulang"
+    ]
    }
   ],
   "effects": [
@@ -970,12 +1026,15 @@
   "steps": [
    {
     "id": "a",
-    "text": "Tunggu kabar di jam kerja",
-    "tip": "Nadia mencarimu di jam kerja.",
+    "text": "Tunggu kabar dari Nadia",
+    "tip": "Kabarnya datang sendiri di jam kerja. Kamu boleh di mana saja.",
     "goal": {
      "type": "flag",
      "flag": "s_b6_revisi"
-    }
+    },
+    "adegan": [
+     "b6_revisi"
+    ]
    }
   ],
   "effects": [
@@ -1007,12 +1066,15 @@
   "steps": [
    {
     "id": "a",
-    "text": "Tunggu kabar di jam kerja",
-    "tip": "Kabarnya datang di jam kerja.",
+    "text": "Tunggu kabar tentang Dinur",
+    "tip": "Kabarnya datang sendiri. Kamu boleh di mana saja.",
     "goal": {
      "type": "flag",
      "flag": "s_b7_dinur"
-    }
+    },
+    "adegan": [
+     "b7_dinur"
+    ]
    }
   ],
   "effects": [
@@ -1044,12 +1106,15 @@
   "steps": [
    {
     "id": "a",
-    "text": "Tunggu kabar di jam kerja",
-    "tip": "Pesannya masuk di jam kerja.",
+    "text": "Tunggu kabar dari Kak Selly",
+    "tip": "Pesannya masuk sendiri di jam kerja. Kamu boleh di mana saja.",
     "goal": {
      "type": "flag",
      "flag": "s_b8_angka"
-    }
+    },
+    "adegan": [
+     "b8_angka"
+    ]
    }
   ],
   "effects": [
@@ -1081,13 +1146,15 @@
   "steps": [
    {
     "id": "a",
-    "text": "Pergi ke taman",
-    "tip": "Pergi ke taman, gang, atau kafe antara jam 14 dan 19.",
+    "text": "Temui Sinta",
+    "tip": "Sinta mau bertanya soal pekerjaanmu. Datang ke salah satu tempat itu.",
     "goal": {
      "type": "flag",
      "flag": "s_b9_sinta"
     },
-    "mark": "npc:sinta"
+    "adegan": [
+     "b9_sinta"
+    ]
    }
   ],
   "effects": [
@@ -1119,13 +1186,15 @@
   "steps": [
    {
     "id": "a",
-    "text": "Keluar ke gang antara jam 8 dan 19",
-    "tip": "Keluar ke gang antara jam 8 dan 19.",
+    "text": "Sapa penghuni kos baru di gang",
+    "tip": "Keluar ke Gang Kenanga. Ada yang baru pindah ke kamar sebelah.",
     "goal": {
      "type": "flag",
      "flag": "cerita_tamat"
     },
-    "mark": "npc:raka"
+    "adegan": [
+     "b10_baru"
+    ]
    }
   ],
   "effects": [

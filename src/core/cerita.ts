@@ -7,7 +7,7 @@ import type { Scene } from './schema'
 import type { Dialogue } from './schema'
 export const adegan = (id: string) => C.cerita.list.find(s => s.id === id)
 export const sudah = (g: E.GameState, id: string) => 's_' + id in g.flags
-const cocok = (g: E.GameState, s: Scene) => { const h = E.hour(g.minutes); return !sudah(g, s.id) && (s.bab ?? 1) <= g.chapter && h >= s.from && h < s.to && (!s.di || s.di.includes(g.place)) && (!s.cond || E.check(g, s.cond)) && g.minutes - (g.stats['cerita:at'] ?? -1e9) >= (s.jeda ?? 8) * 60 }
+export const cocok = (g: E.GameState, s: Scene) => { const h = E.hour(g.minutes); return !sudah(g, s.id) && (s.bab ?? 1) <= g.chapter && h >= s.from && h < s.to && (!s.di || s.di.includes(g.place)) && (!s.cond || E.check(g, s.cond)) && g.minutes - (g.stats['cerita:at'] ?? -1e9) >= (s.jeda ?? 8) * 60 }
 /** The next scene that fits right now. Main story first, then something quiet. The shared room, with other real players in it, stays free of scenes. */
 export function giliran(g: E.GameState): Scene | undefined {
   if (g.place === 'bersama' || g.over) return

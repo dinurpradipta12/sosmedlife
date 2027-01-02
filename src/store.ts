@@ -14,16 +14,16 @@ export interface Trip { ke: string; menit: number; tahap: 'pilih' | 'pesan' | 'n
 export interface ActiveTalk { id: string; tree: Dialogue; node: string; npc?: string; scope?: string; /** Story scenes: title, chapter card, and how it reaches the player. */ judul?: string; kartu?: string; nada?: string }
 export interface Store {
   screen: Screen; g: E.GameState | null; slot: number; panel: Panel; tab: string; talk: ActiveTalk | null; menu: { x: number; y: number; title: string; items: { label: string; note?: string; disabled?: boolean; run: () => void }[] } | null
-  draft: { name: string; handle: string; look: Look; slot: number } | null; speed: 0 | 1 | 3; fade: string | null; settings: Settings; error: string | null; challenge: { kind: 'task' | 'lesson' | 'kasus' | 'latihan' | 'agensi' | 'main'; id: string } | null
+  draft: { name: string; handle: string; look: Look; slot: number } | null; petunjuk: string | null; speed: 0 | 1 | 3; fade: string | null; settings: Settings; error: string | null; challenge: { kind: 'task' | 'lesson' | 'kasus' | 'latihan' | 'agensi' | 'main'; id: string } | null
   pindah: { from: string; to: string; term: string } | null; /** A trip: choosing, waiting for the driver, or on the road. */ jalan: Trip | null; /** A ride that still wants its stars, or a meeting in progress. */ kartu: 'nilai' | 'temu' | null; tidur: Night | null; /** Morning light over the lens while the body leaves the bed. */ silau: boolean; reward: E.Reward[] | null; build: { key: string | null; why: string | null; moving: boolean }
   mut: (f: (g: E.GameState) => unknown) => void; set: (p: Partial<Store>) => void; open: (p: Panel, tab?: string) => void; start: (g: E.GameState, slot: number) => void; load: (slot: number) => Promise<string | null>; save: () => Promise<void>; setSettings: (p: Partial<Settings>) => void
 }
 export const useStore = create<Store>((set, get) => ({
-  screen: 'menu', g: null, slot: 1, panel: null, tab: '', talk: null, menu: null, draft: null, speed: 1, fade: null, error: null, challenge: null, pindah: null, jalan: null, kartu: null, tidur: null, silau: false, reward: null, build: { key: null, why: null, moving: false },
+  screen: 'menu', g: null, slot: 1, panel: null, tab: '', talk: null, menu: null, draft: null, petunjuk: null, speed: 1, fade: null, error: null, challenge: null, pindah: null, jalan: null, kartu: null, tidur: null, silau: false, reward: null, build: { key: null, why: null, moving: false },
   settings: { quality: 'auto', music: 0.35, sfx: 0.6, textScale: 1, reduceMotion: false, contrast: false },
   mut: f => { const g = get().g; if (!g) return; mend(g); const mark = sig(g); f(g); mend(g); set({ g: watch({ ...g }) }); if (sig(g) !== mark) queueSave() },
   set: p => set(p), open: (panel, tab) => set({ panel, tab: tab ?? '', menu: null }),
-  start: (g, slot) => { Lhn.bertamu(null); set({ g: watch(g), slot, screen: g.over ? 'pulang' : 'game', panel: null, talk: null, menu: null, challenge: null, pindah: null, jalan: null, kartu: null, tidur: null, reward: null, speed: 1 }); void get().save() },
+  start: (g, slot) => { Lhn.bertamu(null); set({ g: watch(g), slot, screen: g.over ? 'pulang' : 'game', panel: null, talk: null, menu: null, challenge: null, pindah: null, jalan: null, kartu: null, petunjuk: null, tidur: null, reward: null, speed: 1 }); void get().save() },
   load: async slot => { const r = await loadSlot(slot); if (!r.file) return r.error ?? 'Slot ini kosong'; get().start(r.file.state, slot); return null },
   save: async () => { const { g, slot } = get(); if (g) mend(g); if (g) await saveSlot(slot, g) },
   setSettings: p => { const s = { ...get().settings, ...p }; set({ settings: s }); void setKV('settings', s) }
@@ -34,4 +34,4 @@ let timer: ReturnType<typeof setTimeout> | undefined
 function queueSave() { clearTimeout(timer); timer = setTimeout(() => void useStore.getState().save(), 400) }
 void getKV<Settings>('settings').then(s => s && useStore.setState({ settings: { ...useStore.getState().settings, ...s } }))
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && useStore.getState().screen === 'game') void useStore.getState().save() })
-export const busy = (s: Store) => !!(s.panel || s.talk || s.challenge || s.fade || s.tidur || s.pindah || s.jalan || s.kartu === 'temu' || s.reward)
+export const busy = (s: Store) => !!(s.panel || s.talk || s.challenge || s.fade || s.tidur || s.pindah || s.jalan || s.kartu === 'temu' || s.petunjuk || s.reward)

@@ -46,7 +46,7 @@ export const task = z.object({
 }).refine(t => t.deadlineHours * 60 >= t.durationMin * 3, 'Tenggat harus minimal tiga kali durasi pengerjaan')
 export type TaskDef = z.infer<typeof task>
 export const project = z.object({ id: str, title: str, client: str, baseFee: num, tasks: z.array(str), scopeChange: opt(z.object({ after: str, ask: str, options: z.array(z.object({ id: str, label: str, result: str, fee: num, rel: num, hours: num, energy: opt(num), mood: opt(num), xp: z.record(str, num) })) })) })
-export const quest = z.object({ id: str, chapter: num, title: str, desc: str, auto: cond, steps: z.array(z.object({ id: str, text: str, tip: opt(str), mark: opt(str), goal: cond })).min(1), effects: z.array(effect) })
+export const quest = z.object({ id: str, chapter: num, title: str, desc: str, auto: cond, steps: z.array(z.object({ id: str, text: str, tip: opt(str), mark: opt(str), /** Story scenes that finish this step: place and hours come from them. */ adegan: opt(z.array(str)), /** Screen that finishes it. */ app: opt(str), /** Only on this weekday. */ hari: opt(num), goal: cond })).min(1), effects: z.array(effect) })
 const ganti = z.object({ by: str, text: str, mood: opt(str), anim: opt(str), effects: opt(z.array(effect)) })
 export const dialogue = z.object({
   kind: opt(str), npc: opt(str), priority: opt(num), cond: opt(cond), once: opt(z.boolean()), special: opt(str), start: str,

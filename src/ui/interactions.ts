@@ -5,6 +5,8 @@ import { duduk, mulaiWfc, selesaiWfc } from './Wfc'
 import { pet as petVoice, play } from '../audio'
 import { C } from '../core/content'
 import * as E from '../core/engine'
+import * as Rt from '../core/rintangan'
+import * as Pt from '../core/petunjuk'
 import * as Tm from '../core/temu'
 import * as A from '../core/pet'
 import * as M from '../core/mimpi'
@@ -139,6 +141,22 @@ export function goDo(go: Go) {
   // one door at a time inside the neighbourhood, the town map for anything further
   const door = st.env.spots.find(s => s.exit?.to === place && (!C.areas.some(a => a.id === place) || E.areaOpen(g, place))) ?? (E.areaOf(place) === E.areaOf(g.place) || place === 'room' ? st.env.spots.find(s => s.exit?.to === 'gang') : undefined); if (door) st.useSpot(door, () => st.leave(door)); else S().open('peta')
 }
+/** Walk or ride to a place, through as many doors as it takes, and then do something there. Moving yourself, or opening something else, calls it off. */
+export function menuju(place: string, lalu?: () => void, spot?: string, sisa = 4) {
+  const st = stage!, g = S().g!; if (useWfc.getState().sesi) selesaiWfc()
+  if (g.place === place) { if (spot) interact(st.spot(spot), innerWidth / 2, innerHeight / 2); else lalu?.(); return } if (!sisa) return; const dari = g.place
+  const pintu = st.env.spots.find(s => s.exit?.to === place) ?? (place !== 'room' && E.areaOf(place) === E.areaOf(g.place) ? st.env.spots.find(s => s.exit?.to === 'gang') : undefined), kawasan = E.areaOf(place)
+  if (place === 'room') st.pulang(); else if (pintu) st.useSpot(pintu, () => st.leave(pintu)); else if (C.areas.some(a => a.id === kawasan) && !E.areaOpen(g, kawasan)) { S().mut(q => E.toast(q, 'Tempat itu belum terbuka', 'warn')); return } else st.berangkat(kawasan, undefined, 'pilih')
+  let diam = 0; const t = setInterval(() => { const s = S(), p = st.player; if (!s.g || s.screen !== 'game' || s.panel || s.talk || s.challenge || st.pad.x || st.pad.z) { clearInterval(t); return } if (s.jalan || s.fade || s.kartu || s.reward) { diam = 0; return }
+    if (s.g.place !== dari) { if (st.envId === s.g.place && st.ready && !st.baruTiba) { clearInterval(t); menuju(place, lalu, spot, sisa - 1) } return } if (p.path.length || p.steps.length) diam = 0; else if (++diam > 8) clearInterval(t) }, 300)
+}
+/** Go to somebody, wherever they are now, and talk. */
+export const temui = (npc: string) => { const di = E.npcAt(S().g!, npc).place; if (di) menuju(di, () => talkNpc(npc)); else S().mut(q => E.toast(q, 'Orangnya sedang istirahat. Coba lagi nanti.')) }
+/** Start the scene a mission waits for. When it cannot start after all, the card says why. */
+export function mulaiAdegan(id: string) { const [, a, b] = id.split(':'), g = S().g!, step = C.quests.find(q => q.id === a)?.steps.find(s => s.id === b); if (!step || g.quests[a]?.done) return; const p = Pt.petunjuk(g, step), w = Rt.state(g); if (!Pt.siap(g, p) || w.ask || w.game) { if (!Pt.siap(g, p)) S().set({ petunjuk: id }); return } S().mut(q => { Rt.state(q).ask = p.adegan!.id }) }
+export function bukaApp(app: string) { if (useWfc.getState().sesi) selesaiWfc(); if (app.startsWith('kamera:')) S().open('kamera', app.slice(7)); else S().open('phone', app) }
+/** Run the clock fast until something can begin, then back to normal. */
+export function tungguSampai(t: number, apa: string) { S().set({ speed: 3 }); const i = setInterval(() => { const s = S(); if (!s.g || s.screen !== 'game' || s.speed !== 3) { clearInterval(i); return } if (s.g.minutes >= t) { clearInterval(i); s.set({ speed: 1 }); play('good'); s.mut(q => E.toast(q, `Sudah waktunya: ${apa}`, 'good')) } }, 250) }
 /** Tapping your pet. */
 export function petMenu(id: string, x: number, y: number) {
   const g = S().g!, p = A.list(g).find(q => q.id === id); if (!p) return; play('tap'); petVoice(p.kind, 'panggil', 0.7); const n = A.stock(g)

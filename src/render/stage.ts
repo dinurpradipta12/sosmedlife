@@ -41,6 +41,7 @@ import { Lahan } from './lahan'
 import { Televisi } from './tv'
 import { bingkai, FOV, Meja, type Kotak, type Sikap } from './meja'
 import { momen } from '../core/cerita'
+import * as P2k from '../core/petunjuk'
 import { useWfc } from '../wfc'
 import { isKafe, KAFE } from '../core/kafe'
 import { adIn } from '../sponsor'
@@ -539,10 +540,12 @@ export class Stage {
     if (st.tidur) { camera.updateMatrixWorld(); const q = new V(this.player.pos.x, this.player.pos.y + 0.75, this.player.pos.z).project(camera); this.dozing = [(q.x + 1) / 2, (1 - q.y) / 2] }
     for (const w of this.world!.walls) { const s = w.side, hide = s === 'n' ? dir.z < -0.12 : s === 's' ? dir.z > 0.12 : s === 'e' ? dir.x > 0.12 : s === 'w' ? dir.x < -0.12 : s === 'block' ? dir.z < -0.12 || dir.x > 0.12 : c.pitch > rad(58); w.obj.visible = !hide }
   }
+  private tandaKini: ReturnType<typeof P2k.tanda> = null; private tandaT = 0
   private markers(g: E.GameState) {
     const drop = target(); if (drop && this.envId === 'gang') { const m = this.marker; m.visible = true; m.position.set(drop.x, 2 + Math.sin(this.t * 3) * 0.08, drop.z); m.userData.spin(this.t); return }
-    const qs = E.activeQuest(g).filter(x => x.step?.mark), here = B.waiting(g) && this.npcs.get('dinur')?.place === this.envId, q = here ? { step: { mark: 'npc:dinur' } } : qs[0], m = this.marker; m.visible = false; const st = useStore.getState(); if (!q || busy(st) || this.lens.on) return; const [k, a, b] = q.step.mark!.split(':'); let at: THREE.Vector3 | null = null; const exitTo = (place: string | null) => { if (!place) return; const s = this.env.spots.find(x => x.exit?.to === place) ?? this.env.spots.find(x => x.exit?.to === 'gang'); if (s) at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.25, s.hit[2]) }
-    if (k === 'npc') { const n = this.npcs.get(a); if (n?.place === this.envId) at = new V(n.pos.x, (n.seated ? 1.62 : 1.9) + this.fy(n.pos.x, n.pos.z), n.pos.z); else exitTo(E.npcAt(g, a).place) } else if (a === this.envId) { const s = this.spot(b); at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.3, s.hit[2]) } else exitTo(a)
+    if ((this.tandaT -= 1) < 0) { this.tandaT = 30; this.tandaKini = P2k.tanda(g) }
+    const here = B.waiting(g) && this.npcs.get('dinur')?.place === this.envId, q = here ? { npc: 'dinur' } as ReturnType<typeof P2k.tanda> : this.tandaKini, m = this.marker; m.visible = false; const st = useStore.getState(); if (!q || busy(st) || this.lens.on) return; const k = q.npc ? 'npc' : 'spot', a = q.npc ?? q.di!, b = q.spot; let at: THREE.Vector3 | null = null; const exitTo = (place: string | null) => { if (!place) return; const s = this.env.spots.find(x => x.exit?.to === place) ?? this.env.spots.find(x => x.exit?.to === 'gang'); if (s) at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.25, s.hit[2]) }
+    if (k === 'npc') { const n = this.npcs.get(a); if (n?.place === this.envId) at = new V(n.pos.x, (n.seated ? 1.62 : 1.9) + this.fy(n.pos.x, n.pos.z), n.pos.z); else exitTo(E.npcAt(g, a).place) } else if (a === this.envId) { if (!b) return; const s = this.spot(b); at = new V(s.hit[0], s.hit[1] + s.hit[4] / 2 + 0.3, s.hit[2]) } else exitTo(a)
     if (at) { m.visible = true; m.position.copy(at); m.position.y += 0.06 + Math.sin(this.t * 3) * 0.05; m.userData.spin(this.t) }
   }
   private redup = 1; private tempatRedup = ''; private kilat = 0
