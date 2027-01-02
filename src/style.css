@@ -571,3 +571,12 @@ body:has(.lh-hud.naik) .toasts:not(.up){bottom:calc(max(12px,var(--sb)) + 128px)
 @container app (max-height:540px) and (orientation:landscape){.cuaca-btn{min-width:48px;padding:3px 5px}.cuaca-btn .icon{width:25px;height:25px}.cuaca-btn span{font-size:.64rem!important}.naik-roda{bottom:calc(max(14px,var(--sb)) + 114px)}.naik-roda button{min-height:42px;padding:5px 12px 5px 8px}.lc-lompat{width:88px;height:88px;bottom:calc(max(14px,var(--sb)) + 72px)}.lc-trik{width:76px;height:76px;right:calc(max(18px,var(--sr)) + 88px)}.lc-turun{bottom:calc(max(14px,var(--sb)) + 168px);min-height:40px}.cu-kini{padding:8px 16px}.lc-skor b{font-size:1.6rem}}
 .mmap.beton>svg{background:#a9d37e}.beton .mf{fill:#d3cccc}
 @container app (max-height:540px) and (orientation:landscape){.gr-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.gr-list li{padding:6px 8px 6px 4px;gap:6px;border-radius:16px}.gr-list li>svg{width:50px;height:50px}.gr-list li>div{gap:3px}.gr-list small{font-size:.74rem}.gr-warna{gap:3px}.gr-warna button{width:20px;height:20px}.gr-list .btn{min-height:34px;padding:3px 12px;font-size:.85rem}}
+
+/* what you can do here: pictures only, in one row next to the camera button, so nothing lies on top of anything */
+.hud .near{width:60px;height:60px;min-height:0;max-width:none;padding:0;border-radius:50%;display:grid;place-items:center}
+.lh-hud{left:auto;transform:none;right:calc(max(14px,var(--sr)) + 220px);flex-wrap:nowrap;align-items:flex-end;max-width:none}
+.lh-hud .btn{width:56px;height:56px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+.lh-hud p{position:absolute;right:0;bottom:64px;width:max-content;max-width:min(320px,46cqw);text-align:right}
+.lh-hud .lh-bibit{position:absolute;right:0;bottom:64px;width:max-content;max-width:min(430px,60cqw)}.lh-hud:has(.lh-bibit) p{bottom:calc(100% + 60px)}
+@container app (max-height:540px) and (orientation:landscape){.hud .near{width:52px;height:52px;right:calc(max(14px,var(--sr)) + 128px);bottom:max(14px,var(--sb))}.lh-hud{right:calc(max(14px,var(--sr)) + 188px);gap:6px}.lh-hud .btn{width:48px;height:48px}.lh-hud p,.lh-hud .lh-bibit{bottom:56px}}
+@container app (max-width:760px) and (orientation:portrait){.lh-hud{right:calc(max(14px,var(--sr)) + 150px)}}

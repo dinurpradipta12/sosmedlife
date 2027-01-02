@@ -20,7 +20,7 @@ export function guestMenu(id: string, x: number, y: number) {
 function muat(el: HTMLElement) {
   const W = vw(), st = el.style, hud = document.querySelector<HTMLElement>('.clock'), kanan = [...document.querySelectorAll<HTMLElement>('.cam-btn,.phone-btn')].filter(e => e.offsetWidth); st.left = st.width = st.minWidth = st.bottom = ''
   if (!hud || W < vh()) return
-  const L = hud.offsetLeft + hud.offsetWidth + 10, R = Math.min(W - 12, ...kanan.map(e => e.offsetLeft)) - 10, most = el.offsetWidth; st.minWidth = '0'
+  const L = hud.offsetLeft + hud.offsetWidth + 10, R = Math.min(W - 12, ...kanan.map(e => e.offsetLeft)) - 10 - (document.querySelector('.pad') ? 62 : 0), most = el.offsetWidth; st.minWidth = '0'
   if (R - L < 190) { st.bottom = `${vh() - hud.offsetTop + 8}px`; return }
   const w = Math.min(most, R - L); st.width = `${w}px`; st.left = `${Math.max(L + w / 2, Math.min(R - w / 2, W / 2))}px`
 }
