@@ -1,4 +1,5 @@
 /** The story of the game: what happens between the jobs. Written in cerita/*.txt, one scene at a time, when the player is in the right place at a fitting hour. */
+import { hujan } from './cuaca'
 import { C } from './content'
 import * as E from './engine'
 import * as W from './rintangan'
@@ -10,7 +11,7 @@ const cocok = (g: E.GameState, s: Scene) => { const h = E.hour(g.minutes); retur
 /** The next scene that fits right now. Main story first, then something quiet. The shared room, with other real players in it, stays free of scenes. */
 export function giliran(g: E.GameState): Scene | undefined {
   if (g.place === 'bersama' || g.over) return
-  return C.cerita.list.find(s => !s.saat && cocok(g, s)) ?? C.cerita.list.find(s => ((s.saat === 'hujan' && g.weather === 'rain') || s.saat === 'makan' || s.saat === 'rs') && cocok(g, s))
+  return C.cerita.list.find(s => !s.saat && cocok(g, s)) ?? C.cerita.list.find(s => ((s.saat === 'hujan' && hujan(g)) || s.saat === 'makan' || s.saat === 'rs') && cocok(g, s))
 }
 export function step(g: E.GameState): boolean { const s = giliran(g); if (!s) return false; W.state(g).ask = s.id; return true }
 /** Something quiet that belongs to what the player is doing, such as lying on a beach chair. */

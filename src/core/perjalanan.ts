@@ -1,4 +1,5 @@
 /** Every trip across town: on foot, in your own vehicle, or with Ngojek. What it costs, how long it takes, and who drives. */
+import { dijalan } from './cuaca'
 import * as E from './engine'
 import * as V from './kendaraan'
 import { hashRoll } from './rng'
@@ -33,7 +34,7 @@ export function pilihan(g: E.GameState, menit: number): Pilihan[] {
 export const utama = (g: E.GameState, menit: number): Pilihan | null => pilihan(g, menit).find(p => p.moda === `u:${g.garasi?.pakai}` && !p.halang) ?? null
 /** Pays and makes the trip. Returns the minutes, or null when it cannot be done. */
 export function jalan(g: E.GameState, ke: string, menit: number, moda: Moda, sopir?: Sopir): number | null {
-  const p = pilihan(g, menit).find(x => x.moda === moda); if (!p || p.halang) return null
+  const p = pilihan(g, menit).find(x => x.moda === moda); if (!p || p.halang) return null; if (moda.startsWith('u:') || g.money >= p.harga) dijalan(g, p.rupa)
   if (moda === 'kaki') { g.needs.energy = Math.max(3, g.needs.energy - Math.min(5, menit * 0.12)); return p.menit }
   if (moda.startsWith('u:')) { const s = V.state(g); s.pakai = Number(moda.slice(2)); return V.pergi(g, menit, ke) }
   if (!E.ledger(g, `ngojek:${g.counter++}`, p.nama, -p.harga)) return null

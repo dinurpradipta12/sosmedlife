@@ -22,6 +22,8 @@ import type { Ngojek } from './perjalanan'
 import * as Tmu from './temu'
 import * as Lhn from './lahan'
 import * as Dpr from './dapur'
+import * as Cua from './cuaca'
+import type { Gear } from './gear'
 import type * as P from './kamera'
 import * as R from './room'
 import * as S from './social'
@@ -53,7 +55,7 @@ export interface GameState {
   owned: string[]; slots: Record<string, string | null>; room: R.Room; subs: Record<string, number>; wardrobe: { top: string[]; bottom: string[]; shoes: string[]; acc: string[]; hat: string[]; bag: string[]; neck: string[] }; bag: Record<string, number>; /** Outfits the player saved to change into with one tap. */ gaya?: ({ look: Partial<Look> } | null)[]
   npcs: Record<string, { rel: number; trust: number; met: boolean; lastChat: number; heard: string[] }>; flags: Record<string, number>; seen: string[]
   quests: Record<string, { step: number; done: boolean }>; tasks: Task[]; projects: Record<string, Project>; invoices: Invoice[]; posts: Post[]; messages: Message[]; portfolio: { task: string; stars: number; at: number; note: string }[]
-  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; sehat?: Z.Sehat; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; /** Ingredients, leftovers and recipes cooked. */ dapur?: Dpr.Dapur; lahan?: Lhn.Lahan; ngojek?: Ngojek; temu?: Tmu.Temu | null; garasi?: Garasi; rumah?: Rmh.Rumah; keluarga?: Kel.Keluarga; pets?: { list: A.Pet[]; food: number; out?: string }
+  lastEventDay: number; gigs: { day: number; ids: string[] }; achievements: string[]; toasts: { id: number; kind: 'good' | 'info' | 'warn'; text: string }[]; rewards?: Reward[]; /** Whensapp chats with people in the story. */ wa?: O.WaState; album?: P.Shot[]; briefs?: Record<string, { shot: string; at: number; by: string; kind: 'foto' | 'video'; caption: string }>; counter: number; stats: Record<string, number>; kos: Kos; social: S.SocialState; boss?: B.Boss; woes?: W.Woes; quota?: number; viral?: X.Viral[]; over?: X.Over; goals?: T.Goals; sehat?: Z.Sehat; agency?: G.Agency; mail?: M.Box; plan?: N.Plan[]; todo?: N.Todo[]; /** Weather the story asked for. */ cuaca?: { w: Cua.Cuaca; sampai: number }; /** On the way somewhere: the trip itself decides who gets wet. */ atap?: boolean; /** How wet the clothes are, 100 is soaked. */ basah?: number; gear?: Gear; /** Ingredients, leftovers and recipes cooked. */ dapur?: Dpr.Dapur; lahan?: Lhn.Lahan; ngojek?: Ngojek; temu?: Tmu.Temu | null; garasi?: Garasi; rumah?: Rmh.Rumah; keluarga?: Kel.Keluarga; pets?: { list: A.Pet[]; food: number; out?: string }
 }
 export const VERSION = 6
 export const DAY = 1440
@@ -188,7 +190,7 @@ export function apply(g: GameState, fx: Effect[] | undefined) {
     case 'quota': g.quota = clamp(W.quota(g) + e.add); break
     case 'woe': W.start(g, e.id, e.hours); break
     case 'boss': if (e.do === 'point') { if (g.boss) g.boss.pts += e.add ?? 0 } else B.act(g, e.do); break
-    case 'weather': g.weather = e.value; break
+    case 'weather': Cua.paksa(g, e.value); break
     case 'plan': case 'game': case 'viral': case 'reda': case 'owe': case 'sewa': case 'lepas': case 'tim': X.apply(g, e); break
     case 'money': ledger(g, 'fx' + g.counter++, e.label, e.add); break
   }
@@ -358,11 +360,11 @@ export function pass(g: GameState, mins: number, asleep = false) {
     if (!asleep) for (const [k, v] of Object.entries(C.economy.needs)) g.needs[k] = clamp(g.needs[k] + (v.perHour * step * (k === 'hunger' && Q.menahan(g) ? 0.45 : 1)) / 60)
     else for (const k of ['mood', 'social']) g.needs[k] = clamp(g.needs[k] - 0.02 * step)
     for (const t of g.tasks) { if (t.status === 'client_review' && g.minutes >= t.readyAt) review(g, t); else if (t.status === 'evaluation' && g.minutes >= t.readyAt) evaluate(g, t) }
-    Z.step(g, step, asleep); S.step(g); N.step(g); O.step(g); if (day(g.minutes) !== before) newDay(g)
+    Z.step(g, step, asleep); S.step(g); N.step(g); O.step(g); if (day(g.minutes) !== before) newDay(g); Cua.step(g, step, !!asleep)
   }
 }
 function newDay(g: GameState) {
-  const d = day(g.minutes); Lhn.newDay(g, g.weather === 'rain'); Dpr.newDay(g); g.weather = 'clear'
+  const d = day(g.minutes); Lhn.newDay(g, Cua.hujan(g) || Cua.pernahHujan(g, d - 1)); Dpr.newDay(g)
   if (rentDay(g, d) && !g.claimed['$rent:' + d]) { const r = { label: `Sewa ${kosHouse(g).name}`, amount: g.kos.rent }; if (!ledger(g, 'rent:' + d, r.label, -r.amount)) { if (once(g, 'rentlate:' + d)) { g.stats.debt = (g.stats.debt ?? 0) + r.amount; X.late(g); message(g, kosHouse(g).mom.name, `Sewanya belum masuk, ya. Ibu tunggu paling lama ${X.daysLeft(g)} hari lagi.`) } } }
   for (const [id, until] of Object.entries(g.subs)) if (g.minutes >= until) { if (ledger(g, `sub:${id}:${d}`, `${itemDef(id).name} (perpanjangan)`, -itemDef(id).price)) g.subs[id] = until + C.economy.subscriptionDays * DAY; else { delete g.subs[id]; toast(g, `${itemDef(id).name} berhenti karena saldo kurang`, 'warn') } }
   Z.newDay(g); B.newDay(g); G.newDay(g); M.newDay(g); N.newDay(g); A.newDay(g); W.newDay(g); Rmh.newDay(g); Kel.newDay(g); Tmu.newDay(g); if (X.spreading(g)) g.needs.mood = clamp(g.needs.mood - 6)

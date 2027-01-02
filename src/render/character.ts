@@ -82,7 +82,7 @@ export class Character {
   private canvas = document.createElement('canvas'); private tex = new THREE.CanvasTexture(this.canvas); private faceMat = new THREE.MeshLambertMaterial({ map: this.tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
   private face: FaceState = { mood: 'neutral', blink: false, talk: 0 }; private drawn = ''; private nextBlink = 2; look!: Look; ready = false; mood: Mood = 'neutral'; talking = false; private headYaw = 0; lookAt: THREE.Vector3 | null = null; bones = new Map<string, THREE.Bone>(); private held: THREE.Object3D | null = null; triangles = 0; private disposed = false
   /** World-space wrist targets; set while typing so hands stay on the keyboard for any body or desk. */
-  handTargets: [THREE.Vector3, THREE.Vector3] | null = null; private kind = ''; private cane: THREE.Object3D | null = null
+  handTargets: [THREE.Vector3 | null, THREE.Vector3 | null] | null = null; private kind = ''; private cane: THREE.Object3D | null = null
   /** Reference sheets only: build just these named meshes, for example ['hat_beret']. */
   solo: string[] | null = null; private item: THREE.Object3D | null = null; private itemName = ''; private wish: string | null = null; private pure = new Map<string, THREE.Quaternion>()
   constructor() { this.canvas.width = FW; this.canvas.height = FH; this.tex.flipY = false; this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4 }
@@ -220,7 +220,7 @@ export class Character {
     this.swingHair(dt)
     if (this.cane) { const h = this.bones.get('handR')!; h.updateWorldMatrix(true, false); const w = this.group.worldToLocal(h.getWorldPosition(new THREE.Vector3())); this.cane.position.set(w.x - 0.02, 0, w.z + 0.035); this.cane.scale.y = Math.max(0.6, (w.y + 0.0) / 0.625); this.cane.visible = w.y > 0.3 && w.y < 1 }
     if (this.handTargets) this.tuju = this.handTargets; this.raih = Math.max(0, Math.min(1, this.raih + (this.handTargets ? dt * 5 : -dt * 7))); if (this.footTargets) { this.group.updateMatrixWorld(true); this.kayuh('L', this.footTargets[0]); this.kayuh('R', this.footTargets[1]) }
-    if (this.raih > 0 && this.tuju) { this.ingat('upperarm', 'forearm', 'hand'); this.group.updateMatrixWorld(true); this.reach('L', this.tuju[0]); this.reach('R', this.tuju[1]) }
+    if (this.raih > 0 && this.tuju) { this.ingat('upperarm', 'forearm', 'hand'); this.group.updateMatrixWorld(true); if (this.tuju[0]) this.reach('L', this.tuju[0]); if (this.tuju[1]) this.reach('R', this.tuju[1]) }
     this.nextBlink -= dt; if (this.nextBlink < -0.11) this.nextBlink = 1.8 + Math.random() * 3.4
     const t = this.talking ? Math.max(0, Math.sin(performance.now() / 62) * 0.6 + Math.sin(performance.now() / 37) * 0.4) : 0; this.face = { mood: this.mood, blink: this.nextBlink < 0, talk: Math.round(t * 3) / 3 }
     const key = `${this.mood}${this.face.blink}${this.face.talk}`; if (key !== this.drawn) { this.drawn = key; drawFace(this.canvas.getContext('2d')!, this.look, this.face); this.tex.needsUpdate = true }
@@ -234,7 +234,7 @@ export class Character {
     const aim = (b: THREE.Object3D, from: THREE.Vector3, now: THREE.Vector3, to: THREE.Vector3) => { const q = new THREE.Quaternion().setFromUnitVectors(now.clone().sub(from).normalize(), to.clone().sub(from).normalize()), w = b.getWorldQuaternion(new THREE.Quaternion()).premultiply(q); b.quaternion.copy(b.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(w)); b.updateMatrixWorld(true) }
     aim(th, H, K, knee); ca.getWorldPosition(K); fo.getWorldPosition(F); aim(ca, K, F, H.addScaledVector(u, d)); fo.quaternion.copy(ca.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(keep))
   }
-  /** How far the hands have come towards their targets, so they travel there instead of jumping. */ private raih = 0; private tuju: [THREE.Vector3, THREE.Vector3] | null = null
+  /** How far the hands have come towards their targets, so they travel there instead of jumping. */ private raih = 0; private tuju: [THREE.Vector3 | null, THREE.Vector3 | null] | null = null
   /** Runtime two-bone IK correction (CCD, two passes, capped) on top of the baked clip. */
   private reach(side: 'L' | 'R', goal: THREE.Vector3) {
     const up = this.bones.get('upperarm' + side)!, lo = this.bones.get('forearm' + side)!, ha = this.bones.get('hand' + side)!, h = new THREE.Vector3(), j = new THREE.Vector3(), keep = ha.getWorldQuaternion(new THREE.Quaternion())

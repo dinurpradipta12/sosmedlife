@@ -1,4 +1,5 @@
 /** Getting there: how to travel, waiting for the Ngojek, the ride itself, and the stars afterwards. Plus sitting down with a client who asked to meet. */
+import { hujan } from '../core/cuaca'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { mesin, play } from '../audio'
 import { C } from '../core/content'
@@ -25,7 +26,7 @@ function Pilih() {
 function Naik() {
   const j = useStore(s => s.jalan)!, g = useStore(s => s.g)!, calm = useStore(s => s.settings.reduceMotion), fade = useStore(s => s.fade), set = useStore(s => s.set), pesan = j.tahap === 'pesan', s = j.sopir, lama = calm ? 3 : j.rupa === 'kaki' ? 4.6 : 5.6
   const [ready, setReady] = useState(false), [dapat, setDapat] = useState(false), [p, setP] = useState(0), t = useRef(0), mark = useRef(0), mulai = useRef(0), usai = useRef(false), siap = useRef(false), kata = useMemo(() => s && s.kata[(g.ngojek?.kali ?? 0) % s.kata.length], []) // eslint-disable-line
-  const naskah = useMemo(() => ({ dari: E.areaOf(j.dari), ke: E.areaOf(j.ke), nama: nama(j.ke), rupa: j.rupa!, look: g.look, sopir: s, prop: j.moda?.startsWith('u:') ? V.jenis(g.garasi!.list.find(u => `u:${u.n}` === j.moda)!.id).prop : undefined, malam: E.hour(g.minutes) >= 18.3 || E.hour(g.minutes) < 5.5, hujan: g.weather === 'rain', calm, lama }), []) // eslint-disable-line
+  const naskah = useMemo(() => ({ dari: E.areaOf(j.dari), ke: E.areaOf(j.ke), nama: nama(j.ke), rupa: j.rupa!, look: hujan(g) && g.gear?.punya.jas && (j.rupa === 'motor' || j.rupa === 'sepeda') ? { ...g.look, topColor: g.gear.punya.jas } : g.look, sopir: s, prop: j.moda?.startsWith('u:') ? V.jenis(g.garasi!.list.find(u => `u:${u.n}` === j.moda)!.id).prop : undefined, malam: E.hour(g.minutes) >= 18.3 || E.hour(g.minutes) < 5.5, hujan: hujan(g), calm, lama }), []) // eslint-disable-line
   const selesai = () => { if (usai.current) return; usai.current = true; if (stage) stage.scene.visible = true; set({ jalan: null, kartu: s ? 'nilai' : null }); play('tutup') }
   useEffect(() => { if (!pesan) return; const a = setTimeout(() => { setDapat(true); play('pick') }, 1100), at = performance.now(), b = setInterval(() => { const w = performance.now() - at; if ((w > 2700 && siap.current) || w > 9000) { clearInterval(b); stage?.naik() } }, 150); return () => { clearTimeout(a); clearInterval(b) } }, [pesan])
   useEffect(() => { if (pesan) return; mulai.current = performance.now(); const i = setInterval(() => { const w = performance.now() - mulai.current, st = useStore.getState(); if (w > 25000 || (!st.fade && w > 900 && ((w > 8000 && t.current === 0) || t.current >= lama))) selesai() }, 120); return () => clearInterval(i) }, [pesan]) // eslint-disable-line

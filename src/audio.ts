@@ -119,7 +119,7 @@ let now: 'marimba' | Song = 'marimba', deck: { s: AudioBufferSourceNode; g: Gain
 export const playing = () => now
 /** What fits right now. */
 function fit(): 'marimba' | Song {
-  const st = useStore.getState(), g = st.g; if (st.screen !== 'game' || !g) return 'kotak'; const h = (g.minutes / 60) % 24, dark = h < 5.5 || h >= 19; if (g.weather === 'rain') return 'hujan'; if (isKafe(g.place)) return 'kopi'; if (dark) return 'malam'; if (g.place === 'taman' || g.place === 'petshop') return 'taman'; if (g.place === 'kota' || g.place === 'mall') return 'semangat'; if (st.panel === 'computer' || h >= 15.5) return 'kopi'; return 'marimba'
+  const st = useStore.getState(), g = st.g; if (st.screen !== 'game' || !g) return 'kotak'; const h = (g.minutes / 60) % 24, dark = h < 5.5 || h >= 19; if (g.weather === 'rain' || g.weather === 'lebat') return 'hujan'; if (isKafe(g.place)) return 'kopi'; if (dark) return 'malam'; if (g.place === 'taman' || g.place === 'petshop') return 'taman'; if (g.place === 'kota' || g.place === 'mall') return 'semangat'; if (st.panel === 'computer' || h >= 15.5) return 'kopi'; return 'marimba'
 }
 const ROLL: ('marimba' | Song)[] = ['marimba', 'kopi', 'taman', 'semangat', 'kotak', 'malam', 'hujan']
 export function tuneIn(force = false) {

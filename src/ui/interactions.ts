@@ -51,6 +51,8 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   dress: s => ({ label: 'Ganti baju', run: () => stage!.useSpot(s, () => { play('lemari'); S().open('wardrobe') }) }),
   read: s => ({ label: 'Baca buku', note: '45 menit, menambah keahlian', run: () => stage!.useSpot(s, () => { play('halaman'); setTimeout(() => play('halaman'), 1300); stage!.emote('listen', 2.4, 'happy', () => S().mut(E.read)) }) }),
   decorate: s => ({ label: 'Atur kamar', run: () => stage!.useSpot(s, () => S().open('decor')) }),
+  gear: s => ({ label: 'Payung dan perlengkapan main', note: 'Payung, skateboard, sepatu roda, helm', run: () => stage!.useSpot(s, () => S().open('gear', 'toko')) }),
+  tantangan: s => ({ label: 'Lihat tantangan hari ini', run: () => stage!.useSpot(s, () => S().open('tantangan')) }),
   warung: s => ({ label: 'Lihat isi toko', run: () => stage!.useSpot(s, () => S().open('warung')) }),
   shift_toko: shift('toko'), shift_kafe: shift('kafe'), shift_antar: shift('antar'),
   map: s => ({ label: 'Lihat peta kota', note: 'Pindah ke kawasan lain', run: () => stage!.useSpot(s, () => S().open('peta')) }),

@@ -1,4 +1,5 @@
 /** A plot of land of one's own behind the alley: put things down, push them about, use them, and grow a garden. */
+import { sudahHujan } from './cuaca'
 import { C, PROPS } from './content'
 import * as E from './engine'
 import { buildGrid, footprint, type Grid, type P2 } from './nav'
@@ -93,7 +94,7 @@ export const bisaGali = (g: E.GameState, x: number, z: number): string | null =>
 /** Plants line up by themselves, so a row is a row. */
 export const baris = (x: number, z: number): P2 => [Math.round(x / 0.5) * 0.5, Math.round(z / 0.5) * 0.5]
 export function tanam(g: E.GameState, id: string, x: number, z: number): boolean { const L = state(g); if (tamu(g) || !(L.bibit[id] > 0) || bisaGali(g, x, z)) return false; g.lahan = { ...L, bibit: { ...L.bibit, [id]: L.bibit[id] - 1 }, kebun: [...L.kebun, { n: g.counter++, j: id, x, z, tahap: 0, siram: 0 }] }; g.needs.energy = Math.max(3, g.needs.energy - 0.6); E.pass(g, 4); g.stats.tanam = (g.stats.tanam ?? 0) + 1; return true }
-export const haus = (g: E.GameState, p: Kebun) => p.tahap < 3 && p.siram < E.day(g.minutes) && g.weather !== 'rain'
+export const haus = (g: E.GameState, p: Kebun) => p.tahap < 3 && p.siram < E.day(g.minutes) && !sudahHujan(g)
 /** Everything within reach gets water at once. */
 export function siram(g: E.GameState, x: number, z: number): number { if (tamu(g)) return 0; const L = state(g), d = E.day(g.minutes); let n = 0; const kebun = L.kebun.map(p => (Math.hypot(p.x - x, p.z - z) < 1.25 && haus(g, p) ? (n++, { ...p, siram: d }) : p)); if (n) { g.lahan = { ...L, kebun }; E.pass(g, 2) } return n }
 export function petik(g: E.GameState, n: number): Jenis | null {
