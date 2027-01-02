@@ -20,6 +20,7 @@ export class Crowd {
   private add(p: Person) { const b: Body = { c: new Character(), x: p.x, z: p.z, r: p.r, p, play: null, path: [], wait: 3 + Math.random() * 8, look: '' }; this.at.set(p.id, b); this.root.add(b.c.group); this.dress(b); return b }
   private dress(b: Body) { b.look = JSON.stringify(b.p.look); void b.c.setLook(b.p.look).catch(() => b.c.setLook(C.looks.player_f as Look).catch(() => {})) }
   private drop(id: string) { const b = this.at.get(id); if (!b) return; b.c.dispose(); b.c.group.removeFromParent(); this.at.delete(id); delete this.heads[id] }
+  /** How high somebody lies at this point: hammocks hang above the ground. */ jaring: (x: number, z: number) => number = () => 0
   emote(id: string, a: string) { const b = this.at.get(id); if (b && !duduk(b.p.a)) b.play = { a, until: performance.now() + 2100 } }
   where(id: string) { const b = this.at.get(id); return b ? { x: b.x, z: b.z } : null }
   who(id: string) { return this.at.get(id)?.p }
@@ -32,7 +33,7 @@ export class Crowd {
     for (const p of real) { const b = this.at.get(p.id) ?? this.add(p); if (b.p !== p) { b.p = p; if (JSON.stringify(p.look) !== b.look) this.dress(b) } this.follow(b, dt) }
     if (hall && real.length < 7) for (const h of HOME) this.wander(this.at.get(h.id) ?? this.add({ id: h.id, name: h.name, look: C.looks[h.look] as Look, x: h.x, z: h.z, r: Math.random() * 6, a: 'idle', npc: true }), dt, grid, me)
     if (hall && (this.talk -= dt) < 0) { this.talk = 11 + Math.random() * 12; if (real.length < 7) { const h = HOME[Math.floor(Math.random() * HOME.length)]; if (!document.hidden) speak(h.id, { t: h.lines[Math.floor(Math.random() * h.lines.length)], at: Date.now() }) } }
-    for (const b of this.at.values()) { b.c.group.position.set(b.x, fy(b.x, b.z) + (RENDAH[b.p.a] ?? 0), b.z); b.c.group.rotation.y = b.r; const n = Math.hypot(me.x - b.x, me.z - b.z) < 2.4; b.c.lookAt = n ? new THREE.Vector3(me.x, 1.2 + fy(me.x, me.z), me.z) : null; b.c.talking = Date.now() - (useRoom.getState().said[b.p.id]?.at ?? 0) < 1400; b.c.update(dt) }
+    for (const b of this.at.values()) { b.c.group.position.set(b.x, fy(b.x, b.z) + (b.p.a === 'rebah' ? this.jaring(b.x, b.z) : RENDAH[b.p.a] ?? 0), b.z); b.c.group.rotation.y = b.r; const n = Math.hypot(me.x - b.x, me.z - b.z) < 2.4; b.c.lookAt = n ? new THREE.Vector3(me.x, 1.2 + fy(me.x, me.z), me.z) : null; b.c.talking = Date.now() - (useRoom.getState().said[b.p.id]?.at ?? 0) < 1400; b.c.lengkung = b.p.a === 'rebah' && this.jaring(b.x, b.z) > 0; b.c.update(dt) }
   }
   /** Walks to where the server last saw them. Far away means we missed something, so step straight there. */
   private follow(b: Body, dt: number) {

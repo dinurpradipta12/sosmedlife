@@ -3,6 +3,7 @@ import { C } from './content'
 import * as E from './engine'
 import * as R from './room'
 import { rule } from './segel'
+import * as Z from './sehat'
 import type { Cond } from './schema'
 export type { Cond }
 const k5 = (n: number) => Math.round(n / 5000) * 5000
@@ -24,5 +25,7 @@ export function move(g: E.GameState, id: string, term = 'minggu'): number | null
   g.kos = { id, room: 'standar', rent: o.pay, every: o.days, from: today, deposit: o.deposit }; const wait = R.arrange(g, false); g.stats.pindah = (g.stats.pindah ?? 0) + 1
   E.pass(g, 150); g.place = 'room'; g.needs.mood = Math.min(100, g.needs.mood + (h.rent > was.rent ? 14 : 2)); g.needs.energy = Math.max(5, g.needs.energy - (10) / E.kuat(g)); E.reward(g, { key: 'pindah', kind: 'badge', icon: 'home', label: 'Pindah selesai', name: h.name, note: wait ? `${wait} barang menunggu di gudang Tata kamar` : 'Semua barang sudah ditata' }); E.message(g, h.mom.name, h.after); E.update(g); return wait
 }
+/** Half an hour in a hammock: real rest, about half as good as a nap in bed. */
+export function rehat(g: E.GameState) { const k = `santai:jaring:${E.day(g.minutes)}`, first = !g.claimed[k]; g.claimed[k] = true; E.pass(g, 30); g.needs.mood = Math.min(100, g.needs.mood + (first ? 10 : 3)); g.needs.energy = Math.max(g.needs.energy, Math.min(Z.maks(g), g.needs.energy + 7)); E.toast(g, first ? 'Badan enteng, energi dan suasana hati naik' : 'Energi naik sedikit', 'good'); E.update(g) }
 /** A quiet moment on the terrace, the balcony or up in the loft. It helps most the first time each day. */
 export function relax(g: E.GameState, where: string) { const k = `santai:${where}:${E.day(g.minutes)}`, first = !g.claimed[k]; g.claimed[k] = true; E.pass(g, 20); g.needs.mood = Math.min(100, g.needs.mood + (first ? 10 : 3)); g.needs.energy = Math.min(100, g.needs.energy + (first ? 4 : 1)); if (first) E.toast(g, where === 'mandi' ? 'Segar! Suasana hati naik' : 'Pikiran lebih enteng, suasana hati naik', 'good'); E.update(g) }

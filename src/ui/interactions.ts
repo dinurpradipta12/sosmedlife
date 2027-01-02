@@ -114,7 +114,10 @@ const ACT: Record<string, (s: Spot, g: E.GameState) => Item | null> = {
   iklan: s => ({ label: 'Lihat dari dekat', run: () => stage!.useSpot(s, () => { play('open'); useSponsor.setState({ open: s.id.slice(6) }) }) }),
   bersama: s => ({ label: 'Ke ruang bersama', note: 'Ketemu penghuni kos lain', run: () => stage!.useSpot(s, () => stage!.leave({ ...s, exit: { to: 'bersama', spot: 'kamarku' } })) }),
   duduk: s => ({ label: 'Duduk', run: () => stage!.useSpot(s, () => {}) }),
-  santai: s => ({ label: s.id === 'balkon' ? 'Nikmati angin sore' : 'Duduk santai', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.6, 'happy', () => S().mut(g => H.relax(g, s.id)))) }),
+  /** In a hammock: lie down, rest as long as you like, get up. */
+  baring: s => { const di = stage!.santai?.spot === s.id, rehat = () => { stage!.tidurAyam(); S().mut(g => H.rehat(g)) }; return { label: di ? 'Istirahat lagi' : 'Rebahan', note: '30 menit, energi dan suasana hati naik', disabled: !di && terpakai(s), run: () => { if (di) { S().set({ menu: null }); rehat() } else stage!.useSpot(s, () => { stage!.rest('rebah', s.lie, s.id); rehat() }) } } },
+  bangun: s => (stage!.santai?.spot === s.id ? { label: 'Bangun', run: () => { S().set({ menu: null }); stage!.cancel() } } : null),
+  santai: s => stage!.santai?.spot === s.id ? null : ({ label: s.id === 'balkon' ? 'Nikmati angin sore' : 'Duduk santai', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => stage!.emote('listen', 2.6, 'happy', () => S().mut(g => H.relax(g, s.id)))) }),
   loteng: s => ({ label: 'Baca di loteng', note: '20 menit, suasana hati naik', run: () => stage!.useSpot(s, () => { S().set({ fade: 'Naik ke loteng' }); setTimeout(() => { S().set({ fade: null }); stage!.loft(() => { play('halaman'); S().mut(g => H.relax(g, 'loteng')) }) }, 500) }) }),
   masak: (_s, g) => { const d = g.claimed[`ruang:masak:${E.day(g.minutes)}`]; return { label: 'Masak besar', note: d ? 'Hari ini sudah masak' : 'Rp25.000, 45 menit, kenyang dan senang', disabled: !!d || g.money < 25000, run: () => ruang(_s, 'masak', 'Memasak sesuatu yang harum') } },
   nonton: s => ({ label: 'Nonton di sofa', note: '45 menit, suasana hati naik', run: () => ruang(s, 'nonton', 'Satu episode lagi') }),

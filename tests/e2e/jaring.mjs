@@ -1,0 +1,13 @@
+/** Hammocks: lie down, rest, rest again, get up. */
+import { open } from './lib.mjs'
+const d = await open({ viewport: { width: 896, height: 414 }, hasTouch: true, serviceWorkers: 'block' }), p = d.page, ok = (n, v) => { console.log(v ? 'ok   ' : 'GAGAL', n); if (!v) process.exitCode = 1 }; await p.waitForSelector('.title.done', { timeout: 90000 })
+await p.addStyleTag({ content: '.rw-scrim{display:none!important}' }); for (const [place, id] of (process.env.DI ?? 'room:balkon,gang:ayunan,bersama:teras,taman:ayunan,pantai:ayunan').split(',').map(x => x.split(':'))) {
+  await p.evaluate(async place => { const g = await window.__jp.fresh(); g.seen.push('intro', 'ending'); g.place = place; g.level = 9; g.minutes = 1440 * 3 + 780; g.needs.energy = 40; g.kos = { ...g.kos, id: 'cempaka' }; window.__jp.store.getState().start(g, 1); window.__jp.store.setState({ reward: null }) }, place)
+  await p.waitForFunction(([place, id]) => { const s = window.__jp.stage(); window.__jp.store.setState({ reward: null }); return s?.ready && !window.__jp.store.getState().fade && s.envId === place && s.env?.spots.some(q => q.id === id) }, [place, id], { timeout: 90000 }); await p.waitForTimeout(1500)
+  await p.evaluate(id => { const s = window.__jp.stage(), q = s.spot(id); s.player.pos.set(q.at[0], s.player.pos.y, q.at[1]); return window.__jp.act(id) }, id); await p.waitForTimeout(400); const pilih = p.locator('.bubble button', { hasText: 'Rebahan' }); if (await pilih.count()) await pilih.click()
+  await p.waitForFunction(() => window.__jp.stage().santai?.spot, null, { timeout: 60000 }); const e1 = await p.evaluate(() => window.__jp.store.getState().g.needs.energy); ok(`${place}: rebahan, energi 40 jadi ${Math.round(e1)}`, e1 > 44)
+  if (process.env.SHOT) { await p.evaluate(() => { const c = window.__jp.stage().cam; c.tDist = c.dist = 5; c.tPitch = c.pitch = 0.4 }); await p.waitForTimeout(1500); await p.screenshot({ path: `${process.env.SHOT}${place}.png` }) }
+  await p.waitForTimeout(3500); await p.evaluate(id => window.__jp.act(id), id); await p.locator('.bubble button', { hasText: 'Istirahat lagi' }).click(); const e2 = await p.evaluate(() => window.__jp.store.getState().g.needs.energy); ok('istirahat lagi', e2 > e1 && await p.evaluate(() => !!window.__jp.stage().santai))
+  await p.evaluate(id => window.__jp.act(id), id); await p.locator('.bubble button', { hasText: 'Bangun' }).click(); await p.waitForTimeout(300); await p.waitForTimeout(200); ok('bangun', await p.evaluate(() => !window.__jp.stage().santai && window.__jp.stage().player.idle === 'idle'))
+}
+ok('tanpa galat', !d.errors.filter(e => !/404/.test(e)).length); console.log(d.errors.filter(e => !/404/.test(e)).slice(0, 3)); await d.close()

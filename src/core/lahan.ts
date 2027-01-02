@@ -9,7 +9,7 @@ export interface Barang { id: string; prop: string; name: string; price: number;
 export const BARANG: Barang[] = [
   { id: 'kursi', prop: 'l_kursi', name: 'Kursi kayu', price: 35000, kel: 'santai', guna: 'duduk', duduk: [0, 0.02], ringan: true }, { id: 'meja', prop: 'l_meja', name: 'Meja papan', price: 60000, kel: 'santai' },
   { id: 'bangku', prop: 'bench_wood', name: 'Bangku taman', price: 75000, kel: 'santai', guna: 'duduk', duduk: [0, 0.02] }, { id: 'sofa', prop: 'l_sofa', name: 'Sofa kayu gelondong', price: 140000, kel: 'santai', guna: 'duduk', duduk: [0, 0.1] },
-  { id: 'hammock', prop: 'hammock', name: 'Tempat tidur gantung', price: 160000, kel: 'santai', guna: 'rebah', duduk: [0, 0, 0.32] }, { id: 'tikar', prop: 'tikar', name: 'Tikar piknik', price: 30000, kel: 'santai', guna: 'rebah', duduk: [0, 0, -0.33] },
+  { id: 'hammock', prop: 'hammock', name: 'Tempat tidur gantung', price: 160000, kel: 'santai', guna: 'rebah', duduk: [0, 0, 0.55] }, { id: 'tikar', prop: 'tikar', name: 'Tikar piknik', price: 30000, kel: 'santai', guna: 'rebah', duduk: [0, 0, -0.33] },
   { id: 'ayunan', prop: 'swing', name: 'Ayunan', price: 180000, kel: 'santai', guna: 'ayun', duduk: [0, 0.07] }, { id: 'tenda', prop: 'tenda', name: 'Tenda kemah', price: 190000, kel: 'hias' },
   { id: 'piano', prop: 'l_piano', name: 'Piano tegak', price: 450000, kel: 'main', guna: 'musik' }, { id: 'gitar', prop: 'l_gitar', name: 'Gitar di tunggul', price: 120000, kel: 'main', guna: 'musik' },
   { id: 'rak', prop: 'l_rak', name: 'Rak buku luar', price: 130000, kel: 'main', guna: 'baca' }, { id: 'unggun', prop: 'api_unggun', name: 'Api unggun', price: 70000, kel: 'main', guna: 'unggun' },
