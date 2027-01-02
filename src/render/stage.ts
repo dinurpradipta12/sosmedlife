@@ -57,7 +57,7 @@ type Step = (dt: number) => boolean
 const NONTON: Record<string, [number, number]> = { pantai: [9, -3.2], bukit: [6, -3.6], taman: [6, 3.2], kota: [5, 4.6], gang: [5, 3] }
 /** Who works behind the counter and who has the other seats. */
 const TAMU: Record<string, string[]> = { kafe_kota: ['Bayu', 'Citra', 'Reza', 'Gita'], kafe_taman: ['Intan', 'Hasan', 'Putri', 'Tante Lis'], kafe_pantai: ['Fajar', 'Dimas', 'Ayu', 'Joni'] }
-interface Actor { /** Seconds of movement not yet drawn. */ utang?: number; /** The seat this one sits on or is walking to. */ aim?: { x: number; z: number } | null; c: Character; pos: THREE.Vector3; rot: number; path: P2[]; speed: number; seated: null | { x: number; z: number; r: number; pull: number }; steps: Step[]; idle: string; place: string | null; spot: string | null; mood: Mood; next: number; /** Seconds held up behind somebody. */ jam?: number }
+interface Actor { /** The seat this one sits on or is walking to. */ aim?: { x: number; z: number } | null; c: Character; pos: THREE.Vector3; rot: number; path: P2[]; speed: number; seated: null | { x: number; z: number; r: number; pull: number }; steps: Step[]; idle: string; place: string | null; spot: string | null; mood: Mood; next: number; /** Seconds held up behind somebody. */ jam?: number }
 const actor = (): Actor => ({ c: new Character(), pos: new V(), rot: 0, path: [], speed: WALK, seated: null, steps: [], idle: 'idle', place: null, spot: null, mood: 'neutral', next: 8 })
 /** Personality shows in how quickly someone moves and what they do when nobody is talking to them. */
 const TEMPO: Record<string, number> = { ceria: 1.2, tenang: 0.85, sibuk: 1.1, malu: 0.8 }, HABIT: Record<string, [string, number][]> = { ceria: [['cheer', 1.9], ['wave', 1.5], ['thumbsUp', 1.9]], tenang: [['listen', 2.4]], sibuk: [['interact', 1.4], ['phone', 3]], malu: [['listen', 2]] }
@@ -385,10 +385,7 @@ export class Stage {
       const sp = a.speed * (off > 1.2 ? 0.25 : 1), k = Math.min(d, sp * dt); if (d > 1e-4) { a.pos.x += (dx / d) * k; a.pos.z += (dz / d) * k } if (d - k < 0.03) { a.path.shift(); if (!a.path.length) { a.c.play(a.idle === 'seatedIdle' || a.idle === 'typing' ? 'idle' : a.idle, 0.18) } }
       if (a.path.length) a.c.play(a.speed > 2 ? 'run' : 'walk', 0.16, a.speed > 2 ? a.speed / 2.15 : a.speed / 1.0)
     }
-    a.c.group.position.copy(a.pos); a.c.group.position.y += a === this.player && this.held3 !== null ? this.held3 : this.fy(a.pos.x, a.pos.z); a.c.group.rotation.y = a.rot; a.c.mood = a.mood; if (a !== this.player) a.c.handTargets = this.diMeja(a); this.teduh(a, dt)
-    // people out of view, or far off, do not need every frame: they catch up with one longer step
-    if (a !== this.player) { const jarak = a.pos.distanceTo(this.player.pos), luar = !this.terlihat(a.pos); a.utang = (a.utang ?? 0) + dt; if (a.utang < (luar ? 0.3 : this.hemat > 0 && jarak > 4 ? 0.05 : jarak > 7 ? 0.03 : 0)) return; dt = Math.min(a.utang, 0.35); a.utang = 0 }
-    a.c.update(dt)
+    a.c.group.position.copy(a.pos); a.c.group.position.y += a === this.player && this.held3 !== null ? this.held3 : this.fy(a.pos.x, a.pos.z); a.c.group.rotation.y = a.rot; a.c.mood = a.mood; if (a !== this.player) a.c.handTargets = this.diMeja(a); this.teduh(a, dt); a.c.update(dt)
   }
   /** Rain outside: umbrellas go up, for the player who owns one and for the neighbours. */
   private teduh(a: Actor, dt: number) { const g = this.g, me = a === this.player, on = !this.env.indoor && Cu.hujan(g) && !a.seated && !(me && (this.santai || this.hp || this.lahan.peg || !Cu.berpayung(g))) && /^(idle|walk|run|phone|talk|listen|wave|turn|exhausted)$/.test(a.c.current); this.payung.pakai(a.c, on, me ? g.gear?.punya.payung ?? '' : (this.nomor.get(a) ?? (this.nomor.set(a, this.nomor.size + 1), this.nomor.size)), dt) }
@@ -399,15 +396,9 @@ export class Stage {
     const n = st.talk?.npc ? this.npcs.get(st.talk.npc) : null; if (n && n.place === this.envId) t.set((p.x + n.pos.x) / 2, 0.55 + fl, (p.z + n.pos.z) / 2); out.lerp(t, k)
   }
   /** The least a frame needs when something in `update` went wrong: people stand where they are, in the light, in view. */
-  /** 0 full, 1 shadows refreshed less often, 2 no shadows and fewer passers-by. */ hemat = 0
-  /** Plain round shadows under everyone's feet, for when the real ones are off. */
-  private tapak = (() => { const m = new THREE.InstancedMesh(new THREE.CircleGeometry(0.3, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#3d2c20', transparent: true, opacity: 0.3, depthWrite: false }), 40); m.frustumCulled = false; m.visible = false; m.count = 0; return m })()
-  private jejak() { const on = this.hemat > 1; this.tapak.visible = on; if (!on) return; if (!this.tapak.parent) this.scene.add(this.tapak); const m = new THREE.Matrix4(); let n = 0; const satu = (x: number, y: number, z: number) => { if (n < 40) this.tapak.setMatrixAt(n++, m.makeTranslation(x, y + 0.035, z)) }; for (const a of [this.player, ...this.npcs.values(), ...this.guests]) if (a.c.group.visible && (a === this.player || a.place === this.envId || this.guests.includes(a))) satu(a.pos.x, this.fy(a.pos.x, a.pos.z), a.pos.z); for (const b of this.crowd.bodies()) if (b.c.group.visible) satu(b.x, this.fy(b.x, b.z), b.z); this.tapak.count = n; this.tapak.instanceMatrix.needsUpdate = true }
-  private bidang = new THREE.Frustum(); private bola = new THREE.Sphere(new V(), 1.5)
-  private terlihat(p: THREE.Vector3) { this.bola.center.set(p.x, p.y + 0.9, p.z); return this.bidang.intersectsSphere(this.bola) }
   darurat(dt: number, camera: THREE.PerspectiveCamera) { if (!this.ready || !this.world || !this.g) return; try { for (const a of [this.player, ...this.npcs.values()]) { a.c.group.position.set(a.pos.x, this.fy(a.pos.x, a.pos.z), a.pos.z); a.c.update(dt) } this.light(this.g); this.camera(dt, camera) } catch { /* the next frame tries again */ } }
   update(dt: number, camera: THREE.PerspectiveCamera) {
-    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; this.low = this.hemat > 1; this.bidang.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); this.world.live?.(dt); this.shoppers(dt); this.sellers(dt); this.tim.update(dt); const p = this.player; if (p.aim && !p.steps.length && !p.seated) p.aim = null
+    if (!this.ready || !this.world) return; const st = useStore.getState(), g = st.g; if (!g) return; this.t += dt; this.world.live?.(dt); this.shoppers(dt); this.sellers(dt); this.tim.update(dt); const p = this.player; if (p.aim && !p.steps.length && !p.seated) p.aim = null
     // keyboard: camera-relative
     const kx = this.pad.x + (this.keys.has('d') || this.keys.has('arrowright') ? 1 : 0) - (this.keys.has('a') || this.keys.has('arrowleft') ? 1 : 0), kz = this.pad.z + (this.keys.has('s') || this.keys.has('arrowdown') ? 1 : 0) - (this.keys.has('w') || this.keys.has('arrowup') ? 1 : 0)
     const meluncur = this.roda.update(dt, kx, kz, busy(st)); if (meluncur) this.stepT = 0; else if ((kx || kz) && (!busy(st) || (this.film && st.panel === 'sinema')) && !this.lifting) {
@@ -437,7 +428,7 @@ export class Stage {
     this.world.cat?.update(dt, 0); if (this.world.fruit) this.world.fruit.visible = E.mangoReady(g)
     this.markers(g); this.light(g); this.sky3(dt); const rm = this.ring.material as THREE.MeshBasicMaterial; if (rm.opacity > 0) { rm.opacity = Math.max(0, rm.opacity - dt * 2); this.ring.scale.addScalar(dt * 1.4) }
     const deras = g.weather === 'lebat'; this.rain.geometry.setDrawRange(0, deras ? 3600 : 1100); (this.rain.material as THREE.LineBasicMaterial).opacity = deras ? 0.8 : 0.6; this.rain.visible = Cu.hujan(g) && !this.env.indoor; if (this.rain.visible) { const a = this.rain.geometry.getAttribute('position') as THREE.BufferAttribute; const n = deras ? 3600 : 1100, v = dt * (deras ? 14 : 9), pj = deras ? 0.52 : 0.34; for (let i = 0; i < n; i += 2) { let y = a.getY(i) - v; if (y < 0.3) y += 8; a.setY(i, y); a.setY(i + 1, y - pj) } a.needsUpdate = true; this.rain.position.set(p.pos.x, 0, p.pos.z) }
-    this.tv.update(dt); this.camera(dt, camera); this.clearView(camera); this.jejak()
+    this.tv.update(dt); this.camera(dt, camera); this.clearView(camera)
   }
   // ------------------------------------------------------------ looking up at the sky
   /** The player is watching the fireworks: the camera drops behind them and tilts up, and the clock stands still. */

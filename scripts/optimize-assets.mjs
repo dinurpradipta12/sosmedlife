@@ -1,4 +1,4 @@
-// assets-src/glb/*.glb -> assets-src/penuh/*.glb (then run scripts/kemas.mjs) : dedupe, resample clips, quantize; validate; write docs/asset-manifest.json
+// assets-src/glb/*.glb -> public/models/*.glb : dedupe, resample clips, quantize; validate; write docs/asset-manifest.json
 import { NodeIO, PropertyType } from '@gltf-transform/core'
 import { KHRONOS_EXTENSIONS } from '@gltf-transform/extensions'
 import { dedup, prune, quantize, resample } from '@gltf-transform/functions'
@@ -6,7 +6,7 @@ import validator from 'gltf-validator'
 import fs from 'node:fs'
 import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..'), io = new NodeIO().registerExtensions(KHRONOS_EXTENSIONS)
-fs.mkdirSync(root + '/assets-src/penuh', { recursive: true })
+fs.mkdirSync(root + '/public/models', { recursive: true })
 const manifest = { generated: 'npm run assets:optimize', license: 'Original work made for Sosmed Life!. No third-party 3D assets.', files: [] }
 let failed = 0
 for (const f of fs.readdirSync(root + '/assets-src/glb').filter(f => f.endsWith('.glb')).sort()) {
@@ -19,7 +19,7 @@ for (const f of fs.readdirSync(root + '/assets-src/glb').filter(f => f.endsWith(
   }
   await doc.transform(dedup({ propertyTypes: [PropertyType.ACCESSOR] }), ...(isAnim ? [resample({ tolerance: 6e-4 })] : []),
     prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizeTexcoord: 12, quantizeWeight: 8, quantizationVolume: f.startsWith('char') ? 'scene' : 'mesh' }))
-  const bin = await io.writeBinary(doc), out = `${root}/assets-src/penuh/${f}`; fs.writeFileSync(out, bin)
+  const bin = await io.writeBinary(doc), out = `${root}/public/models/${f}`; fs.writeFileSync(out, bin)
   const rep = await validator.validateBytes(new Uint8Array(bin), { maxIssues: 20 }); failed += rep.issues.numErrors
   if (rep.issues.numErrors) console.log(f, rep.issues.messages.slice(0, 5))
   const meshes = doc.getRoot().listNodes().filter(n => n.getMesh()).map(n => ({ name: n.getName(), triangles: n.getMesh().listPrimitives().reduce((s, p) => s + p.getIndices().getCount() / 3, 0), skinned: !!n.getSkin(), morphTargets: n.getMesh().listPrimitives()[0].listTargets().length }))

@@ -1,4 +1,4 @@
-// Fewer triangles for the big outdoor models: assets-src/glb/town.glb -> assets-src/penuh/town.glb, then run scripts/kemas.mjs. Shapes, colours and sizes stay, tiny facets go.
+// Fewer triangles for the big outdoor models: assets-src/glb/town.glb -> public/models/town.glb. Shapes, colours and sizes stay, tiny facets go.
 import { NodeIO, PropertyType } from '@gltf-transform/core'
 import { KHRONOS_EXTENSIONS } from '@gltf-transform/extensions'
 import { dedup, prune, quantize, weld } from '@gltf-transform/functions'
@@ -17,4 +17,4 @@ for (const n of doc.getRoot().listNodes()) { const m = n.getMesh(); if (!m) cont
     a1 += out.length / 3; p.getIndices().setArray(out); console.log(n.getName(), T, '->', out.length / 3, (err * size).toFixed(4))
   } }
 await doc.transform(weld({ overwrite: true }), prune({ keepLeaves: true, keepAttributes: true }), dedup({ propertyTypes: [PropertyType.ACCESSOR] }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeColor: 8, quantizationVolume: 'mesh' }))
-const out = process.env.OUT ?? `${root}/assets-src/penuh/town.glb`, bin = await io.writeBinary(doc); fs.writeFileSync(out, bin); console.log('segitiga', a0, '->', a1, 'ukuran', bin.length / 1024 | 0, 'KB')
+const out = process.env.OUT ?? `${root}/public/models/town.glb`, bin = await io.writeBinary(doc); fs.writeFileSync(out, bin); console.log('segitiga', a0, '->', a1, 'ukuran', bin.length / 1024 | 0, 'KB')
