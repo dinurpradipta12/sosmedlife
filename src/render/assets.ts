@@ -18,6 +18,8 @@ export async function loadJson<T>(name: string): Promise<T> { const r = await fe
 export function toFloat(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, size = a.itemSize) { const out = new Float32Array(a.count * size); for (let i = 0; i < a.count; i++) for (let k = 0; k < size; k++) out[i * size + k] = k < a.itemSize ? a.getComponent(i, k) : 1; return new THREE.BufferAttribute(out, size) }
 /** One shared matte material for the whole world: everything static merges into a handful of draw calls. */
 export const matte = new THREE.MeshLambertMaterial({ vertexColors: true })
+/** What stands outside an indoor place. It keeps its own material, so the garden can be dark while the room is lit. */
+export const luar = new THREE.MeshLambertMaterial({ vertexColors: true }), halaman = new Set<THREE.MeshLambertMaterial>([luar])
 let propsP: Promise<Map<string, THREE.BufferGeometry>> | null = null
 export function props() {
   return (propsP ??= Promise.all([load('props'), load('town')]).then(files => {

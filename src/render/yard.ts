@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { matte } from './assets'
+import { halaman, luar } from './assets'
 import { box, canvas, need } from './world'
 import type { KosPlan } from '../core/schema'
 export interface Yard { parts: { side: string; obj: THREE.Object3D }[] }
@@ -48,17 +48,17 @@ async function make(id: string, [W, D]: readonly number[], plan?: KosPlan, house
     rect(x0 + 0.3, z0 - 1.4, 1.7, 4.8, '#e9cfa2', 0.3); const tx = -x0 - (next ? 4 : 0.7), tw = 2 * x0 + (next ? 5.6 : 2.4); rect(tx - 0.1, -z0 - 0.6, tw + 0.2, 2 * z0 + 1.5, '#b98a62', 0.25); rect(tx, -z0 - 0.5, tw, 2 * z0 + 1.3, '#e8d3b6', 0.2)
     c.strokeStyle = 'rgba(150,110,80,.28)'; c.lineWidth = 1.5; for (let x = tx; x < tx + tw; x += 0.5) { c.beginPath(); c.moveTo(X(x), X(-z0 - 0.5)); c.lineTo(X(x), X(z0 + 0.8)); c.stroke() } for (let z = -z0 - 0.5; z < z0 + 0.8; z += 0.5) { c.beginPath(); c.moveTo(X(tx), X(z)); c.lineTo(X(tx + tw), X(z)); c.stroke() }
   })
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex })); ground.position.y = -0.1 - up; ground.receiveShadow = true; parts.push({ side: '', obj: ground })
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex })); ground.position.y = -0.1 - up; ground.receiveShadow = true; parts.push({ side: '', obj: ground }); halaman.add(ground.material)
   if (next) {
     // the room next door, cut open like a doll's house, with the big speaker everybody in the lane knows
     const cx = -4.5 - gx, w = 3.56, wall = '#e6cfd6', low = '#c79fae', t = 0.12
     B.low.push(box(cx, -0.06, 0, w, 0.1, D, '#cf9f74')); for (let i = 1; i < 8; i++) B.low.push(box(cx, -0.008, -D / 2 + (i * D) / 8, w, 0.006, 0.025, '#b88560'))
-    B.n.push(box(cx, 1.175, -D / 2 - t / 2, w + t, 2.35, t, wall), box(cx, 0.36, -D / 2 + 0.01, w, 0.72, t, low), box(cx, 2.37, -D / 2 - t / 2, w + t, 0.05, t + 0.04, '#fff6e2')); B.w.push(box(cx - w / 2 - t / 2, 0.5, 0, t, 1, D, wall), box(cx - w / 2 - t / 2, 1.02, 0, t + 0.04, 0.05, D, '#fff6e2')); B.s.push(box(cx, 0.5, D / 2 + t / 2, w + t, 1, t, wall), box(cx, 1.02, D / 2 + t / 2, w + t, 0.05, t + 0.04, '#fff6e2'))
+    B.n.push(box(cx - t / 4, 1.175, -D / 2 - t / 2, w + t / 2, 2.35, t, wall), box(cx, 0.36, -D / 2 + 0.01, w, 0.72, t, low), box(cx - t / 4, 2.37, -D / 2 - t / 2, w + t / 2, 0.05, t + 0.04, '#fff6e2')); B.w.push(box(cx - w / 2 - t / 2, 0.5, 0, t, 1, D, wall), box(cx - w / 2 - t / 2, 1.02, 0, t + 0.04, 0.05, D, '#fff6e2')); B.s.push(box(cx, 0.5, D / 2 + t / 2, w + t, 1, t, wall), box(cx, 1.02, D / 2 + t / 2, w + t, 0.05, t + 0.04, '#fff6e2'))
     for (const dz of [0.95, 1.65]) B.low.push(box(-6 - gx, 0.46, dz, 0.42, 0.92, 0.5, '#3d3540'), box(-5.785 - gx, 0.62, dz, 0.02, 0.32, 0.32, '#8d8494'), box(-5.775 - gx, 0.62, dz, 0.02, 0.14, 0.14, '#f0c35a'), box(-5.785 - gx, 0.24, dz, 0.02, 0.24, 0.24, '#8d8494')); B.low.push(box(-6 - gx, 0.96, 1.3, 0.36, 0.1, 1.3, '#a8683a'), box(-5.98 - gx, 1.06, 1.3, 0.24, 0.12, 0.42, '#c4574a'))
     // laundry day, and sandals by the door
     for (const x of [-3.4, -0.9]) B.low.push(box(x, 0.65, 4 + gz, 0.06, 1.5, 0.06, '#8a5a3c')); B.low.push(box(-2.15, 1.36, 4 + gz, 2.5, 0.015, 0.015, '#fff6e2')); ['#e8a3a3', '#6fa3ad', '#f0c35a', '#fbefd9'].forEach((c, i) => B.low.push(box(-3 + i * 0.56, 1.1, 4 + gz, 0.4, 0.5, 0.03, c), box(-3 + i * 0.56, 1.28, 4 + gz, 0.58, 0.14, 0.03, c)))
     for (const [x, z, c] of [[2.95, 1.2, '#4a6078'], [2.95, 1.36, '#4a6078'], [3.2, 1.75, '#c4574a'], [3.2, 1.9, '#c4574a']] as const) B.low.push(box(x + gx, -0.06, z, 0.26, 0.05, 0.1, c))
   }
-  for (const [k, gs] of Object.entries(B)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const m = new THREE.Mesh(mergeGeometries(gs)!, matte); gs.forEach(g => g.dispose()); m.receiveShadow = true; m.castShadow = k === 'low'; parts.push({ side: k === 'low' ? '' : k, obj: m }) }
+  for (const [k, gs] of Object.entries(B)) { if (!gs.length) continue; for (const g of gs) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]); const m = new THREE.Mesh(mergeGeometries(gs)!, luar); gs.forEach(g => g.dispose()); m.receiveShadow = true; m.castShadow = k === 'low'; parts.push({ side: k === 'low' ? '' : k, obj: m }) }
   return { parts }
 }
