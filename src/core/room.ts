@@ -5,7 +5,7 @@ import * as E from './engine'
 import * as U from './rumah'
 import { buildGrid, findPath, footprint, isFree, nearestFree, type Grid, type P2 } from './nav'
 import { hias } from './tema'
-import { ATAS, CELAH, MEJA } from './perabot'
+import { ATAS, CELAH, MEJA, MUKA } from './perabot'
 import * as Lhn from './lahan'
 import type { Environment, KosPlan, Spot } from './schema'
 export type Side = 'n' | 'e' | 's' | 'w'
@@ -75,10 +75,12 @@ export const placed = (g: E.GameState, key: string) => key in g.room.at
 
 /** Leafy and curved things may brush past each other, boxes may not. */
 const soft = (prop: string) => (/plant|monstera|hydrangea|sunflower|tulips|lamp|fan|ringlight|camera/.test(prop) ? 0.62 : 0.97)
+/** The top of a table, without the chairs around it. */
+const mukaMeja = (g: E.GameState, k: string, q: Piece): Box => { const m = MUKA[itemOf(k)]; if (!m) return boxAt(propOf(g, k), q); const a = rad(q.r), c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), w = m[0] * c + m[1] * s, d = m[0] * s + m[1] * c; return [q.x - w, q.z - d, q.x + w, q.z + d] }
 /** The table this small thing stands on, if its whole foot is on the top. */
-export function alas(g: E.GameState, key: string, p: Piece): string | null { if (FIXED[key] || isRole(key) || !ATAS.has(itemOf(key))) return null; const b = boxAt(propOf(g, key), p, 0.9); for (const [k, q] of Object.entries(g.room.at)) { if (k === key || FIXED[k] || isRole(k) || !MEJA.has(itemOf(k))) continue; const t = boxAt(propOf(g, k), q), m = 0.07; if (b[0] > t[0] - m && b[2] < t[2] + m && b[1] > t[1] - m && b[3] < t[3] + m) return k } return null }
+export function alas(g: E.GameState, key: string, p: Piece): string | null { if (FIXED[key] || isRole(key) || !ATAS.has(itemOf(key))) return null; const b = boxAt(propOf(g, key), p, 0.9); for (const [k, q] of Object.entries(g.room.at)) { if (k === key || FIXED[k] || isRole(k) || !MEJA.has(itemOf(k))) continue; const t = mukaMeja(g, k, q), m = 0.07; if (b[0] > t[0] - m && b[2] < t[2] + m && b[1] > t[1] - m && b[3] < t[3] + m) return k } return null }
 /** How high it stands: on the floor, or on a table. */
-export const dasar = (g: E.GameState, key: string, p: Piece) => { const k = alas(g, key, p); return k ? PROPS[propOf(g, k)][4] : 0 }
+export const dasar = (g: E.GameState, key: string, p: Piece) => { const k = alas(g, key, p); return k ? MUKA[itemOf(k)]?.[2] ?? PROPS[propOf(g, k)][4] : 0 }
 /** Everything standing on this table. It comes along when the table moves. */
 export const muatan = (g: E.GameState, key: string) => FIXED[key] || isRole(key) || !MEJA.has(itemOf(key)) ? [] : Object.entries(g.room.at).filter(([k, p]) => alas(g, k, p) === key).map(([k]) => k)
 /** The solid parts of dividers you can walk through. */

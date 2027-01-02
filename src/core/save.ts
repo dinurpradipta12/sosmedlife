@@ -32,6 +32,8 @@ export function migrate(raw: unknown): GameState {
   // rooms used to look the same in every house: fit the furniture into the real one once
   if (s.kos.id === 'rumah' && !s.rumah?.jadi) s.kos = { id: 'melati', room: 'standar', rent: C.kos.houses[0].rent, every: 7, from: Math.floor(s.minutes / 1440) + 1 }
   if (s.room.plan !== s.kos.id) R.arrange(s)
+  // the dining table came without chairs until 2 January 2027: where they do not fit, move it, or put it in storage
+  if (!s.flags.meja_kursi && s.room.at.meja_makan) { s.flags.meja_kursi = 1; const t = s.room.at.meja_makan; if (R.problem(s, 'meja_makan', t)) { delete s.room.at.meja_makan; const q = R.room4(s, 'meja_makan', [t.x, t.z]); if (q) s.room.at.meja_makan = q } }
   s.tasks = s.tasks.filter((t: any) => tasks.has(t.def)); s.portfolio = s.portfolio.filter((p: any) => tasks.has(p.task)); s.posts = s.posts.filter((p: any) => tasks.has(p.task))
   for (const n of C.npcs) s.npcs[n.id] ??= { rel: n.startRel, trust: 20, met: false, lastChat: -1440, heard: [] }
   for (const k of C.skills.skills) s.skills[k.id] ??= 0

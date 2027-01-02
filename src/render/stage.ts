@@ -24,7 +24,7 @@ import { spread, withPeople, type Body } from '../core/jarak'
 import type { Environment, Look, Spot } from '../core/schema'
 import { hashRoll } from '../core/rng'
 import { mainkan, play, SONGS, step as footstep } from '../audio'
-import { GUNA, type Guna } from '../core/perabot'
+import { GUNA, KURSI_MAKAN, type Guna } from '../core/perabot'
 import * as Tele from '../core/tv'
 import { useTv } from '../tv'
 import { busy, useStore } from '../store'
@@ -141,16 +141,19 @@ export class Stage {
   private face(a: Actor, to: number): Step { return dt => { const d = wrap(to - a.rot); if (Math.abs(d) < 0.06) { a.rot = to; if (a.c.current === 'turn') a.c.play('idle'); return true } if (Math.abs(d) > 0.7) a.c.play('turn', 0.12); a.rot += Math.sign(d) * Math.min(Math.abs(d), dt * 7); return false } }
   private wait(s: number): Step { let t = 0; return dt => (t += dt) >= s }
   private slide(a: Actor, x: number, z: number, sp = 1): Step { return dt => { const dx = x - a.pos.x, dz = z - a.pos.z, d = Math.hypot(dx, dz); if (a !== this.player && !a.aim && !a.seated && d < 0.9 && (a.jam ?? 0) > 0.3) { a.c.play('idle'); return true } if (d < 0.015) { a.pos.x = x; a.pos.z = z; return true } const to = Math.atan2(dx, dz); a.rot += wrap(to - a.rot) * Math.min(1, dt * 12); a.c.play('walk'); const k = Math.min(d, dt * sp); a.pos.x += (dx / d) * k; a.pos.z += (dz / d) * k; return false } }
+  /** Seats tucked under a dining table, and where to step out of them. */ private rapat: { x: number; z: number; keluar: P2 } | null = null
   /** Walk to the stand point, turn, sit with feet planted, then slide the chair in if it rolls. */
   private sitSteps(a: Actor, s: { x: number; z: number; r: number; pull: number }, instant = false): Step[] {
     const r = rad(s.r), fx = Math.sin(r), fz = Math.cos(r), px = s.x - fx * s.pull, pz = s.z - fz * s.pull; let t = 0
     const seat: Step = () => { a.pos.set(px, 0, pz); a.rot = r; a.seated = s; a.c.play('sitDown', 0); return true }
     if (instant) return [() => { a.pos.set(s.x, 0, s.z); a.rot = r; a.seated = s; a.c.play('seatedIdle', 0); a.idle = 'seatedIdle'; return true }]
+    if (a === this.player && this.rapat && this.rapat.x === s.x && this.rapat.z === s.z) return [this.face(a, r), this.slide(a, s.x, s.z, 1), this.face(a, r), () => { a.pos.set(s.x, 0, s.z); a.rot = r; a.seated = s; a.idle = 'seatedIdle'; a.c.play('seatedIdle', 0.3); return true }, this.wait(0.35)]
     return [dt => { if (!s.pull) return true; this.chairPull = Math.min(1, this.chairPull + dt * 3); return this.chairPull >= 1 }, this.slide(a, px + fx * STAND, pz + fz * STAND, 0.9), dt => this.face(a, r)(dt), dt => { a.c.play('idle', 0.1); return (t += dt) > 0.12 }, seat, this.wait(1.1), () => { a.c.play('seatedIdle', 0.2); a.idle = 'seatedIdle'; return true },
       dt => { if (!s.pull) return true; this.chairPull = Math.max(0, this.chairPull - dt * 2.2); const k = this.chairPull; a.pos.set(s.x - fx * s.pull * k, 0, s.z - fz * s.pull * k); return k <= 0 }]
   }
   private standSteps(a: Actor): Step[] {
     const s = a.seated!, r = rad(s.r), fx = Math.sin(r), fz = Math.cos(r)
+    if (a === this.player && this.rapat && this.rapat.x === s.x && this.rapat.z === s.z) { const [x, z] = this.rapat.keluar; return [() => { a.c.handTargets = null; a.seated = null; a.idle = 'idle'; a.c.play('idle', 0.25); return true }, this.slide(a, x, z, 1.2)] }
     return [dt => { if (!s.pull) return true; a.c.play('seatedIdle'); this.chairPull = Math.min(1, this.chairPull + dt * 2.6); a.pos.set(s.x - fx * s.pull * this.chairPull, 0, s.z - fz * s.pull * this.chairPull); return this.chairPull >= 1 }, () => { a.c.handTargets = null; a.c.play('standUp', 0.05); return true }, this.wait(0.92), () => { a.pos.x += fx * STAND; a.pos.z += fz * STAND; a.seated = null; a.idle = 'idle'; a.c.play('idle', 0); return true },
       ...(s.pull ? [this.slide(a, s.x - fx * s.pull * 0.6 + Math.cos(r) * -0.52, s.z - fz * s.pull * 0.6 + Math.sin(r) * 0.52, 1.1), () => { this.chairPull = 0; const f = nearestFree(this.grid, a.pos.x, a.pos.z); a.pos.set(f[0], 0, f[1]); return true }] : [() => { const f = nearestFree(this.grid, a.pos.x, a.pos.z); if (Math.hypot(f[0] - a.pos.x, f[1] - a.pos.z) > 0.6) return true; a.pos.set(f[0], 0, f[1]); return true }])]
   }
@@ -187,7 +190,20 @@ export class Stage {
   private kamLama: [number, number, number] | null = null; private sandaran = false
   /** Up again, on the nearest free bit of ground. */
   bangun() { const s = this.santai, p = this.player; if (!s) return; this.santai = null; this.kursi(null); p.c.selonjor = false; p.c.sandar = 0; p.c.lengkung = false; const f = nearestFree(this.grid, ...s.at); p.pos.set(f[0], 0, f[1]); p.idle = 'idle'; p.mood = 'neutral'; p.c.play('idle', 0.2) }
-  eatAt(done: () => void) { const go = () => { const p = this.player; void props().then(P => { this.bowl = new THREE.Mesh(P.get('bowl')!, (this.world!.group.children.find(o => o === this.world!.chair) as THREE.Mesh)?.material ?? new THREE.MeshLambertMaterial({ vertexColors: true })); const d = this.g.room.at.desk, a = rad(d.r); this.bowl.position.set(d.x + Math.sin(a) * 0.25, 0.565, d.z + Math.cos(a) * 0.25); this.scene.add(this.bowl) }); this.emote('eat', 4.8, 'happy', () => { this.bowl?.removeFromParent(); this.bowl = null; done() }); void p }; this.useSpot(this.spot('desk'), go) }
+  /** Meals go to the dining table when there is one in the room that can be reached, otherwise to the desk. */
+  eatAt(done: () => void) {
+    const makan = (x: number, z: number) => { void props().then(P => { this.bowl?.removeFromParent(); this.bowl = new THREE.Mesh(P.get('bowl')!, (this.world!.group.children.find(o => o === this.world!.chair) as THREE.Mesh)?.material ?? new THREE.MeshLambertMaterial({ vertexColors: true })); this.bowl.position.set(x, 0.565, z); this.scene.add(this.bowl) }); this.emote('eat', 4.8, 'happy', () => { this.bowl?.removeFromParent(); this.bowl = null; done() }) }
+    if (this.keMejaMakan(s => makan(s.x + Math.sin(rad(s.r)) * 0.23, s.z + Math.cos(rad(s.r)) * 0.23))) return
+    this.useSpot(this.spot('desk'), () => { const d = this.g.room.at.desk, a = rad(d.r); makan(d.x + Math.sin(a) * 0.25, d.z + Math.cos(a) * 0.25) })
+  }
+  /** Sit down at the dining table, on the chair that is closest to walk to. False when there is no such table. */
+  private keMejaMakan(lalu: (s: { x: number; z: number; r: number; pull: number }) => void): boolean {
+    const t = this.envId === 'room' ? this.g.room.at.meja_makan : undefined, p = this.player; if (!t) return false; const a = rad(t.r), ke = (x: number, z: number): P2 => [t.x + x * Math.cos(a) + z * Math.sin(a), t.z - x * Math.sin(a) + z * Math.cos(a)]
+    if (p.seated && this.rapat && Math.hypot(p.seated.x - t.x, p.seated.z - t.z) < 0.6) { lalu(p.seated); return true }
+    let b: { d: number; at: P2; s: number } | null = null; for (const s of [-1, 1]) for (const [x, z] of [[0, 0.92], [0.5, 0.86], [-0.5, 0.86], [0.85, 0.5], [-0.85, 0.5]]) { const q = ke(x, s * z), at = nearestFree(this.grid, ...q); if (Math.hypot(at[0] - q[0], at[1] - q[1]) > 0.3) continue; const w = this.route(p, at), e = w[w.length - 1] ?? [p.pos.x, p.pos.z], sisa = Math.hypot(e[0] - at[0], e[1] - at[1]); if (sisa > 0.3) continue; let d = Math.abs(x) * 0.1, l: P2 = [p.pos.x, p.pos.z]; for (const q of w) { d += Math.hypot(q[0] - l[0], q[1] - l[1]); l = q } if (!b || d < b.d) b = { d, at, s } }
+    if (!b) return false; const [x, z] = ke(0, b.s * KURSI_MAKAN), seat = { x, z, r: t.r + (b.s > 0 ? 180 : 0), pull: 0 }, at = b.at
+    this.rapat = { x, z, keluar: at }; this.useSpot({ id: 'prb_meja_makan', label: 'Meja makan', hit: [x, 0.5, z, 1, 1, 1], at, face: seat.r, seat, actions: [] } as Spot, () => lalu(seat)); return true
+  }
   lie(done: () => void) { const p = this.player, l = this.spot('bed').lie!; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.idle = 'sleep'; p.c.play('sleep', 0); p.mood = 'closed'; return true }, this.wait(1), () => { done(); return true }) }
   /** On the bed, phone held up over the face. */
   lounge() { const p = this.player, l = this.spot('bed').lie!; p.path = []; p.steps.push(() => { p.pos.set(l.x, l.y, l.z); p.rot = rad(l.r); p.idle = 'scroll'; p.c.play('scroll', 0); p.mood = 'neutral'; void p.c.equip('phoneLie'); return true }) }
@@ -487,7 +503,7 @@ export class Stage {
   /** Whatever stands in the room and can be used, near enough to reach. */
   alat(): { key: string; id: string; guna: Guna }[] {
     if (this.envId !== 'room' || !this.ready || this.builder.on || this.lahan.peg || this.santai) return []; const g = this.g, p = this.player.pos, l: { j: number; key: string; id: string; guna: Guna }[] = []
-    for (const [key, t] of Object.entries(g.room.at)) { const id = R.FIXED[key] ? '' : R.itemOf(key), k = GUNA[id]; if (!k) continue; const j = Math.hypot(t.x - p.x, t.z - p.z) - (k.guna === 'tv' ? 0.75 : k.guna === 'duduk' ? 0 : 0.25); if (this.player.seated ? k.guna !== 'tv' || j > 3.6 : j > 0.85) continue; l.push({ j, key, id, guna: k.guna }) } l.sort((a, b) => a.j - b.j); return l.filter((o, i) => l.findIndex(q => q.guna === o.guna) === i).slice(0, 2).map(({ key, id, guna }) => ({ key, id, guna }))
+    for (const [key, t] of Object.entries(g.room.at)) { const id = R.FIXED[key] ? '' : R.itemOf(key), k = GUNA[id]; if (!k) continue; const j = Math.hypot(t.x - p.x, t.z - p.z) - (k.guna === 'tv' ? 0.75 : k.guna === 'duduk' ? 0 : 0.25); if (this.player.seated ? (k.guna !== 'tv' || j > 3.6) && (k.guna !== 'makan' || j > 0.45) : j > (k.guna === 'makan' ? 0.95 : 0.85)) continue; l.push({ j, key, id, guna: k.guna }) } l.sort((a, b) => a.j - b.j); return l.filter((o, i) => l.findIndex(q => q.guna === o.guna) === i).slice(0, 2).map(({ key, id, guna }) => ({ key, id, guna }))
   }
   private dudukDi(key: string, beres: () => void) { const g = this.g, t = g.room.at[key], [sx, sz] = GUNA[R.itemOf(key)].duduk!, a = rad(t.r), ke = (x: number, z: number): P2 => [t.x + x * Math.cos(a) + z * Math.sin(a), t.z - x * Math.sin(a) + z * Math.cos(a)], [x, z] = ke(sx, sz); this.useSpot({ id: 'prb_' + key, label: R.nameOf(g, key), hit: [x, 0.5, z, 1, 1, 1], at: nearestFree(this.grid, ...ke(sx, sz + 0.66)), face: t.r, seat: { x, z, r: t.r, pull: 0 }, actions: [] } as Spot, beres) }
   /** Take a seat that looks at the set, or stand in front of it when there is none. */
@@ -498,7 +514,7 @@ export class Stage {
   }
   pakaiAlat(o: { key: string; id: string; guna: Guna }) {
     const st = useStore.getState(), g = this.g, t = g.room.at[o.key], a = rad(t.r), depan = (d: number) => { this.walkTo(...nearestFree(this.grid, t.x + Math.sin(a) * d, t.z + Math.cos(a) * d)); this.player.steps.push(dt => this.face(this.player, Math.atan2(t.x - this.player.pos.x, t.z - this.player.pos.z))(dt)) }
-    if (o.guna === 'tv') this.nonton(o.key); else if (o.guna === 'duduk') this.dudukDi(o.key, () => {}); else if (o.guna === 'konsol') { const tv = Tele.tvDekat(g, t.x, t.z); if (!tv) { st.mut(x => E.toast(x, 'Konsolnya butuh TV. Beli dan taruh TV di kamar dulu', 'warn')); return } st.open('konsol') }
+    if (o.guna === 'tv') this.nonton(o.key); else if (o.guna === 'duduk') this.dudukDi(o.key, () => {}); else if (o.guna === 'makan') { if (!this.keMejaMakan(() => st.open('dapur'))) st.mut(x => E.toast(x, 'Kursinya terhalang. Geser sedikit mejanya', 'warn')) } else if (o.guna === 'konsol') { const tv = Tele.tvDekat(g, t.x, t.z); if (!tv) { st.mut(x => E.toast(x, 'Konsolnya butuh TV. Beli dan taruh TV di kamar dulu', 'warn')); return } st.open('konsol') }
     else if (o.guna === 'kulkas') { depan(0.72); this.player.steps.push(() => { play('lemari'); this.player.c.play('interact', 0.15); st.open('kulkas'); return true }) } else if (o.guna === 'cermin') { depan(0.75); this.player.steps.push(() => { st.open('gaya'); return true }) } else if (o.guna === 'ikan') { depan(0.6); this.emote('interact', 1.2, 'happy', () => { play('pick'); st.mut(x => Tele.kecil(x, 'ikan')) }) }
     else if (o.guna === 'gitar') { depan(0.65); this.player.steps.push(() => { const l = mainkan('gitar'); this.emote('listen', l, 'happy', () => st.mut(x => Tele.kecil(x, 'gitar'))); return true }) } else { const l = SONGS.filter(s => s[0] !== 'acak'), i = l.findIndex(s => s[0] === (st.settings.song ?? 'suasana')), n = l[(i + 1) % l.length]; play('tap'); st.setSettings({ song: n[0], ...(st.settings.music ? {} : { music: 0.35 }) }); st.mut(x => { E.toast(x, `Memutar ${n[1]}`); Tele.kecil(x, 'lagu') }) }
   }

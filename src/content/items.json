@@ -1119,11 +1119,11 @@
  },
  {
   "id": "meja_makan",
-  "name": "Meja makan kecil",
+  "name": "Meja makan dan dua kursi",
   "cat": "kamar",
   "price": 520000,
   "prop": "p_meja_makan",
-  "desc": "Makan tidak harus di meja kerja.",
+  "desc": "Makan pindah ke sini, tidak lagi di depan laptop.",
   "effect": {
    "cozy": 1
   }
